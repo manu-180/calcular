@@ -360,7 +360,12 @@ function moverTramos(tramos: TramoIgf[], mov: number): TramoIgf[] {
  */
 function moverMes(t: TablaAsignaciones, r: ResolucionAsignaciones): TablaAsignaciones {
   const mov = r.movilidad;
-  const hijo = moverTramos(t.hijo, mov);
+  // ANSES fija el tope grupal como el doble del individual, no moviendo el grupal por su cuenta: con
+  // redondeos separados se despegan (noviembre 2026: Anexo I de la Res. 303/2026 dice $6.543.628 y
+  // mover el grupal daba $6.543.626). El último tramo de hijo cierra en ese tope.
+  const topeIgfIndividual = mover(t.topeIgfIndividual, mov);
+  const topeIgfGrupo = topeIgfIndividual * 2;
+  const hijo = moverTramos(t.hijo, mov).map((tr, i, todos) => (i === todos.length - 1 ? { ...tr, hasta: topeIgfGrupo } : tr));
   const hijoDiscapacidad = moverTramos(t.hijoDiscapacidad, mov);
   const [mm, aaaa] = [r.periodo.slice(5, 7), r.periodo.slice(0, 4)];
   return {
@@ -368,8 +373,8 @@ function moverMes(t: TablaAsignaciones, r: ResolucionAsignaciones): TablaAsignac
     periodo: r.periodo,
     vigencia: r.vigencia,
     movilidad: mov,
-    topeIgfGrupo: mover(t.topeIgfGrupo, mov),
-    topeIgfIndividual: mover(t.topeIgfIndividual, mov),
+    topeIgfGrupo,
+    topeIgfIndividual,
     nacimiento: mover(t.nacimiento, mov),
     adopcion: mover(t.adopcion, mov),
     matrimonio: mover(t.matrimonio, mov),

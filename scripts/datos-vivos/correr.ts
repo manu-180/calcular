@@ -32,7 +32,9 @@ const DIAS_REFRESCO_FECHA = 7;
 
 // dependeDe: pasos que leen lo que escribió otro (plazofijo deriva la inflación de IPC_SERIE). Si la
 // puerta descarta ese otro, se descartan con él: si no, publicarían un dato hecho con uno que no salió.
-type Paso = { id: string; que: string; script: string; args?: string[]; checks: string[]; timeoutS?: number; dependeDe?: string[] };
+// despues: scripts que completan el paso antes de sus checks (ANSES deja la resolución en
+// gen_jubilaciones.ts, y check_jubilaciones mira la serie que ese script regenera).
+type Paso = { id: string; que: string; script: string; args?: string[]; checks: string[]; timeoutS?: number; dependeDe?: string[]; despues?: string[] };
 
 const PASOS: Paso[] = [
   { id: "ipc", que: "Serie del IPC (INDEC vía datos.gob.ar)", script: "scripts/gen_ipc_serie.ts", checks: ["check_inflacion"] },
@@ -46,6 +48,7 @@ const PASOS: Paso[] = [
     checks: ["check_jubilaciones", "check_asignaciones", "check_puam", "check_pnc", "check_edad_avanzada", "check_descuento_pami", "check_garantia_82", "check_sueldo"],
     // 45 ediciones del B.O. con esperas por 429: con 600 s se cortó el 28/11/2026 (exit 124).
     timeoutS: 1500,
+    despues: ["scripts/gen_jubilaciones.ts"],
   },
   { id: "aportes-casas", que: "Aportes, contribuciones y ART de casas particulares (PDF de ARCA)", script: "scripts/gen_aportes_casas.ts", args: ["--escribir"], checks: ["check_aportes_casas", "check_art_casas_particulares", "check_deduccion_domestica"] },
   { id: "uma", que: "UMA de honorarios (resoluciones de la CSJN)", script: "scripts/gen_uma.ts", args: ["--escribir"], checks: ["check_honorarios_periciales"], timeoutS: 600 },
@@ -178,7 +181,16 @@ function main(): void {
 
   for (const p of PASOS) {
     const antes = cambiados();
-    const r = tsx(p.script, p.args, p.timeoutS ?? 300);
+    let r = tsx(p.script, p.args, p.timeoutS ?? 300);
+    if ((r.code === 0 || r.code === 2) && cambiados().size > antes.size) {
+      for (const extra of p.despues ?? []) {
+        const e = tsx(extra, [], 300);
+        if (e.code !== 0) {
+          r = { code: 1, salida: `${r.salida}\n❌ ${extra} falló: ${e.salida.split("\n").slice(-3).join(" | ")}` };
+          break;
+        }
+      }
+    }
     const archivos = [...cambiados()].filter((f) => !antes.has(f));
     const ultimas = r.salida.split("\n").filter((l) => /[🔄🔴⚠️✓⏳❌]|OK|ERROR|CONFLICTO/.test(l)).slice(-6).join(" | ");
     console.log(`\n── ${p.id}: ${p.que}\n${r.salida.split("\n").slice(-8).join("\n")}`);

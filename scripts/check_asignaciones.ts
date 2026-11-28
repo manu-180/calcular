@@ -125,7 +125,10 @@ if (V.periodo === "2026-09") {
     check("el snapshot anterior es el mes previo", P.periodo === previo, { anterior: P.periodo, esperado: previo });
   }
 
-  checkRazon("tope de IGF del grupo", V.topeIgfGrupo, P.topeIgfGrupo);
+  // El tope grupal no se mueve por su cuenta: es el doble del individual (Anexo I de la Res. ANSES
+  // 303/2026: $6.543.628 = 2 × $3.271.814, cuando mover el grupal daba $6.543.626). Lo verifica
+  // "el tope individual es la mitad del grupal"; acá sólo se controla el individual, que es el ancla.
+  checkRazon("tope de IGF individual", V.topeIgfIndividual, P.topeIgfIndividual);
   checkRazon("tope de IGF individual", V.topeIgfIndividual, P.topeIgfIndividual);
   checkRazon("nacimiento", V.nacimiento, P.nacimiento);
   checkRazon("adopción", V.adopcion, P.adopcion);
@@ -137,7 +140,7 @@ if (V.periodo === "2026-09") {
   V.hijo.forEach((t, i) => {
     const prev = P.hijo[i];
     checkRazonPorZona(`hijo tramo ${i + 1}`, t.montos, prev.montos);
-    if (t.hasta !== null && prev.hasta !== null) {
+    if (t.hasta !== null && prev.hasta !== null && i < V.hijo.length - 1) {
       checkRazon(`hijo tramo ${i + 1} · límite superior`, t.hasta, prev.hasta);
     }
   });

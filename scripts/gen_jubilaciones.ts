@@ -92,11 +92,21 @@ function movilidadDe(periodo: string): number | null {
 
 async function main() {
   console.log("Descargando la serie del haber mínimo jubilatorio (ANSES)...");
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 120_000);
-  const res = await fetch(API_URL, { signal: ctrl.signal });
-  clearTimeout(timer);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  // datos.gob.ar tarda por rachas: el 28/11/2026 cortó a los 120 s una corrida entera de datos-vivos.
+  let res: Response | null = null;
+  for (let intento = 1; intento <= 3 && !res?.ok; intento++) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 90_000);
+    try {
+      res = await fetch(API_URL, { signal: ctrl.signal });
+    } catch (e) {
+      if (intento === 3) throw e;
+      console.log(`  intento ${intento}: ${(e as Error).message}; reintento`);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  if (!res?.ok) throw new Error(`HTTP ${res?.status}`);
   const json = (await res.json()) as { data: [string, number | null][] };
 
   const deApi = json.data
