@@ -242,6 +242,15 @@ export const RESOLUCIONES_ASIGNACIONES_SIGUIENTES: ResolucionAsignaciones[] = [
     resolucionUrl: "https://www.boletinoficial.gob.ar/detalleAviso/primera/347831/20260923",
     resolucionBO: "Boletín Oficial del 23 de septiembre de 2026",
   },
+  {
+    periodo: "2026-11",
+    vigencia: "noviembre de 2026",
+    movilidad: 1.93,
+    topeIgfIndividual: 3_271_814,
+    resolucion: "Resolución ANSES 303/2026",
+    resolucionUrl: "https://www.boletinoficial.gob.ar/detalleAviso/primera/349683/20261028",
+    resolucionBO: "Boletín Oficial del 28 de octubre de 2026",
+  },
 ];
 
 /**

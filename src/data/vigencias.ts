@@ -3,8 +3,8 @@
 // adelantado), el workflow datos-vivos lo commitea y eso es lo que dispara el redeploy.
 export const VIGENCIAS_PUBLICADAS = {
   mes: "2026-11",
-  previsional: "2026-10 · Resolución ANSES 284/2026 · Decreto 1108/2026",
-  asignaciones: "2026-10 · Resolución ANSES 283/2026",
+  previsional: "2026-11 · Resolución ANSES 304/2026 · Decreto 1296/2026",
+  asignaciones: "2026-11 · Resolución ANSES 303/2026",
   uocra: "noviembre-2026",
   comercio: "noviembre-2026",
   camioneros: "noviembre-2026",

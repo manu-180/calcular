@@ -1,7 +1,7 @@
 // Haber mínimo jubilatorio garantizado (ANSES), mes a mes, bajo el régimen de movilidad MENSUAL.
 // GENERADO por scripts/gen_jubilaciones.ts — NO editar a mano.
 //   https://apis.datos.gob.ar/series/api/series/?ids=58.1_MP_0_M_24&format=json&limit=5000&start_date=2024-01-01
-// Descargado el 2026-11-28. Último período: octubre 2026 ($435748.51).
+// Descargado el 2026-11-28. Último período: noviembre 2026 ($444158.46).
 //
 // EL MOTOR (Decreto 274/2024): la movilidad de cada mes es la variación del IPC del INDEC de DOS
 // MESES ANTES, redondeada a dos decimales en porcentaje. El generador reconstruye toda la serie con
@@ -54,6 +54,7 @@ const SERIE_COMPLETA: MesJubilacion[] = [
   { periodo: "2026-08", haberMinimo: 419775.93, movilidad: 1.89 },
   { periodo: "2026-09", haberMinimo: 428633.2, movilidad: 2.11 },
   { periodo: "2026-10", haberMinimo: 435748.51, movilidad: 1.66 },
+  { periodo: "2026-11", haberMinimo: 444158.46, movilidad: 1.93 },
 ];
 
 // Una resolución puede salir antes de que empiece su mes (la de octubre de 2026, el 23/9): la
@@ -74,6 +75,7 @@ export const NORMAS_POR_PERIODO: Record<string, { norma: string; url: string }> 
   "2026-08": { norma: "Resolución ANSES 232/2026, art. 1 (Boletín Oficial, 30/7/2026)", url: "https://www.boletinoficial.gob.ar/detalleAviso/primera/345155/20260730" },
   "2026-09": { norma: "Resolución ANSES 257/2026, art. 1 (Boletín Oficial, 1/9/2026)", url: "https://www.boletinoficial.gob.ar/detalleAviso/primera/346683/20260901" },
   "2026-10": { norma: "Resolución ANSES 284/2026, art. 1 (Boletín Oficial, 23/9/2026)", url: "https://www.boletinoficial.gob.ar/detalleAviso/primera/347832/20260923" },
+  "2026-11": { norma: "Resolución ANSES 304/2026, art. 1 (Boletín Oficial, 28/10/2026)", url: "https://www.boletinoficial.gob.ar/detalleAviso/primera/349684/20261028" },
 };
 
 export const HABER_MINIMO_FUENTE = {
@@ -84,5 +86,5 @@ export const HABER_MINIMO_FUENTE = {
     "Decreto 274/2024: movilidad mensual por IPC (INDEC), con dos meses de rezago",
   movilidadUrl: "https://www.boletinoficial.gob.ar/detalleAviso/primera/305905/20240322",
   consultadoEl: "2026-11-28",
-  ultimoPeriodo: "2026-10",
+  ultimoPeriodo: "2026-11",
 };

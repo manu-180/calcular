@@ -110,6 +110,65 @@ export const NOVEDADES_REGISTRADAS: Novedad[] = [
     ]
   },
   {
+    "id": "bono-2026-11",
+    "serie": "bono",
+    "organismo": "Gobierno nacional",
+    "tipo": "dato",
+    "publicadoEl": "2026-10-29",
+    "cargadoEl": "2026-11-28",
+    "rigeDesde": "2026-11-01",
+    "titulo": "Bono de $ 70.000 para jubilados en noviembre",
+    "detalle": "Lo confirmó el Decreto 1296/2026. Con la jubilación mínima, el total del mes llega a $ 514.158,46. Con haberes más altos el bono se achica, hasta desaparecer.",
+    "fuente": {
+      "nombre": "Decreto 1296/2026 · Boletín Oficial",
+      "url": "https://www.boletinoficial.gob.ar/detalleAviso/primera/349760/20261029"
+    },
+    "rutas": [
+      "/jubilacion",
+      "/puam",
+      "/pension-no-contributiva"
+    ]
+  },
+  {
+    "id": "asignaciones-2026-11",
+    "serie": "asignaciones",
+    "organismo": "ANSES",
+    "tipo": "dato",
+    "publicadoEl": "2026-10-28",
+    "cargadoEl": "2026-11-28",
+    "rigeDesde": "2026-11-01",
+    "titulo": "Asignaciones familiares y AUH de noviembre: suben 1,93%",
+    "detalle": "ANSES actualizó los montos y los topes de ingreso. Ojo: si una sola persona del hogar gana más de $ 3.271.814 por mes, el grupo entero deja de cobrar.",
+    "fuente": {
+      "nombre": "Resolución ANSES 303/2026 · Boletín Oficial",
+      "url": "https://www.boletinoficial.gob.ar/detalleAviso/primera/349683/20261028"
+    },
+    "rutas": [
+      "/asignaciones-familiares"
+    ]
+  },
+  {
+    "id": "haberes-2026-11",
+    "serie": "haberes",
+    "organismo": "ANSES",
+    "tipo": "dato",
+    "publicadoEl": "2026-10-28",
+    "cargadoEl": "2026-11-28",
+    "rigeDesde": "2026-11-01",
+    "titulo": "Jubilaciones de noviembre: suben 1,93%",
+    "detalle": "ANSES fijó la jubilación mínima en $ 444.158,46 y la máxima en $ 2.988.765,82. La PUAM queda en $ 355.326,77.",
+    "fuente": {
+      "nombre": "Resolución ANSES 304/2026 · Boletín Oficial",
+      "url": "https://www.boletinoficial.gob.ar/detalleAviso/primera/349684/20261028"
+    },
+    "rutas": [
+      "/jubilacion",
+      "/puam",
+      "/pension-no-contributiva",
+      "/edad-avanzada"
+    ]
+  },
+  {
     "id": "uma-2026-09",
     "serie": "uma",
     "organismo": "Corte Suprema",
