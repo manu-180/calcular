@@ -5,7 +5,7 @@ export default definirCalculadora({
   mercado: "hr",
   concepto: "propio",
   slug: "prosjecna-placa",
-  estado: "publicado",
+  estado: "borrador",
   requiere: { "hr.prosjecna-neto": "serie", "hr.prosjecna-bruto": "serie", "hr.medijalna-neto": "serie", "hr.medijalna-bruto": "serie" },
   campos: [{ id: "neto", tipo: "moneda", etiqueta: "Vaša neto plaća", min: 0, porDefecto: 1400 }],
   calcular(e, v, { redondear }) {
