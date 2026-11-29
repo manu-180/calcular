@@ -43,6 +43,7 @@ jobs:
       contents: read
     outputs:
       mercados: ${{ steps.lista.outputs.mercados }}
+      lotes: ${{ steps.lista.outputs.lotes }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -67,6 +68,11 @@ jobs:
           fi
           echo "Mercados: $LISTA"
           echo "mercados=$LISTA" >> "$GITHUB_OUTPUT"
+          # Lotes en vez de un job por mercado: cada job se factura por minuto entero y paga su npm ci;
+          # 113 jobs de 40 s costaban 113 minutos aunque no hubiera nada nuevo.
+          LOTES=$(echo "$LISTA" | jq -c --argjson n 4 '[range(0; $n) as $i | [.[] ] | to_entries | map(select(.key % $n == $i) | .value) | join(" ")] | map(select(. != ""))')
+          echo "Lotes: $LOTES"
+          echo "lotes=$LOTES" >> "$GITHUB_OUTPUT"
 
   actualizar:
     needs: matriz
@@ -78,12 +84,11 @@ jobs:
       issues: read
     strategy:
       fail-fast: false
-      max-parallel: 6
       matrix:
-        mercado: ${{ fromJSON(needs.matriz.outputs.mercados) }}
+        lote: ${{ fromJSON(needs.matriz.outputs.lotes) }}
     env:
-      M: ${{ matrix.mercado }}
-      SALIDA: .datos-vivos/paises/${{ matrix.mercado }}
+      LOTE: ${{ matrix.lote }}
+      PAISES_PUERTA_GLOBAL: "1"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -97,48 +102,98 @@ jobs:
       - run: npm ci --no-audit --no-fund
 
       # Los marcadores <!-- norma:... --> de los issues del país, abiertos y cerrados, son la memoria
-      # de lo ya avisado: sin esto cada corrida repetiría las mismas normas.
-      - name: Memoria de avisos
+      # de lo ya avisado: sin esto cada corrida repetiría las mismas normas. Cada mercado deja su
+      # parche y su issue en publicar/<m> e issue/<m>; check-all lo corre después el job puerta.
+      - name: Correr el runner de cada mercado del lote
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          mkdir -p "$SALIDA"
-          gh issue list --label "datos-$M" --state all --limit 50 --json number,state,body > "$SALIDA/issues.json" 2>/dev/null || echo "[]" > "$SALIDA/issues.json"
-
-      - name: Correr el runner
-        run: npx tsx scripts/datos-paises/correr.ts --mercado "$M" --issues "$SALIDA/issues.json"
-
-      - name: Preparar el parche y el issue
-        if: always()
-        run: |
-          mkdir -p "publicar/$M" "issue/$M"
-          if [ -s "$SALIDA/archivos.txt" ]; then
-            mapfile -t ARCHIVOS < "$SALIDA/archivos.txt"
-            git diff --binary -- "${ARCHIVOS[@]}" > "publicar/$M/cambios.patch"
-            cp "$SALIDA/commit.txt" "publicar/$M/commit.txt"
-          fi
-          for F in issue.md comentario.md titulo.txt etiqueta.txt issue-sin-publicar.md comentario-sin-publicar.md; do
-            if [ -f "$SALIDA/$F" ]; then cp "$SALIDA/$F" "issue/$M/$F"; fi
+          for M in $LOTE; do
+            SALIDA=".datos-vivos/paises/$M"
+            mkdir -p "$SALIDA" "publicar/$M" "issue/$M"
+            gh issue list --label "datos-$M" --state all --limit 50 --json number,state,body > "$SALIDA/issues.json" 2>/dev/null || echo "[]" > "$SALIDA/issues.json"
+            npx tsx scripts/datos-paises/correr.ts --mercado "$M" --issues "$SALIDA/issues.json" --salida "$SALIDA" || echo "::warning::$M: el runner salió con error"
+            if [ -s "$SALIDA/archivos.txt" ]; then
+              mapfile -t ARCHIVOS < "$SALIDA/archivos.txt"
+              git diff --binary -- "${ARCHIVOS[@]}" > "publicar/$M/cambios.patch"
+              cp "$SALIDA/commit.txt" "publicar/$M/commit.txt"
+            fi
+            for F in issue.md comentario.md titulo.txt etiqueta.txt issue-sin-publicar.md comentario-sin-publicar.md; do
+              if [ -f "$SALIDA/$F" ]; then cp "$SALIDA/$F" "issue/$M/$F"; fi
+            done
+            # El parche de este mercado ya está guardado: se deshace para que no entre en el
+            # diff ni en los checks del siguiente.
+            if [ -s "$SALIDA/archivos.txt" ]; then git checkout -q -- "${ARCHIVOS[@]}"; fi
           done
+          find publicar issue -type d -empty -delete
 
       - uses: actions/upload-artifact@v4
-        if: hashFiles(format('publicar/{0}/cambios.patch', matrix.mercado)) != ''
+        if: hashFiles('publicar/**/cambios.patch') != ''
         with:
-          name: publicar-${{ matrix.mercado }}
+          name: publicar-${{ strategy.job-index }}
           path: publicar/
           retention-days: 3
 
       - uses: actions/upload-artifact@v4
-        if: always() && hashFiles(format('issue/{0}/issue.md', matrix.mercado)) != ''
+        if: always() && hashFiles('issue/**/titulo.txt') != ''
         with:
-          name: issue-${{ matrix.mercado }}
+          name: issue-${{ strategy.job-index }}
           path: issue/
           retention-days: 3
 
-  publicar:
+  # check-all una sola vez con todos los parches juntos (antes corría completo en cada mercado con
+  # datos nuevos, ~16 min cada uno). Lee nada más: el que escribe main sigue siendo publicar.
+  puerta:
     needs: [matriz, actualizar]
-    if: always() && needs.matriz.result == 'success' && needs.matriz.outputs.mercados != '[]' && github.ref == 'refs/heads/main'
+    if: always() && needs.matriz.result == 'success' && needs.matriz.outputs.mercados != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    outputs:
+      hay: ${{ steps.puerta.outputs.hay }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: publicar-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/publicar
+
+      - id: hay
+        run: |
+          if compgen -G "$RUNNER_TEMP/publicar/*/cambios.patch" > /dev/null; then echo "si=1" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: actions/setup-node@v4
+        if: steps.hay.outputs.si == '1'
+        with:
+          node-version: "22"
+          cache: npm
+
+      - if: steps.hay.outputs.si == '1'
+        run: npm ci --no-audit --no-fund
+
+      - name: check-all con todos los parches
+        id: puerta
+        if: steps.hay.outputs.si == '1'
+        run: |
+          node scripts/datos-paises/puerta.mjs "$RUNNER_TEMP/publicar" "$RUNNER_TEMP/aprobados"
+          if compgen -G "$RUNNER_TEMP/aprobados/*/cambios.patch" > /dev/null; then echo "hay=1" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: actions/upload-artifact@v4
+        if: steps.puerta.outputs.hay == '1'
+        with:
+          name: aprobados
+          path: ${{ runner.temp }}/aprobados/
+          retention-days: 3
+
+  publicar:
+    needs: [matriz, puerta]
+    if: always() && needs.puerta.outputs.hay == '1' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -152,8 +207,7 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          pattern: publicar-*
-          merge-multiple: true
+          name: aprobados
           path: publicar
 
       # Cada parche viene de un job que corrió código de terceros: antes de aplicarlo se valida que
@@ -214,7 +268,7 @@ jobs:
           exit 1
 
   issues:
-    needs: [matriz, actualizar, publicar]
+    needs: [matriz, actualizar, puerta, publicar]
     if: always() && needs.matriz.result == 'success' && needs.matriz.outputs.mercados != '[]' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10

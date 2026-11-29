@@ -6,6 +6,10 @@ name: ci
 on:
   pull_request:
     branches: [main]
+    # Un PR que sólo toca docs no cambia lo que mide check-all (~16 min cada corrida).
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
 
 concurrency:
   group: ci-${{ github.event.pull_request.number }}
