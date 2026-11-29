@@ -7,6 +7,22 @@ import type { Novedad } from "@/lib/novedades";
 
 export const NOVEDADES_REGISTRADAS: Novedad[] = [
   {
+    "id": "canasta-basica-2026-10",
+    "serie": "canasta-basica",
+    "organismo": "INDEC",
+    "tipo": "dato",
+    "cargadoEl": "2026-11-29",
+    "titulo": "Canasta básica de octubre: $ 546.926 por adulto",
+    "detalle": "Es la línea de pobreza que marca el INDEC para una persona adulta en el Gran Buenos Aires en octubre de 2026. La de indigencia quedó en $ 246.363.",
+    "fuente": {
+      "nombre": "INDEC · Canasta básica alimentaria y total",
+      "url": "https://www.indec.gob.ar/indec/web/Nivel4-Tema-4-43-149"
+    },
+    "rutas": [
+      "/canasta-basica"
+    ]
+  },
+  {
     "id": "canasta-basica-2026-09",
     "serie": "canasta-basica",
     "organismo": "INDEC",
