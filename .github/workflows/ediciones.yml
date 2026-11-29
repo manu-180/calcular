@@ -154,6 +154,10 @@ jobs:
       - id: m
         run: echo "m=$(node -e 'const d=JSON.parse(process.env.DATOS);if(!/^[a-z]{2}(-[a-z]{2,3})?$/.test(d.mercado))process.exit(1);process.stdout.write(d.mercado)')" >> "$GITHUB_OUTPUT"
 
+      # Si el agente escribiera .git/config (fsmonitor, hooks), el próximo git ejecutaría lo suyo.
+      - name: Huella de .git antes del agente
+        run: find .git -maxdepth 2 \( -name config -o -path '.git/hooks*' -o -path '.git/info*' \) -type f -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/git-antes.txt"
+
       - uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -171,6 +175,10 @@ jobs:
         env:
           M: ${{ steps.m.outputs.m }}
         run: |
+          find .git -maxdepth 2 \( -name config -o -path '.git/hooks*' -o -path '.git/info*' \) -type f -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/git-despues.txt"
+          if ! cmp -s "$RUNNER_TEMP/git-antes.txt" "$RUNNER_TEMP/git-despues.txt"; then echo "::error::El agente tocó .git: se descarta todo."; exit 1; fi
+          export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
+          git() { command git -c core.fsmonitor=false -c core.hooksPath=/dev/null "$@"; }
           FUERA=$(git status --porcelain --ignored --untracked-files=all | cut -c4- | grep -v "^src/paises/$M/" || true)
           if [ -n "$FUERA" ]; then echo "::error::El agente tocó archivos fuera de src/paises/$M/: $FUERA"; exit 1; fi
           git add -A
@@ -204,10 +212,10 @@ jobs:
           name: datos
           path: ${{ runner.temp }}/datos
 
+      # Sin caché: este job ejecuta código que escribió el agente y no tiene que dejarle nada a otro.
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: npm
 
       - run: npm ci --no-audit --no-fund
 
