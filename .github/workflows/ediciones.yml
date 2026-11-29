@@ -195,6 +195,9 @@ jobs:
           path: ${{ runner.temp }}/datos/
           retention-days: 7
 
+  # Datos (src/paises/<m>/datos.json o series.json, validados por check-all) van directo a main. Si el
+  # agente tocó código (.ts: detectores o contenidos), va como PR y queda una tarjeta en Kairo para que lo
+  # revise una sesión antes de mergear: lo escribió leyendo páginas de terceros.
   # El autor es el noreply de manu-180, igual que datos-vivos y datos-paises: es su repo y Vercel deja
   # BLOCKED un deploy cuyo autor no es el dueño del proyecto.
   datos-publicar:
@@ -204,6 +207,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -214,17 +218,33 @@ jobs:
           name: datos
           path: ${{ runner.temp }}/datos
 
-      - name: Aplicar y publicar (commit a main = deploy)
+      - name: Aplicar y publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KAIRO_TOKEN: ${{ secrets.KAIRO_TOKEN }}
         run: |
           M=$(cat "$RUNNER_TEMP/datos/mercado.txt")
           if ! [[ "$M" =~ ^[a-z]{2}(-[a-z]{2,3})?$ ]]; then echo "::error::mercado inválido"; exit 1; fi
           P="$RUNNER_TEMP/datos/cambios.patch"
-          FUERA=$(git apply --numstat "$P" | awk '{print $3}' | grep -v "^src/paises/$M/" || true)
+          ARCHIVOS=$(git apply --numstat "$P" | awk '{print $3}')
+          FUERA=$(echo "$ARCHIVOS" | grep -v "^src/paises/$M/" || true)
           if [ -n "$FUERA" ]; then echo "::error::El parche toca archivos fuera de src/paises/$M/"; exit 1; fi
+          CODIGO=$(echo "$ARCHIVOS" | grep -v -E "^src/paises/$M/(datos|series|avisos)\.json$" || true)
           git apply --index "$P"
           git config user.name "manu-180"
           git config user.email "157671390+manu-180@users.noreply.github.com"
-          git commit -q -m "ediciones $M: datos propios para volver al índice (agente)"
+          MSG="ediciones $M: datos propios para volver al índice (agente)"
+          if [ -n "$CODIGO" ]; then
+            RAMA="ediciones/datos-$M-$(date -u +%Y%m%d)"
+            git switch -q -c "$RAMA"
+            git commit -q -m "$MSG"
+            git push -q origin "$RAMA"
+            URL=$(gh pr create --base main --head "$RAMA" --title "$MSG" --body "El agente de ediciones tocó código de $M (leyendo fuentes de terceros), así que no se publicó solo. Pasó check-all. Revisar que el diff sea sólo lo que dice y mergear.")
+            curl -sS -X POST "https://manager.theapexweb.com/api/kairo/anotar" -H "Authorization: Bearer $KAIRO_TOKEN" -H "Content-Type: application/json" \
+              -d "{\"proyecto\":\"calcular\",\"tipo\":\"pendiente\",\"clave_origen\":\"calcular:calcularya:datos-$M\",\"titulo\":\"Revisar y mergear los datos propios de $M para calcularya\",\"detalle\":\"El agente tocó código, así que va por PR: $URL. Pasó check-all. Revisar que el diff haga sólo lo que dice y mergear.\",\"link\":\"$URL\",\"creado_por\":\"ediciones-calcularya\"}"
+            exit 0
+          fi
+          git commit -q -m "$MSG"
           for intento in 1 2 3; do
             if git pull --rebase -q origin main && git push -q origin HEAD:main; then exit 0; fi
             git rebase --abort 2>/dev/null || true
