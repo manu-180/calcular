@@ -183,7 +183,7 @@ jobs:
           L="$RUNNER_TEMP/limpio"
           FUERA=$(diff -rq --exclude=.git . "$L" | grep -v -E "(^|[ /])src/paises/$M(/|:| )" || true)
           if [ -n "$FUERA" ]; then echo "::error::El agente tocó archivos fuera de src/paises/$M/: $FUERA"; exit 1; fi
-          if [ -n "$(find "src/paises/$M" -type l)" ]; then echo "::error::El agente dejó symlinks en src/paises/$M/"; exit 1; fi
+          if [ -n "$(find "src/paises/$M" -name .git -o ! -type f ! -type d)" ]; then echo "::error::El agente dejó en src/paises/$M/ algo que no es un archivo común (symlink, .git anidado)"; exit 1; fi
           rm -rf "$L/src/paises/$M"
           cp -r "src/paises/$M" "$L/src/paises/$M"
           cd "$L"
@@ -191,6 +191,7 @@ jobs:
           G="git -c core.fsmonitor=false -c core.hooksPath=/dev/null"
           $G add -A -- "src/paises/$M"
           if $G diff --cached --quiet; then echo "El agente no dejó cambios."; exit 0; fi
+          if $G ls-files -s -- "src/paises/$M" | grep -q "^160000"; then echo "::error::El agente dejó un submódulo"; exit 1; fi
           mkdir -p "$RUNNER_TEMP/datos"
           $G diff --cached --binary > "$RUNNER_TEMP/datos/cambios.patch"
           echo "$M" > "$RUNNER_TEMP/datos/mercado.txt"
