@@ -130,14 +130,14 @@ jobs:
 
   # El primer candidato de la cola sin datos propios no espera a nadie: un agente le conecta la fuente
   # oficial o le carga lo vencido (docs/ediciones/AGENTE-DATOS.md). Como mucho uno por semana.
-  # El agente lee páginas de terceros, así que trabaja sin permiso de escritura, con herramientas
-  # acotadas y sin commitear. Su diff vale sólo si toca src/paises/<m>/ y pasa check-all; lo publica
-  # datos-publicar, que no corre código del repo.
+  # El agente lee páginas de terceros: sólo lee y escribe archivos, nunca ejecuta código (ni el suyo ni
+  # el del repo) en el job que tiene su token. Los checks corren en datos-checks, sin secretos ni
+  # permisos, sobre main limpio con su parche. Publica datos-publicar, que no corre código del repo.
   datos:
     needs: decidir
     if: needs.decidir.outputs.datos != '' && github.ref == 'refs/heads/main' && !inputs.seco
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
     permissions:
       contents: read
       id-token: write
@@ -151,13 +151,6 @@ jobs:
           ref: main
           persist-credentials: false
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: npm
-
-      - run: npm ci --no-audit --no-fund
-
       - id: m
         run: echo "m=$(node -e 'const d=JSON.parse(process.env.DATOS);if(!/^[a-z]{2}(-[a-z]{2,3})?$/.test(d.mercado))process.exit(1);process.stdout.write(d.mercado)')" >> "$GITHUB_OUTPUT"
 
@@ -166,23 +159,22 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
             Fecha ${{ github.run_started_at }}. Mercado: ${{ steps.m.outputs.m }}.
-            El motivo por el que no pasa la compuerta de calidad está en la variable de entorno DATOS (printenv DATOS).
+            Por qué no pasa la compuerta de calidad: ${{ needs.decidir.outputs.datos }}
             Leé docs/ediciones/AGENTE-DATOS.md y seguilo al pie de la letra. Trabajás en español.
           claude_args: |
             --model claude-opus-5-5
             --max-turns 80
-            --allowedTools "Read,Edit,Write,Glob,Grep,WebFetch,WebSearch,Bash(printenv DATOS),Bash(npx tsx scripts/check_paises.ts:*),Bash(npx tsx scripts/check_paises_casos.ts:*),Bash(npx tsx scripts/check_textos_paises.ts:*),Bash(git diff:*),Bash(git status:*)"
+            --allowedTools "Read,Edit,Write,Glob,Grep,WebFetch,WebSearch"
 
-      - name: Validar el diff y correr check-all
+      - name: Validar el diff
         id: validar
         env:
           M: ${{ steps.m.outputs.m }}
         run: |
-          git add -A
-          FUERA=$(git diff --cached --name-only | grep -v "^src/paises/$M/" || true)
+          FUERA=$(git status --porcelain --ignored --untracked-files=all | cut -c4- | grep -v "^src/paises/$M/" || true)
           if [ -n "$FUERA" ]; then echo "::error::El agente tocó archivos fuera de src/paises/$M/: $FUERA"; exit 1; fi
+          git add -A
           if git diff --cached --quiet; then echo "El agente no dejó cambios."; exit 0; fi
-          npx tsx scripts/check-all.ts
           mkdir -p "$RUNNER_TEMP/datos"
           git diff --cached --binary > "$RUNNER_TEMP/datos/cambios.patch"
           echo "$M" > "$RUNNER_TEMP/datos/mercado.txt"
@@ -195,13 +187,49 @@ jobs:
           path: ${{ runner.temp }}/datos/
           retention-days: 7
 
+  datos-checks:
+    needs: datos
+    if: needs.datos.outputs.hay == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions: {}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: datos
+          path: ${{ runner.temp }}/datos
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: Aplicar el parche y correr los checks
+        run: |
+          M=$(cat "$RUNNER_TEMP/datos/mercado.txt")
+          if ! [[ "$M" =~ ^[a-z]{2}(-[a-z]{2,3})?$ ]]; then echo "::error::mercado inválido"; exit 1; fi
+          FUERA=$(git apply --numstat "$RUNNER_TEMP/datos/cambios.patch" | awk '{print $3}' | grep -v "^src/paises/$M/" || true)
+          if [ -n "$FUERA" ]; then echo "::error::El parche toca archivos fuera de src/paises/$M/"; exit 1; fi
+          git apply "$RUNNER_TEMP/datos/cambios.patch"
+          npx tsx scripts/check_paises.ts "$M"
+          npx tsx scripts/check_paises_casos.ts "$M"
+          npx tsx scripts/check_textos_paises.ts "$M"
+          npx tsx scripts/check-all.ts
+
   # Datos (src/paises/<m>/datos.json o series.json, validados por check-all) van directo a main. Si el
   # agente tocó código (.ts: detectores o contenidos), va como PR y queda una tarjeta en Kairo para que lo
   # revise una sesión antes de mergear: lo escribió leyendo páginas de terceros.
   # El autor es el noreply de manu-180, igual que datos-vivos y datos-paises: es su repo y Vercel deja
   # BLOCKED un deploy cuyo autor no es el dueño del proyecto.
   datos-publicar:
-    needs: datos
+    needs: [datos, datos-checks]
     if: needs.datos.outputs.hay == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 10
