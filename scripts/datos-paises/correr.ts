@@ -104,7 +104,10 @@ function puertaDeChecks(m: string, cambiado: string, antes: Set<string>): Puerta
     console.log(`   ${r.code === 0 ? "ok" : "ROJO"} ${path.basename(script)} ${args.join(" ")}`);
     if (r.code !== 0) return { estado: "roja", detalle: `${path.basename(script)} ${args.join(" ")}:\n${lineasRojas(r.salida)}` };
   }
-  const g = tsx("scripts/gen_planilla_todas.ts", [], 900);
+  // En el workflow, check-all corre una sola vez sobre todos los parches juntos (job puerta,
+  // scripts/datos-paises/puerta.mjs): por mercado costaba ~16 min de Actions cada uno.
+  if (process.env.PAISES_PUERTA_GLOBAL === "1") return { estado: "verde", detalle: "" };
+  const g =tsx("scripts/gen_planilla_todas.ts", [], 900);
   if (g.code !== 0) console.log(`   gen_planilla_todas salió ${g.code}: ${lineasRojas(g.salida, 4)}`);
   const todo = tsx("scripts/check-all.ts", [], 2400);
   const regenerados = [...sucios()].filter((f) => !antes.has(f) && f !== cambiado);
