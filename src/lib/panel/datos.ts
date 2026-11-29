@@ -15,6 +15,7 @@ import type {
   Sitio,
   SueldosBoca,
   Compra,
+  BotsDatos,
   Cuentas,
   EmbudoMercado,
   EmbudoProducto,
@@ -446,6 +447,7 @@ export function armarPanel(
     vivo: armarVivo(r.vivo),
     mercados: armarMercados(r.mercados),
     boca: crudoBoca === null || crudoBoca === undefined ? null : armarBoca(crudoBoca, mercado),
+    bots: null,
     sinDatos: r.hayVistas !== true,
   };
   return { ...sinLecturas, lecturas: generarLecturas(sinLecturas) };
@@ -479,10 +481,27 @@ async function llamarBoca(desde: Date, hasta: Date, mercado: string | null): Pro
 
 // Sin la migración de mercado ca_panel no acepta p_mercado (PGRST202). Hasta entonces todo lo
 // medido es de calcular.ar: Argentina es el panel entero y un país de calcularya no tiene datos.
+// Los bots ya salieron de ca_vistas (ca_separar_bots): esto sólo dice cuántos fueron, para la línea aparte.
+async function llamarBots(desde: Date, hasta: Date): Promise<BotsDatos | null> {
+  try {
+    const { data, error } = await servicio().rpc("ca_panel_bots", { p_desde: desde.toISOString(), p_hasta: hasta.toISOString() }).abortSignal(AbortSignal.timeout(10_000));
+    if (error) {
+      if (error.code !== "PGRST202") console.error("[panel] ca_panel_bots falló", error.code, error.message);
+      return null;
+    }
+    const d = data as Partial<BotsDatos> | null;
+    return { vistas: Number(d?.vistas ?? 0), visitantes: Number(d?.visitantes ?? 0), pais: typeof d?.pais === "string" ? d.pais : null, deEsePais: Number(d?.deEsePais ?? 0) };
+  } catch (e) {
+    console.error("[panel] ca_panel_bots", e);
+    return null;
+  }
+}
+
 export async function cargarPanel(rango: Rango, mercado: string | null = null): Promise<PanelDatos> {
   const ahora = new Date();
   const { desde, hasta } = limitesDelRango(rango, ahora);
   const boca = llamarBoca(desde, hasta, mercado);
+  const bots = mercado ? Promise.resolve(null) : llamarBots(desde, hasta);
   let { data, error } = await llamarPanel(desde, hasta, mercado);
   let sinMigracion = false;
   if (error?.code === "PGRST202" && mercado) {
@@ -502,5 +521,6 @@ export async function cargarPanel(rango: Rango, mercado: string | null = null): 
       console.error("[panel] ca_panel_boca devolvió algo que no se entiende", e);
     }
   }
+  datos = { ...datos, bots: await bots };
   return sinMigracion && mercado === "ar" ? { ...datos, mercado: "ar" } : datos;
 }

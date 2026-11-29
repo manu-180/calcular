@@ -478,6 +478,7 @@ export function panelDeEjemplo(rango: Rango, opciones: Opciones = {}): PanelDato
     mercados,
     lecturas: lecturasDeEjemplo(rango, embudos, busquedas, paginas, fuentes, dispositivos, visitantes),
     boca: bocaDeEjemplo(rango, ts, granularidad, opciones.mercado ?? null),
+    bots: { vistas: 3071, visitantes: 2065, pais: "CN", deEsePais: 3071 },
     sinDatos: false,
   };
 }
@@ -584,6 +585,7 @@ export function panelSinDatos(rango: Rango, opciones: Opciones = {}): PanelDatos
     mercados: [],
     lecturas: [],
     boca: bocaVacia(granularidad, ts),
+    bots: null,
     sinDatos: true,
   };
 }

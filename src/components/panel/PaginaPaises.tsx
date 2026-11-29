@@ -6,7 +6,7 @@ import { useDeferredValue, useId, useMemo, useState } from "react";
 import { Bandera } from "@/motor/ui/Bandera";
 import { MERCADO_AR, MERCADO_GLOBAL, MERCADOS_INTL, mercadoMedido } from "@/lib/medicion/mercados";
 import { dolares, haceCuanto, importe, nombrePais, numero, periodo, porcentaje } from "@/lib/panel/formato";
-import type { FilaMercado, Importe, PanelDatos, Rango, Reparto } from "@/lib/panel/tipos";
+import type { BotsDatos, FilaMercado, Importe, PanelDatos, Rango, Reparto } from "@/lib/panel/tipos";
 import { SelectorFechas } from "./Calendario";
 import { SelectorRango } from "./Encabezado";
 import { useAhora } from "./hooks";
@@ -171,7 +171,7 @@ export function PaginaPaises({ inicial, demo, nombres }: { inicial: PanelDatos; 
         ) : null}
 
         <div className={`space-y-10 transition-opacity duration-300 sm:space-y-12 ${p.esDeOtroRango ? "opacity-50" : ""}`} aria-busy={p.esDeOtroRango}>
-          <Resumen paises={paises} totales={totales} inicio={inicio} />
+          <Resumen paises={paises} totales={totales} inicio={inicio} bots={datos.bots} />
           {!datos.mercados ? (
             <p className="rounded-2xl bg-zinc-900/[0.035] px-4 py-3 text-sm text-zinc-600 ring-1 ring-inset ring-zinc-900/[0.055]">
               La base todavía no separa los números por país: hasta que corra la migración de medición por país, todo lo que ves es de calcular.ar.
@@ -190,10 +190,12 @@ function Resumen({
   paises,
   totales,
   inicio,
+  bots,
 }: {
   paises: Pais[];
   totales: { conVisitas: number; conVentas: number; visitantes: number; ventas: number; usd: number; otras: [string, number][] };
   inicio: FilaMercado | null;
+  bots: BotsDatos | null;
 }) {
   const cubiertos = paises.length ? totales.conVisitas / paises.length : 0;
   const tiles = [
@@ -205,7 +207,7 @@ function Resumen({
       barra: cubiertos,
     },
     {
-      etiqueta: "Visitas",
+      etiqueta: "Visitas reales",
       valor: numero(totales.visitantes),
       nota: inicio && inicio.visitantes > 0 ? `y ${numero(inicio.visitantes)} más en el inicio de CalcularYa` : "Cada persona cuenta una vez por día",
     },
@@ -246,6 +248,12 @@ function Resumen({
             </li>
           ))}
         </ul>
+        {bots && bots.vistas > 0 ? (
+          <p className="px-1 pt-2.5 text-xs leading-relaxed text-zinc-500">
+            Aparte, {numero(bots.vistas)} {bots.vistas === 1 ? "visita de un bot" : "visitas de bots"}
+            {bots.pais && bots.deEsePais / bots.vistas >= 0.6 ? `, casi todas desde ${nombrePais(bots.pais)}` : ""}: no cuentan en ningún número del panel.
+          </p>
+        ) : null}
       </Bandeja>
     </section>
   );

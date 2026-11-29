@@ -17,10 +17,14 @@ export async function GET(req: NextRequest) {
 
   const inicio = Date.now();
   const db = servicio();
+  // Antes de resumir: los bots (ráfagas sin interacción, vistas sin señal de JS) salen de ca_vistas.
+  const ahora = Date.now();
+  const bots = await db.rpc("ca_separar_bots", { p_desde: new Date(ahora - 3 * 86_400_000).toISOString(), p_hasta: new Date(ahora).toISOString() });
+  if (bots.error && bots.error.code !== "PGRST202") console.error("[panel-mantenimiento] ca_separar_bots", bots.error.code, bots.error.message);
   const { data, error } = await db.rpc("ca_mantenimiento");
   if (error) console.error("[panel-mantenimiento]", error.code, error.message);
   const cambio = await actualizarTipoCambio(db).catch((e: unknown) => ({ error: e instanceof Error ? e.message : String(e) }));
   if ("error" in cambio && cambio.error) console.error("[panel-mantenimiento] tipo de cambio:", cambio.error);
   if (error) return NextResponse.json({ error: error.message, tipoCambio: cambio }, { status: 500 });
-  return NextResponse.json({ ok: true, resultado: data, tipoCambio: cambio, ms: Date.now() - inicio });
+  return NextResponse.json({ ok: true, resultado: data, bots: bots.data ?? null, tipoCambio: cambio, ms: Date.now() - inicio });
 }

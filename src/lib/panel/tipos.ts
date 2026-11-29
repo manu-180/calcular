@@ -159,8 +159,12 @@ export type PanelDatos = {
   lecturas: Lectura[];
   // null = la base todavía no tiene ca_panel_boca (20261024200000).
   boca: BocaDatos | null;
+  // Vistas de bots que se sacaron de todas las cuentas (ca_separar_bots). null = la base no lo tiene.
+  bots: BotsDatos | null;
   sinDatos: boolean;
 };
+
+export type BotsDatos = { vistas: number; visitantes: number; pais: string | null; deEsePais: number };
 
 // Boca en boca: lo que se comparte y la gente que eso trae. Todo agregado en ca_panel_boca.
 export type Sitio = "ar" | "intl";

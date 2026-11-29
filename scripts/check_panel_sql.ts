@@ -71,10 +71,10 @@ function chequeosEstaticos() {
   igual(
     tablas.sort(),
     [
-      "ca_calculos", "ca_checkouts", "ca_compras", "ca_eventos", "ca_limites", "ca_opiniones", "ca_perfiles", "ca_resumen", "ca_resumen_mercado", "ca_soporte_hilos", "ca_soporte_mensajes", "ca_tipo_cambio", "ca_vistas",
+      "ca_calculos", "ca_checkouts", "ca_compras", "ca_eventos", "ca_limites", "ca_opiniones", "ca_perfiles", "ca_resumen", "ca_resumen_mercado", "ca_soporte_hilos", "ca_soporte_mensajes", "ca_tipo_cambio", "ca_vistas", "ca_vistas_bots",
       "ca_sueldos_aportes", "ca_sueldos_dias", "ca_sueldos_estado", "ca_sueldos_huellas", "ca_sueldos_pendientes", "ca_sueldos_publicados",
     ].sort(),
-    "están las 19 tablas",
+    "están las 20 tablas",
   );
   // Las tablas que se encierran dentro de un `foreach t in array array[...] loop` (ca_sueldos_endurecer)
   // no llevan el `alter table public.<t>` literal: se cuentan por el arreglo, si el loop hace las dos cosas.
@@ -93,7 +93,7 @@ function chequeosEstaticos() {
   const viva = (nombre: string) => todo.lastIndexOf(`create or replace function public.${nombre}(`) > todo.lastIndexOf(`drop function if exists public.${nombre}(`);
   const DEFINER = new Set(["ca_vincular_compras", "ca_sueldos_publicar", "ca_sueldos_al_dia", "ca_sueldos_sumar", "ca_sueldos_leer", "ca_sueldos_paises"]);
   const bloques = [...todo.matchAll(/create or replace function public\.(\w+)\(([\s\S]*?)\n\$\$;/g)];
-  igual(bloques.length, 50, "se encontraron las 50 definiciones de funciones");
+  igual(bloques.length, 52, "se encontraron las 52 definiciones de funciones");
   const revocadas = [...todo.matchAll(/revoke execute on function([\s\S]*?)from public, anon, authenticated;/g)].map((m) => m[1]).join("\n");
   for (const [, nombre, cuerpo] of bloques) {
     ok(/\nset search_path = ''\n/.test(cuerpo), `${nombre}: set search_path = ''`);
@@ -499,6 +499,33 @@ async function probarFunciones(db: Db) {
     igual((await filas(db, "select public.ca_resumir(current_date, current_date + 3) as n"))[0].n, 0, "ca_resumir no toca días abiertos");
     igual((await filas(db, "select count(*)::int as n from public.ca_vistas where path = '/vieja'"))[0].n, 0, "la vista vieja ya no está");
     igual((await filas(db, "select count(*)::int as n from public.ca_limites where clave = 'login:abc'"))[0].n, 1, "no toca límites vigentes");
+  });
+
+  // 26/11/2026: 3.072 vistas desde China en un día, todas de escritorio, sin referrer y sin una sola
+  // interacción, repartidas por 128 ediciones. Eran el 83 % del panel.
+  seccion("ca_separar_bots");
+  await como(db, "service_role", null, async () => {
+    await db.exec(`
+      insert into public.ca_vistas (id, ts, vid, sid, path, pais, dispositivo, activo_ms, scroll_pct, cerrada_at)
+      select gen_random_uuid(), '2026-11-26 15:00-03'::timestamptz + (g || ' seconds')::interval, gen_random_uuid(), gen_random_uuid(),
+             '/bo/aguinaldo', 'CN', 'escritorio', (g % 7) * 1000, (g % 2) * 40, case when g % 2 = 0 then null else now() end
+      from generate_series(1, 120) g;
+      insert into public.ca_vistas (id, ts, vid, sid, path, pais, dispositivo, activo_ms, scroll_pct, interacciones, uso_calc, ref_host, cerrada_at)
+      values (gen_random_uuid(), '2026-11-26 16:00-03', gen_random_uuid(), gen_random_uuid(), '/aguinaldo', 'AR', 'movil', 90000, 80, 4, true, 'www.google.com', now()),
+             (gen_random_uuid(), '2026-11-26 16:05-03', gen_random_uuid(), gen_random_uuid(), '/aguinaldo', 'AR', 'movil', 4000, 10, 0, false, 'www.google.com', now()),
+             (gen_random_uuid(), '2026-11-26 16:06-03', gen_random_uuid(), gen_random_uuid(), '/aguinaldo', 'AR', 'escritorio', 0, 0, 0, false, null, null),
+             (gen_random_uuid(), '2026-11-26 16:07-03', gen_random_uuid(), gen_random_uuid(), '/', 'CN', 'escritorio', 50000, 60, 3, true, null, now());
+    `);
+    const r = (await filas(db, "select public.ca_separar_bots('2026-11-26 00:00-03', '2026-11-27 00:00-03') as r"))[0].r as Record<string, number>;
+    igual(r.rafaga, 120, "la ráfaga de China sin interacción va a bots");
+    igual(r.sin_senal, 1, "una vista sin ninguna señal de JS ni referrer va a bots");
+    const quedan = await filas(db, "select pais, count(*)::int n from public.ca_vistas where ts >= '2026-11-26 00:00-03' and ts < '2026-11-27 00:00-03' group by pais order by pais");
+    igual(JSON.stringify(quedan), JSON.stringify([{ pais: "AR", n: 2 }, { pais: "CN", n: 1 }]), "quedan las personas: el que usó la calculadora y el rebote que vino de Google, también el chino que usó");
+    igual((await filas(db, "select count(*)::int n from public.ca_vistas_bots where motivo = 'rafaga'"))[0].n, 120, "los bots quedan guardados aparte, no se borran");
+    igual(((await filas(db, "select public.ca_separar_bots('2026-11-26 00:00-03', '2026-11-27 00:00-03') as r"))[0].r as Record<string, number>).rafaga, 0, "correrla dos veces no mueve nada más");
+    const b = (await filas(db, "select public.ca_panel_bots('2026-11-26 00:00-03', '2026-11-27 00:00-03') as b"))[0].b as { vistas: number; pais: string };
+    igual([b.vistas, b.pais], [121, "CN"], "ca_panel_bots cuenta los bots del rango y de dónde vienen");
+    await db.exec("delete from public.ca_vistas where ts >= '2026-11-26 00:00-03' and ts < '2026-11-27 00:00-03'; delete from public.ca_vistas_bots;");
   });
 
   seccion("ca_fuente");
