@@ -154,9 +154,14 @@ jobs:
       - id: m
         run: echo "m=$(node -e 'const d=JSON.parse(process.env.DATOS);if(!/^[a-z]{2}(-[a-z]{2,3})?$/.test(d.mercado))process.exit(1);process.stdout.write(d.mercado)')" >> "$GITHUB_OUTPUT"
 
-      # Si el agente escribiera .git/config (fsmonitor, hooks), el próximo git ejecutaría lo suyo.
-      - name: Huella de .git antes del agente
-        run: find .git -maxdepth 2 \( -name config -o -path '.git/hooks*' -o -path '.git/info*' \) -type f -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/git-antes.txt"
+      # Un checkout limpio fuera del workspace, antes de que el agente escriba nada: git nunca corre
+      # donde el agente pudo tocar (.git/config con fsmonitor o filtros ejecutaría lo suyo).
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: limpio
+          persist-credentials: false
+      - run: mv limpio "$RUNNER_TEMP/limpio"
 
       - uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1
         with:
@@ -175,16 +180,19 @@ jobs:
         env:
           M: ${{ steps.m.outputs.m }}
         run: |
-          find .git -maxdepth 2 \( -name config -o -path '.git/hooks*' -o -path '.git/info*' \) -type f -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/git-despues.txt"
-          if ! cmp -s "$RUNNER_TEMP/git-antes.txt" "$RUNNER_TEMP/git-despues.txt"; then echo "::error::El agente tocó .git: se descarta todo."; exit 1; fi
-          export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
-          git() { command git -c core.fsmonitor=false -c core.hooksPath=/dev/null "$@"; }
-          FUERA=$(git status --porcelain --ignored --untracked-files=all | cut -c4- | grep -v "^src/paises/$M/" || true)
+          L="$RUNNER_TEMP/limpio"
+          FUERA=$(diff -rq --exclude=.git . "$L" | grep -v -E "(^|[ /])src/paises/$M(/|:| )" || true)
           if [ -n "$FUERA" ]; then echo "::error::El agente tocó archivos fuera de src/paises/$M/: $FUERA"; exit 1; fi
-          git add -A
-          if git diff --cached --quiet; then echo "El agente no dejó cambios."; exit 0; fi
+          if [ -n "$(find "src/paises/$M" -type l)" ]; then echo "::error::El agente dejó symlinks en src/paises/$M/"; exit 1; fi
+          rm -rf "$L/src/paises/$M"
+          cp -r "src/paises/$M" "$L/src/paises/$M"
+          cd "$L"
+          export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_ATTR_NOSYSTEM=1
+          G="git -c core.fsmonitor=false -c core.hooksPath=/dev/null"
+          $G add -A -- "src/paises/$M"
+          if $G diff --cached --quiet; then echo "El agente no dejó cambios."; exit 0; fi
           mkdir -p "$RUNNER_TEMP/datos"
-          git diff --cached --binary > "$RUNNER_TEMP/datos/cambios.patch"
+          $G diff --cached --binary > "$RUNNER_TEMP/datos/cambios.patch"
           echo "$M" > "$RUNNER_TEMP/datos/mercado.txt"
           echo "hay=1" >> "$GITHUB_OUTPUT"
 
