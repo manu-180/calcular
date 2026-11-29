@@ -15,9 +15,16 @@ if (!entrada || !salida) {
   process.exit(1);
 }
 
-const mercados = existsSync(entrada)
-  ? readdirSync(entrada).filter((m) => /^[a-z]{2,6}$/.test(m) && existsSync(path.join(entrada, m, "cambios.patch"))).sort()
-  : [];
+// Antes de aplicar nada (check-all ejecuta código del repo): cada parche sólo puede tocar
+// src/paises/<m>/series.json de su mercado, igual que lo exige publicar.
+const mercados = (existsSync(entrada) ? readdirSync(entrada) : [])
+  .filter((m) => /^[a-z]{2,6}$/.test(m) && existsSync(path.join(entrada, m, "cambios.patch")))
+  .filter((m) => {
+    const r = spawnSync("node", ["scripts/datos-paises/validar-parche.mjs", m, path.join(entrada, m, "cambios.patch")], { stdio: "inherit" });
+    if (r.status !== 0) console.log(`::error::El parche de ${m} toca algo que no es src/paises/${m}/series.json: rechazado.`);
+    return r.status === 0;
+  })
+  .sort();
 mkdirSync(salida, { recursive: true });
 
 function git(...args) {
@@ -26,7 +33,7 @@ function git(...args) {
 
 function limpiar() {
   git("checkout", "-q", "--", ".");
-  git("clean", "-qfd", "--", "src", "private", "public");
+  git("clean", "-qfdx", "-e", "node_modules");
 }
 
 function verde(lista) {

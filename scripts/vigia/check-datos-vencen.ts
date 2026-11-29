@@ -698,10 +698,15 @@ function guardarCache(clave: string, publico: boolean, detalle: string): void {
 
 /** Corre `tarea` con un techo de tiempo; si expira devuelve null (=> manda el calendario). */
 async function conTecho<T>(ms: number, tarea: () => Promise<T>): Promise<T | null> {
-  return Promise.race([
-    tarea().catch(() => null),
-    new Promise<null>((r) => setTimeout(() => r(null), ms)),
-  ]);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      tarea().catch(() => null),
+      new Promise<null>((r) => (timer = setTimeout(() => r(null), ms))),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // --- ARCA: ¿existe ya el PDF del mes siguiente? --------------------------
@@ -904,7 +909,11 @@ async function main(): Promise<void> {
   }
 }
 
-main().catch((err) => {
-  // Informativo, nunca un gate: si algo falla, se dice y se sale con 0.
-  console.log(`\n⚠️ check-datos-vencen falló: ${(err as Error).message}`);
-});
+main()
+  .catch((err) => {
+    // Informativo, nunca un gate: si algo falla, se dice y se sale con 0.
+    console.log(`\n⚠️ check-datos-vencen falló: ${(err as Error).message}`);
+  })
+  // Una descarga que perdió contra conTecho sigue con su socket abierto y dejaba el proceso vivo
+  // hasta el timeout de datos-vivos: 15 min de Actions por día con el informe ya impreso.
+  .finally(() => process.stdout.write("", () => process.exit(0)));
