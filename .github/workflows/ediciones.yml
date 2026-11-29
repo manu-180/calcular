@@ -1,0 +1,172 @@
+name: ediciones
+
+# Expansión automática de calcularya (src/motor/ediciones). Desde el 2/11/2026 Google dejó de indexar
+# casi todo el sitio tras sumar 42 países de golpe: quedan indexables los 13 que traían clics y una vez
+# por semana se suma como mucho uno, sólo si el sitio está sano, pasó el intervalo desde la última suma
+# y el candidato tiene datos propios (scripts/ediciones/compuertas.ts y calidad.ts). Si una suma hace
+# caer la indexación o las impresiones, se revierte y se pausa. Cada cambio deja una línea en Kairo.
+#
+# Barato a propósito: ~3 min por semana cuando no cambia nada. El job datos (agente de Claude que le
+# conecta fuentes al primer candidato que no las tiene) corre sólo si hace falta.
+
+on:
+  schedule:
+    - cron: "17 11 * * 1"
+  workflow_dispatch:
+    inputs:
+      seco:
+        description: "Sólo medir y decidir, sin publicar"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: ediciones
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  decidir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      cambio: ${{ steps.correr.outputs.cambio }}
+      datos: ${{ steps.correr.outputs.datos }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: Medir y decidir
+        id: correr
+        env:
+          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+        run: |
+          npx tsx scripts/ediciones/correr.ts --salida "$RUNNER_TEMP/ed" ${{ inputs.seco && '--seco' || '' }}
+          echo "cambio=$(cat "$RUNNER_TEMP/ed/cambio.txt")" >> "$GITHUB_OUTPUT"
+          echo "datos=$(node -e 'const d=require(process.argv[1]);process.stdout.write(d.mercado?JSON.stringify(d):"")' "$RUNNER_TEMP/ed/datos.json")" >> "$GITHUB_OUTPUT"
+          cp src/motor/ediciones/estado.json "$RUNNER_TEMP/ed/estado.json"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ediciones
+          path: ${{ runner.temp }}/ed/
+          retention-days: 7
+
+  # Escribe main pero no corre npm ci: sólo copia estado.json después de validar que es JSON con la forma
+  # esperada. El autor tiene que ser manu-180 o Vercel deja el deploy BLOCKED.
+  publicar:
+    needs: decidir
+    if: needs.decidir.outputs.cambio != '' && github.ref == 'refs/heads/main' && !inputs.seco
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: ediciones
+          path: ${{ runner.temp }}/ed
+
+      - name: Publicar (commit a main = deploy)
+        env:
+          CAMBIO: ${{ needs.decidir.outputs.cambio }}
+        run: |
+          node -e '
+            const e = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+            const ok = e && typeof e.indexables === "object" && Object.keys(e.indexables).every((k) => /^[a-z]{2}(-[a-z]{2,3})?$/.test(k)) && Array.isArray(e.historial);
+            if (!ok) { console.error("estado.json con forma inválida"); process.exit(1); }
+          ' "$RUNNER_TEMP/ed/estado.json"
+          cp "$RUNNER_TEMP/ed/estado.json" src/motor/ediciones/estado.json
+          git config user.name "manu-180"
+          git config user.email "157671390+manu-180@users.noreply.github.com"
+          git add src/motor/ediciones/estado.json
+          if git diff --cached --quiet; then echo "Nada que publicar."; exit 0; fi
+          git commit -q -m "ediciones: $CAMBIO ($(date -u +%F))"
+          for intento in 1 2 3; do
+            if git pull --rebase -q origin main && git push -q origin HEAD:main; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep $((intento * 10))
+          done
+          exit 1
+
+  avisar:
+    needs: [decidir, publicar]
+    if: always() && needs.publicar.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/ediciones
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: ediciones
+          path: ${{ runner.temp }}/ed
+
+      - name: Reenviar el sitemap y avisar en Kairo
+        env:
+          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+          KAIRO_TOKEN: ${{ secrets.KAIRO_TOKEN }}
+        run: node scripts/ediciones/avisar.mjs "$RUNNER_TEMP/ed"
+
+  # El primer candidato de la cola sin datos propios no espera a nadie: un agente le conecta la fuente
+  # oficial o le carga lo vencido (docs/ediciones/AGENTE-DATOS.md). Como mucho uno por semana.
+  datos:
+    needs: decidir
+    if: needs.decidir.outputs.datos != '' && github.ref == 'refs/heads/main' && !inputs.seco
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      GIT_AUTHOR_NAME: manu-180
+      GIT_AUTHOR_EMAIL: 157671390+manu-180@users.noreply.github.com
+      GIT_COMMITTER_NAME: manu-180
+      GIT_COMMITTER_EMAIL: 157671390+manu-180@users.noreply.github.com
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      - run: |
+          git config user.name "manu-180"
+          git config user.email "157671390+manu-180@users.noreply.github.com"
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            REPO: ${{ github.repository }} · rama main · fecha ${{ github.run_started_at }}
+            Candidato sin datos propios: ${{ needs.decidir.outputs.datos }}
+            Leé docs/ediciones/AGENTE-DATOS.md y seguilo al pie de la letra. Trabajás en español.
+          claude_args: |
+            --model claude-opus-5-5
+            --max-turns 80
+            --allowedTools "Read,Edit,Write,Glob,Grep,WebFetch,WebSearch,Bash(npm:*),Bash(npx:*),Bash(node:*),Bash(git:*),Bash(ls:*),Bash(cat:*),Bash(curl:*)"

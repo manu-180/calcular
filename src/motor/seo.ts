@@ -4,6 +4,8 @@ import type { Equivalente } from "./registro";
 import { hreflangARActivo, NOMBRE_SITIO_INTL, origenAR, origenIntl } from "./sitio";
 import type { CodigoMercado, FechaISO, Mercado, PreguntaFrecuente } from "./tipos";
 import { etiquetaIdioma } from "./i18n/direccion";
+import { edicionIndexable } from "./ediciones";
+import { RE_CODIGO_MERCADO } from "./tipos";
 
 // Sin la variable el árbol intl no se genera, así que este valor solo se usa en checks y tipos.
 const ORIGEN_POR_DEFECTO = "https://calcularya.com";
@@ -64,6 +66,26 @@ export function tituloConPais(titulo: string, mercado: Pick<Mercado, "codigo" | 
 
 export type Idiomas = Record<string, string>;
 
+// La edición de una URL de calcularya ("/bo/aguinaldo" → bo); la home y las páginas globales son global.
+function edicionDeUrl(url: string): string | null {
+  if (!url.startsWith(origenPublicoIntl())) return null;
+  const seg = new URL(url).pathname.split("/").filter(Boolean)[0];
+  return seg && RE_CODIGO_MERCADO.test(seg) ? seg : "global";
+}
+
+// Un clúster hreflang sólo lista ediciones que están en el índice (src/motor/ediciones): apuntar a
+// páginas noindex es pedirle a Google que rastree lo que se sacó a propósito. Las URLs de calcular.ar
+// y x-default quedan.
+export function soloIndexables(idiomas: Idiomas | undefined): Idiomas | undefined {
+  if (!idiomas) return undefined;
+  const r: Idiomas = {};
+  for (const [k, url] of Object.entries(idiomas)) {
+    const e = k === "x-default" ? null : edicionDeUrl(url);
+    if (e === null || edicionIndexable(e)) r[k] = url;
+  }
+  return Object.keys(r).filter((k) => k !== "x-default").length < 2 ? undefined : r;
+}
+
 // Clúster por concepto (ADR 0001, D6): cada página lista a todas sus equivalentes publicadas,
 // incluida ella misma, más x-default. Si hay una sola (ella misma), no hay clúster: no se emite.
 // Una calculadora "propio" solo tiene clúster con sus traducciones en las ediciones del país
@@ -76,7 +98,7 @@ export function hreflangDe(concepto: string, equivalentes: readonly Equivalente[
   if (hreflangARActivo() && rutaAR) idiomas["es-AR"] = `${origenAR()}${rutaAR}`;
   if (Object.keys(idiomas).length < 2) return undefined;
   idiomas["x-default"] = urlIntl("global");
-  return idiomas;
+  return soloIndexables(idiomas);
 }
 
 // Más de 20 alternativos no van en el <head>: con una universal en 190 países eran ~35 KB por página
@@ -139,7 +161,7 @@ export function metadataDe(p: { mercado: Mercado; slug?: string; title: string; 
   return {
     title: { absolute: p.title },
     description: p.description,
-    alternates: { canonical: url, ...(p.idiomas ? { languages: p.idiomas } : {}) },
+    alternates: { canonical: url, ...(soloIndexables(p.idiomas) ? { languages: soloIndexables(p.idiomas) } : {}) },
     openGraph: {
       type: "website",
       siteName: NOMBRE_SITIO_INTL,

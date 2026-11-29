@@ -42,12 +42,14 @@ async function main() {
 
   // Una universal que esté publicada en dos mercados a la vez: se poda en el primero.
   const modo = "produccion" as const;
-  const mercados = real.mercados(modo).filter((m) => m.codigo !== "global");
+  // En una edición indexable (src/motor/ediciones): las demás no tienen sitemap que probar.
+  const { edicionIndexable } = await import("../src/motor/ediciones");
+  const mercados = real.mercados(modo).filter((m) => m.codigo !== "global" && edicionIndexable(m.codigo));
   let caso: { a: string; b: string; id: string; slugA: string; slugB: string } | null = null;
   for (const m of mercados) {
     const u = real.calculadorasPublicables(m.codigo, hoyEn(m), modo).find(esUniversal);
     if (!u || !esUniversal(u)) continue;
-    const otro = real.equivalentes(u.definicion.concepto, (x) => hoyEn(x), modo).find((e) => e.mercado !== m.codigo);
+    const otro = real.equivalentes(u.definicion.concepto, (x) => hoyEn(x), modo).find((e) => e.mercado !== m.codigo && edicionIndexable(e.mercado));
     if (otro) {
       caso = { a: m.codigo, b: otro.mercado, id: u.universal.id, slugA: u.definicion.slug, slugB: otro.slug };
       break;
