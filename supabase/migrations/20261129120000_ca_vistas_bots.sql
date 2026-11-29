@@ -78,8 +78,16 @@ begin
   select min(dia), max(dia) into v_min, v_max from ca_bots_tmp where dia < now()::date;
   if v_min is not null then
     perform public.ca_resumir(v_min, v_max);
-    perform public.ca_resumir_mercado(v_min, v_max);
+    -- ca_resumir_mercado llega con 20261014120000: en una base sin esa migración no se llama.
+    if to_regprocedure('public.ca_resumir_mercado(date, date)') is not null then
+      execute 'select public.ca_resumir_mercado($1, $2)' using v_min, v_max;
+    end if;
   end if;
+
+  -- Misma retención que los crudos de ca_vistas (ca_mantenimiento, 400 días).
+  delete from public.ca_vistas_bots where id in (
+    select b.id from public.ca_vistas_bots b where b.ts < now() - interval '400 days' limit 50000
+  );
 
   return jsonb_build_object('rafaga', v_rafaga, 'sin_senal', v_sin, 'resumidos_desde', v_min, 'resumidos_hasta', v_max);
 end;
