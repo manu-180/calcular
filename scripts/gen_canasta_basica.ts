@@ -14,6 +14,22 @@
 
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
+import * as XLSX from "xlsx";
+import { completarConIndec, filasDeHoja, type FilaCanasta } from "./canasta_indec";
+
+const XLS_INDEC = "https://www.indec.gob.ar/ftp/cuadros/sociedad/serie_cba_cbt.xls";
+
+async function filasDeLaPlanilla() {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 60_000);
+  const res = await fetch(XLS_INDEC, { signal: ctrl.signal });
+  clearTimeout(timer);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const wb = XLSX.read(new Uint8Array(await res.arrayBuffer()), { type: "array" });
+  const hoja = wb.Sheets["CBA-CBT"];
+  if (!hoja) throw new Error(`no tiene la hoja CBA-CBT (hojas: ${wb.SheetNames.join(", ")})`);
+  return filasDeHoja(XLSX.utils.sheet_to_json<unknown[]>(hoja, { header: 1, raw: false }));
+}
 
 const SERIES = {
   cba: "150.1_CSTA_BARIA_0_D_26", // Canasta básica alimentaria (adulto equivalente), desde 2016
@@ -48,7 +64,7 @@ async function main() {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const json = (await res.json()) as { data: [string, ...(number | null)[]][] };
 
-  const filas = json.data
+  const filasApi = json.data
     .filter(([fecha]) => /^\d{4}-\d{2}-\d{2}$/.test(fecha))
     .map(([fecha, cba, cbt, li, lp]) => ({
       periodo: fecha.slice(0, 7),
@@ -59,14 +75,14 @@ async function main() {
     }))
     .filter((f) => f.cba !== null && f.cbt !== null);
 
-  if (filas.length < 100) throw new Error(`Serie sospechosamente corta: ${filas.length} períodos`);
-  if (filas[0].periodo !== "2016-04") {
-    throw new Error(`La serie no arranca en 2016-04: ${filas[0].periodo}`);
+  if (filasApi.length < 100) throw new Error(`Serie sospechosamente corta: ${filasApi.length} períodos`);
+  if (filasApi[0].periodo !== "2016-04") {
+    throw new Error(`La serie no arranca en 2016-04: ${filasApi[0].periodo}`);
   }
 
   // --- Control cruzado contra las líneas oficiales del hogar de 4 integrantes ---
   let controlados = 0;
-  for (const f of filas) {
+  for (const f of filasApi) {
     if (f.li === null || f.lp === null) continue;
     const espLi = f.cba! * AE_FAMILIA_TIPO;
     const espLp = f.cbt! * AE_FAMILIA_TIPO;
@@ -83,6 +99,19 @@ async function main() {
     throw new Error(`Sólo ${controlados} períodos con líneas oficiales para cruzar: muy poco, abortar.`);
   }
   console.log(`Control cruzado OK en ${controlados} períodos (CBA/CBT × ${AE_FAMILIA_TIPO} = LI/LP oficiales).`);
+
+  let filas: FilaCanasta[] = filasApi.map(({ periodo, cba, cbt }) => ({ periodo, cba: cba!, cbt: cbt! }));
+  try {
+    const r = completarConIndec(filas, await filasDeLaPlanilla());
+    filas = r.filas;
+    console.log(
+      r.agregados.length
+        ? `Planilla del INDEC: suma ${r.agregados.join(", ")} (la API todavía no los tiene).`
+        : "Planilla del INDEC: coincide con la API, sin meses nuevos.",
+    );
+  } catch (e) {
+    console.warn(`⚠️ Planilla del INDEC no usada: ${(e as Error).message ?? e}`);
+  }
 
   // --- Sanidad de la serie: monótona en pesos corrientes, sin saltos absurdos ---
   for (let i = 1; i < filas.length; i++) {
@@ -101,6 +130,7 @@ async function main() {
   const contenido = `// Canasta básica alimentaria (CBA) y canasta básica total (CBT) del ADULTO EQUIVALENTE,
 // Gran Buenos Aires (INDEC). GENERADO por scripts/gen_canasta_basica.ts — NO editar a mano.
 //   ${API_URL}
+//   + meses que la API todavía no tiene, de ${XLS_INDEC} (scripts/canasta_indec.ts)
 // Descargado el ${hoy}. Último período: ${nombrePeriodo(ultimo.periodo)} (CBA ${ultimo.cba} · CBT ${ultimo.cbt}).
 //
 // QUÉ SIGNIFICAN (metodología INDEC N° 22):
