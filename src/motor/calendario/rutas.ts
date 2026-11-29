@@ -1,3 +1,4 @@
+import { edicionIndexable } from "../ediciones";
 import { SLUG_CALENDARIO } from "./slugs";
 import { etiquetaIdioma } from "../i18n/direccion";
 import type { ModoPublicacion, Registro } from "../registro";
@@ -27,7 +28,7 @@ export function calendarioPublicado(registro: Registro, m: Mercado, modo: ModoPu
 // Las ediciones del mismo país (ca y ca-fr) son el mismo calendario en otro idioma: forman su propio
 // clúster, con x-default en la edición principal. Un país con una sola edición no lleva hreflang.
 export function hreflangCalendario(registro: Registro, codigo: CodigoMercado, modo: ModoPublicacion): Idiomas | undefined {
-  const ediciones = registro.ediciones(codigo, modo).filter((e) => calendarioPublicado(registro, e, modo));
+  const ediciones = registro.ediciones(codigo, modo).filter((e) => calendarioPublicado(registro, e, modo) && edicionIndexable(e.codigo));
   if (ediciones.length < 2) return undefined;
   const idiomas: Idiomas = {};
   for (const e of ediciones) idiomas[etiquetaIdioma(e.locale)] = urlCalendario(e);

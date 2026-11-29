@@ -9,6 +9,7 @@
 // - un clúster de más de MAX_HREFLANG_HEAD no está entero en el sitemap del mercado (xhtml:link) o
 //   sigue en el <head>, o uno chico no está en el <head> o aparece repetido en el sitemap.
 // No necesita server: corre en check-all.
+import { edicionIndexable } from "../src/motor/ediciones";
 import { etiquetaIdioma } from "../src/motor/i18n/direccion";
 import "./sin-server-only";
 import { paginasHoras } from "../src/motor/horas/publicacion";
@@ -77,7 +78,7 @@ async function main() {
   const pubHoras = publicacionHoras();
 
   // Prueba negativa: el checker tiene que ver un clúster roto.
-  const a = "https://calcularya.com/aa/x";
+  const a = "https://calcularya.com/py/x";
   const b = "https://calcularya.com/bb/x";
   const roto = revisarClusteres(
     [
@@ -122,11 +123,11 @@ async function main() {
   }
 
   // Umbral del <head>: un clúster de MAX_HREFLANG_HEAD + 1 páginas pasa al sitemap, uno justo en el tope no.
-  const ficticios = (n: number) => Array.from({ length: n }, (_, i) => ({ mercado: "mx" as const, locale: `es-X${i}`, slug: `s${i}` }));
+  const ficticios = (n: number) => Array.from({ length: n }, (_, i) => ({ mercado: "py" as const, locale: `es-X${i}`, slug: `s${i}` }));
   if (seo.hreflangDelHead("bono-semestral", ficticios(seo.MAX_HREFLANG_HEAD + 1)) !== undefined) fallas.push("un clúster de más del tope sigue en el <head>");
   if (seo.hreflangDelHead("bono-semestral", ficticios(seo.MAX_HREFLANG_HEAD)) === undefined) fallas.push("un clúster en el tope salió del <head>");
-  const xml = mapa.xmlUrlset([{ url: a, alternos: { "es-AA": a, "x-default": "https://calcularya.com/" } }]);
-  if (!xml.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"') || !xml.includes('<xhtml:link rel="alternate" hreflang="es-AA" href="https://calcularya.com/aa/x"/>')) {
+  const xml = mapa.xmlUrlset([{ url: a, alternos: { "es-AA": a, "es-BO": "https://calcularya.com/bo/x", "x-default": "https://calcularya.com/" } }]);
+  if (!xml.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"') || !xml.includes('<xhtml:link rel="alternate" hreflang="es-AA" href="https://calcularya.com/py/x"/>')) {
     fallas.push("el sitemap no escribe xhtml:link");
   }
 
@@ -142,8 +143,14 @@ async function main() {
         if (e.alternos) enSitemap.set(e.url, e.alternos);
       }
     }
+    // Una edición fuera del índice (src/motor/ediciones) no tiene sitemap ni entra a ningún clúster.
+    for (const u of publicadas) {
+      const seg = new URL(u).pathname.split("/").filter(Boolean)[0];
+      if (seg && registro.mercados(modo).some((x) => x.codigo === seg) && !edicionIndexable(seg)) fallas.push(`[${modo}] ${u}: está en el sitemap y su edición no es indexable`);
+    }
     const paginas: PaginaConIdiomas[] = [];
     for (const m of mercados) {
+      if (!edicionIndexable(m.codigo)) continue;
       const fecha = hoyEn(m);
       for (const c of registro.calculadorasPublicables(m.codigo, fecha, modo)) {
         const p = registro.pagina(m.codigo, c.definicion.slug, fecha, modo);
@@ -178,12 +185,13 @@ async function main() {
     // Mundo, rankings y horas se indexan en una edición por idioma (src/motor/referencia.ts): las demás
     // no van al sitemap ni al clúster.
     const { edicionesDeReferencia } = await import("../src/motor/referencia");
-    const referencia = edicionesDeReferencia(registro, modo);
-    const idiomasRef = referencia.map((m) => m.idioma);
+    const todasRef = edicionesDeReferencia(registro, modo);
+    const referencia = todasRef.filter((m) => edicionIndexable(m.codigo));
+    const idiomasRef = todasRef.map((m) => m.idioma);
     if (new Set(idiomasRef).size !== idiomasRef.length) fallas.push(`[${modo}] dos ediciones de referencia comparten idioma`);
     for (const m of registro.mercados(modo)) {
       if (!idiomasRef.includes(m.idioma)) fallas.push(`[${modo}] ${m.codigo}: su idioma (${m.idioma}) no tiene edición de referencia`);
-      if (!referencia.includes(m) && publicadas.has(mundoSeo.urlMundo(m))) fallas.push(`[${modo}] ${mundoSeo.urlMundo(m)}: no es edición de referencia y está en el sitemap`);
+      if (!todasRef.includes(m) && publicadas.has(mundoSeo.urlMundo(m))) fallas.push(`[${modo}] ${mundoSeo.urlMundo(m)}: no es edición de referencia y está en el sitemap`);
     }
     const idiomasMundo = mundoSeo.hreflangMundo(registro, modo);
     const mundo: PaginaConIdiomas[] = referencia.map((m) => ({ url: mundoSeo.urlMundo(m), locale: m.idioma, concepto: "mundo", idiomas: idiomasMundo }));
@@ -245,12 +253,12 @@ async function main() {
     const cal = await import("../src/motor/calendario/rutas");
     const porPais = new Map<string, PaginaConIdiomas[]>();
     for (const m of mercados) {
-      if (!cal.calendarioPublicado(registro, m, modo)) continue;
+      if (!cal.calendarioPublicado(registro, m, modo) || !edicionIndexable(m.codigo)) continue;
       const url = cal.urlCalendario(m);
       if (!publicadas.has(url)) fallas.push(`[${modo}] ${url}: el calendario se publica y no está en el sitemap del mercado`);
       if (enSitemap.has(url)) fallas.push(`[${modo}] ${url}: clúster chico del calendario repetido en el sitemap`);
       const idiomas = cal.hreflangCalendario(registro, m.codigo, modo);
-      if (registro.ediciones(m.codigo, modo).filter((e) => cal.calendarioPublicado(registro, e, modo)).length > 1 && !idiomas) fallas.push(`[${modo}] ${url}: país con varias ediciones y el calendario sin hreflang`);
+      if (registro.ediciones(m.codigo, modo).filter((e) => cal.calendarioPublicado(registro, e, modo) && edicionIndexable(e.codigo)).length > 1 && !idiomas) fallas.push(`[${modo}] ${url}: país con varias ediciones y el calendario sin hreflang`);
       porPais.set(m.pais, [...(porPais.get(m.pais) ?? []), { url, locale: etiquetaIdioma(m.locale), concepto: `calendario-${m.pais}`, idiomas }]);
     }
     for (const grupo of porPais.values()) {
@@ -261,7 +269,7 @@ async function main() {
     // Legales (sobre, contacto, privacidad, términos): una por edición en su idioma, clúster de todas con
     // la versión en inglés de global como x-default; casi siempre va por sitemap.
     for (const slug of ["privacidad", "terminos", "contacto", "sobre"] as const) {
-      const legales: PaginaConIdiomas[] = registro.mercados(modo).filter((m) => modPaginas.legalIndexable(m.codigo, slug)).map((m) => ({ url: seo.urlIntl(m.codigo, slug), locale: etiquetaIdioma(m.locale), concepto: `legal-${slug}`, idiomas: mapa.hreflangLegal(registro, slug, modo) }));
+      const legales: PaginaConIdiomas[] = registro.mercados(modo).filter((m) => modPaginas.legalIndexable(m.codigo, slug) && edicionIndexable(m.codigo)).map((m) => ({ url: seo.urlIntl(m.codigo, slug), locale: etiquetaIdioma(m.locale), concepto: `legal-${slug}`, idiomas: mapa.hreflangLegal(registro, slug, modo) }));
       for (const p of legales) {
         if (!publicadas.has(p.url)) fallas.push(`[${modo}] ${p.url}: legal sin entrada en el sitemap del mercado`);
         const sitemap = enSitemap.get(p.url);

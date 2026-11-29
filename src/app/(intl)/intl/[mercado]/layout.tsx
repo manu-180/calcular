@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { edicionIndexable } from "@/motor/ediciones";
 import { Geist, Noto_Sans_Arabic } from "next/font/google";
 import { origenPublicoIntl } from "@/motor/seo";
 import { intlActivo, modoPublicacion, NOMBRE_SITIO_INTL } from "@/motor/sitio";
@@ -59,7 +60,9 @@ const ICONO =
 export async function generateMetadata({ params }: { params: Promise<{ mercado: string }> }): Promise<Metadata> {
   const { mercado } = await params;
   const m = registro.pais(mercado as CodigoMercado)?.mercado;
-  const indexable = m?.estado === "publicado" && modoPublicacion() === "produccion";
+  const publicada = m?.estado === "publicado" && modoPublicacion() === "produccion";
+  // Publicada pero fuera de src/motor/ediciones: sigue viva para quien llega por un link, sin índice.
+  const indexable = publicada && edicionIndexable(m.codigo);
   return {
     metadataBase: new URL(origenPublicoIntl()),
     title: NOMBRE_SITIO_INTL,
@@ -68,7 +71,9 @@ export async function generateMetadata({ params }: { params: Promise<{ mercado: 
     formatDetection: { telephone: false, email: false, address: false },
     robots: indexable
       ? { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 }
-      : { index: false, follow: false },
+      : publicada
+        ? { index: false, follow: true }
+        : { index: false, follow: false },
     // Google muestra el favicon en el resultado solo si puede bajarlo de una URL estable en PNG/ICO (el SVG no
     // está en su lista y un data: no se puede pedir): /og/marca es el mismo signo en PNG de 512. El SVG
     // queda para los navegadores, que lo prefieren nítido.

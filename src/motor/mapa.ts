@@ -2,7 +2,8 @@ import { feedDe } from "./novedades";
 import { ACTUALIZACION_PAGINAS_GLOBALES, legalIndexable, PAGINAS_GLOBALES, PAGINAS_MERCADO, type PaginaGlobal } from "./paginas";
 import { etiquetaIdioma } from "./i18n/direccion";
 import { resolverValores, type DatoUsado, type PaginaResuelta, type Registro } from "./registro";
-import { hreflangDe, hreflangVaAlSitemap, origenPublicoIntl, urlIntl, type Idiomas } from "./seo";
+import { hreflangDe, hreflangVaAlSitemap, origenPublicoIntl, soloIndexables, urlIntl, type Idiomas } from "./seo";
+import { edicionIndexable } from "./ediciones";
 import { intlActivo, modoPublicacion } from "./sitio";
 import type { CodigoMercado, EntradaCalculadora, FechaISO, Mercado } from "./tipos";
 import { hoyEn } from "./vigencia";
@@ -64,7 +65,7 @@ export function actualizacionDeNovedades(registro: Registro, codigo: CodigoMerca
 // quién responde por el sitio), en el idioma de quien la lee.
 export function hreflangLegal(registro: Registro, slug: PaginaGlobal, modo: ReturnType<typeof modoPublicacion>): Idiomas | undefined {
   const idiomas: Idiomas = {};
-  for (const m of registro.mercados(modo)) if (legalIndexable(m.codigo, slug)) idiomas[etiquetaIdioma(m.locale)] = urlIntl(m.codigo, slug);
+  for (const m of registro.mercados(modo)) if (legalIndexable(m.codigo, slug) && edicionIndexable(m.codigo)) idiomas[etiquetaIdioma(m.locale)] = urlIntl(m.codigo, slug);
   if (Object.keys(idiomas).length < 2) return undefined;
   idiomas["x-default"] = urlIntl("global", slug);
   return idiomas;
@@ -179,6 +180,8 @@ export function entradasDelMercado(registro: Registro, codigo: CodigoMercado, op
   const m = mercados.find((x) => x.codigo === codigo);
   if (!m) return null;
   const horas = opciones.horas ?? SIN_HORAS;
+  // Una edición fuera del índice no tiene sitemap: sus páginas siguen vivas con noindex.
+  if (m.codigo !== "global" && !edicionIndexable(m.codigo)) return [];
   if (m.codigo !== "global") return entradasDePais(registro, m, modo, opciones.conAlternos, horas, opciones.sueldos);
   const paises = mercados.filter((x) => x.codigo !== "global");
   const inicio = masNueva(
@@ -201,7 +204,7 @@ export function urlsDelMercado(registro: Registro, codigo: CodigoMercado): strin
 export function sitemapsDelIndice(registro: Registro): EntradaSitemap[] | null {
   if (!intlActivo()) return null;
   const ultima = (codigo: CodigoMercado) => masNueva((entradasDelMercado(registro, codigo) ?? []).map((e) => e.lastmod), "9999-12-31");
-  const paises = registro.mercados(modoPublicacion()).filter((m) => m.codigo !== "global");
+  const paises = registro.mercados(modoPublicacion()).filter((m) => m.codigo !== "global" && edicionIndexable(m.codigo));
   return [
     { url: `${origenPublicoIntl()}/sitemap-global.xml`, lastmod: ultima("global") },
     ...paises.map((m) => ({ url: `${origenPublicoIntl()}/${m.codigo}/sitemap.xml`, lastmod: ultima(m.codigo) })),
@@ -211,12 +214,14 @@ export function sitemapsDelIndice(registro: Registro): EntradaSitemap[] | null {
 const escapar = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const lastmod = (f?: FechaISO) => (f ? `<lastmod>${f}</lastmod>` : "");
 
-const alternos = (a?: Idiomas) =>
-  a
+const alternos = (crudos?: Idiomas) => {
+  const a = soloIndexables(crudos);
+  return a
     ? Object.entries(a)
         .map(([hreflang, href]) => `\n    <xhtml:link rel="alternate" hreflang="${escapar(hreflang)}" href="${escapar(href)}"/>`)
         .join("") + "\n  "
     : "";
+};
 
 export function xmlUrlset(entradas: readonly EntradaSitemap[]): string {
   const xhtml = entradas.some((e) => e.alternos) ? ' xmlns:xhtml="http://www.w3.org/1999/xhtml"' : "";

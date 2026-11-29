@@ -11,6 +11,7 @@
 //   - el sitemap lista una página de horas que no se publica, u omite una que sí.
 //   npx tsx scripts/check_horas.ts            (CALCULAR_HOY=2027-02-21 para ver un día futuro)
 import "./sin-server-only";
+import { edicionIndexable } from "../src/motor/ediciones";
 import { diasEntre, MINIMO_PAISES, precioVigente, VIGENCIA_PRECIO_DIAS } from "../src/motor/horas/calculo";
 import { PRODUCTOS } from "../src/motor/horas/productos";
 import { MINIMO_PAISES_PRODUCTO, paginasHoras, publicacionDe } from "../src/motor/horas/publicacion";
@@ -105,7 +106,7 @@ const noReferencia = registro.mercados("produccion").filter((m) => !referencia.i
 const revisar = [...referencia.filter((m, i) => m.codigo === "global" || i < 3), ...noReferencia.slice(0, 2)];
 for (const m of revisar) {
   const todas = new Set([undefined, ...PRODUCTOS.map((p) => p.id)].map((p) => urlHoras(m, p)));
-  const esperadas = new Set(referencia.includes(m) ? paginasHoras(pub).map((p) => urlHoras(m, p)) : []);
+  const esperadas = new Set(referencia.includes(m) && edicionIndexable(m.codigo) ? paginasHoras(pub).map((p) => urlHoras(m, p)) : []);
   const listadas = new Set((entradasDelMercado(registro, m.codigo, { horas: pub }) ?? []).map((e) => e.url).filter((u) => todas.has(u)));
   for (const u of listadas) if (!esperadas.has(u)) fallas.push(`sitemap ${m.codigo}: lista ${u} y no se publica (o es el producto del índice)`);
   for (const u of esperadas) if (!listadas.has(u)) fallas.push(`sitemap ${m.codigo}: falta ${u}`);

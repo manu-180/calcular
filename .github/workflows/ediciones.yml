@@ -1,0 +1,298 @@
+name: ediciones
+
+# Expansión automática de calcularya (src/motor/ediciones). Desde el 2/11/2026 Google dejó de indexar
+# casi todo el sitio tras sumar 42 países de golpe: quedan indexables los 13 que traían clics y una vez
+# por semana se suma como mucho uno, sólo si el sitio está sano, pasó el intervalo desde la última suma
+# y el candidato tiene datos propios (scripts/ediciones/compuertas.ts y calidad.ts). Si una suma hace
+# caer la indexación o las impresiones, se revierte y se pausa. Cada cambio deja una línea en Kairo.
+#
+# Barato a propósito: ~3 min por semana cuando no cambia nada. El job datos (agente de Claude que le
+# conecta fuentes al primer candidato que no las tiene) corre sólo si hace falta.
+
+on:
+  schedule:
+    - cron: "17 11 * * 1"
+  workflow_dispatch:
+    inputs:
+      seco:
+        description: "Sólo medir y decidir, sin publicar"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: ediciones
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  decidir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      cambio: ${{ steps.correr.outputs.cambio }}
+      datos: ${{ steps.correr.outputs.datos }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: Medir y decidir
+        id: correr
+        env:
+          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+        run: |
+          npx tsx scripts/ediciones/correr.ts --salida "$RUNNER_TEMP/ed" ${{ inputs.seco && '--seco' || '' }}
+          echo "cambio=$(cat "$RUNNER_TEMP/ed/cambio.txt")" >> "$GITHUB_OUTPUT"
+          echo "datos=$(node -e 'const d=require(process.argv[1]);process.stdout.write(d.mercado?JSON.stringify(d):"")' "$RUNNER_TEMP/ed/datos.json")" >> "$GITHUB_OUTPUT"
+          cp src/motor/ediciones/estado.json "$RUNNER_TEMP/ed/estado.json"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ediciones
+          path: ${{ runner.temp }}/ed/
+          retention-days: 7
+
+  # Escribe main pero no corre npm ci: sólo copia estado.json después de validar que es JSON con la forma
+  # esperada. El autor tiene que ser manu-180 o Vercel deja el deploy BLOCKED.
+  publicar:
+    needs: decidir
+    if: needs.decidir.outputs.cambio != '' && github.ref == 'refs/heads/main' && !inputs.seco
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: ediciones
+          path: ${{ runner.temp }}/ed
+
+      - name: Publicar (commit a main = deploy)
+        env:
+          CAMBIO: ${{ needs.decidir.outputs.cambio }}
+        run: |
+          node -e '
+            const e = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+            const ok = e && typeof e.indexables === "object" && Object.keys(e.indexables).every((k) => /^[a-z]{2}(-[a-z]{2,3})?$/.test(k)) && Array.isArray(e.historial);
+            if (!ok) { console.error("estado.json con forma inválida"); process.exit(1); }
+          ' "$RUNNER_TEMP/ed/estado.json"
+          cp "$RUNNER_TEMP/ed/estado.json" src/motor/ediciones/estado.json
+          git config user.name "manu-180"
+          git config user.email "157671390+manu-180@users.noreply.github.com"
+          git add src/motor/ediciones/estado.json
+          if git diff --cached --quiet; then echo "Nada que publicar."; exit 0; fi
+          git commit -q -m "ediciones: $CAMBIO ($(date -u +%F))"
+          for intento in 1 2 3; do
+            if git pull --rebase -q origin main && git push -q origin HEAD:main; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep $((intento * 10))
+          done
+          exit 1
+
+  avisar:
+    needs: [decidir, publicar]
+    if: always() && needs.publicar.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/ediciones
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: ediciones
+          path: ${{ runner.temp }}/ed
+
+      - name: Reenviar el sitemap y avisar en Kairo
+        env:
+          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+          KAIRO_TOKEN: ${{ secrets.KAIRO_TOKEN }}
+        run: node scripts/ediciones/avisar.mjs "$RUNNER_TEMP/ed"
+
+  # El primer candidato de la cola sin datos propios no espera a nadie: un agente le conecta la fuente
+  # oficial o le carga lo vencido (docs/ediciones/AGENTE-DATOS.md). Como mucho uno por semana.
+  # El agente lee páginas de terceros: sólo lee y escribe archivos, nunca ejecuta código (ni el suyo ni
+  # el del repo) en el job que tiene su token. Los checks corren en datos-checks, sin secretos ni
+  # permisos, sobre main limpio con su parche. Publica datos-publicar, que no corre código del repo.
+  datos:
+    needs: decidir
+    if: needs.decidir.outputs.datos != '' && github.ref == 'refs/heads/main' && !inputs.seco
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      hay: ${{ steps.validar.outputs.hay }}
+    env:
+      DATOS: ${{ needs.decidir.outputs.datos }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - id: m
+        run: echo "m=$(node -e 'const d=JSON.parse(process.env.DATOS);if(!/^[a-z]{2}(-[a-z]{2,3})?$/.test(d.mercado))process.exit(1);process.stdout.write(d.mercado)')" >> "$GITHUB_OUTPUT"
+
+      # Un checkout limpio fuera del workspace, antes de que el agente escriba nada: git nunca corre
+      # donde el agente pudo tocar (.git/config con fsmonitor o filtros ejecutaría lo suyo).
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: limpio
+          persist-credentials: false
+      - run: mv limpio "$RUNNER_TEMP/limpio"
+
+      - uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            Fecha ${{ github.run_started_at }}. Mercado: ${{ steps.m.outputs.m }}.
+            Por qué no pasa la compuerta de calidad: ${{ needs.decidir.outputs.datos }}
+            Leé docs/ediciones/AGENTE-DATOS.md y seguilo al pie de la letra. Trabajás en español.
+          claude_args: |
+            --model claude-opus-5-5
+            --max-turns 80
+            --allowedTools "Read,Edit,Write,Glob,Grep,WebFetch,WebSearch"
+
+      - name: Validar el diff
+        id: validar
+        env:
+          M: ${{ steps.m.outputs.m }}
+        run: |
+          L="$RUNNER_TEMP/limpio"
+          FUERA=$(diff -rq --exclude=.git . "$L" | grep -v -E "(^|[ /])src/paises/$M(/|:| )" || true)
+          if [ -n "$FUERA" ]; then echo "::error::El agente tocó archivos fuera de src/paises/$M/: $FUERA"; exit 1; fi
+          if [ -n "$(find "src/paises/$M" -name .git -o ! -type f ! -type d)" ]; then echo "::error::El agente dejó en src/paises/$M/ algo que no es un archivo común (symlink, .git anidado)"; exit 1; fi
+          rm -rf "$L/src/paises/$M"
+          cp -r "src/paises/$M" "$L/src/paises/$M"
+          cd "$L"
+          export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_ATTR_NOSYSTEM=1
+          G="git -c core.fsmonitor=false -c core.hooksPath=/dev/null"
+          $G add -A -- "src/paises/$M"
+          if $G diff --cached --quiet; then echo "El agente no dejó cambios."; exit 0; fi
+          if $G ls-files -s -- "src/paises/$M" | grep -q "^160000"; then echo "::error::El agente dejó un submódulo"; exit 1; fi
+          mkdir -p "$RUNNER_TEMP/datos"
+          $G diff --cached --binary > "$RUNNER_TEMP/datos/cambios.patch"
+          echo "$M" > "$RUNNER_TEMP/datos/mercado.txt"
+          echo "hay=1" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.validar.outputs.hay == '1'
+        with:
+          name: datos
+          path: ${{ runner.temp }}/datos/
+          retention-days: 7
+
+  datos-checks:
+    needs: datos
+    if: needs.datos.outputs.hay == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions: {}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: datos
+          path: ${{ runner.temp }}/datos
+
+      # Sin caché: este job ejecuta código que escribió el agente y no tiene que dejarle nada a otro.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: Aplicar el parche y correr los checks
+        run: |
+          M=$(cat "$RUNNER_TEMP/datos/mercado.txt")
+          if ! [[ "$M" =~ ^[a-z]{2}(-[a-z]{2,3})?$ ]]; then echo "::error::mercado inválido"; exit 1; fi
+          FUERA=$(git apply --numstat "$RUNNER_TEMP/datos/cambios.patch" | awk '{print $3}' | grep -v "^src/paises/$M/" || true)
+          if [ -n "$FUERA" ]; then echo "::error::El parche toca archivos fuera de src/paises/$M/"; exit 1; fi
+          git apply "$RUNNER_TEMP/datos/cambios.patch"
+          npx tsx scripts/check_paises.ts "$M"
+          npx tsx scripts/check_paises_casos.ts "$M"
+          npx tsx scripts/check_textos_paises.ts "$M"
+          npx tsx scripts/check-all.ts
+
+  # Datos (src/paises/<m>/datos.json o series.json, validados por check-all) van directo a main. Si el
+  # agente tocó código (.ts: detectores o contenidos), va como PR y queda una tarjeta en Kairo para que lo
+  # revise una sesión antes de mergear: lo escribió leyendo páginas de terceros.
+  # El autor es el noreply de manu-180, igual que datos-vivos y datos-paises: es su repo y Vercel deja
+  # BLOCKED un deploy cuyo autor no es el dueño del proyecto.
+  datos-publicar:
+    needs: [datos, datos-checks]
+    if: needs.datos.outputs.hay == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: datos
+          path: ${{ runner.temp }}/datos
+
+      - name: Aplicar y publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KAIRO_TOKEN: ${{ secrets.KAIRO_TOKEN }}
+        run: |
+          M=$(cat "$RUNNER_TEMP/datos/mercado.txt")
+          if ! [[ "$M" =~ ^[a-z]{2}(-[a-z]{2,3})?$ ]]; then echo "::error::mercado inválido"; exit 1; fi
+          P="$RUNNER_TEMP/datos/cambios.patch"
+          ARCHIVOS=$(git apply --numstat "$P" | awk '{print $3}')
+          FUERA=$(echo "$ARCHIVOS" | grep -v "^src/paises/$M/" || true)
+          if [ -n "$FUERA" ]; then echo "::error::El parche toca archivos fuera de src/paises/$M/"; exit 1; fi
+          CODIGO=$(echo "$ARCHIVOS" | grep -v -E "^src/paises/$M/(datos|series|avisos)\.json$" || true)
+          git apply --index "$P"
+          git config user.name "manu-180"
+          git config user.email "157671390+manu-180@users.noreply.github.com"
+          MSG="ediciones $M: datos propios para volver al índice (agente)"
+          if [ -n "$CODIGO" ]; then
+            RAMA="ediciones/datos-$M-$(date -u +%Y%m%d)"
+            git switch -q -c "$RAMA"
+            git commit -q -m "$MSG"
+            git push -q origin "$RAMA"
+            URL=$(gh pr create --base main --head "$RAMA" --title "$MSG" --body "El agente de ediciones tocó código de $M (leyendo fuentes de terceros), así que no se publicó solo. Pasó check-all. Revisar que el diff sea sólo lo que dice y mergear.")
+            curl -sS -X POST "https://manager.theapexweb.com/api/kairo/anotar" -H "Authorization: Bearer $KAIRO_TOKEN" -H "Content-Type: application/json" \
+              -d "{\"proyecto\":\"calcular\",\"tipo\":\"pendiente\",\"clave_origen\":\"calcular:calcularya:datos-$M\",\"titulo\":\"Revisar y mergear los datos propios de $M para calcularya\",\"detalle\":\"El agente tocó código, así que va por PR: $URL. Pasó check-all. Revisar que el diff haga sólo lo que dice y mergear.\",\"link\":\"$URL\",\"creado_por\":\"ediciones-calcularya\"}"
+            exit 0
+          fi
+          git commit -q -m "$MSG"
+          for intento in 1 2 3; do
+            if git pull --rebase -q origin main && git push -q origin HEAD:main; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep $((intento * 10))
+          done
+          exit 1

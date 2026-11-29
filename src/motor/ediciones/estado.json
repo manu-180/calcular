@@ -1,0 +1,192 @@
+{
+  "actualizadoEl": "2026-11-29",
+  "intervaloDias": 21,
+  "indexables": {
+    "py": {
+      "desde": "2026-11-29",
+      "origen": "inicial"
+    },
+    "bo": {
+      "desde": "2026-11-29",
+      "origen": "inicial"
+    },
+    "sv": {
+      "desde": "2026-11-29",
+      "origen": "inicial"
+    },
+    "cr": {
+      "desde": "2026-11-29",
+      "origen": "inicial"
+    },
+    "ec": {
+      "desde": "2026-11-29",
+      "origen": "inicial"
+    },
+    "ni": {
+      "desde": "2026-11-29",
+      "origen": "inicial"
+    },
+    "gt": {
+      "desde": "2026-11-29",
+      "origen": "inicial"
+    },
+    "pa": {
+      "desde": "2026-11-29",
+      "origen": "inicial"
+    },
+    "uy": {
+      "desde": "2026-11-29",
+      "origen": "inicial"
+    },
+    "hn": {
+      "desde": "2026-11-29",
+      "origen": "inicial"
+    },
+    "do": {
+      "desde": "2026-11-29",
+      "origen": "inicial"
+    },
+    "tz": {
+      "desde": "2026-11-29",
+      "origen": "inicial"
+    },
+    "pe": {
+      "desde": "2026-11-29",
+      "origen": "inicial"
+    }
+  },
+  "ultimaSuma": null,
+  "pausa": null,
+  "demanda": {
+    "py": 9121,
+    "bo": 6765,
+    "cr": 5009,
+    "ph": 4973,
+    "pe": 4579,
+    "ni": 4428,
+    "ec": 4307,
+    "gt": 3975,
+    "hn": 3972,
+    "sv": 3872,
+    "do": 3654,
+    "ie": 3593,
+    "co": 3193,
+    "cl": 3145,
+    "pa": 2756,
+    "es": 2741,
+    "uy": 2616,
+    "at": 2573,
+    "nl": 2431,
+    "gb": 2249,
+    "mx": 2123,
+    "be": 2117,
+    "nz": 1901,
+    "de": 1691,
+    "ch": 1543,
+    "pt": 1454,
+    "ve": 1256,
+    "ca": 1193,
+    "au": 1172,
+    "in": 1147,
+    "ca-fr": 1123,
+    "my": 1060,
+    "us": 1032,
+    "us-es": 881,
+    "id": 866,
+    "tz": 858,
+    "hk": 816,
+    "ke": 791,
+    "ch-fr": 732,
+    "it": 661,
+    "mu": 654,
+    "za": 553,
+    "lu-de": 505,
+    "th": 456,
+    "gr": 418,
+    "tt": 347,
+    "fr": 344,
+    "ao": 339,
+    "pk": 324,
+    "ro": 322,
+    "ng": 315,
+    "be-fr": 292,
+    "dz-ar": 290,
+    "sg": 266,
+    "eg": 227,
+    "lu": 216,
+    "bd": 204,
+    "dk": 203,
+    "sa": 197,
+    "se": 184,
+    "jo": 177,
+    "cv": 171,
+    "kg": 160,
+    "jm": 155,
+    "ma": 155,
+    "kz": 155,
+    "ug": 140,
+    "cy": 132,
+    "pl": 120,
+    "dz": 111,
+    "rw": 111,
+    "kr": 100,
+    "il": 95,
+    "mz": 90,
+    "na": 88,
+    "fi": 87,
+    "om": 86,
+    "hu": 86,
+    "mt": 83,
+    "om-en": 83,
+    "sn": 82,
+    "uz": 80,
+    "no": 71,
+    "cm": 69,
+    "zm": 66,
+    "et": 64,
+    "lk": 64,
+    "qa": 62,
+    "mw": 62,
+    "cm-en": 61,
+    "ci": 60,
+    "ua": 59,
+    "tr": 58,
+    "bb": 55,
+    "jp": 55,
+    "mg": 53,
+    "ch-it": 50,
+    "bw": 49,
+    "ml": 49,
+    "cz": 44,
+    "fj": 37,
+    "tg": 36,
+    "bf": 35,
+    "li": 35,
+    "ae": 32,
+    "gm": 30,
+    "sr": 26,
+    "md": 22,
+    "ls": 22,
+    "gh": 21,
+    "kw": 20,
+    "tn": 18,
+    "qa-ar": 17,
+    "cy-en": 13,
+    "bj": 12,
+    "lr": 11,
+    "bz": 10,
+    "br": 6,
+    "ws": 4,
+    "bn": 3,
+    "ne": 3,
+    "ag": 1,
+    "sc": 1
+  },
+  "historial": [
+    {
+      "fecha": "2026-11-29",
+      "accion": "concentrar",
+      "motivo": "Google desindexó el sitio el 2/11; quedan indexables los 13 países con más clics de octubre"
+    }
+  ]
+}

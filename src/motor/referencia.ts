@@ -1,3 +1,4 @@
+import { edicionIndexable } from "./ediciones";
 import type { ModoPublicacion, Registro } from "./registro";
 import type { Idiomas } from "./seo";
 import type { Idioma, Mercado } from "./tipos";
@@ -51,7 +52,7 @@ export function esDeReferencia(registro: Registro, m: Pick<Mercado, "codigo">, m
 // referencia no tiene clúster.
 export function clusterDeReferencia(registro: Registro, modo: ModoPublicacion, url: (m: Mercado) => string, extra: Idiomas = {}): Idiomas | undefined {
   const idiomas: Idiomas = {};
-  const ediciones = edicionesDeReferencia(registro, modo);
+  const ediciones = edicionesDeReferencia(registro, modo).filter((m) => edicionIndexable(m.codigo));
   for (const m of ediciones) idiomas[m.idioma] = url(m);
   Object.assign(idiomas, extra);
   if (Object.keys(idiomas).length < 2) return undefined;
