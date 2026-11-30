@@ -166,6 +166,18 @@ export function valorSerie(serie: Serie, fecha: FechaISO): PuntoSerie | null {
   return elegido;
 }
 
+// Una fuente que se atrasa (el IPC que el instituto publica tarde) no es un dato roto: hasta el doble de
+// su antigüedad máxima la calculadora sigue con el último valor, que el sello muestra con su fecha. Más
+// allá ya no se usa: un dato tan viejo sería engañoso.
+export const FACTOR_ATRASO = 2;
+
+export function valorSerieConAtraso(serie: Serie, fecha: FechaISO): { punto: PuntoSerie; atrasado: boolean } | null {
+  const alDia = valorSerie(serie, fecha);
+  if (alDia) return { punto: alDia, atrasado: false };
+  const tolerante = valorSerie({ ...serie, maxAntiguedadDias: serie.maxAntiguedadDias * FACTOR_ATRASO }, fecha);
+  return tolerante ? { punto: tolerante, atrasado: true } : null;
+}
+
 function aplicaA(aviso: Aviso, calculadora: { id: string; concepto: string }): boolean {
   return aviso.aplicaA === "*" || aviso.aplicaA.includes(calculadora.id) || aviso.aplicaA.includes(calculadora.concepto);
 }

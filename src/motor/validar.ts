@@ -1,7 +1,7 @@
 import { esConcepto } from "./conceptos";
 import { RE_HORA } from "./formulario";
 import { esIdDelMercado, paisDelMercado, RE_SLUG, validarFuente, validarUrl } from "./datos";
-import { hayLlavesSueltas, marcadoresDe, mercadoVisible, rellenarContenido, resolverValores } from "./registro";
+import { hayLlavesSueltas, MARCA_ATRASO, marcadoresDe, mercadoVisible, rellenarContenido, resolverValores } from "./registro";
 import { diasEntre, esFechaISO, sumarDias, valorSerie, vigente } from "./vigencia";
 import type { ContenidoCalculadora, DefinicionCalculadora, FechaISO, PaisDefinido, Requisito, Unidad } from "./tipos";
 
@@ -214,7 +214,10 @@ export function validarPais(pais: PaisDefinido, opciones: OpcionesValidacion): I
       if (!r30.ok) a.push(`calculadora ${def.id}: deja de ser publicable antes del ${enMas}: ${r30.motivos.join("; ")}`);
     } else {
       const msj = `calculadora ${def.id} está en estado ${def.estado} pero hoy (${hoy}) no se puede publicar: ${r.motivos.join("; ")}. Si el dato no está verificado, poné la calculadora en "borrador"`;
-      (estricto ? e : a).push(msj);
+      // Sólo series atrasadas: la página sale sola y vuelve con el próximo dato; no es motivo para
+      // frenar los deploys de todo el sitio. Una norma vencida o un dato roto sí lo son.
+      const soloAtraso = r.motivos.length > 0 && r.motivos.every((x) => x.endsWith(MARCA_ATRASO));
+      (estricto && !soloAtraso ? e : a).push(msj);
     }
   }
   // Depende del día (un tramo que venció), no de la estructura: con estricto=false (PAISES_TOLERANTE)

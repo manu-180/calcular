@@ -9,6 +9,9 @@ export interface SerieFresca {
   fecha: FechaISO;
   // null: no se sabe (se armó sin el país). false: el número lo carga una persona, no un detector.
   automatica: boolean | null;
+  // La fuente se atrasó: se usa el último dato (FACTOR_ATRASO), que el sello muestra con su fecha, y no
+  // cuenta para «actualizado el».
+  atrasada?: true;
 }
 
 export interface Frescura {
@@ -49,10 +52,10 @@ export function frescuraDeUsados(usados: readonly DatoUsado[], automaticas?: Rea
   const datos = usados.filter((u) => u.clase === "dato");
   const series = usados
     .filter((u) => u.clase === "serie")
-    .map((u) => ({ id: u.id, nombre: u.nombre, organismo: u.fuente.organismo, fecha: u.desde, automatica: automaticas ? automaticas.has(u.id) : null }));
+    .map((u) => ({ id: u.id, nombre: u.nombre, organismo: u.fuente.organismo, fecha: u.desde, automatica: automaticas ? automaticas.has(u.id) : null, ...(u.atrasado ? { atrasada: true as const } : {}) }));
   return {
     verificadoEl: masVieja(datos.map((u) => u.fuente.verificadoEl)),
-    actualizadoEl: masNueva(series.map((s) => s.fecha)),
+    actualizadoEl: masNueva(series.filter((s) => !s.atrasada).map((s) => s.fecha)),
     fuentes: fuentesUnicas(usados.map((u) => u.fuente)),
     series,
   };

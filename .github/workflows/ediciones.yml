@@ -106,7 +106,7 @@ jobs:
 
   avisar:
     needs: [decidir, publicar]
-    if: always() && needs.publicar.result == 'success'
+    if: always() && needs.decidir.result == 'success' && needs.publicar.result != 'failure' && github.ref == 'refs/heads/main' && !inputs.seco
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:

@@ -5,7 +5,7 @@ import { formatearFecha, formatearValorUnidad } from "./formato";
 import { UNIVERSALES } from "./universales";
 import { PODADAS, type Podadas } from "./universales/poda";
 import { idiomasDe, instanciar, type ContextoUniversal, type Universal } from "./universales/tipos";
-import { avisosVigentes, hoyEn, hoyMasAdelantado, ultimoPunto, valorSerie, vigente, vigentePorRegion } from "./vigencia";
+import { avisosVigentes, FACTOR_ATRASO, hoyEn, hoyMasAdelantado, ultimoPunto, valorSerie, valorSerieConAtraso, vigente, vigentePorRegion } from "./vigencia";
 import type {
   Aviso,
   CodigoMercado,
@@ -321,6 +321,8 @@ export interface DatoUsado {
   desde: FechaISO;
   hasta?: FechaISO;
   region?: string;
+  /** Serie cuya fuente se atrasó: se usa el último valor (dentro de FACTOR_ATRASO) y se avisa. */
+  atrasado?: true;
 }
 
 export type Resolucion =
@@ -340,6 +342,10 @@ export function datoDe(pais: Pick<PaisDefinido, "datos">, id: string): Dato | un
   return indice(indicesDatos, pais.datos).get(id);
 }
 
+// Marca invisible al final del motivo de una serie atrasada: validar.ts la usa para no frenar un deploy
+// por un atraso de la fuente (sólo por un dato roto o una norma vencida).
+export const MARCA_ATRASO = " (la fuente se atrasó)";
+
 export function serieDe(pais: Pick<PaisDefinido, "series">, id: string): Serie | undefined {
   return indice(indicesSeries, pais.series).get(id);
 }
@@ -357,12 +363,13 @@ export function resolverRequisito(
   if (req === "serie") {
     const serie = serieDe(pais, id);
     if (!serie) return { ok: false, motivo: `${id}: no existe en series.json` };
-    const punto = valorSerie(serie, fecha);
-    if (!punto) return { ok: false, motivo: `${id}: sin valor en los últimos ${serie.maxAntiguedadDias} días al ${fecha}` };
+    const r = valorSerieConAtraso(serie, fecha);
+    if (!r) return { ok: false, motivo: `${id}: sin valor en los últimos ${serie.maxAntiguedadDias * FACTOR_ATRASO} días al ${fecha}${MARCA_ATRASO}` };
+    const punto = r.punto;
     return {
       ok: true,
       valor: punto,
-      usados: [{ id, nombre: serie.nombre, clase: "serie", unidad: serie.unidad, fuente: serie.fuente, desde: punto.fecha }],
+      usados: [{ id, nombre: serie.nombre, clase: "serie", unidad: serie.unidad, fuente: serie.fuente, desde: punto.fecha, ...(r.atrasado ? { atrasado: true as const } : {}) }],
     };
   }
   const dato = datoDe(pais, id);

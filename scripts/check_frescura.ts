@@ -216,7 +216,7 @@ for (const m of registroReal.mercados("interno")) {
     if (fr.actualizadoEl && fr.actualizadoEl > manana) fallas.push(`${m.codigo}/${c.definicion.slug}: serie con fecha futura (${fr.actualizadoEl})`);
     for (const se of fr.series) {
       const serie = p.series.find((x) => x.id === se.id)!;
-      if (diasEntre(se.fecha, hoy) > serie.maxAntiguedadDias) fallas.push(`${m.codigo}/${c.definicion.slug}: ${se.id} se muestra al día con un punto de hace ${diasEntre(se.fecha, hoy)} días`);
+      if (diasEntre(se.fecha, hoy) > serie.maxAntiguedadDias && !se.atrasada) fallas.push(`${m.codigo}/${c.definicion.slug}: ${se.id} se muestra al día con un punto de hace ${diasEntre(se.fecha, hoy)} días`);
     }
     ok++;
   }

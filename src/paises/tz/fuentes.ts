@@ -29,8 +29,9 @@ async function cbrBot(http: Http, url: string): Promise<readonly PuntoSerie[] | 
 }
 
 async function inflacionNbs(http: Http, url: string): Promise<readonly PuntoSerie[] | null> {
-  const html = await http.texto(url, { userAgentNavegador: true });
-  const m = /Annual Headline Inflation Rate for ([A-Za-z]+),? (\d{4})[^%<]*?(\d+(?:\.\d+)?)(?:%| percent)/i.exec(html);
+  // Sin etiquetas: desde noviembre de 2026 la portada pone el valor en otro <span> que el texto.
+  const texto = (await http.texto(url, { userAgentNavegador: true })).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  const m = /(?:Annual Headline )?Inflation Rate for ([A-Za-z]+),? (\d{4})[^%]{0,80}?(\d+(?:\.\d+)?) ?(?:%|percent)/i.exec(texto);
   if (!m) return null;
   const mes = MESES.indexOf(m[1].toUpperCase()) + 1;
   const fecha = `${m[2]}-${String(mes).padStart(2, "0")}-01`;
