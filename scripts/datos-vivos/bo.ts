@@ -2,7 +2,7 @@
 // fecha en el path, ediciones ajenas en días no hábiles, encoding variable, fallback a curl) vive en
 // scripts/vigia/boletin-oficial.ts y se reusa acá: un solo cliente del B.O. en el repo.
 
-import { leerAviso as leerAvisoBO, listarSeccion, type Aviso } from "../vigia/boletin-oficial";
+import { enDisco, leerAviso as leerAvisoBO, listarSeccion, type Aviso } from "../vigia/boletin-oficial";
 
 export type { Aviso };
 
@@ -44,7 +44,7 @@ export async function buscar(hastaIso: string, dias: number, patron: RegExp): Pr
     if (semana === 0 || semana === 6) continue;
     // El B.O. responde 429 después de unas 20 ediciones seguidas (28/11/2026, desde una PC y desde
     // el runner de Actions): se espacian los pedidos.
-    if (leidos + diasSinLeer.length > 0) await new Promise((ok) => setTimeout(ok, PAUSA_MS));
+    if (leidos + diasSinLeer.length > 0 && !enDisco("primera", dia)) await new Promise((ok) => setTimeout(ok, PAUSA_MS));
     const avisos = await avisosDelDia(dia);
     if (avisos === null) {
       diasSinLeer.push(dia);

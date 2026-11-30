@@ -41,6 +41,15 @@ jobs:
 
       - run: npm ci --no-audit --no-fund
 
+      # Las ediciones pasadas del Boletín Oficial no cambian (scripts/vigia/boletin-oficial.ts): se
+      # guardan entre corridas y cada día se pide sólo la de hoy. Antes ANSES tardaba ~16 min en 429.
+      - name: Ediciones del B.O. ya leídas
+        uses: actions/cache@v4
+        with:
+          path: .datos-vivos/bo-cache
+          key: bo-${{ github.run_id }}
+          restore-keys: bo-
+
       - name: Correr el motor
         run: npx tsx scripts/datos-vivos/correr.ts
 
@@ -95,6 +104,16 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: npx tsx scripts/datos-vivos/avisar.ts
+
+      - name: Podar ediciones del B.O. de más de 70 días
+        if: always()
+        run: |
+          CORTE=$(date -u -d '70 days ago' +%F)
+          for F in .datos-vivos/bo-cache/*.json; do
+            [ -e "$F" ] || continue
+            D=$(basename "$F" .json | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}$' || true)
+            if [ -n "$D" ] && [[ "$D" < "$CORTE" ]]; then rm -f "$F"; fi
+          done
 
       - name: Frescura para el panel
         if: always()
