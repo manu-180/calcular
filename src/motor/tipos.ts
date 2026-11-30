@@ -464,6 +464,9 @@ export interface Http {
   // Opcional: algunas APIs de datos (PXWeb de la PSA de Filipinas) solo responden a un POST con la
   // consulta en JSON. Un detector que lo use devuelve null si el Http no lo trae.
   postJson?(url: string, cuerpo: unknown, opciones?: OpcionesHttp): Promise<unknown>;
+  // Opcional: los institutos que publican la serie sólo como planilla (ELSTAT, .xlsx). Un detector que
+  // lo use devuelve null si el Http no lo trae.
+  binario?(url: string, opciones?: OpcionesHttp): Promise<Uint8Array>;
 }
 
 export interface BandaSerie {

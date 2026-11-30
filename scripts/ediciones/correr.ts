@@ -118,7 +118,20 @@ async function main() {
   const orden = candidatos.filter((c) => !estado.indexables[c.mercado]).sort((a, b) => b.demanda * (b.idiomaEs ? 1.5 : 1) - a.demanda * (a.idiomaEs ? 1.5 : 1));
   const posicion = orden.findIndex((c) => !c.calidad.ok);
   const falta = posicion >= 0 && posicion < 5 ? orden[posicion] : null;
-  writeFileSync(path.join(salida, "datos.json"), JSON.stringify(falta && !falta.calidad.ok ? { mercado: falta.mercado, motivo: falta.calidad.motivo } : {}));
+  // Antes que la expansión, lo que ya está publicado: una serie atrasada puede ser una fuente que no
+  // publicó o un detector que dejó de leerla (el sitio cambió de formato). El agente lo revisa y, si
+  // es el detector, lo arregla con un test. Primero las ediciones indexables, después por demanda.
+  const peso = (m: string) => (estado.indexables[m] ? 1e9 : 0) + (estado.demanda[m] ?? 0);
+  const rota = paises
+    .filter((p) => p.mercado.estado === "publicado" && p.detectores.some((d) => d.carril === "serie"))
+    .flatMap((p) => p.series.filter((s) => valorSerieConAtraso(s, hoy)?.atrasado && p.detectores.some((d) => d.carril === "serie" && d.serie === s.id)).map((s) => ({ m: p.mercado.codigo, s })))
+    .sort((a, b) => peso(b.m) - peso(a.m))[0];
+  const tarea = rota
+    ? { mercado: rota.m, motivo: `detector: la serie ${rota.s.id} está atrasada (último dato ${rota.s.puntos.at(-1)?.[0]}). Fijate si la fuente ya publicó el dato nuevo y el detector dejó de leerlo; si cambió el formato, arreglá el parser con un test que tenga el HTML o el archivo nuevo. Si la fuente no publicó, no toques nada.` }
+    : falta && !falta.calidad.ok
+      ? { mercado: falta.mercado, motivo: falta.calidad.motivo }
+      : {};
+  writeFileSync(path.join(salida, "datos.json"), JSON.stringify(tarea));
   writeFileSync(path.join(salida, "kairo.json"), JSON.stringify(kairo));
   writeFileSync(path.join(salida, "cambio.txt"), cambio);
   const md = [

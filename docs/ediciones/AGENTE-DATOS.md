@@ -7,6 +7,12 @@ próxima corrida semanal lo pueda sumar.
 
 ## Qué hacer según el motivo
 
+- **"detector: la serie ... está atrasada"**: abrí la fuente del detector (`src/paises/<m>/fuentes.ts`)
+  y fijate si ya está el dato nuevo. Si está y el detector no lo lee, cambió el formato: arreglá el
+  parser y sumá un test `scripts/check_<m>_<serie>.ts` con un pedazo del HTML (o el archivo) de hoy, que
+  falle con el parser viejo. Si la fuente sólo da planillas, usá `Http.binario` y SheetJS como
+  `src/paises/gr/dtk.ts`. Si la fuente todavía no publicó, no toques nada.
+
 - **"no tiene ninguna fuente oficial conectada"**: buscá el organismo oficial del país que publica
   el dato que más usan sus calculadoras (banco central, instituto de estadística, ministerio de
   trabajo) y conectalo en `src/paises/<m>/fuentes.ts` siguiendo `docs/paises/RECETA.md` § 12. Sólo
