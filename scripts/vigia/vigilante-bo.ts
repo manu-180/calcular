@@ -38,5 +38,8 @@ export function vigiladoDe(campo: string): Vigilado | null {
 export async function avisosDesde(desde: string, hoy: string, patrones: readonly RegExp[]): Promise<Aviso[] | null> {
   const dias = Math.min(120, Math.max(1, Math.round((Date.parse(hoy) - Date.parse(desde)) / 86_400_000) + 1));
   const union = new RegExp(patrones.map((p) => p.source).join("|"));
-  return buscar(hoy, dias, union);
+  // Hasta ayer: la edición de hoy no está en caché y, si el B.O. la frena con 429, sus reintentos se
+  // comían el techo del semáforo antes de llegar a los días guardados (30/11). Una norma de hoy entra mañana.
+  const ayer = new Date(Date.parse(`${hoy}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+  return buscar(ayer, Math.max(1, dias - 1), union);
 }

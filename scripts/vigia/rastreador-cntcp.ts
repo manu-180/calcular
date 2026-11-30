@@ -88,7 +88,8 @@ export async function rastrearCntcp(dias: number): Promise<AvisoCntcp[]> {
   const encontrados: AvisoCntcp[] = [];
   const vistos = new Set<string>();
   const hoy = new Date();
-  for (let d = 0; d < dias; d++) {
+  // Desde ayer: ver vigilante-bo.ts (la de hoy, con 429, frenaba todo el rastreo).
+  for (let d = 1; d <= dias; d++) {
     const dia = new Date(hoy.getTime() - d * 86_400_000).toISOString().slice(0, 10);
     const avisos = await listarSeccion("primera", dia);
     if (!avisos) continue;
