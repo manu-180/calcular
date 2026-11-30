@@ -22,7 +22,7 @@ import { pluralHe, prefijoHe } from "../src/motor/i18n/hebreo";
 import { pluralSq, pluralSl, formaIs, pluralIs, pluralSr } from "../src/motor/i18n/plural";
 import { pluralHr } from "../src/motor/i18n/plural";
 import { problemasDeTexto as problemasIs } from "./reglas_idioma";
-import { crearRegistro, definirEdicion, definirPais, esUniversal, hayLlavesSueltas, marcadoresDe, publicabilidad, rellenarContenido, resolverValores, tieneMarcadores } from "../src/motor/registro";
+import { crearRegistro, definirEdicion, definirPais, esUniversal, hayLlavesSueltas, marcadoresDe, publicabilidad, rellenarContenido, resolverRequisito, resolverValores, tieneMarcadores } from "../src/motor/registro";
 import { UNIVERSALES } from "../src/motor/universales";
 import { idiomasDe } from "../src/motor/universales/tipos";
 import { textosMotor } from "../src/motor/textos";
@@ -519,6 +519,26 @@ igual("serie mismo día", valorSerie(serie, "2026-10-06"), { fecha: "2026-10-06"
 igual("serie fin de semana toma el anterior", valorSerie(serie, "2026-10-08"), { fecha: "2026-10-06", valor: 41106.35 });
 igual("serie vencida por antigüedad", valorSerie(serie, "2026-10-20"), null);
 igual("serie antes del primer punto", valorSerie(serie, "2026-09-01"), null);
+
+// Una fuente que se atrasa no tumba la página ni los deploys (30/11/2026: el IPC de septiembre de seis
+// países llegaba a sus 90 días y check_paises iba a frenar todo calcular). Hasta el doble de su
+// antigüedad la calculadora sigue con el último dato, marcado como atrasado; más allá sale sola.
+{
+
+  const p = { datos: [], series: [serie] };
+  const atrasada = resolverRequisito(p, "zz.uf", "serie", "2026-10-14");
+  verdad("serie atrasada (8 días, máximo 5): resuelve con el último dato", atrasada.ok && (atrasada.valor as { fecha: string }).fecha === "2026-10-06");
+  verdad("y la marca como atrasada", atrasada.ok && atrasada.usados[0].atrasado === true);
+  const alDia = resolverRequisito(p, "zz.uf", "serie", "2026-10-08");
+  verdad("serie al día: no está atrasada", alDia.ok && !alDia.usados[0].atrasado);
+  verdad("más del doble de su antigüedad: ya no resuelve", !resolverRequisito(p, "zz.uf", "serie", "2026-10-20").ok);
+
+  const tz = registroReal.pais("tz");
+  if (tz) {
+    const r = validarPais(tz, { hoy: "2027-06-01" });
+    verdad("una calculadora caída sólo por series atrasadas es aviso, nunca error que frene el deploy", !r.errores.some((e) => e.includes("tz.inflation-calculator")) && r.avisos.some((a) => a.includes("tz.inflation-calculator")));
+  }
+}
 
 // Escalas
 const escala = datosZz.datos.find((d) => d.id === "zz.escala-impuesto")!.tramos[0].valor as { desde: number; hasta: number | null; tasa: number; cuotaFija: number }[];

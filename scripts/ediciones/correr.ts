@@ -9,6 +9,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { FechaISO } from "../../src/motor/tipos";
 import { cargarPaises, RAIZ } from "../paises_comun";
+import { valorSerieConAtraso } from "../../src/motor/vigencia";
 import { evaluar } from "./calidad";
 import { decidir, type Candidato, type Estado, type Salud } from "./compuertas";
 import { consulta, impresionesPorDia, indexada, tokenGoogle } from "./gsc";
@@ -99,6 +100,15 @@ async function main() {
     cambio = "reanudar";
     kairo.push({ clave: "calcular:calcularya:expansion-pausada", tipo: "alerta", hecho: true, titulo: "calcularya: la expansión de ediciones se reanudó", detalle: `${d.motivo}. ${lineaSalud}.` });
   }
+  // Fuentes atrasadas: la página sigue con el último dato (FACTOR_ATRASO) y acá queda a la vista.
+  const atrasadas = paises
+    .filter((p) => p.mercado.estado === "publicado")
+    .flatMap((p) => p.series.filter((s) => valorSerieConAtraso(s, hoy)?.atrasado).map((s) => `${s.id} (último dato ${s.puntos[s.puntos.length - 1]?.[0]})`));
+  kairo.push(
+    atrasadas.length
+      ? { clave: "calcular:datos-paises:series-atrasadas", tipo: "pendiente", hecho: false, titulo: `calcularya: ${atrasadas.length} series con la fuente atrasada (se muestra el último dato)`, detalle: `${atrasadas.slice(0, 40).join(", ")}${atrasadas.length > 40 ? "…" : ""}. Las páginas siguen con el último dato y su fecha; si pasan el doble de su antigüedad salen solas. Revisar el detector de cada una.` }
+      : { clave: "calcular:datos-paises:series-atrasadas", tipo: "pendiente", hecho: true, titulo: "calcularya: ninguna serie con la fuente atrasada", detalle: "Todas las series de los países publicados están al día." },
+  );
   if (cambio && !seco) {
     estado.actualizadoEl = hoy;
     writeFileSync(ARCHIVO, `${JSON.stringify(estado, null, 2)}\n`);
