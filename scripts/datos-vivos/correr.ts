@@ -281,7 +281,7 @@ function main(): void {
   git(["reset", "-q", "--soft", base]);
   git(["reset", "-q"]);
 
-  const semaforo = tsx("scripts/vigia/check-datos-vencen.ts", [], 900).salida;
+  const semaforo = tsx("scripts/vigia/check-datos-vencen.ts", ["--json", ".datos-vivos/frescura.json"], 900).salida;
   console.log(`\n── semáforo\n${semaforo}`);
   const lineasSemaforo = semaforo.split("\n").map((l) => l.trimEnd());
   // Mismo contrato que el detector: sólo hay algo que avisar si hay veredicto ⛔ (vencido Y con

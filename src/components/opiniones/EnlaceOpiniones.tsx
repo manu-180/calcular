@@ -40,6 +40,15 @@ export function EnlaceOpiniones({ demo }: { demo: string | null }) {
         </svg>
       </Link>
       <Link
+        href="/dashboard/frescura"
+        className="group inline-flex h-10 items-center gap-2 rounded-full border border-zinc-200 bg-white pl-4 pr-3 text-sm font-medium text-zinc-800 shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition-[border-color,transform] duration-200 ease-[var(--ease-snappy)] hover:-translate-y-px hover:border-zinc-300 active:translate-y-0"
+      >
+        Datos
+        <svg className="size-4 text-zinc-400 transition-transform duration-200 ease-[var(--ease-snappy)] group-hover:translate-x-0.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="M4 10h11M11 5.5 15.5 10 11 14.5" />
+        </svg>
+      </Link>
+      <Link
         href={demo ? `/dashboard/opiniones?demo=${demo}` : "/dashboard/opiniones"}
         className="group inline-flex h-10 items-center gap-2.5 rounded-full border border-zinc-200 bg-white pl-4 pr-3 text-sm font-medium text-zinc-800 shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition-[border-color,transform] duration-200 ease-[var(--ease-snappy)] hover:-translate-y-px hover:border-zinc-300 active:translate-y-0"
       >
