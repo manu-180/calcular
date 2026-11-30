@@ -48,6 +48,7 @@ import { httpGetJsonTolerante } from "./datos-oficiales";
 import { rastrearGremios } from "./circulares-gremios";
 // Y lo mismo para la CNTCP: el rastreador mira el B.O., no el reloj (mina de s115).
 import { nuevasConEscala } from "./rastreador-cntcp";
+import { avisosDesde, veredicto, vigiladoDe } from "./vigilante-bo";
 
 // ---------------------------------------------------------------------------
 // Helpers de fechas en español
@@ -839,6 +840,30 @@ async function confirmarVencimientoConvenios(): Promise<void> {
 // Salida: tabla ordenada por urgencia
 // ---------------------------------------------------------------------------
 
+// --- Datos manuales vencidos: ¿el Boletín Oficial publicó algo de verdad? --------
+// Sin norma nueva, la fila espera a la fuente (no hay nada que cargar); con norma nueva sigue vencida
+// y lleva el link. Si el B.O. no contesta a tiempo, manda el calendario.
+async function confirmarManualesContraBO(): Promise<void> {
+  const hoy = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+  const vencidas = filas.flatMap((f) => {
+    const v = vigiladoDe(f.campo);
+    return v && !f.esperandoFuente && diasHasta(f.vence) < 0 ? [{ f, v, desde: new Date(f.vence.getTime() - v.antes * 86_400_000).toISOString().slice(0, 10) }] : [];
+  });
+  if (!vencidas.length) return;
+  const desde = vencidas.map((x) => x.desde).sort()[0];
+  const avisos = await conTecho(TIMEOUT_RASTREO_MS, () => avisosDesde(desde, hoy, vencidas.map((x) => x.v.patron)));
+  if (!avisos) return;
+  for (const { f, v, desde: d } of vencidas) {
+    const r = veredicto(avisos, v.patron, d, hoy);
+    if (r.publico) {
+      f.valorActual = `${f.valorActual} · en el B.O.: ${r.avisos.slice(0, 3).map((a) => `${a.titulo.slice(0, 80)} (${a.fecha}) ${a.url}`).join(" · ")}`;
+      f.accion = `HAY NORMA NUEVA. ${f.accion}`;
+    } else {
+      f.esperandoFuente = r.texto;
+    }
+  }
+}
+
 async function main(): Promise<void> {
   await Promise.all([
     confirmarVencimientoIpc(),
@@ -847,6 +872,7 @@ async function main(): Promise<void> {
     confirmarVencimientoConvenios(),
     confirmarEscalaCasasParticulares(),
   ]);
+  await confirmarManualesContraBO();
 
   filas.sort((a, b) => a.vence.getTime() - b.vence.getTime());
 

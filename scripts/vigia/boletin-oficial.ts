@@ -50,6 +50,8 @@
 // siempre (`npx -y tsx tools/<este>.ts`) siguen funcionando.
 
 import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
 
 const BASE = "https://www.boletinoficial.gob.ar";
 const UA =
@@ -176,12 +178,40 @@ const cache = new Map<string, Aviso[] | null>();
 /** Los días sin edición ya avisados, para no repetir el mismo ⬜ una vez por radar. */
 const diasSinEdicion = new Set<string>();
 
+// Una edición pasada no cambia: se guarda en disco y la próxima corrida no la pide (datos-vivos
+// barría 45 ediciones por día con esperas por 429). En Actions la carpeta persiste con actions/cache.
+// La de hoy nunca sale del disco: el B.O. puede sumar avisos en el día.
+const dirDisco = () => process.env.BO_CACHE_DIR || path.join(process.cwd(), ".datos-vivos", "bo-cache");
+const hoyAR = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+const archivoDisco = (seccion: Seccion, fechaIso: string) => path.join(dirDisco(), `${seccion}-${fechaIso}.json`);
+
+export function enDisco(seccion: Seccion, fechaIso?: string): boolean {
+  return Boolean(fechaIso && /^\d{4}-\d{2}-\d{2}$/.test(fechaIso) && fechaIso < hoyAR() && existsSync(archivoDisco(seccion, fechaIso)));
+}
+
 /** Los avisos de una edición. `fechaIso` vacío = la de hoy. */
 export async function listarSeccion(seccion: Seccion, fechaIso?: string): Promise<Aviso[] | null> {
   const clave = `${seccion}/${fechaIso ?? "hoy"}`;
   if (cache.has(clave)) return cache.get(clave)!;
+  if (fechaIso && enDisco(seccion, fechaIso)) {
+    try {
+      const guardado = JSON.parse(readFileSync(archivoDisco(seccion, fechaIso), "utf8")) as Aviso[];
+      cache.set(clave, guardado);
+      return guardado;
+    } catch {
+      /* archivo roto: se vuelve a pedir */
+    }
+  }
   const r = await listarSeccionSinCache(seccion, fechaIso);
   cache.set(clave, r);
+  if (r && fechaIso && /^\d{4}-\d{2}-\d{2}$/.test(fechaIso) && fechaIso < hoyAR()) {
+    try {
+      mkdirSync(dirDisco(), { recursive: true });
+      writeFileSync(archivoDisco(seccion, fechaIso), JSON.stringify(r));
+    } catch {
+      /* el disco es una optimización */
+    }
+  }
   return r;
 }
 
