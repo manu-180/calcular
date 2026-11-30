@@ -907,6 +907,21 @@ async function main(): Promise<void> {
     console.log("\n⚠️ Problemas de parsing (¿cambió el formato de algún archivo?):");
     for (const p of problemas) console.log(`   - ${p}`);
   }
+
+  // La foto para la vista de frescura del panel (scripts/datos-vivos/frescura.ts la guarda en la base).
+  const iJson = process.argv.indexOf("--json");
+  if (iJson !== -1 && process.argv[iJson + 1]) {
+    const destino = process.argv[iJson + 1];
+    mkdirSync(path.dirname(destino), { recursive: true });
+    writeFileSync(
+      destino,
+      JSON.stringify({
+        generadoEl: new Date().toISOString(),
+        filas: filas.map((f) => ({ campo: f.campo, valorActual: f.valorActual, vence: f.vence.toISOString().slice(0, 10), venceTexto: f.venceTexto, accion: f.accion, esperandoFuente: f.esperandoFuente ?? null, dias: diasHasta(f.vence) })),
+        problemas,
+      }),
+    );
+  }
 }
 
 main()
