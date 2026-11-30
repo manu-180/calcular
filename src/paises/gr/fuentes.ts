@@ -1,5 +1,6 @@
 import { esFechaISO } from "@/motor/vigencia";
 import type { Detector, FechaISO, HallazgoNorma, Http } from "@/motor/tipos";
+import { dtkElstat } from "./dtk";
 
 const VERIFICADO: FechaISO = "2026-10-24";
 
@@ -49,15 +50,13 @@ export const detectores: readonly Detector[] = [
     id: "gr.dtk-elstat",
     carril: "serie",
     serie: "gr.dtk",
-    // Manual: la ΕΛΣΤΑΤ publica la serie solo como xlsx (binario) y el Http de los detectores lee
-    // texto. El semáforo avisa antes de que gr.dtk venza; el punto nuevo se carga desde el archivo
-    // «04. Μηνιαια Εξέλιξη Γενικου ΔΤΚ» de la página DKT87, que sale a principios de cada mes.
-    metodo: "manual",
+    // La ΕΛΣΤΑΤ publica la serie sólo como planilla: se baja con Http.binario (src/paises/gr/dtk.ts).
+    metodo: "html",
     url: ELSTAT_DTK,
     userAgentNavegador: true,
     banda: { min: 60, max: 200, saltoRelativoMax: 0.04 },
-    async traer() {
-      return null;
+    traer(http) {
+      return dtkElstat(http, this.url);
     },
   },
   {

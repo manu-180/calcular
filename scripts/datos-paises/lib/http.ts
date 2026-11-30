@@ -68,10 +68,12 @@ export function httpParaDetector(base: Http, detector: DetectorHttp, registro: L
     }
   };
   const post = base.postJson;
+  const bin = base.binario;
   return {
     json: (url, opciones) => anotar(url, opciones, (o) => base.json(url, o)),
     texto: (url, opciones) => anotar(url, opciones, (o) => base.texto(url, o)),
     ...(post ? { postJson: (url: string, cuerpo: unknown, opciones?: OpcionesHttp) => anotar(url, opciones, (o) => post(url, cuerpo, o)) } : {}),
+    ...(bin ? { binario: (url: string, opciones?: OpcionesHttp) => anotar(url, opciones, (o) => bin(url, o)) } : {}),
   };
 }
 
@@ -97,6 +99,10 @@ function descomprimir(buf: Buffer, codificacion: string | undefined): Buffer {
 }
 
 function pedir(url: string, opciones: OpcionesEfectivas, timeoutMs: number, origen: URL | null, saltos: number, cuerpo?: string): Promise<string> {
+  return pedirCrudo(url, opciones, timeoutMs, origen, saltos, cuerpo, false) as Promise<string>;
+}
+
+function pedirCrudo(url: string, opciones: OpcionesEfectivas, timeoutMs: number, origen: URL | null, saltos: number, cuerpo: string | undefined, binario: boolean): Promise<string | Uint8Array> {
   return new Promise((resolve, reject) => {
     let u: URL;
     try {
@@ -142,7 +148,7 @@ function pedir(url: string, opciones: OpcionesEfectivas, timeoutMs: number, orig
           const motivo = redireccionPermitida(u, destino, inicio, Boolean(opciones.mismoHost));
           if (motivo) return reject(new Error(motivo));
           if (cuerpo !== undefined) return reject(new Error(`un POST no sigue redirecciones (${destino.host})`));
-          pedir(destino.toString(), opciones, timeoutMs, inicio, saltos - 1).then(resolve, reject);
+          pedirCrudo(destino.toString(), opciones, timeoutMs, inicio, saltos - 1, undefined, binario).then(resolve, reject);
           return;
         }
         if (status < 200 || status >= 300) {
@@ -160,7 +166,7 @@ function pedir(url: string, opciones: OpcionesEfectivas, timeoutMs: number, orig
         res.on("end", () => {
           try {
             const crudo = descomprimir(Buffer.concat(partes), res.headers["content-encoding"]);
-            resolve(new TextDecoder(charsetDe(res.headers["content-type"])).decode(crudo));
+            resolve(binario ? new Uint8Array(crudo) : new TextDecoder(charsetDe(res.headers["content-type"])).decode(crudo));
           } catch (err) {
             reject(new Error(`no pude decodificar la respuesta: ${(err as Error).message}`));
           }
@@ -200,5 +206,6 @@ export function crearHttpReal(timeoutMs = 30_000): Http {
     async postJson(url, cuerpo, opciones = {}) {
       return parsear(await texto(url, conJson(opciones), JSON.stringify(cuerpo)));
     },
+    binario: (url, opciones = {}) => pedirCrudo(url, opciones, timeoutMs, null, MAX_REDIRECCIONES, undefined, true) as Promise<Uint8Array>,
   };
 }

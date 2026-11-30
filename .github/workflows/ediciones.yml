@@ -181,17 +181,22 @@ jobs:
           M: ${{ steps.m.outputs.m }}
         run: |
           L="$RUNNER_TEMP/limpio"
-          FUERA=$(diff -rq --exclude=.git . "$L" | grep -v -E "(^|[ /])src/paises/$M(/|:| )" || true)
+          # Además de src/paises/$M/, el agente puede sumar su test (scripts/check_$M_*.ts) y su fixture
+          # (scripts/fixtures/$M-*): un detector arreglado sin test no se acepta.
+          FUERA=$(diff -rq --exclude=.git . "$L" | grep -v -E "(^|[ /])src/paises/$M(/|:| )" | grep -v -E "^Only in \./scripts: check_${M}_[a-z0-9_-]+\.ts$" | grep -v -E "^Only in \./scripts/fixtures: ${M}-[a-z0-9_.-]+$" | grep -v -E "^Files \./scripts/(check_${M}_[a-z0-9_-]+\.ts|fixtures/${M}-[a-z0-9_.-]+) and " || true)
           if [ -n "$FUERA" ]; then echo "::error::El agente tocó archivos fuera de src/paises/$M/: $FUERA"; exit 1; fi
           if [ -n "$(find "src/paises/$M" -name .git -o ! -type f ! -type d)" ]; then echo "::error::El agente dejó en src/paises/$M/ algo que no es un archivo común (symlink, .git anidado)"; exit 1; fi
           rm -rf "$L/src/paises/$M"
           cp -r "src/paises/$M" "$L/src/paises/$M"
+          for F in scripts/check_${M}_*.ts scripts/fixtures/${M}-*; do
+            [ -f "$F" ] && [ ! -L "$F" ] && mkdir -p "$L/$(dirname "$F")" && cp "$F" "$L/$F"
+          done
           cd "$L"
           export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_ATTR_NOSYSTEM=1
           G="git -c core.fsmonitor=false -c core.hooksPath=/dev/null"
-          $G add -A -- "src/paises/$M"
+          $G add -A -- "src/paises/$M" scripts
           if $G diff --cached --quiet; then echo "El agente no dejó cambios."; exit 0; fi
-          if $G ls-files -s -- "src/paises/$M" | grep -q "^160000"; then echo "::error::El agente dejó un submódulo"; exit 1; fi
+          if $G ls-files -s -- "src/paises/$M" scripts | grep -q "^160000"; then echo "::error::El agente dejó un submódulo"; exit 1; fi
           mkdir -p "$RUNNER_TEMP/datos"
           $G diff --cached --binary > "$RUNNER_TEMP/datos/cambios.patch"
           echo "$M" > "$RUNNER_TEMP/datos/mercado.txt"
@@ -232,7 +237,7 @@ jobs:
         run: |
           M=$(cat "$RUNNER_TEMP/datos/mercado.txt")
           if ! [[ "$M" =~ ^[a-z]{2}(-[a-z]{2,3})?$ ]]; then echo "::error::mercado inválido"; exit 1; fi
-          FUERA=$(git apply --numstat "$RUNNER_TEMP/datos/cambios.patch" | awk '{print $3}' | grep -v "^src/paises/$M/" || true)
+          FUERA=$(git apply --numstat "$RUNNER_TEMP/datos/cambios.patch" | awk '{print $3}' | grep -v -E "^(src/paises/$M/|scripts/check_${M}_[a-z0-9_-]+\.ts$|scripts/fixtures/${M}-[a-z0-9_.-]+$)" || true)
           if [ -n "$FUERA" ]; then echo "::error::El parche toca archivos fuera de src/paises/$M/"; exit 1; fi
           git apply "$RUNNER_TEMP/datos/cambios.patch"
           npx tsx scripts/check_paises.ts "$M"
@@ -272,9 +277,11 @@ jobs:
           if ! [[ "$M" =~ ^[a-z]{2}(-[a-z]{2,3})?$ ]]; then echo "::error::mercado inválido"; exit 1; fi
           P="$RUNNER_TEMP/datos/cambios.patch"
           ARCHIVOS=$(git apply --numstat "$P" | awk '{print $3}')
-          FUERA=$(echo "$ARCHIVOS" | grep -v "^src/paises/$M/" || true)
+          FUERA=$(echo "$ARCHIVOS" | grep -v -E "^(src/paises/$M/|scripts/check_${M}_[a-z0-9_-]+\.ts$|scripts/fixtures/${M}-[a-z0-9_.-]+$)" || true)
           if [ -n "$FUERA" ]; then echo "::error::El parche toca archivos fuera de src/paises/$M/"; exit 1; fi
-          CODIGO=$(echo "$ARCHIVOS" | grep -v -E "^src/paises/$M/(datos|series|avisos)\.json$" || true)
+          # Todo lo del agente va por PR: leyó páginas de terceros, y un valor de un país publicado no se
+          # publica sin que una sesión lo revise (los puntos de una serie los escribe el detector, no él).
+          CODIGO="todo"
           git apply --index "$P"
           git config user.name "manu-180"
           git config user.email "157671390+manu-180@users.noreply.github.com"
