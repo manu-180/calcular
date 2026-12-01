@@ -1,6 +1,7 @@
 "use client";
 
 import { useComprar } from "@/components/compra/directa";
+import { useTotalConPack } from "@/components/compra/CasillaPack";
 
 // Manda el POST a /api/mp/checkout y lleva a MercadoPago en la MISMA pestaña a propósito: con
 // target="_blank" el auto_return de MP a /planillas/gracias deja al comprador con la descarga en la
@@ -21,7 +22,12 @@ export function PlanillaComprarBtn({
   compacto?: boolean;
 }) {
   const { enviando, onClick } = useComprar(producto, precio);
-  const texto = etiqueta ?? `Comprar ahora · $${precio.toLocaleString("es-AR")}`;
+  const { conPack, total } = useTotalConPack(producto, precio);
+  const texto = conPack
+    ? compacto
+      ? `Comprar · $${total.toLocaleString("es-AR")}`
+      : `Comprar planilla y pack · $${total.toLocaleString("es-AR")}`
+    : (etiqueta ?? `Comprar ahora · $${precio.toLocaleString("es-AR")}`);
   return (
     <a
       href={`/planillas/comprar?p=${producto}`}

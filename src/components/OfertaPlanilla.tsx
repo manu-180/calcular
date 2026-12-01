@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { useComprar } from "@/components/compra/directa";
 import { HojaCalculo, type HojaPrevia } from "@/components/HojaCalculo";
 import { PrecioArriba } from "@/components/oferta/PrecioArriba";
+import { CasillaPack, useTotalConPack } from "@/components/compra/CasillaPack";
 import type { DatosOferta } from "@/lib/oferta";
 
 // La oferta de la planilla paga, debajo del resultado de la calculadora. Hasta el 6/10/2026 era un
@@ -40,7 +41,8 @@ export function OfertaPlanilla({
    *  pase acá no puede prometer datos ya cargados si el producto no los entrega. */
   notaHoja?: ReactNode;
 }) {
-  const precio = `$${producto.precio.toLocaleString("es-AR")}`;
+  const { conPack, total } = useTotalConPack(producto.slug, producto.precio);
+  const precio = `$${total.toLocaleString("es-AR")}`;
   const idTitulo = `oferta-${producto.slug}`;
   const { enviando, onClick } = useComprar(producto.slug, producto.precio);
 
@@ -100,6 +102,7 @@ export function OfertaPlanilla({
               <span className="text-3xl font-bold tracking-tight text-zinc-900 tabular-nums">{precio}</span>
               <span className="text-sm text-zinc-500">pago único, sin suscripción</span>
             </p>
+            <CasillaPack slug={producto.slug} ubicacion="calculadora" className="mt-4" />
 
             <a
               href={`/planillas/comprar?p=${producto.slug}`}
@@ -111,7 +114,7 @@ export function OfertaPlanilla({
               onClick={onClick}
               className="group mt-4 flex min-h-12 w-full items-center justify-between gap-3 rounded-xl bg-emerald-600 py-1.5 pr-1.5 pl-5 text-base font-semibold text-white shadow-[0_1px_2px_rgba(0,0,0,0.16)] transition-[background-color,transform,box-shadow] duration-200 ease-[var(--ease-snappy)] hover:bg-emerald-700 hover:shadow-[0_8px_20px_-10px_rgba(0,0,0,0.35)] active:scale-[0.99]"
             >
-              {enviando ? "Te llevamos a MercadoPago…" : "Comprar mi planilla"}
+              {enviando ? "Te llevamos a MercadoPago…" : conPack ? "Comprar planilla y pack" : "Comprar mi planilla"}
               <span
                 aria-hidden
                 className="grid size-9 place-items-center rounded-lg bg-white/15 transition-transform duration-200 ease-[var(--ease-snappy)] group-hover:translate-x-0.5"

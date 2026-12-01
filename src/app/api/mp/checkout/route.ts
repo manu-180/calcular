@@ -10,6 +10,8 @@ import {
   type Producto,
 } from "@/lib/mp";
 import { usuarioActual } from "@/lib/auth/sesion";
+import { obtenerPagoSiExiste, productoDePago } from "@/lib/mp";
+import { firmaOfertaValida, ofertaVigente, packDe, precioOferta } from "@/lib/pack";
 import { CUENTAS_ACTIVAS } from "@/lib/funciones";
 import { permitido } from "@/lib/limite";
 import { limpiarRuta } from "@/lib/rastreo";
@@ -79,6 +81,8 @@ async function irAPagar(
     vid?: string | null;
     registrar?: boolean;
     datos?: string | null;
+    pack?: boolean;
+    oferta?: { pagoId: string; precio: number } | null;
   } = {},
 ): Promise<NextResponse> {
   // El slug viaja adentro de la referencia: es lo que le deja al webhook y a la descarga saber
@@ -87,6 +91,8 @@ async function irAPagar(
   // La sesión se lee en paralelo con la preferencia y se usa recién después de responder:
   // la cuenta nunca demora el viaje a MercadoPago.
   const usuario = CUENTAS_ACTIVAS && opciones.registrar !== false ? usuarioSinDemora() : null;
+  const pack = opciones.pack && !opciones.oferta ? packDe(producto.slug) : null;
+  const precio = opciones.oferta?.precio ?? producto.precio;
   try {
     const pref = await crearPreferencia({
       producto,
@@ -103,6 +109,9 @@ async function irAPagar(
       notificationUrl: `${SITE}/api/mp/webhook`,
       emailComprador: opciones.email,
       datos: opciones.datos,
+      pack: pack ? { titulo: pack.titulo, precio: pack.precio } : null,
+      precio: opciones.oferta ? precio : undefined,
+      oferta: opciones.oferta?.pagoId ?? null,
     });
 
     if (!pref.init_point) {
@@ -119,7 +128,7 @@ async function irAPagar(
           vid: opciones.vid,
           userId: u?.id,
         });
-        if (fila) await registrarCheckout(fila);
+        if (fila) await registrarCheckout({ ...fila, monto: precio + (pack?.precio ?? 0) });
       });
     }
     // 303 → el navegador hace GET a la página de pago de MP (también después de un POST).
@@ -201,7 +210,25 @@ export async function POST(req: NextRequest) {
     if (!datosCompra) console.warn("[mp/checkout] datos de la calculadora descartados", producto.slug, crudo.length);
   }
 
+  // Oferta post-compra (página de gracias): el descuento vale sólo si el pago que la abre existe en
+  // MP, está aprobado, tiene menos de 48 h y es de OTRA planilla. Si no, se cobra el precio normal.
+  let oferta: { pagoId: string; precio: number } | null = null;
+  const crudoOferta = String(datos.get("oferta") ?? "");
+  const firma = String(datos.get("firma") ?? "");
+  if (/^\d{6,20}$/.test(crudoOferta) && !sospechoso && firmaOfertaValida(crudoOferta, firma)) {
+    try {
+      const original = await obtenerPagoSiExiste(crudoOferta);
+      if (original && ofertaVigente(original) && productoDePago(original)?.slug !== producto.slug) {
+        oferta = { pagoId: crudoOferta, precio: precioOferta(producto) };
+      }
+    } catch (e) {
+      console.error("[mp/checkout] no pude verificar la oferta, va a precio normal", crudoOferta, e instanceof Error ? e.message : e);
+    }
+  }
+
   return irAPagar(producto, {
+    pack: String(datos.get("pack") ?? "") === "1",
+    oferta,
     email: sospechoso ? null : email,
     desde: String(datos.get("desde") ?? ""),
     ruta: String(datos.get("ruta") ?? ""),
