@@ -41,6 +41,7 @@ const FUERA_DEL_SITEMAP = new Set<string>([
   "/registro",
   "/recuperar",
   "/dashboard",
+  "/liquidador-casas-particulares/panel", // panel privado del liquidador, noindex
   // Redirección permanente a /jubilacion (src/app/(ar)/jubilaciones/page.tsx), no es una página.
   "/jubilaciones",
   // Confirmaciones del alta de un estudio y de «Lo tomo» (noindex).
