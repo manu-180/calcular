@@ -66,6 +66,12 @@ const RESOLUCIONES: { periodo: string; haberMinimo: number; norma: string; url: 
     norma: "Resolución ANSES 304/2026, art. 1 (Boletín Oficial, 28/10/2026)",
     url: "https://www.boletinoficial.gob.ar/detalleAviso/primera/349684/20261028",
   },
+  {
+    periodo: "2026-12",
+    haberMinimo: 453_796.70,
+    norma: "Resolución ANSES 327/2026, art. 1 (Boletín Oficial, 1/12/2026)",
+    url: "https://www.boletinoficial.gob.ar/detalleAviso/primera/351086/20261201",
+  },
 ];
 
 const MESES = [

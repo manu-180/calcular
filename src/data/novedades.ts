@@ -7,6 +7,65 @@ import type { Novedad } from "@/lib/novedades";
 
 export const NOVEDADES_REGISTRADAS: Novedad[] = [
   {
+    "id": "asignaciones-2026-12",
+    "serie": "asignaciones",
+    "organismo": "ANSES",
+    "tipo": "dato",
+    "publicadoEl": "2026-12-01",
+    "cargadoEl": "2026-12-01",
+    "rigeDesde": "2026-12-01",
+    "titulo": "Asignaciones familiares y AUH de diciembre: suben 2,17%",
+    "detalle": "ANSES actualizó los montos y los topes de ingreso. Ojo: si una sola persona del hogar gana más de $ 3.342.813 por mes, el grupo entero deja de cobrar.",
+    "fuente": {
+      "nombre": "Resolución ANSES 328/2026 · Boletín Oficial",
+      "url": "https://www.boletinoficial.gob.ar/detalleAviso/primera/351087/20261201"
+    },
+    "rutas": [
+      "/asignaciones-familiares"
+    ]
+  },
+  {
+    "id": "haberes-2026-12",
+    "serie": "haberes",
+    "organismo": "ANSES",
+    "tipo": "dato",
+    "publicadoEl": "2026-12-01",
+    "cargadoEl": "2026-12-01",
+    "rigeDesde": "2026-12-01",
+    "titulo": "Jubilaciones de diciembre: suben 2,17%",
+    "detalle": "ANSES fijó la jubilación mínima en $ 453.796,70 y la máxima en $ 3.053.622,04. La PUAM queda en $ 363.037,36.",
+    "fuente": {
+      "nombre": "Resolución ANSES 327/2026 · Boletín Oficial",
+      "url": "https://www.boletinoficial.gob.ar/detalleAviso/primera/351086/20261201"
+    },
+    "rutas": [
+      "/jubilacion",
+      "/puam",
+      "/pension-no-contributiva",
+      "/edad-avanzada"
+    ]
+  },
+  {
+    "id": "bono-2026-12",
+    "serie": "bono",
+    "organismo": "Gobierno nacional",
+    "tipo": "dato",
+    "publicadoEl": "2026-11-30",
+    "cargadoEl": "2026-12-01",
+    "rigeDesde": "2026-12-01",
+    "titulo": "Bono de $ 70.000 para jubilados en diciembre",
+    "detalle": "Lo confirmó el Decreto 1432/2026. Con la jubilación mínima, el total del mes llega a $ 523.796,70. Con haberes más altos el bono se achica, hasta desaparecer.",
+    "fuente": {
+      "nombre": "Decreto 1432/2026 · Boletín Oficial",
+      "url": "https://www.boletinoficial.gob.ar/detalleAviso/primera/351018/20261130"
+    },
+    "rutas": [
+      "/jubilacion",
+      "/puam",
+      "/pension-no-contributiva"
+    ]
+  },
+  {
     "id": "canasta-basica-2026-10",
     "serie": "canasta-basica",
     "organismo": "INDEC",

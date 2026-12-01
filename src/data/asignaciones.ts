@@ -251,6 +251,15 @@ export const RESOLUCIONES_ASIGNACIONES_SIGUIENTES: ResolucionAsignaciones[] = [
     resolucionUrl: "https://www.boletinoficial.gob.ar/detalleAviso/primera/349683/20261028",
     resolucionBO: "Boletín Oficial del 28 de octubre de 2026",
   },
+  {
+    periodo: "2026-12",
+    vigencia: "diciembre de 2026",
+    movilidad: 2.17,
+    topeIgfIndividual: 3_342_813,
+    resolucion: "Resolución ANSES 328/2026",
+    resolucionUrl: "https://www.boletinoficial.gob.ar/detalleAviso/primera/351087/20261201",
+    resolucionBO: "Boletín Oficial del 1 de diciembre de 2026",
+  },
 ];
 
 /**
