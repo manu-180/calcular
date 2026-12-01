@@ -472,7 +472,7 @@ function hojaDatos(wb: ExcelJS.Workbook, conv: ConvenioPack, e: Escala, titulo: 
     cell.value = c;
   });
   ws.getColumn("F").hidden = true;
-  ws.getCell(DATOS.categoria).dataValidation = lista(`$F$5:$F$${4 + e.categorias.length}`);
+  ws.getCell(DATOS.categoria).dataValidation = lista(`${HOJAS_PACK.datos}!$F$5:$F$${4 + e.categorias.length}`);
 
   const extras = ETIQUETAS_EXTRA[conv];
   const refs = [DATOS.extra1, DATOS.extra2, DATOS.extra3, DATOS.extra4];
