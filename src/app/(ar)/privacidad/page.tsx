@@ -29,7 +29,7 @@ export default function PrivacidadPage() {
     <article className="mx-auto max-w-2xl space-y-10">
       <header className="space-y-3">
         <h1 className="text-titular font-bold text-zinc-900">Política de privacidad</h1>
-        <p className="text-xs text-zinc-500">Última actualización: 24 de octubre de 2026</p>
+        <p className="text-xs text-zinc-500">Última actualización: 1 de diciembre de 2026</p>
         <p className="text-[15px] leading-relaxed text-pretty text-zinc-600">
           Podés usar todas las calculadoras sin registrarte y sin darnos ningún dato. Acá está qué se
           guarda cuando usás el sitio, para qué, y cómo pedir que lo borremos.
@@ -203,6 +203,26 @@ export default function PrivacidadPage() {
         <p>
           Si tenés una cuenta con ese mismo mail confirmado, la compra aparece también ahí. Y si empezaste
           una compra y no la terminaste, puede llegarte un único mail para retomarla.
+        </p>
+      </Seccion>
+
+      <Seccion id="abogados" titulo="Si pedís que un abogado revise tu caso">
+        <p>
+          Debajo de algunas calculadoras de despido podés pedir que un estudio laboralista de tu provincia revise tu caso. Sólo
+          si lo pedís y marcás la casilla de permiso, guardamos tu nombre, tu WhatsApp, tu provincia, el tipo de caso y el monto
+          que calculaste, y se los mandamos a un único estudio adherido de esa provincia para que te contacte.
+        </p>
+        <p>
+          El estudio es independiente de calcular.ar: atiende con su matrícula y sólo puede usar tus datos para hablar de ese
+          caso. calcular.ar no da asesoramiento jurídico y no cobra por tu caso; el estudio paga una cuota fija por aparecer.
+        </p>
+        <p>
+          Si todavía no hay un estudio en tu provincia, tu pedido queda guardado y se le manda al primero que se sume. Si en 180
+          días no aparece ninguno, borramos tus datos. Para borrarlos antes o retirar tu permiso, escribinos a{" "}
+          <a href={`mailto:${CONTACTO}`} className={enlace}>
+            {CONTACTO}
+          </a>
+          ; si el estudio ya los recibió, le pedimos que también los borre.
         </p>
       </Seccion>
 

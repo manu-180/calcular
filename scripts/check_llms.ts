@@ -58,6 +58,8 @@ const EXCLUIDAS = new Set<string>([
   "/cuenta",
   "/dashboard",
   "/jubilaciones", // redirección permanente a /jubilacion, no es una página
+  "/abogados/listo", // confirmación del pago de un estudio, noindex
+  "/abogados/tomado", // confirmación de «Lo tomo» desde el mail, noindex
 ]);
 
 /** Prefijos excluidos por rama entera (los posts del blog no se enumeran uno por uno). */

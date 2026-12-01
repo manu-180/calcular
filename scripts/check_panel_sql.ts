@@ -75,8 +75,9 @@ function chequeosEstaticos() {
       "ca_api_claves", "ca_api_uso", "ca_contadores_escalas", "ca_estudio_clientes", "ca_estudios",
       "ca_liq_cobros", "ca_liq_cuentas", "ca_liq_empleadas", "ca_liq_recibos",
       "ca_sueldos_aportes", "ca_sueldos_dias", "ca_sueldos_estado", "ca_sueldos_huellas", "ca_sueldos_pendientes", "ca_sueldos_publicados",
+      "ca_abogados_estudios", "ca_abogados_pedidos",
     ].sort(),
-    "están las 32 tablas",
+    "están las 34 tablas",
   );
   // Las tablas que se encierran dentro de un `foreach t in array array[...] loop` (ca_sueldos_endurecer)
   // no llevan el `alter table public.<t>` literal: se cuentan por el arreglo, si el loop hace las dos cosas.
@@ -93,9 +94,9 @@ function chequeosEstaticos() {
   // Una función borrada por una migración posterior (ca_sueldos_agregados, ca_sueldos_aportar, ca_sueldos_tope)
   // ya no existe: para definer y grants a anon sólo cuenta lo que queda vivo.
   const viva = (nombre: string) => todo.lastIndexOf(`create or replace function public.${nombre}(`) > todo.lastIndexOf(`drop function if exists public.${nombre}(`);
-  const DEFINER = new Set(["ca_vincular_compras", "ca_sueldos_publicar", "ca_sueldos_al_dia", "ca_sueldos_sumar", "ca_sueldos_leer", "ca_sueldos_paises"]);
+  const DEFINER = new Set(["ca_vincular_compras", "ca_sueldos_publicar", "ca_sueldos_al_dia", "ca_sueldos_sumar", "ca_sueldos_leer", "ca_sueldos_paises", "ca_abogados_provincias", "ca_abogados_demanda"]);
   const bloques = [...todo.matchAll(/create or replace function public\.(\w+)\(([\s\S]*?)\n\$\$;/g)];
-  igual(bloques.length, 54, "se encontraron las 54 definiciones de funciones");
+  igual(bloques.length, 56, "se encontraron las 56 definiciones de funciones");
   const revocadas = [...todo.matchAll(/revoke execute on function([\s\S]*?)from public, anon, authenticated;/g)].map((m) => m[1]).join("\n");
   for (const [, nombre, cuerpo] of bloques) {
     ok(/\nset search_path = ''\n/.test(cuerpo), `${nombre}: set search_path = ''`);

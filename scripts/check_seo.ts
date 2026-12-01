@@ -43,6 +43,9 @@ const FUERA_DEL_SITEMAP = new Set<string>([
   "/dashboard",
   // Redirección permanente a /jubilacion (src/app/(ar)/jubilaciones/page.tsx), no es una página.
   "/jubilaciones",
+  // Confirmaciones del alta de un estudio y de «Lo tomo» (noindex).
+  "/abogados/listo",
+  "/abogados/tomado",
 ]);
 /** Rutas que entran al sitemap solo cuando sus datos lo piden: ni obligatorias ni prohibidas. */
 const CONDICIONALES = new Set<string>([
