@@ -86,3 +86,8 @@ grant select on public.ca_liq_cobros to authenticated;
 
 alter table public.ca_liq_empleadas add column if not exists sueldo_pactado numeric check (sueldo_pactado is null or sueldo_pactado > 0);
 alter table public.ca_liq_recibos add column if not exists aviso_aportes_at timestamptz;
+
+alter table public.ca_liq_cuentas force row level security;
+alter table public.ca_liq_empleadas force row level security;
+alter table public.ca_liq_recibos force row level security;
+alter table public.ca_liq_cobros force row level security;
