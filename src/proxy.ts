@@ -10,8 +10,8 @@ import { entornoDePrueba, origenIntl } from "@/motor/sitio";
 const ORIGEN_INTL = origenIntl();
 const HOST_INTL = ORIGEN_INTL ? new URL(ORIGEN_INTL).hostname : null;
 
-const PROTEGIDAS = ["/cuenta", "/dashboard"];
-const PRIVADAS = ["/cuenta", "/dashboard", "/login", "/registro", "/recuperar", "/auth", "/api/cuenta"];
+const PROTEGIDAS = ["/cuenta", "/dashboard", "/contadores/panel"];
+const PRIVADAS = ["/cuenta", "/dashboard", "/login", "/registro", "/recuperar", "/auth", "/api/cuenta", "/contadores/panel", "/api/contadores"];
 const SOLO_SIN_SESION = ["/login", "/registro"];
 
 // En Vercel, /login%5C daba 500 (MODULE_NOT_FOUND); en next start y en dev da 404 y no se reproduce.
@@ -144,5 +144,8 @@ export const config = {
     // cada pedido sin guardarse nunca. Sin cookie sb-* no hay consulta, el anónimo no paga nada.
     "/planillas/gracias",
     "/api/mp/checkout",
+    "/contadores/panel/:path*",
+    "/api/contadores/suscribir",
+    "/api/contadores/planilla/:path*",
   ],
 };

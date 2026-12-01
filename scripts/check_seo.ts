@@ -48,7 +48,7 @@ const FUERA_DEL_SITEMAP = new Set<string>([
 const CONDICIONALES = new Set<string>([
   "/sueldos-reales", // entra cuando la foto diaria publica una ocupación (paisesConSueldos); si no, noindex
 ]);
-const PREFIJOS_FUERA = ["/cuenta", "/dashboard/", "/auth/", "/informes/cuota-alimentaria/ver", "/informes/indemnizacion/ver", "/informes/ganancias/ver", "/informes/inflacion/ver", "/informes/credito-laboral/ver"];
+const PREFIJOS_FUERA = ["/cuenta", "/suscripcion/", "/dashboard/", "/auth/", "/informes/cuota-alimentaria/ver", "/informes/indemnizacion/ver", "/informes/ganancias/ver", "/informes/inflacion/ver", "/informes/credito-laboral/ver"];
 
 function rutasEnDisco(dir: string, base = ""): string[] {
   const salida: string[] = [];

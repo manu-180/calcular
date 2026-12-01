@@ -79,6 +79,7 @@ export async function confirmarEnlace(_prev: EstadoForm, fd: FormData): Promise<
   );
 
   if (tipo === "recovery") redirect("/cuenta/clave?desde=recuperar");
-  if (claveDescartada) redirect("/cuenta/clave?desde=confirmar");
+  // El liquidador es sin clave a propósito: su link mágico lleva directo al panel, sin ofrecer elegir una.
+  if (claveDescartada && !nextCrudo.startsWith("/liquidador-casas-particulares")) redirect("/cuenta/clave?desde=confirmar");
   redirect(destinoSeguro(nextCrudo, inicioTrasEntrar(sitio, verificado && esAdminEmail(email)), sitio));
 }

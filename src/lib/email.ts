@@ -615,6 +615,8 @@ interface ResendPayload {
   html: string;
   text?: string;
   headers?: Record<string, string>;
+  /** Resend: `content` en base64. */
+  attachments?: { filename: string; content: string }[];
 }
 
 async function resendFetch(path: string, body: unknown): Promise<Response> {
