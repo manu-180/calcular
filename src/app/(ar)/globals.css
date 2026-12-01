@@ -987,3 +987,99 @@ html:has(dialog.ca-bloquea[open]) {
     animation: none;
   }
 }
+
+/* Oferta de suscripción a la planilla (components/oferta/OfertaSuscripcion.tsx). */
+.ca-sus-plan-fondo {
+  transition: translate 0.32s var(--ease-sereno);
+}
+.ca-sus-plan[data-plan="anual"] .ca-sus-plan-fondo {
+  translate: calc(100% + 0px) 0;
+}
+.ca-sus-chip {
+  animation: ca-sus-chip 0.42s var(--ease-sereno) calc(0.06s + var(--i, 0) * 0.07s) backwards;
+}
+@keyframes ca-sus-chip {
+  from {
+    opacity: 0;
+    translate: -6px 0;
+  }
+}
+.ca-sus-pulso::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--color-emerald-500);
+  animation: ca-sus-pulso 2.4s ease-out 0.8s 4;
+}
+@keyframes ca-sus-pulso {
+  from {
+    opacity: 0.7;
+    scale: 0.6;
+  }
+  to {
+    opacity: 0;
+    scale: 2.2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ca-sus-chip,
+  .ca-sus-pulso::after {
+    animation: none;
+  }
+  .ca-sus-plan-fondo {
+    transition: none;
+  }
+}
+
+.ca-sus-sello {
+  animation: ca-sus-sello 0.5s var(--ease-sereno) both;
+}
+@keyframes ca-sus-sello {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+.ca-sus-espera::after {
+  content: "";
+  display: block;
+  height: 100%;
+  width: 40%;
+  border-radius: inherit;
+  background: var(--color-emerald-500);
+  animation: ca-sus-espera 1.2s var(--ease-sereno) infinite;
+}
+@keyframes ca-sus-espera {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 250% 0;
+  }
+}
+.ca-sus-toast {
+  animation: ca-sus-toast 0.32s var(--ease-sereno) both;
+}
+@keyframes ca-sus-toast {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+.ca-sus-toast-barra {
+  animation: ca-sus-barra 6s linear both;
+}
+@keyframes ca-sus-barra {
+  to {
+    scale: 0 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ca-sus-sello,
+  .ca-sus-espera::after,
+  .ca-sus-toast,
+  .ca-sus-toast-barra {
+    animation: none;
+  }
+}

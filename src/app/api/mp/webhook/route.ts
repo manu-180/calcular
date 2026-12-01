@@ -30,6 +30,10 @@ import { datosDelPago } from "@/lib/prefill/servidor";
 import { CUENTAS_ACTIVAS } from "@/lib/funciones";
 import { servicio } from "@/lib/supabase/servicio";
 import { avisoDeSuscripcion } from "@/lib/liquidador/servidor";
+import { esReferenciaSuscripcion, idDeReferencia, ofertaDe } from "@/lib/suscripcion/catalogo";
+import { bloqueSuscripcionEntrega } from "@/lib/suscripcion/emails";
+import { obtenerFactura } from "@/lib/suscripcion/mp";
+import { reconciliar, suscripcionPorId, suscripcionPorPreapproval } from "@/lib/suscripcion/servidor";
 
 // Node: HMAC + fetch server-side con tokens. Nunca edge, nunca cacheado.
 export const runtime = "nodejs";
@@ -87,6 +91,7 @@ async function enviarEntrega(
               disparadorActualizacion: producto.disparadorActualizacion,
               checkoutId,
               otras,
+              suscripcion: ofertaEnEntrega(producto),
             }),
     });
   } catch (e) {
@@ -111,6 +116,36 @@ async function entregarPorEmail(
 }
 
 const DIA_SEG = 24 * 60 * 60;
+
+function ofertaEnEntrega(producto: Producto): string | undefined {
+  const o = ofertaDe(producto.slug);
+  return o ? bloqueSuscripcionEntrega({ nombre: o.nombre, mensual: o.mensual, url: `${SITE}${producto.rutaLanding}?desde=mail-entrega#suscripcion` }) : undefined;
+}
+
+const TOPICOS_SUSCRIPCION = new Set(["subscription_preapproval", "subscription_authorized_payment", "preapproval", "authorized_payment"]);
+
+/** Avisos de la suscripción a la planilla (preapproval y sus cobros). No asientan nada por su cuenta:
+ *  re-consultan la suscripción a MP y la reconcilian, igual que el cron, así que un aviso repetido o
+ *  sin firma no puede inventar un cobro. Devuelve null si el aviso no es de suscripciones. */
+async function atenderSuscripcion(url: URL, headers: Headers, cuerpo: CuerpoNotificacion | null): Promise<NextResponse | null> {
+  const tipo = String(cuerpo?.type ?? cuerpo?.topic ?? url.searchParams.get("type") ?? url.searchParams.get("topic") ?? "").toLowerCase();
+  if (!TOPICOS_SUSCRIPCION.has(tipo)) return null;
+  const id = String(cuerpo?.data?.id ?? url.searchParams.get("data.id") ?? url.searchParams.get("id") ?? "").trim();
+  if (!/^[0-9A-Za-z]{1,64}$/.test(id)) return NextResponse.json({ ok: true, ignorado: "aviso de suscripción sin id" });
+  if (verificarFirma(url, headers, process.env.MP_WEBHOOK_SECRET, id) === "invalida") {
+    return NextResponse.json({ error: "firma inválida" }, { status: 401 });
+  }
+  try {
+    const preId = tipo.includes("authorized_payment") ? (await obtenerFactura(id)).preapproval_id : id;
+    const s = preId ? await suscripcionPorPreapproval(preId) : null;
+    if (!s) return NextResponse.json({ ok: true, ignorado: "suscripción desconocida" });
+    const r = await reconciliar(s);
+    return NextResponse.json({ ok: true, suscripcion: s.id, estado: r.estado });
+  } catch (e) {
+    console.error("[mp/webhook] suscripción", tipo, id, e instanceof Error ? e.message : e);
+    return NextResponse.json({ error: "error procesando la suscripción" }, { status: 500 });
+  }
+}
 
 // El comprador pagó y no le llegó nada: sin este aviso el fallo sólo vive en un log que nadie mira.
 async function avisarEntregaFallida(producto: Producto, paymentId: string, motivo: string): Promise<void> {
@@ -165,13 +200,17 @@ export async function POST(req: NextRequest) {
     const idAviso = String(cuerpo?.data?.id ?? url.searchParams.get("data.id") ?? url.searchParams.get("id") ?? "");
     try {
       const r = await avisoDeSuscripcion(tipoAviso, idAviso);
-      // Una suscripción que no es del liquidador sigue de largo, por si otro producto la maneja más abajo.
+      // Una suscripción que no es del liquidador sigue de largo: la toma atenderSuscripcion, que responde a cualquier
+      // aviso de suscripción, por eso esta rama va antes.
       if (r) return NextResponse.json({ ok: true, suscripcion: r });
     } catch (e) {
       // Sin 500: el aviso puede ser de otro producto, y si era del liquidador el cron diario lo concilia.
       console.error("[mp/webhook] suscripción del liquidador:", e instanceof Error ? e.message : e);
     }
   }
+
+  const avisoSuscripcion = await atenderSuscripcion(url, req.headers, cuerpo);
+  if (avisoSuscripcion) return avisoSuscripcion;
 
   const paymentId = extraerPaymentId(url, cuerpo);
   if (!paymentId) {
@@ -206,6 +245,11 @@ export async function POST(req: NextRequest) {
       // que no reintente eternamente; no se registra nada.
       console.warn("[mp/webhook] pago inexistente para nuestro token:", paymentId);
       return NextResponse.json({ ok: true, ignorado: "pago desconocido" });
+    }
+    if (!encontrado?.legado && esReferenciaSuscripcion(pago.external_reference)) {
+      const s = await suscripcionPorId(idDeReferencia(pago.external_reference));
+      if (s) await reconciliar(s);
+      return NextResponse.json({ ok: true, suscripcion: s?.id ?? null });
     }
     if (encontrado && esPagoAjeno(encontrado)) {
       console.warn("[mp/webhook] pago de la cuenta legado sin marca de planilla, no es una venta nuestra:", paymentId);

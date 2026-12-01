@@ -232,6 +232,8 @@ export function planillaEntregaHtml(opts: {
   otras?: { titulo: string; paraQuien: string; url: string }[];
   /** uuid del checkout (`ca_checkouts.id`): prellena el registro sin poner el mail en la URL. */
   checkoutId?: string | null;
+  /** HTML ya armado de la oferta de suscripción (lib/suscripcion/emails.ts), sólo en las planillas que la tienen. */
+  suscripcion?: string;
 }): string {
   const otras = opts.otras?.length
     ? `<p style="margin:24px 0 8px;font-size:13px;color:#6b7280;">Más de calcular.ar, por si te sirve:</p>
@@ -264,6 +266,7 @@ ${opts.otras.map((o) => `  <li><a href="${o.url}" style="color:#059669;">${o.tit
     </p>
   </td></tr>
 </table>
+${opts.suscripcion ?? ""}
 ${bloqueCuenta(opts.checkoutId)}
 <p style="margin:0 0 8px;font-size:14px;color:#374151;line-height:1.6;">
   Los números de la planilla son los mismos que los de la
