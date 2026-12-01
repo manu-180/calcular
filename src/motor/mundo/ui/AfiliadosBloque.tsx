@@ -9,10 +9,6 @@ import "./estilos-afiliados.css";
 
 const NOMBRES: Record<SocioAfiliado, string> = { wise: "Wise", deel: "Deel" };
 
-// «afiliado_clic» todavía no está en TIPOS_EVENTO (src/lib/rastreo.ts) ni en el CHECK de ca_eventos:
-// hasta que se sume, /api/e descarta este evento y deja pasar el resto del lote.
-const EVENTO = "afiliado_clic" as Parameters<typeof rastrear>[0];
-
 export default function AfiliadosBloque({ locale, enlaces, mejor }: { locale: string; enlaces: readonly EnlaceAfiliado[]; mejor: string }) {
   const t = textosAfiliados(idiomaDeLocale(locale) ?? "es", locale);
   const id = useId();
@@ -26,13 +22,13 @@ export default function AfiliadosBloque({ locale, enlaces, mejor }: { locale: st
       </div>
       <ul className="cy-afiliados-lista">
         {enlaces.map((e) => (
-          <li key={e.socio}>
+          <li key={e.socio} data-oferta={`afiliado-${e.socio}`}>
             <a
               className="cy-afiliados-enlace"
               href={e.url}
               rel="sponsored noopener"
               target="_blank"
-              onClick={() => rastrear(EVENTO, { props: { socio: e.socio, pais: mejor } })}
+              onClick={() => rastrear("afiliado_clic", { props: { socio: e.socio, pais: mejor } })}
             >
               <span className="cy-afiliados-nombre">{NOMBRES[e.socio]}</span>
               <span className="cy-afiliados-texto">{t.socios[e.socio]}</span>

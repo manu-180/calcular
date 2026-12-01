@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { esMercadoIntl, mercadoDeRuta, type Sitio } from "@/lib/medicion/mercados";
+import { SOCIOS_AR } from "@/lib/patrocinados";
 import { esTipoEvento, limpiarRuta, type TipoEvento } from "@/lib/rastreo";
 import { CANALES_COMPARTIR, ORIGENES_COMPARTIR, ORIGENES_CORTOS, REF_VALIDO, VARIANTES_PUENTE } from "@/motor/compartir/ref";
 import { origenIntl } from "@/motor/sitio";
@@ -168,7 +169,10 @@ const ESQUEMAS: Partial<Record<TipoEvento, Esquema>> = {
   llegada: { requeridas: { ref: conForma(REF_VALIDO) }, opcionales: { origen: enLista(ORIGENES_CORTOS), nuevo: booleano } },
   puente_visto: { requeridas: { v: VARIANTE } },
   puente_clic: { requeridas: { v: VARIANTE } },
-  afiliado_clic: { requeridas: { socio: enLista(["wise", "deel"]) }, opcionales: { pais: conForma(/^[A-Z]{2}$/) } },
+  afiliado_clic: {
+    requeridas: { socio: enLista(["wise", "deel", ...SOCIOS_AR]) },
+    opcionales: { pais: conForma(/^[A-Z]{2}$/), desde: conForma(/^[a-z0-9-]{1,40}$/) },
+  },
   compartir: {
     requeridas: { canal: enLista(CANALES) },
     opcionales: { origen: enLista(ORIGENES_COMPARTIR), calc: conForma(CALCULADORA), ref: conForma(REF_VALIDO), v: VARIANTE },

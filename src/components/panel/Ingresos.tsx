@@ -15,6 +15,8 @@ const COLOR: Record<string, string> = {
   "licencia-contadores": "#008300",
   "afiliado-wise": "#6250d6",
   "afiliado-deel": "#e34948",
+  "afiliado-mercadopago": "#0091b8",
+  "afiliado-cocos": "#9a6a00",
   adsense: "#71717a",
 };
 const color = (slug: string) => COLOR[slug] ?? "#a1a1aa";

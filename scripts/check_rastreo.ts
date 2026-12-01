@@ -416,6 +416,18 @@ async function main() {
       assert.equal(cuantos([{ t: "e", k: "puente_clic", pp }]), 0, JSON.stringify(pp));
     }
   });
+  await prueba("afiliado_clic: socios conocidos, pais del mundo y desde de calcular.ar", () => {
+    assert.deepEqual(
+      props([
+        { t: "e", k: "afiliado_clic", pp: { socio: "wise", pais: "MX" } },
+        { t: "e", k: "afiliado_clic", pp: { socio: "mercadopago", desde: "plazo-fijo", monto: 5 } },
+        { t: "e", k: "afiliado_clic", pp: { socio: "cocos", desde: "que-hacer-con-el-aguinaldo" } },
+      ]),
+      [{ socio: "wise", pais: "MX" }, { socio: "mercadopago", desde: "plazo-fijo" }, { socio: "cocos", desde: "que-hacer-con-el-aguinaldo" }],
+    );
+    for (const pp of [{ socio: "uala" }, { socio: "wise", desde: "Plazo Fijo" }, { socio: "wise", pais: "mx" }, {}, undefined])
+      assert.equal(cuantos([{ t: "e", k: "afiliado_clic", pp }]), 0, JSON.stringify(pp));
+  });
   await prueba("compartir del motor, de la barra de calcular.ar y del botón de WhatsApp entran", () => {
     assert.deepEqual(
       props([

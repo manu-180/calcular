@@ -8,6 +8,7 @@ import { CompartirWhatsApp } from "@/components/CompartirWhatsApp";
 import { OfertaMiSueldo } from "@/components/mi-sueldo/OfertaMiSueldo";
 import { useDatosMiSueldo } from "@/components/mi-sueldo/useDatosMiSueldo";
 import type { DatosOferta } from "@/lib/oferta";
+import { Patrocinados } from "@/components/patrocinados/Patrocinados";
 
 export function CalculadoraAguinaldo({ oferta }: { oferta?: DatosOferta }) {
   const [sueldoInput, setSueldoInput] = useState("");
@@ -258,6 +259,8 @@ export function CalculadoraAguinaldo({ oferta }: { oferta?: DatosOferta }) {
           }
         />
       )}
+
+      <Patrocinados tema="ahorro" desde="aguinaldo" visible={tocado && !!resultado && resultado.diasTrabajados > 0} />
     </div>
   );
 }

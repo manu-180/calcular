@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AdSlot } from "@/components/AdSlot";
+import { Patrocinados } from "@/components/patrocinados/Patrocinados";
 import { JsonLd } from "@/components/JsonLd";
 import { FirmaAutor } from "@/components/FirmaAutor";
 import { RespuestaPrimero } from "@/components/RespuestaPrimero";
@@ -174,6 +176,8 @@ export default function Post() {
         </p>
       </section>
 
+      <Patrocinados tema="ahorro" desde="que-hacer-con-el-aguinaldo" visible />
+
       <section className="space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
         <h2 className="text-base font-bold text-emerald-900">Antes de decidir, hacé tu número</h2>
         <p className="text-sm text-emerald-900">
@@ -198,6 +202,8 @@ export default function Post() {
         recomendación de inversión. Los datos tienen fuente oficial (BCRA, INDEC) y fecha a la
         vista. Revisalos antes de decidir, porque cambian todos los meses.
       </p>
+
+      <AdSlot />
     </article>
   );
 }
