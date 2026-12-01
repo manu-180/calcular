@@ -20,7 +20,7 @@ import type { ArchivoPrecios } from "../src/motor/horas/tipos";
 import { entradasDelMercado } from "../src/motor/mapa";
 import { edicionesDeReferencia } from "../src/motor/referencia";
 import type { FechaISO } from "../src/motor/tipos";
-import { construirInformeHoras } from "../src/lib/horas/indice";
+import { construirInformeHoras, ZONA_AR } from "../src/lib/horas/indice";
 import precios from "../src/lib/horas/precios.json";
 import { hoyEn, sumarDias } from "../src/motor/vigencia";
 import { registro } from "../src/paises";
@@ -46,13 +46,16 @@ function sigueAlOtroDia(iso: string, vigenteHasta: string): boolean {
     else process.env.CALCULAR_HOY = previo;
   }
 }
+const hoyDeFila = (f: { mercado: string }, ahora?: Date) => hoyEn(f.mercado === "ar" ? { zonaHoraria: ZONA_AR } : registro.pais(f.mercado as never)!.mercado, ahora);
 const fmt = (n: number) => (n >= 100 ? Math.round(n).toString() : n.toFixed(1)).padStart(7);
 
 console.log(`— Horas de trabajo · ${indice.generadoEl} · precios del ${indice.preciosActualizadosEl} —\n`);
 console.log(`INCLUIDOS (${indice.filas.length}) · salario mínimo por hora y horas por producto (${PRODUCTOS.map((p) => p.id).join(" / ")})`);
 for (const f of indice.filas) {
   const m = f.minimo;
-  const hoy = f.mercado === "ar" ? indice.generadoEl : hoyEn(registro.pais(f.mercado as never)!.mercado);
+  // Cada fila se mide en la fecha de su país: generadoEl es la de Kiritimati (UTC+14) y el último día
+  // del mes, de 07:00 a 24:00 de AR, ya es el mes siguiente ahí (el cron de las 21:25 AR falló así el 30/11).
+  const hoy = hoyDeFila(f);
   const conv = m.conversion;
   const via = conv.tipo === "hora" ? "por hora" : conv.tipo === "divisor" ? `÷ ${conv.divisor}` : `${conv.tipo}${conv.horasSemana ? ` ${conv.horasSemana} h/sem` : ""}${conv.horasDia ? ` ${conv.horasDia} h/día` : ""}${conv.diasPagados ? ` ${conv.diasPagados} días pagados` : ""}${conv.pagas ? ` ${conv.pagas} pagas` : ""}`;
   const horas = PRODUCTOS.map((p) => (f.celdas[p.id] ? fmt(f.celdas[p.id].horas) : "      ·")).join(" ");
@@ -65,6 +68,16 @@ for (const f of indice.filas) {
     else if (diasEntre(hoy, vence) <= AVISO_DIAS) vencenPronto.add(vence);
     if (Math.abs(c.horas - c.precioLocal / m.porHora) > 1e-9) fallas.push(`${f.iso} ${c.producto}: las horas no cierran`);
     if (!c.precio.url.startsWith("https://")) fallas.push(`${f.iso} ${c.producto}: precio sin URL de la tienda`);
+  }
+}
+
+// El día que más se equivoca el reloj: último día del mes a las 21:30 de AR (00:30 UTC del día 1).
+if (!process.env.CALCULAR_HOY) {
+  const [a, m] = hoyEn({ zonaHoraria: ZONA_AR }).split("-").map(Number);
+  const finDeMes = new Date(Date.UTC(a, m, 1, 0, 30));
+  for (const f of construirInformeHoras(finDeMes).indice.filas) {
+    const hoy = hoyDeFila(f, finDeMes);
+    if (f.minimo.vigenteHasta && f.minimo.vigenteHasta < hoy) fallas.push(`${f.iso}: a fin de mes (${finDeMes.toISOString()}) se mide contra el ${hoy} y el mínimo vence el ${f.minimo.vigenteHasta}`);
   }
 }
 
