@@ -6,6 +6,7 @@ import { escalaVigente } from "@/data/casas-particulares";
 import { LIQUIDADOR } from "@/data/liquidador-casas";
 import { liquidarMes, periodoInicial } from "@/lib/liquidador/motor";
 import { hoyAR } from "@/lib/hoy";
+import { parseDecimal, parseMonto } from "@/lib/formato";
 import { rastrear } from "@/lib/rastreo";
 import { darDeAlta, type EstadoAlta } from "@/app/(ar)/liquidador-casas-particulares/acciones";
 import { ReciboVivo } from "@/components/liquidador/ReciboVivo";
@@ -44,9 +45,9 @@ export function FormAlta({ emailSesion }: { emailSesion?: string | null }) {
   }, [q]);
 
   const vista = useMemo(() => {
-    const h = Number(horas.replace(",", "."));
+    const h = parseDecimal(horas);
     if (!Number.isFinite(h) || h <= 0 || h > 48 || !/^\d{4}-\d{2}-\d{2}$/.test(ingreso)) return null;
-    const p = Number(pactado.replace(/\./g, "").replace(",", "."));
+    const p = parseMonto(pactado);
     return liquidarMes(
       {
         nombre: trabajadora,

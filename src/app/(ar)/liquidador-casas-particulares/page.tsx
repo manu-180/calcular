@@ -28,7 +28,7 @@ const MESES = [
   { titulo: "La liquidación final", texto: "Si la relación termina, despido, renuncia o acuerdo: el PDF con cada concepto." },
 ];
 
-const FAQ = [
+const crearFaq = () => [
   {
     q: "¿ARCA no lo hace gratis?",
     a: "ARCA emite el recibo electrónico, pero el sueldo lo cargás vos: tenés que saber cuánto corresponde con la escala del mes, la antigüedad y el aguinaldo. El liquidador te da ese número, en un PDF para firmar, y te avisa cuándo vencen los aportes.",
@@ -52,6 +52,7 @@ const FAQ = [
 ];
 
 export default function LiquidadorPage() {
+  const FAQ = crearFaq();
   return (
     <article className="space-y-16 [--fondo-recibo:#f6f7f6]">
       <JsonLd
