@@ -169,7 +169,7 @@ export function newsletterEmailHtml(opts: {
 // MercadoPago y sirve SIEMPRE la última versión del .xlsx, así que "todas las actualizaciones
 // del año incluidas" se cumple sola, sin mandar un archivo nuevo cada paritaria.
 
-function shellTransaccional(content: string, pie?: string, marca: Marca = MARCA_AR): string {
+export function shellTransaccional(content: string, pie?: string, marca: Marca = MARCA_AR): string {
   return `<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -236,6 +236,8 @@ export function planillaEntregaHtml(opts: {
   pack?: { titulo: string; url: string } | null;
   /** Página de gracias del pago, donde vive la oferta post-compra con descuento. */
   urlOferta?: string | null;
+  /** HTML ya armado de la oferta de suscripción (lib/suscripcion/emails.ts), sólo en las planillas que la tienen. */
+  suscripcion?: string;
 }): string {
   const pack = opts.pack
     ? `<table cellpadding="0" cellspacing="0" style="margin:-8px 0 20px;">
@@ -290,6 +292,7 @@ ${pack}
     </p>
   </td></tr>
 </table>
+${opts.suscripcion ?? ""}
 ${bloqueCuenta(opts.checkoutId)}
 <p style="margin:0 0 8px;font-size:14px;color:#374151;line-height:1.6;">
   Los números de la planilla son los mismos que los de la

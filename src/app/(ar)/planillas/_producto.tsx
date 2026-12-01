@@ -26,6 +26,9 @@ import { PlanillaComprarBtn } from "@/components/PlanillaComprarBtn";
 import { CasillaPack, PrecioConPack } from "@/components/compra/CasillaPack";
 import { RespuestaPrimero } from "@/components/RespuestaPrimero";
 import { formatARS } from "@/lib/formato";
+import { OfertaSuscripcion } from "@/components/oferta/OfertaSuscripcion";
+import { ofertaDe } from "@/lib/suscripcion/catalogo";
+import { ultimasEscalas } from "@/lib/suscripcion/version";
 import type { Producto } from "@/lib/mp";
 
 export type FilaPreview = {
@@ -117,6 +120,7 @@ export function PlanillaLanding(c: ConfigLanding) {
       ? { producto: producto.slug as SlugPersonalizable, archivo: producto.archivo }
       : null;
   const hojaEjemplo = c.hoja ?? hojaDesdeFilas(c);
+  const suscripcion = ofertaDe(producto.slug);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -211,7 +215,7 @@ export function PlanillaLanding(c: ConfigLanding) {
             <p className="text-3xl font-bold text-zinc-900">
               <PrecioConPack slug={producto.slug} precio={producto.precio} />
             </p>
-            <p className="text-sm text-zinc-600">pago único · sin suscripción</p>
+            <p className="text-sm text-zinc-600">{suscripcion ? "pago único · la escala del año" : "pago único · sin suscripción"}</p>
           </div>
           <div id="compra-hero" className="mt-4 flex-1 sm:mt-0">
             <CasillaPack slug={producto.slug} ubicacion="landing-hero" className="mb-3" />
@@ -221,6 +225,15 @@ export function PlanillaLanding(c: ConfigLanding) {
             </p>
           </div>
         </div>
+        {suscripcion ? (
+          <OfertaSuscripcion
+            producto={producto.slug}
+            nombre={suscripcion.nombre}
+            mensual={suscripcion.mensual}
+            anual={suscripcion.anual}
+            escalas={ultimasEscalas(producto.slug, 3)}
+          />
+        ) : null}
         {c.personal ? c.personal.aviso : personal ? <AvisoDatosCargados producto={personal.producto} archivo={personal.archivo} /> : null}
 
         <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-zinc-600">
