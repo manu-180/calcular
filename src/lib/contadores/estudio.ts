@@ -100,7 +100,10 @@ export async function sincronizarSuscripcion(preapprovalId: string, previo?: Pre
   }
 
   if (vieja) return { estudioId: estudio.id, estado: estudio.estado, cobrosNuevos };
-  const pagadoHasta = ultimoCobro ? new Date(ultimoCobro + 35 * DIA).toISOString() : estudio.pagado_hasta;
+  // El plan rige sólo por período cobrado. «authorized» sin cobro todavía (MP tarda minutos en debitar)
+  // da 48 h de gracia, una sola vez por estudio: si el débito no entra, vuelve solo a gratis.
+  let pagadoHasta = ultimoCobro ? new Date(ultimoCobro + 35 * DIA).toISOString() : estudio.pagado_hasta;
+  if (!pagadoHasta && estado === "activa") pagadoHasta = new Date(Date.now() + 2 * DIA).toISOString();
   const cambios: Record<string, unknown> = { actualizado: new Date().toISOString(), pagado_hasta: pagadoHasta };
   if (estado === "pendiente") {
     // Un cambio de plan a medio pagar no le saca al estudio el plan que ya tiene.

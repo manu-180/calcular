@@ -101,7 +101,7 @@ begin
     return jsonb_build_object('ok', false, 'motivo', 'clave');
   end if;
   v_plan := case
-    when v_clave.estado = 'activa' or (v_clave.pagado_hasta is not null and v_clave.pagado_hasta > now()) then v_clave.plan
+    when v_clave.pagado_hasta is not null and v_clave.pagado_hasta > now() then v_clave.plan
     else 'gratis' end;
   v_tope := case v_plan when 'pro' then p_tope_pro when 'estudio' then p_tope_estudio when 'inicial' then p_tope_inicial else p_tope_gratis end;
   insert into public.ca_api_uso as u (estudio_id, mes, pedidos) values (v_clave.estudio_id, v_mes, 1)

@@ -56,7 +56,7 @@ export async function GET(req: NextRequest) {
       .from("ca_estudios")
       .select("id, email, avisos, estado, pagado_hasta")
       .eq("avisos", true)
-      .or(`estado.eq.activa,pagado_hasta.gt.${new Date().toISOString()}`);
+      .gt("pagado_hasta", new Date().toISOString());
     const { data: clientes } = await db.from("ca_estudio_clientes").select("estudio_id, convenio").is("borrado_at", null);
     const usa = new Map<string, Set<string>>();
     for (const c of clientes ?? []) usa.set(c.estudio_id, (usa.get(c.estudio_id) ?? new Set()).add(c.convenio));

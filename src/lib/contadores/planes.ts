@@ -30,9 +30,9 @@ export const FUENTE_INGRESO = "licencia-contadores";
 
 export type EstadoEstudio = "gratis" | "pendiente" | "activa" | "pausada" | "cancelada";
 
-// El plan que rige hoy: lo pago mientras la suscripción está activa o dentro del período ya cobrado.
+// El plan que rige hoy: sólo dentro del período cobrado. «activa» sola no alcanza: una suscripción
+// autorizada cuyo débito nunca entra no puede dar el plan pago.
 export function planVigente(e: { plan: PlanId; estado: EstadoEstudio; pagado_hasta: string | null }, ahora = Date.now()): PlanId {
-  if (e.estado === "activa") return e.plan;
   if (e.pagado_hasta && Date.parse(e.pagado_hasta) > ahora) return e.plan;
   return "gratis";
 }
