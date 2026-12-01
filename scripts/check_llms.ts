@@ -57,6 +57,7 @@ const EXCLUIDAS = new Set<string>([
   "/recuperar",
   "/cuenta",
   "/dashboard",
+  "/liquidador-casas-particulares/panel",
   "/jubilaciones", // redirección permanente a /jubilacion, no es una página
 ]);
 
