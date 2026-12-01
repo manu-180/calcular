@@ -63,7 +63,7 @@ const EXCLUIDAS = new Set<string>([
 ]);
 
 /** Prefijos excluidos por rama entera (los posts del blog no se enumeran uno por uno). */
-const PREFIJOS_EXCLUIDOS = ["/blog/", "/auth/", "/cuenta/", "/dashboard/"];
+const PREFIJOS_EXCLUIDOS = ["/suscripcion/", "/blog/", "/auth/", "/cuenta/", "/dashboard/"];
 
 /** Rutas de disco: toda carpeta bajo src/app/(ar) con page.tsx, salteando los segmentos dinámicos. */
 function rutasEnDisco(dir: string, base = ""): string[] {

@@ -75,12 +75,20 @@ export function cancelarPreapproval(id: string): Promise<Preapproval> {
   return mp<Preapproval>("PUT", `/preapproval/${encodeURIComponent(id)}`, { status: "cancelled" });
 }
 
+// La búsqueda no acepta `limit` (con 50 o 100 responde 400 «Invalid value for limit», probado el
+// 1/12/2026): devuelve de a 12 y se pagina con `offset`. 25 páginas son 300 cobros, sobra.
 export async function facturasDe(preapprovalId: string): Promise<Factura[]> {
-  const r = await mp<{ results?: Factura[] }>(
-    "GET",
-    `/authorized_payments/search?preapproval_id=${encodeURIComponent(preapprovalId)}&limit=100`,
-  );
-  return Array.isArray(r.results) ? r.results : [];
+  const todas: Factura[] = [];
+  for (let pagina = 0; pagina < 25; pagina++) {
+    const r = await mp<{ results?: Factura[]; paging?: { total?: number } }>(
+      "GET",
+      `/authorized_payments/search?preapproval_id=${encodeURIComponent(preapprovalId)}&offset=${todas.length}`,
+    );
+    const lote = Array.isArray(r.results) ? r.results : [];
+    todas.push(...lote);
+    if (lote.length === 0 || todas.length >= (r.paging?.total ?? 0)) break;
+  }
+  return todas;
 }
 
 export function obtenerFactura(id: string): Promise<Factura> {
