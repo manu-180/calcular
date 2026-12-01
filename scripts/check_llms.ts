@@ -61,7 +61,7 @@ const EXCLUIDAS = new Set<string>([
 ]);
 
 /** Prefijos excluidos por rama entera (los posts del blog no se enumeran uno por uno). */
-const PREFIJOS_EXCLUIDOS = ["/suscripcion/", "/blog/", "/auth/", "/cuenta/", "/dashboard/"];
+const PREFIJOS_EXCLUIDOS = ["/contadores/panel", "/suscripcion/", "/blog/", "/auth/", "/cuenta/", "/dashboard/"];
 
 /** Rutas de disco: toda carpeta bajo src/app/(ar) con page.tsx, salteando los segmentos dinámicos. */
 function rutasEnDisco(dir: string, base = ""): string[] {
@@ -70,7 +70,7 @@ function rutasEnDisco(dir: string, base = ""): string[] {
   for (const entrada of readdirSync(dir, { withFileTypes: true })) {
     if (!entrada.isDirectory()) continue;
     const nombre = entrada.name;
-    if (nombre.startsWith("_") || nombre === "api") continue;
+    if (nombre.startsWith("_") || (nombre === "api" && base === "")) continue;
     // Un segmento dinámico ([mes], [anio]) no es una URL: se lo salta, pero se anota que el padre
     // tiene hijos dinámicos (eso vuelve legítima una URL como /convenios/comercio en llms.txt).
     salida.push(...rutasEnDisco(join(dir, nombre), `${base}/${nombre}`));
