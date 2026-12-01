@@ -11,7 +11,7 @@ import {
 } from "@/lib/mp";
 import { usuarioActual } from "@/lib/auth/sesion";
 import { obtenerPagoSiExiste, productoDePago } from "@/lib/mp";
-import { ofertaVigente, packDe, precioOferta } from "@/lib/pack";
+import { firmaOfertaValida, ofertaVigente, packDe, precioOferta } from "@/lib/pack";
 import { CUENTAS_ACTIVAS } from "@/lib/funciones";
 import { permitido } from "@/lib/limite";
 import { limpiarRuta } from "@/lib/rastreo";
@@ -214,7 +214,8 @@ export async function POST(req: NextRequest) {
   // MP, está aprobado, tiene menos de 48 h y es de OTRA planilla. Si no, se cobra el precio normal.
   let oferta: { pagoId: string; precio: number } | null = null;
   const crudoOferta = String(datos.get("oferta") ?? "");
-  if (/^\d{6,20}$/.test(crudoOferta) && !sospechoso) {
+  const firma = String(datos.get("firma") ?? "");
+  if (/^\d{6,20}$/.test(crudoOferta) && !sospechoso && firmaOfertaValida(crudoOferta, firma)) {
     try {
       const original = await obtenerPagoSiExiste(crudoOferta);
       if (original && ofertaVigente(original) && productoDePago(original)?.slug !== producto.slug) {

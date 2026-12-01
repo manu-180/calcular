@@ -57,11 +57,11 @@ export function CasillaPack({ slug, ubicacion, className = "" }: { slug: string;
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline justify-between gap-3">
-          <span className="text-[15px] font-semibold leading-snug text-zinc-900">Sumá el pack del empleador</span>
+          <span className="text-[15px] font-semibold leading-snug text-zinc-900">Sumá aguinaldo, liquidación final y recibo para firmar</span>
           <span className="shrink-0 text-[15px] font-bold tabular-nums text-emerald-700">+${pack.precio.toLocaleString("es-AR")}</span>
         </span>
         <span className="mt-0.5 block text-[13px] leading-snug text-zinc-600">
-          Recibo de sueldo con duplicado, aguinaldo y liquidación final del mismo convenio.
+          Del mismo convenio, con los datos cargados una sola vez.
         </span>
       </span>
     </label>

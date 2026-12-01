@@ -5,8 +5,10 @@
 // La oferta post-compra es otra preferencia con `metadata.precio` rebajado y `metadata.oferta` con el
 // id del pago que la habilitó: el gate de descarga de siempre (monto = metadata.precio) ya la cubre.
 
+import { createHmac, timingSafeEqual } from "node:crypto";
 import {
   esPagoDePlanilla,
+  pagoAprobado,
   precioCobrado,
   precioPackCobrado,
   productoDePago,
@@ -53,9 +55,12 @@ export function precioOferta(p: Producto): number {
   return Math.max(900, Math.round((p.precio * (1 - DESCUENTO_OFERTA)) / 1000) * 1000 - 100);
 }
 
-/** Hasta cuándo vale la oferta que abre este pago, o null si no abre ninguna. */
+/** Hasta cuándo vale la oferta que abre este pago, o null si no abre ninguna. Una compra hecha con la
+ *  oferta no abre otra: sin esto el descuento se encadenaba de 48 h en 48 h. */
 export function venceOferta(p: MpPayment): Date | null {
-  if (p.status !== "approved" || !esPagoDePlanilla(p)) return null;
+  if (!esPagoDePlanilla(p) || ofertaDelPago(p) !== null) return null;
+  const producto = productoDePago(p);
+  if (!producto || !pagoAprobado(p, producto)) return null;
   const t = Date.parse(p.date_approved ?? p.date_created ?? "");
   if (!Number.isFinite(t)) return null;
   return new Date(t + VENTANA_OFERTA_HORAS * 3_600_000);
@@ -71,4 +76,25 @@ export function ofertaDelPago(p: MpPayment): string | null {
   const v = p.metadata?.oferta;
   const s = typeof v === "number" ? String(v) : typeof v === "string" ? v.trim() : "";
   return /^\d{6,20}$/.test(s) ? s : null;
+}
+
+// El descuento viaja con una firma del id del pago que sólo puede armar el servidor: los ids de MP son
+// casi correlativos y, sin firma, probar ids recientes alcanzaba para rebajar cualquier planilla.
+function claveOferta(): string {
+  const base = process.env.MP_WEBHOOK_SECRET || process.env.MP_ACCESS_TOKEN;
+  if (!base) throw new Error("sin secreto para firmar la oferta");
+  return createHmac("sha256", base).update("oferta-post-compra").digest("hex");
+}
+
+export function firmaOferta(paymentId: string): string {
+  return createHmac("sha256", claveOferta()).update(paymentId).digest("hex").slice(0, 32);
+}
+
+export function firmaOfertaValida(paymentId: string, firma: string): boolean {
+  if (!/^[0-9a-f]{32}$/.test(firma)) return false;
+  try {
+    return timingSafeEqual(Buffer.from(firmaOferta(paymentId)), Buffer.from(firma));
+  } catch {
+    return false;
+  }
 }

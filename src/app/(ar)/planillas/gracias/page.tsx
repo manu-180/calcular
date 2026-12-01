@@ -23,7 +23,7 @@ import { COOKIE_PISTA } from "@/lib/sesion-cliente";
 import { usuarioActual } from "@/lib/auth/sesion";
 import { CUENTAS_ACTIVAS } from "@/lib/funciones";
 import { CATALOGO } from "@/lib/mp";
-import { habilitaPack, ofertaVigente, packDelPago, precioOferta, rutaEntregaPack, venceOferta } from "@/lib/pack";
+import { firmaOferta, habilitaPack, ofertaVigente, packDelPago, precioOferta, rutaEntregaPack, venceOferta } from "@/lib/pack";
 import { enHoraAR } from "@/lib/hora-argentina";
 
 // Transaccional: se re-verifica el pago en cada carga, nunca se cachea.
@@ -333,6 +333,7 @@ function OfertaPostCompra({ de, paymentId, vence }: { de: ProductoSlug; paymentI
               <form method="post" action="/api/mp/checkout">
                 <input type="hidden" name="p" value={p.slug} />
                 <input type="hidden" name="oferta" value={paymentId} />
+                <input type="hidden" name="firma" value={firmaOferta(paymentId)} />
                 <input type="hidden" name="desde" value="gracias-oferta" />
                 <input type="hidden" name="sitio" value="" />
                 <button

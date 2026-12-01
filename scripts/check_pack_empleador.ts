@@ -39,7 +39,7 @@ import { calcularIndemnizacion } from "../src/lib/indemnizacion";
 import { calcularDespidoCasas } from "../src/lib/despido-casas-particulares";
 import { diasDelMesTrabajados, sacProporcional } from "../src/lib/liquidacion";
 import { diasPorAntiguedad } from "../src/lib/vacaciones";
-import { PACKS, habilitaPack, ofertaDelPago, ofertaVigente, packDelPago, precioOferta } from "../src/lib/pack";
+import { PACKS, firmaOferta, firmaOfertaValida, habilitaPack, ofertaDelPago, ofertaVigente, packDelPago, precioOferta } from "../src/lib/pack";
 import { PRODUCTOS, metadataPreferencia, pagoAprobado, type MpPayment } from "../src/lib/mp";
 import { marcaPack, marcaPago, registrarDevolucionPack, registrarPack, registrarVenta } from "../src/lib/mp-webhook";
 
@@ -367,6 +367,11 @@ function cobro() {
   check("oferta: precio rebajado en metadata", oferta.precio === "8900" && ofertaDelPago(pago(8900, { metadata: oferta })) === "123456789");
   check("oferta: aprueba por el precio rebajado", pagoAprobado(pago(8900, { metadata: oferta, external_reference: `planilla-comercio:${crypto.randomUUID()}` }), PRODUCTOS["planilla-comercio"]));
   check("oferta: vigente recién pagado", ofertaVigente(pago(19800)));
+  check("oferta: una compra con oferta no abre otra", !ofertaVigente(pago(8900, { metadata: oferta, external_reference: `planilla-comercio:${crypto.randomUUID()}` })));
+  check("oferta: un pago por monto ajeno no abre oferta", !ofertaVigente(pago(1000)));
+  process.env.MP_WEBHOOK_SECRET ??= "secreto-de-prueba";
+  check("oferta: firma válida", firmaOfertaValida("123456789", firmaOferta("123456789")));
+  check("oferta: firma de otro pago no vale", !firmaOfertaValida("123456780", firmaOferta("123456789")) && !firmaOfertaValida("123456789", "x"));
   check("oferta: vencida a las 49 h", !ofertaVigente(pago(19800, { date_approved: new Date(Date.now() - 49 * 3_600_000).toISOString() })));
 }
 

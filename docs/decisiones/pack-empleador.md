@@ -38,6 +38,23 @@ de convenio (casas particulares 7, UOCRA 7, Camioneros 6, Comercio 2): quien com
 - `evaluar_xlsx.ts` convertía las fechas a milisegundos: ahora las devuelve como serial de Excel
   (el resto de los checks de planillas siguen verdes con el cambio).
 
+## Panel antes de lanzar (founder-consumer + founder-offer, semilla 1201)
+
+Mismo perfil (empleadores chicos de los cuatro convenios, armado con las 28 ventas reales) y misma
+semilla, 20 compradores simulados por variante: sin casilla compran 6/20; con casilla compran 10/20 y
+2 la marcan. La casilla no espanta al que ya decidió. La marcan los que temen hacer mal un despido; varios
+que compraban «por el aguinaldo de diciembre» no la marcaban porque el título no lo decía, así que el
+título quedó «Sumá aguinaldo, liquidación final y recibo para firmar». Precio sin cambios: costo marginal
+cero y nadie lo leyó como caro. Es un panel simulado: sirve para objeciones y copy, no predice la tasa.
+
+## La oferta no se encadena ni se adivina
+
+El POST lleva `firma` (HMAC del id del pago con un secreto del servidor): los ids de MP son casi
+correlativos y sin firma alcanzaba con probar ids recientes. Una compra hecha con la oferta no abre otra
+(`venceOferta` devuelve null si el pago trae `metadata.oferta`), y el pago original tiene que estar
+aprobado por su monto exacto. Varias planillas distintas con descuento dentro de las 48 h sí valen: es
+justo la venta adicional que se busca.
+
 ## Cómo se mide
 
 Volumen: ~128 personas por mes tocan un botón de compra y ~5 compran. Un A/B 50/50 tardaría meses en
