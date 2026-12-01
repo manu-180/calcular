@@ -158,8 +158,21 @@ export async function activarEstudio(c: Cobro): Promise<{ duplicado: boolean }> 
   });
   if (asiento.duplicado) return { duplicado: true };
 
+  if (est.estado === "baja" || est.estado === "pausado") {
+    await avisarAManuel(
+      "calcular.ar · cobro de estudio dado de baja",
+      `${est.nombre} (${prov}) pagó ${formatARS(c.monto, 0)} (pago MP ${c.paymentId}) estando en estado «${est.estado}». No lo reactivé: si corresponde, reactivalo o devolvele el pago desde MercadoPago.`,
+      false,
+    ).catch(() => {});
+    return { duplicado: false };
+  }
+
   const vencia = est.pagado_hasta ? new Date(est.pagado_hasta).getTime() : 0;
-  const nuevoHasta = new Date(Math.max(vencia, Date.now()) + DIAS_PERIODO * DIA).toISOString();
+  // El precio del primer mes vale una sola vez: un estudio que ya estuvo activo y vuelve a pagar la
+  // preferencia vieja de $15.000 recibe los días que ese monto cubre a precio de mes completo.
+  const zona = provincia(est.provincia)?.zona ?? "b";
+  const dias = vencia && c.monto < PRECIO_MENSUAL[zona] ? Math.floor((DIAS_PERIODO * c.monto) / PRECIO_MENSUAL[zona]) : DIAS_PERIODO;
+  const nuevoHasta = new Date(Math.max(vencia, Date.now()) + dias * DIA).toISOString();
   const { error: errAct } = await db
     .from("ca_abogados_estudios")
     .update({ estado: "activo", pagado_hasta: nuevoHasta, precio_mensual: c.monto, aviso_vencimiento: null })
@@ -197,7 +210,16 @@ export async function activarEstudio(c: Cobro): Promise<{ duplicado: boolean }> 
     await repartir(p).catch((err) => console.error("[abogados] reparto al activar:", err instanceof Error ? err.message : err));
   }
 
-  if (!vencia) await mailBienvenida({ ...est, pagado_hasta: nuevoHasta }, (pendientes ?? []).length).catch(() => {});
+  if (!vencia) {
+    await mailBienvenida({ ...est, pagado_hasta: nuevoHasta }, (pendientes ?? []).length).catch(() => {});
+    // No hay una consulta automática de matrículas para todos los colegios: el alta queda trazada al
+    // pago de MP y se avisa con la matrícula declarada para poder chequearla en el padrón del colegio.
+    await avisarAManuel(
+      "calcular.ar · estudio nuevo activo",
+      `${est.nombre} (${prov}) pagó ${formatARS(c.monto, 0)} y ya recibe pedidos. Responsable: ${est.responsable}. Matrícula declarada: ${est.matricula} (${est.colegio}). Se puede verificar en el padrón público del colegio; si no está vigente, pasá el estudio a 'baja' en ca_abogados_estudios.`,
+      false,
+    ).catch(() => {});
+  }
   return { duplicado: false };
 }
 
