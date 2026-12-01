@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AdSlot } from "@/components/AdSlot";
 import { CalculadoraCanastaBasica } from "@/components/CalculadoraCanastaBasica";
 import { JsonLd } from "@/components/JsonLd";
 import { ArchivoMensualLinks } from "@/components/ArchivoMensualLinks";
@@ -320,6 +321,8 @@ export default function CanastaBasicaPage() {
           </ul>
         </div>
       </section>
+
+      <AdSlot />
 
       <section className="space-y-4">
         <h2 className="text-xl font-bold text-zinc-900">Preguntas frecuentes</h2>

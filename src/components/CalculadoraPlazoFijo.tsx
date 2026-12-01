@@ -16,6 +16,7 @@ import { previaPlazoFijo } from "@/components/plazo-fijo/hojas";
 import { olvidarDatosCompra, recordarDatosCompra } from "@/lib/prefill/cliente";
 import { hoyISO, prefill } from "@/lib/prefill/plazo-fijo";
 import type { DatosOferta } from "@/lib/oferta";
+import { Patrocinados } from "@/components/patrocinados/Patrocinados";
 
 const PLAZOS_RAPIDOS = [30, 60, 90, 180, 365];
 
@@ -439,6 +440,8 @@ export function CalculadoraPlazoFijo({ oferta }: { oferta?: DatosOferta }) {
       </div>
 
       {oferta && previa && <OfertaPlazoFijo producto={oferta} previa={previa} />}
+
+      <Patrocinados tema="ahorro" desde="plazo-fijo" visible={tocado && !!resultado} />
     </div>
   );
 }
