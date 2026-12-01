@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { emailValido } from "@/lib/mp";
 import { permitido } from "@/lib/limite";
 import { servicio } from "@/lib/supabase/servicio";
-import { esPlan, ofertaDe, precioPlan, referencia } from "@/lib/suscripcion/catalogo";
+import { esPlan, motivo, ofertaDe, precioPlan, referencia } from "@/lib/suscripcion/catalogo";
 import { crearPreapproval } from "@/lib/suscripcion/mp";
 import { enlaces, nuevoToken } from "@/lib/suscripcion/servidor";
 import { ipDelPedido } from "@/lib/acceso-entrega";
@@ -42,6 +42,7 @@ export async function POST(req: NextRequest) {
 
   const db = servicio();
   const monto = precioPlan(oferta, plan);
+  let creada: string | null = null;
   try {
     // Quien vuelve a tocar Suscribirme con el mismo mail (cerró la pestaña de MP, se arrepintió del
     // plan) retoma su checkout en vez de llenar la cuenta de MP de suscripciones abandonadas.
@@ -77,9 +78,10 @@ export async function POST(req: NextRequest) {
       .single();
     if (error || !fila) throw new Error(`ca_suscripciones insert: ${error?.message}`);
     const id = (fila as { id: string }).id;
+    creada = id;
 
     const pre = await crearPreapproval({
-      motivo: `Planilla de sueldos ${oferta.nombre} siempre al día (${plan})`,
+      motivo: motivo(oferta, plan),
       referencia: referencia(oferta.producto.slug, plan, id),
       email,
       monto,
@@ -95,6 +97,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.redirect(pre.init_point, 303);
   } catch (e) {
     console.error("[suscripcion/alta]", oferta.producto.slug, e instanceof Error ? e.message : e);
+    // Sin preapproval en MP la fila no sirve para nada: se borra para no dejar altas fantasma.
+    if (creada) await db.from("ca_suscripciones").delete().eq("id", creada).is("mp_preapproval_id", null);
     return volver(ruta, "error");
   }
 }

@@ -36,6 +36,12 @@ export function precioPlan(o: OfertaSuscripcion, plan: Plan): number {
   return plan === "anual" ? o.anual : o.mensual;
 }
 
+/** Lo que MP muestra en el checkout y en el resumen. MP rechaza más de 60 caracteres (400 «reason has
+ *  more than 60 characters», visto en producción el 1/12/2026 con Casas Particulares). */
+export function motivo(o: OfertaSuscripcion, plan: Plan): string {
+  return `Planilla ${o.nombre} siempre al día (${plan})`;
+}
+
 export function esPlan(x: unknown): x is Plan {
   return x === "mensual" || x === "anual";
 }
