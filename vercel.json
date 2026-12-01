@@ -30,6 +30,10 @@
       "schedule": "25 3 * * *"
     },
     {
+      "path": "/api/cron/suscripciones",
+      "schedule": "10 12,23 * * *"
+    },
+    {
       "path": "/api/cron/oportunidades",
       "schedule": "40 13 * * *"
     }
