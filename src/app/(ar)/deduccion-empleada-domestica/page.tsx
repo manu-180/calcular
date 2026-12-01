@@ -1,3 +1,4 @@
+import { LiquidadorCTA } from "@/components/liquidador/LiquidadorCTA";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CalculadoraDeduccionDomestica } from "@/components/CalculadoraDeduccionDomestica";
@@ -179,6 +180,7 @@ export default function DeduccionEmpleadaDomesticaPage() {
       </RespuestaPrimero>
 
       <CalculadoraDeduccionDomestica />
+      <LiquidadorCTA desde="deduccion-empleada-domestica" />
 
       <PlanillaCTA producto="planilla-casas-particulares" desde="deduccion-empleada-domestica" />
 
