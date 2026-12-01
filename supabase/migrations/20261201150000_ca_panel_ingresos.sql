@@ -52,7 +52,6 @@ create or replace function public.ca_panel_ingresos(p_mes date default null)
 returns jsonb
 language plpgsql
 stable
-security definer
 set search_path = ''
 set timezone = 'America/Argentina/Buenos_Aires'
 as $$
@@ -194,5 +193,5 @@ begin
 end;
 $$;
 
-revoke all on function public.ca_panel_ingresos(date) from public, anon, authenticated;
+revoke execute on function public.ca_panel_ingresos(date) from public, anon, authenticated;
 grant execute on function public.ca_panel_ingresos(date) to service_role;
