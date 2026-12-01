@@ -141,6 +141,7 @@ const PAGINAS: readonly (readonly [string, string])[] = [
   [`${BASE}/convenios/uocra`, '2026-09-28'],
   [`${BASE}/convenios/camioneros`, '2026-06-13'],
   [`${BASE}/sobre`, '2026-09-30'],
+  [`${BASE}/abogados`, '2026-12-01'],
 ]
 
 const BLOG_POSTS: readonly (readonly [string, string])[] = [
