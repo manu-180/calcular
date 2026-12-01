@@ -61,6 +61,27 @@ export function OfertaAbogado({
   const caja = useRef<HTMLElement>(null);
   const montoValido = typeof monto === "number" && Number.isFinite(monto) && monto > 0 ? monto : null;
 
+  // El rastreo busca [data-oferta] al cargar la página y esta tarjeta aparece después de calcular:
+  // la vista se mide acá, con la misma regla (un segundo a la vista).
+  useEffect(() => {
+    const el = caja.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const io = new IntersectionObserver(([e]) => {
+      clearTimeout(t);
+      if (!e.isIntersecting) return;
+      t = setTimeout(() => {
+        rastrear("vista_oferta", { producto: PRODUCTO_PEDIDO, props: { ubicacion: calculadora.slice(0, 60) } });
+        io.disconnect();
+      }, 1000);
+    }, { threshold: 0.3 });
+    io.observe(el);
+    return () => {
+      clearTimeout(t);
+      io.disconnect();
+    };
+  }, [calculadora]);
+
   useEffect(() => {
     try {
       const guardada = localStorage.getItem(CLAVE_PROVINCIA);
