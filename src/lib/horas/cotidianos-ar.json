@@ -1,78 +1,84 @@
 {
   "version": 1,
-  "actualizadoEl": "2026-11-01",
+  "actualizadoEl": "2026-12-01",
   "indec": {
     "asado": {
-      "monto": 16736.73,
-      "periodo": "2026-08",
+      "monto": 16957.55,
+      "periodo": "2026-10",
       "serie": "105.1_I2A_2016_M_14",
-      "consultadoEl": "2026-11-01"
+      "consultadoEl": "2026-12-01"
     },
     "pan": {
-      "monto": 4909.98,
-      "periodo": "2026-08",
+      "monto": 5057.65,
+      "periodo": "2026-10",
       "serie": "105.1_I2PFF_2016_M_27",
-      "consultadoEl": "2026-11-01"
+      "consultadoEl": "2026-12-01"
     },
     "leche": {
-      "monto": 2008.4,
-      "periodo": "2026-08",
+      "monto": 2078.53,
+      "periodo": "2026-10",
       "serie": "105.1_I2LFES_2016_M_35",
-      "consultadoEl": "2026-11-01"
+      "consultadoEl": "2026-12-01"
     },
     "huevos": {
-      "monto": 3868.23,
-      "periodo": "2026-08",
+      "monto": 4121.92,
+      "periodo": "2026-10",
       "serie": "105.1_I2HG_2016_M_23",
-      "consultadoEl": "2026-11-01"
+      "consultadoEl": "2026-12-01"
     },
     "dulce": {
-      "monto": 3873.55,
-      "periodo": "2026-08",
+      "monto": 3966.76,
+      "periodo": "2026-10",
       "serie": "105.1_I2DL_2016_M_20",
-      "consultadoEl": "2026-11-01"
+      "consultadoEl": "2026-12-01"
     },
     "cerveza": {
-      "monto": 4485.75,
-      "periodo": "2026-08",
+      "monto": 4455.68,
+      "periodo": "2026-10",
       "serie": "105.1_I2CB_2016_M_24",
-      "consultadoEl": "2026-11-01"
+      "consultadoEl": "2026-12-01"
     },
     "cafe": {
-      "monto": 13724.12,
-      "periodo": "2026-08",
+      "monto": 14713.72,
+      "periodo": "2026-10",
       "serie": "105.1_I2CM_2016_M_20",
-      "consultadoEl": "2026-11-01"
+      "consultadoEl": "2026-12-01"
     },
     "gaseosa": {
-      "monto": 3786.48,
-      "periodo": "2026-08",
+      "monto": 3841.05,
+      "periodo": "2026-10",
       "serie": "105.1_I2GBC_2016_M_26",
-      "consultadoEl": "2026-11-01"
+      "consultadoEl": "2026-12-01"
     },
     "vino": {
-      "monto": 2316,
-      "periodo": "2026-08",
+      "monto": 2361.62,
+      "periodo": "2026-10",
       "serie": "105.1_I2VC_2016_M_19",
-      "consultadoEl": "2026-11-01"
+      "consultadoEl": "2026-12-01"
     },
     "hamburguesas": {
-      "monto": 8245.53,
-      "periodo": "2026-08",
+      "monto": 8524.07,
+      "periodo": "2026-10",
       "serie": "105.1_I2HC_2016_M_32",
-      "consultadoEl": "2026-11-01"
+      "consultadoEl": "2026-12-01"
     },
     "queso": {
-      "monto": 14326.89,
-      "periodo": "2026-08",
+      "monto": 14612.29,
+      "periodo": "2026-10",
       "serie": "105.1_I2QC_2016_M_22",
-      "consultadoEl": "2026-11-01"
+      "consultadoEl": "2026-12-01"
     },
     "panales": {
-      "monto": 4690.86,
-      "periodo": "2026-08",
+      "monto": 4935.07,
+      "periodo": "2026-10",
       "serie": "105.1_I2PD_2016_M_30",
-      "consultadoEl": "2026-11-01"
+      "consultadoEl": "2026-12-01"
+    },
+    "yerba": {
+      "monto": 2719.88,
+      "periodo": "2026-10",
+      "serie": "105.1_I2YM_2016_M_19",
+      "consultadoEl": "2026-12-01"
     }
   },
   "nafta": {

@@ -17,26 +17,30 @@ export interface ItemCotidiano {
   corto: string;
   cantidad: string;
   fuente: FuenteCotidiano;
-  // INDEC: id de la serie «IPC-GBA. Precios» en la API de series de tiempo de datos.gob.ar.
+  // INDEC: id de la serie «IPC-GBA. Precios» en la API de series de tiempo de datos.gob.ar. Ya no se lee
+  // (desde nov 2026 la API devuelve estas series con las fechas corridas: septiembre 2026 como 2020-07);
+  // queda como identificador estable del ítem en cotidianos-ar.json.
   serie?: string;
+  // INDEC: la fila de la hoja «GBA» de PLANILLA_INDEC (columna A, texto exacto). De ahí sale el precio.
+  variedad?: string;
   // Litros de nafta que suma (el tanque): el precio es el del litro por esta cantidad.
   litros?: number;
 }
 
 export const ITEMS_COTIDIANOS: readonly ItemCotidiano[] = [
-  { id: "asado", nombre: "un kilo de asado", corto: "Asado", cantidad: "1 kg", fuente: "indec", serie: "105.1_I2A_2016_M_14" },
-  { id: "yerba", nombre: "medio kilo de yerba", corto: "Yerba", cantidad: "500 g", fuente: "indec", serie: "105.1_I2YM_2016_M_19" },
-  { id: "pan", nombre: "un kilo de pan", corto: "Pan francés", cantidad: "1 kg", fuente: "indec", serie: "105.1_I2PFF_2016_M_27" },
-  { id: "leche", nombre: "un litro de leche", corto: "Leche", cantidad: "1 litro", fuente: "indec", serie: "105.1_I2LFES_2016_M_35" },
-  { id: "huevos", nombre: "una docena de huevos", corto: "Huevos", cantidad: "12 unidades", fuente: "indec", serie: "105.1_I2HG_2016_M_23" },
-  { id: "dulce", nombre: "un dulce de leche", corto: "Dulce de leche", cantidad: "400 g", fuente: "indec", serie: "105.1_I2DL_2016_M_20" },
-  { id: "cerveza", nombre: "un litro de cerveza", corto: "Cerveza", cantidad: "1 litro", fuente: "indec", serie: "105.1_I2CB_2016_M_24" },
-  { id: "cafe", nombre: "medio kilo de café", corto: "Café molido", cantidad: "500 g", fuente: "indec", serie: "105.1_I2CM_2016_M_20" },
-  { id: "gaseosa", nombre: "una gaseosa cola de litro y medio", corto: "Gaseosa cola", cantidad: "1,5 litros", fuente: "indec", serie: "105.1_I2GBC_2016_M_26" },
-  { id: "vino", nombre: "un litro de vino", corto: "Vino", cantidad: "1 litro", fuente: "indec", serie: "105.1_I2VC_2016_M_19" },
-  { id: "hamburguesas", nombre: "una caja de cuatro hamburguesas", corto: "Hamburguesas", cantidad: "4 unidades", fuente: "indec", serie: "105.1_I2HC_2016_M_32" },
-  { id: "queso", nombre: "un kilo de queso cremoso", corto: "Queso cremoso", cantidad: "1 kg", fuente: "indec", serie: "105.1_I2QC_2016_M_22" },
-  { id: "panales", nombre: "un paquete de diez pañales", corto: "Pañales", cantidad: "10 unidades", fuente: "indec", serie: "105.1_I2PD_2016_M_30" },
+  { id: "asado", nombre: "un kilo de asado", corto: "Asado", cantidad: "1 kg", fuente: "indec", serie: "105.1_I2A_2016_M_14", variedad: "Asado" },
+  { id: "yerba", nombre: "medio kilo de yerba", corto: "Yerba", cantidad: "500 g", fuente: "indec", serie: "105.1_I2YM_2016_M_19", variedad: "Yerba mate" },
+  { id: "pan", nombre: "un kilo de pan", corto: "Pan francés", cantidad: "1 kg", fuente: "indec", serie: "105.1_I2PFF_2016_M_27", variedad: "Pan francés tipo flauta" },
+  { id: "leche", nombre: "un litro de leche", corto: "Leche", cantidad: "1 litro", fuente: "indec", serie: "105.1_I2LFES_2016_M_35", variedad: "Leche fresca entera en sachet" },
+  { id: "huevos", nombre: "una docena de huevos", corto: "Huevos", cantidad: "12 unidades", fuente: "indec", serie: "105.1_I2HG_2016_M_23", variedad: "Huevos de gallina" },
+  { id: "dulce", nombre: "un dulce de leche", corto: "Dulce de leche", cantidad: "400 g", fuente: "indec", serie: "105.1_I2DL_2016_M_20", variedad: "Dulce de leche" },
+  { id: "cerveza", nombre: "un litro de cerveza", corto: "Cerveza", cantidad: "1 litro", fuente: "indec", serie: "105.1_I2CB_2016_M_24", variedad: "Cerveza en botella" },
+  { id: "cafe", nombre: "medio kilo de café", corto: "Café molido", cantidad: "500 g", fuente: "indec", serie: "105.1_I2CM_2016_M_20", variedad: "Café molido" },
+  { id: "gaseosa", nombre: "una gaseosa cola de litro y medio", corto: "Gaseosa cola", cantidad: "1,5 litros", fuente: "indec", serie: "105.1_I2GBC_2016_M_26", variedad: "Gaseosa base cola" },
+  { id: "vino", nombre: "un litro de vino", corto: "Vino", cantidad: "1 litro", fuente: "indec", serie: "105.1_I2VC_2016_M_19", variedad: "Vino común" },
+  { id: "hamburguesas", nombre: "una caja de cuatro hamburguesas", corto: "Hamburguesas", cantidad: "4 unidades", fuente: "indec", serie: "105.1_I2HC_2016_M_32", variedad: "Hamburguesas congeladas" },
+  { id: "queso", nombre: "un kilo de queso cremoso", corto: "Queso cremoso", cantidad: "1 kg", fuente: "indec", serie: "105.1_I2QC_2016_M_22", variedad: "Queso cremoso" },
+  { id: "panales", nombre: "un paquete de diez pañales", corto: "Pañales", cantidad: "10 unidades", fuente: "indec", serie: "105.1_I2PD_2016_M_30", variedad: "Pañales descartables" },
   { id: "nafta", nombre: "un litro de nafta súper", corto: "Nafta súper", cantidad: "1 litro", fuente: "energia" },
   { id: "tanque", nombre: "llenar un tanque de nafta", corto: "Tanque de nafta", cantidad: "50 litros", fuente: "energia", litros: 50 },
   { id: "spotify", nombre: "un mes de Spotify Premium", corto: "Spotify Premium", cantidad: "1 mes", fuente: "spotify" },
@@ -66,7 +70,8 @@ export const FUENTES_COTIDIANOS = {
   },
 } as const;
 
-export const API_SERIES = (id: string) => `https://apis.datos.gob.ar/series/api/series/?ids=${id}&format=json&sort=desc&limit=2`;
+export const PLANILLA_INDEC = "https://www.indec.gob.ar/ftp/cuadros/economia/sh_ipc_precios_promedio.xls";
+export const HOJA_INDEC = "GBA";
 export const CSV_SURTIDOR =
   "https://datos.energia.gob.ar/dataset/1c181390-5045-475e-94dc-410429be4b17/resource/80ac25de-a44a-4445-9215-090cf55cfda5/download/precios-en-surtidor-resolucin-3142016.csv";
 export const PRODUCTO_SURTIDOR = "Nafta (súper) entre 92 y 95 Ron";
