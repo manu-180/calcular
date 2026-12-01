@@ -86,6 +86,12 @@ export default function SiteFooter() {
               <li>
                 <SesionLink />
               </li>
+              <li>
+                <a href="/contadores">Plan para contadores</a>
+              </li>
+              <li>
+                <a href="/contadores/api">API de escalas</a>
+              </li>
             </ul>
             <p className="mt-2 max-w-60 text-xs leading-relaxed text-zinc-500">
               Es opcional: sirve para guardar cálculos y tener tus planillas siempre a mano.

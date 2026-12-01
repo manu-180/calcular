@@ -29,6 +29,9 @@ export const revalidate = 3600
 // la página declara como dateModified en su JSON-LD (check_seo.ts falla si el sitemap queda atrás
 // de una fecha literal de la página). Las páginas sin fecha propia toman la del último cambio en git.
 const PAGINAS: readonly (readonly [string, string])[] = [
+  [`${BASE}/contadores`, '2026-12-01'],
+  [`${BASE}/contadores/api`, '2026-12-01'],
+  [`${BASE}/contadores/widget`, '2026-12-01'],
   [`${BASE}/aguinaldo`, '2026-06-13'],
   [`${BASE}/aguinaldo/neto`, '2026-06-19'],
   [`${BASE}/aguinaldo/fechas`, '2026-06-19'],
