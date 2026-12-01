@@ -21,6 +21,7 @@ import { generarPlanillaPlazoFijo } from "./gen_planilla_plazo_fijo";
 import { generarPlanillaGananciasSociedades } from "./gen_planilla_ganancias_sociedades";
 import { generarPlanillaGananciasJubilados } from "./gen_planilla_ganancias_jubilados";
 import { generarPlanillasIntl } from "./paises/gen_planillas_intl";
+import { generarPacksEmpleador } from "./gen_pack_empleador";
 
 async function main() {
   const salidas = [
@@ -41,6 +42,8 @@ async function main() {
     console.log(`OK  ${nombre.padEnd(24)} → ${ruta}`);
   }
   console.log(`\n${salidas.length} planillas regeneradas desde src/data/.`);
+
+  for (const ruta of await generarPacksEmpleador()) console.log(`OK  Pack del empleador       → ${ruta}`);
 
   const intl = await generarPlanillasIntl();
   for (const x of intl) console.log(`${x.ruta ? "OK " : "-- "} calcularya ${x.mercado.padEnd(13)} → ${x.ruta ?? "sin hojas publicables hoy"}`);

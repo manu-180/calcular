@@ -1,6 +1,7 @@
 "use client";
 
 import { useComprar } from "@/components/compra/directa";
+import { CasillaPack, useTotalConPack } from "@/components/compra/CasillaPack";
 
 // En mobile la vista previa empuja el precio y el botón más de una pantalla y media debajo del
 // inicio de la oferta (/sueldo-neto/comercio a 375 px: 1.255 px). Quien ya decidió compra desde
@@ -17,12 +18,13 @@ export function PrecioArriba({
   boton?: string;
 }) {
   const { enviando, onClick } = useComprar(slug, precio);
+  const { total } = useTotalConPack(slug, precio);
   return (
     <div className="mt-4 md:hidden">
       <div className="flex items-center justify-between gap-3 rounded-2xl bg-zinc-50 p-1.5 pl-4 ring-1 ring-zinc-900/[0.06]">
         <p className="min-w-0 leading-tight">
           <span className="block text-xl font-bold tracking-tight text-zinc-900 tabular-nums">
-            ${precio.toLocaleString("es-AR")}
+            ${total.toLocaleString("es-AR")}
           </span>
           <span className="text-xs text-zinc-500">pago único</span>
         </p>
@@ -47,6 +49,7 @@ export function PrecioArriba({
           </span>
         </a>
       </div>
+      <CasillaPack slug={slug} ubicacion="calculadora-arriba" className="mt-2" />
       <p className="mt-2 px-1 text-xs text-zinc-500">Si no te sirve, tenés 7 días para pedir la devolución.</p>
     </div>
   );

@@ -23,6 +23,7 @@ import { HojaCalculo, type FilaHoja, type HojaPrevia } from "@/components/HojaCa
 import { AvisoDatosCargados, PreviaPersonal, type SlugPersonalizable } from "@/components/oferta/PreviaPersonal";
 import { JsonLd } from "@/components/JsonLd";
 import { PlanillaComprarBtn } from "@/components/PlanillaComprarBtn";
+import { CasillaPack, PrecioConPack } from "@/components/compra/CasillaPack";
 import { RespuestaPrimero } from "@/components/RespuestaPrimero";
 import { formatARS } from "@/lib/formato";
 import type { Producto } from "@/lib/mp";
@@ -207,10 +208,13 @@ export function PlanillaLanding(c: ConfigLanding) {
           className="mt-6 scroll-mt-6 rounded-xl border border-emerald-200 bg-emerald-50/60 p-5 sm:flex sm:items-center sm:gap-6"
         >
           <div className="shrink-0">
-            <p className="text-3xl font-bold text-zinc-900">{precio}</p>
+            <p className="text-3xl font-bold text-zinc-900">
+              <PrecioConPack slug={producto.slug} precio={producto.precio} />
+            </p>
             <p className="text-sm text-zinc-600">pago único · sin suscripción</p>
           </div>
           <div id="compra-hero" className="mt-4 flex-1 sm:mt-0">
+            <CasillaPack slug={producto.slug} ubicacion="landing-hero" className="mb-3" />
             <Comprar producto={producto} id="cta-hero" />
             <p className="mt-2 text-center text-xs text-zinc-600">
               Pagás con MercadoPago (tarjeta, débito o dinero en cuenta) y te llega al mail al instante.

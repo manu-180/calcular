@@ -6,6 +6,8 @@ import {
   destinosDeEntrega,
   esPagoDePlanilla,
   pagoAprobado,
+  precioCobrado,
+  precioPackCobrado,
   productoDePago,
   rutaEntrega,
   type Producto,
@@ -16,6 +18,8 @@ import {
   extraerPaymentId,
   marcarEntrega,
   registrarDevolucion,
+  registrarDevolucionPack,
+  registrarPack,
   registrarVenta,
   sincronizarPago,
   verificarFirma,
@@ -29,6 +33,7 @@ import { permitido } from "@/lib/limite";
 import { datosDelPago } from "@/lib/prefill/servidor";
 import { CUENTAS_ACTIVAS } from "@/lib/funciones";
 import { servicio } from "@/lib/supabase/servicio";
+import { FUENTE_BUMP, ofertaDelPago, packDelPago, rutaEntregaPack, type Pack } from "@/lib/pack";
 
 // Node: HMAC + fetch server-side con tokens. Nunca edge, nunca cacheado.
 export const runtime = "nodejs";
@@ -53,6 +58,7 @@ async function enviarEntrega(
   email: string,
   checkoutId: string | null,
   conDatos: boolean,
+  pack: Pack | null,
 ): Promise<boolean> {
   const urlEntrega = `${SITE}${rutaEntrega(producto, paymentId)}`;
   const otras = CATALOGO.filter((p) => p.slug !== producto.slug).map((p) => ({
@@ -86,6 +92,8 @@ async function enviarEntrega(
               disparadorActualizacion: producto.disparadorActualizacion,
               checkoutId,
               otras,
+              pack: pack ? { titulo: pack.tituloCorto, url: `${SITE}${rutaEntregaPack(paymentId)}` } : null,
+              urlOferta: `${SITE}/planillas/gracias?payment_id=${encodeURIComponent(paymentId)}#oferta`,
             }),
     });
   } catch (e) {
@@ -101,9 +109,10 @@ async function entregarPorEmail(
   destinos: string[],
   checkoutId: string | null,
   conDatos: boolean,
+  pack: Pack | null,
 ): Promise<string | null> {
   for (const email of destinos) {
-    if (await enviarEntrega(producto, paymentId, email, checkoutId, conDatos)) return email;
+    if (await enviarEntrega(producto, paymentId, email, checkoutId, conDatos, pack)) return email;
     console.error(`[mp/webhook] la entrega a ${enmascararEmail(email)} falló después de reintentar · pago ${paymentId}`);
   }
   return null;
@@ -220,14 +229,34 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    const pack = packDelPago(pago);
+    const montoPack = pack ? (precioPackCobrado(pago) ?? 0) : 0;
+    const origenOferta = ofertaDelPago(pago)
+      ? { projectSlug: "calcular-ar", source: FUENTE_BUMP, detalle: `oferta post-compra del pago ${ofertaDelPago(pago)}` }
+      : undefined;
+
     if ((pago.status === "refunded" || pago.status === "charged_back") && esPagoDePlanilla(pago)) {
       if (SUPABASE_URL && SERVICE_ROLE) {
+        const deps = { fetch, supabaseUrl: SUPABASE_URL, serviceRole: SERVICE_ROLE };
+        if (pack) {
+          try {
+            await registrarDevolucionPack(deps, {
+              paymentId,
+              monto: montoPack,
+              moneda: pago.currency_id ?? producto.moneda,
+              motivo: pago.status === "refunded" ? "reembolso" : "contracargo",
+            });
+          } catch (e) {
+            console.error("[mp/webhook] no pude asentar la devolución del pack", paymentId, e);
+          }
+        }
         try {
           const d = await registrarDevolucion(
-            { fetch, supabaseUrl: SUPABASE_URL, serviceRole: SERVICE_ROLE },
+            deps,
             {
               paymentId,
-              monto: pago.transaction_amount ?? producto.precio,
+              origen: origenOferta,
+              monto: (pago.transaction_amount ?? producto.precio) - montoPack,
               moneda: pago.currency_id ?? producto.moneda,
               motivo: pago.status === "refunded" ? "reembolso" : "contracargo",
               productoTitulo: producto.titulo,
@@ -261,13 +290,29 @@ export async function POST(req: NextRequest) {
       { fetch, supabaseUrl: SUPABASE_URL, serviceRole: SERVICE_ROLE },
       {
         paymentId,
-        monto: pago.transaction_amount ?? producto.precio,
+        // Con pack, la venta de la planilla es su precio y el pack va en su propia fila (bump-checkout).
+        monto: pack ? (precioCobrado(pago) ?? producto.precio) : (pago.transaction_amount ?? producto.precio),
         moneda: pago.currency_id ?? producto.moneda,
         email: pago.payer?.email,
         productoTitulo: producto.titulo,
         productoSlug: producto.slug,
+        origen: origenOferta,
       },
     );
+    // Idempotente por su propia marca: se intenta también en los reintentos, por si la primera vez
+    // la venta base entró y el pack no.
+    if (pack) {
+      try {
+        await registrarPack(
+          { fetch, supabaseUrl: SUPABASE_URL, serviceRole: SERVICE_ROLE },
+          { paymentId, monto: montoPack, moneda: pago.currency_id ?? producto.moneda, packTitulo: pack.titulo, productoSlug: producto.slug },
+        );
+      } catch (e) {
+        // Sin throw: un 500 haría reintentar a MP, el reintento vería la venta base duplicada y el
+        // comprador se quedaría sin mail. El pack se vuelve a intentar con el próximo aviso del pago.
+        console.error("[mp/webhook] no pude asentar el pack del pago", paymentId, e);
+      }
+    }
 
     // La entrega va atada al mismo gate de idempotencia que el registro: un solo mail por pago.
     let entregado: boolean | null = null;
@@ -282,6 +327,7 @@ export async function POST(req: NextRequest) {
           destinos,
           checkoutIdDeReferencia(pago.external_reference),
           datosDelPago(pago, producto) !== null,
+          pack,
         );
         entregado = entregadoA !== null;
         if (!entregado) {

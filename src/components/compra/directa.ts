@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import { idVisitante, normalizarRuta, rastrear } from "@/lib/rastreo";
 import { leerDatosCompra } from "@/lib/prefill/cliente";
+import { packParaCompra } from "@/components/compra/pack-elegido";
 
 // «Comprar» va derecho a MercadoPago. Hasta el 3/11/2026 abría un diálogo que pedía el mail antes de
 // pagar (para un recordatorio de recupero): de 27 personas que lo abrieron en 30 días lo mandaron 13,
@@ -52,6 +53,7 @@ export function camposCompra(slug: string): Record<string, string> {
     ruta: normalizarRuta(location.pathname),
     vid: idVisitante(),
     datos: datosGuardados(slug),
+    pack: packParaCompra(slug),
     sitio: "",
   };
 }

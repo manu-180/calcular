@@ -510,6 +510,12 @@ export type CrearPreferenciaParams = {
   emailComprador?: string | null;
   /** Lo que la persona cargó en la calculadora, ya validado y serializado (ver prefill/servidor.ts). */
   datos?: string | null;
+  /** Pack del empleador sumado con la casilla del checkout (src/lib/pack.ts): segundo ítem. */
+  pack?: { titulo: string; precio: number } | null;
+  /** Precio de la oferta post-compra, si lo hay; manda sobre `producto.precio`. */
+  precio?: number;
+  /** Id del pago que habilitó la oferta post-compra. */
+  oferta?: string | null;
 };
 
 /** Tope de `metadata` serializada que acepta MP: con más, responde 400 «metadata field is invalid;
@@ -521,9 +527,20 @@ export const METADATA_MAX = 3800;
  *  snake_case (en la preferencia quedan como se mandaron). Por eso las claves son una palabra en
  *  minúscula y `datos` viaja como texto JSON: sus claves internas no las toca nadie. Si no entra
  *  en el tope, sale sin `datos`. */
-export function metadataPreferencia(producto: Producto, datos?: string | null, email?: string | null): Record<string, string> {
+export function metadataPreferencia(
+  producto: Producto,
+  datos?: string | null,
+  email?: string | null,
+  extra: { precio?: number; pack?: number | null; oferta?: string | null } = {},
+): Record<string, string> {
   const correo = emailValido(email);
-  const base: Record<string, string> = { producto: producto.slug, precio: String(producto.precio), ...(correo ? { email: correo } : {}) };
+  const base: Record<string, string> = {
+    producto: producto.slug,
+    precio: String(extra.precio ?? producto.precio),
+    ...(correo ? { email: correo } : {}),
+    ...(extra.pack ? { pack: String(extra.pack) } : {}),
+    ...(extra.oferta ? { oferta: extra.oferta } : {}),
+  };
   if (!datos) return base;
   const con = { ...base, datos };
   return JSON.stringify(con).length <= METADATA_MAX ? con : base;
@@ -541,9 +558,10 @@ async function postPreferencia(p: CrearPreferenciaParams, metadata: Record<strin
         {
           title: p.producto.titulo,
           quantity: 1,
-          unit_price: p.producto.precio,
+          unit_price: p.precio ?? p.producto.precio,
           currency_id: p.producto.moneda,
         },
+        ...(p.pack ? [{ title: p.pack.titulo, quantity: 1, unit_price: p.pack.precio, currency_id: p.producto.moneda }] : []),
       ],
       back_urls: p.backUrls,
       auto_return: "approved",
@@ -561,7 +579,8 @@ async function postPreferencia(p: CrearPreferenciaParams, metadata: Record<strin
 
 // Crea la preferencia de Checkout Pro y devuelve el init_point al que redirigir.
 export async function crearPreferencia(p: CrearPreferenciaParams): Promise<MpPreference> {
-  const metadata = metadataPreferencia(p.producto, p.datos, p.emailComprador);
+  const extra = { precio: p.precio, pack: p.pack?.precio ?? null, oferta: p.oferta };
+  const metadata = metadataPreferencia(p.producto, p.datos, p.emailComprador, extra);
   let res = await postPreferencia(p, metadata);
   // Los datos de la calculadora son un extra: si MP rechaza la preferencia por su contenido (400),
   // se cobra igual sin ellos y la persona recibe el entregable genérico. Un 401/403/429 no es por
@@ -569,7 +588,7 @@ export async function crearPreferencia(p: CrearPreferenciaParams): Promise<MpPre
   if (res.status === 400 && "datos" in metadata) {
     const detalle = await res.text().catch(() => "");
     console.error(`[mp] preferencia rechazada con datos (${res.status}), reintento sin datos:`, p.producto.slug, detalle.slice(0, 200));
-    res = await postPreferencia(p, metadataPreferencia(p.producto, null, p.emailComprador));
+    res = await postPreferencia(p, metadataPreferencia(p.producto, null, p.emailComprador, extra));
   }
 
   if (!res.ok) {
@@ -628,6 +647,13 @@ export function precioCobrado(p: MpPayment): number | null {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
+/** Precio del pack del empleador cobrado en la misma preferencia (`metadata.pack`), o null. */
+export function precioPackCobrado(p: MpPayment): number | null {
+  const v = p.metadata?.pack;
+  const n = typeof v === "number" ? v : typeof v === "string" && /^\d{1,9}(\.\d{1,2})?$/.test(v.trim()) ? Number(v) : NaN;
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
 /** Mail que la persona dejó en el formulario de compra (`metadata.email`). */
 export function emailDelFormulario(p: MpPayment): string | null {
   const v = p.metadata?.email;
@@ -650,7 +676,9 @@ export function pagoAprobado(p: MpPayment, producto: Producto = PRODUCTO): boole
   // precio de hoy, nunca un metadata.precio que no escribimos nosotros.
   if (!esPagoDePlanilla(p)) return p.transaction_amount === producto.precio;
   const cobrado = precioCobrado(p);
-  const validos = cobrado !== null ? [cobrado] : [producto.precio, ...(producto.preciosAnteriores ?? [])];
+  // Con el pack del empleador el pago es la suma de los dos ítems de la preferencia.
+  const pack = cobrado !== null ? (precioPackCobrado(p) ?? 0) : 0;
+  const validos = cobrado !== null ? [cobrado + pack] : [producto.precio, ...(producto.preciosAnteriores ?? [])];
   return validos.includes(p.transaction_amount);
 }
 

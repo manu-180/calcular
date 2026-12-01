@@ -148,6 +148,7 @@ const nextConfig: NextConfig = {
     "/api/planilla-plazo-fijo/download": ["./private/**"],
     "/api/planilla-ganancias-sociedades/download": ["./private/**"],
     "/api/planilla-ganancias-jubilados/download": ["./private/**"],
+    "/api/pack-empleador/download": ["./private/pack-empleador-*.xlsx"],
     "/api/cuenta/descargar/[id]": ["./private/**"],
     "/api/pagos/descarga": ["./private/intl/**"],
     // El mapa de cada planilla intl (qué calculadora tiene hoja y en qué celda va cada dato) lo leen

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { rastrear } from "@/lib/rastreo";
 import { leerDatosCompra, suscribirDatosCompra } from "@/lib/prefill/cliente";
 import { camposCompra } from "@/components/compra/directa";
+import { CasillaPack, useTotalConPack } from "@/components/compra/CasillaPack";
 
 export type DatosCompra = {
   slug: string;
@@ -39,7 +40,8 @@ export function FormularioCompra({
   const [enviando, setEnviando] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const usarDatosRef = useRef<HTMLInputElement>(null);
-  const precio = `$${producto.precio.toLocaleString("es-AR")}`;
+  const { total } = useTotalConPack(producto.slug, producto.precio);
+  const precio = `$${total.toLocaleString("es-AR")}`;
   const informe = esInforme(producto);
   const hayDatos = useHayDatos(producto.slug);
 
@@ -132,6 +134,8 @@ export function FormularioCompra({
           </span>
         </label>
       ) : null}
+
+      <CasillaPack slug={producto.slug} ubicacion="formulario-compra" />
 
       <button
         type="submit"

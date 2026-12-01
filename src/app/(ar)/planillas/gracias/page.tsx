@@ -22,6 +22,9 @@ import { cookies } from "next/headers";
 import { COOKIE_PISTA } from "@/lib/sesion-cliente";
 import { usuarioActual } from "@/lib/auth/sesion";
 import { CUENTAS_ACTIVAS } from "@/lib/funciones";
+import { CATALOGO } from "@/lib/mp";
+import { habilitaPack, ofertaVigente, packDelPago, precioOferta, rutaEntregaPack, venceOferta } from "@/lib/pack";
+import { enHoraAR } from "@/lib/hora-argentina";
 
 // Transaccional: se re-verifica el pago en cada carga, nunca se cachea.
 export const dynamic = "force-dynamic";
@@ -150,6 +153,14 @@ export default async function GraciasPage({
             >
               Descargar la planilla (.xlsx)
             </a>
+            {packDelPago(pago) && habilitaPack(pago) ? (
+              <a
+                href={rutaEntregaPack(paymentId)}
+                className="block rounded-lg bg-white px-4 py-3 text-center text-sm font-semibold text-emerald-800 ring-1 ring-emerald-600/40 transition hover:bg-emerald-50"
+              >
+                Descargar el pack del empleador (.xlsx)
+              </a>
+            ) : null}
             <p className="text-center text-xs text-zinc-500">
               Funciona en Google Sheets y en Microsoft Excel, sin instalar nada.
             </p>
@@ -170,7 +181,11 @@ export default async function GraciasPage({
           </Link>{" "}
           y te lo enviamos por email.
         </div>
-        <Complemento de={producto.slug} />
+        {ofertaVigente(pago) ? (
+          <OfertaPostCompra de={producto.slug} paymentId={paymentId} vence={venceOferta(pago)!} />
+        ) : (
+          <Complemento de={producto.slug} />
+        )}
       </Marco>
     );
   }
@@ -273,6 +288,68 @@ async function GuardarEnCuenta({
         </Link>
       </div>
     </div>
+  );
+}
+
+const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+
+function cuandoVence(vence: Date): string {
+  const v = enHoraAR(vence);
+  const hh = String(v.getUTCHours()).padStart(2, "0");
+  const mm = String(v.getUTCMinutes()).padStart(2, "0");
+  return `el ${DIAS[v.getUTCDay()]} ${v.getUTCDate()}/${v.getUTCMonth() + 1} a las ${hh}:${mm}`;
+}
+
+// Oferta post-compra: otra planilla con 40 % menos durante 48 h desde el pago. Un toque = un POST al
+// checkout con `oferta` (el id de ESTE pago), que el servidor re-verifica contra MP antes de rebajar.
+// Es un form de verdad: sin JS también llega a MercadoPago. docs/decisiones/pack-empleador.md.
+function OfertaPostCompra({ de, paymentId, vence }: { de: ProductoSlug; paymentId: string; vence: Date }) {
+  const primero = PRODUCTOS[COMPLEMENTO[de].para];
+  const resto = CATALOGO.filter((p) => p.slug !== de && p.slug !== primero.slug && p.entrega === "xlsx");
+  const opciones = [primero, ...resto].filter((p) => p.slug !== de).slice(0, 3);
+  return (
+    <section
+      id="oferta"
+      data-oferta="bump-checkout"
+      aria-labelledby="oferta-titulo"
+      className="scroll-mt-6 rounded-[1.25rem] bg-zinc-900/[0.035] p-1.5 ring-1 ring-zinc-900/[0.06]"
+    >
+      <div className="rounded-[calc(1.25rem-0.375rem)] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.06)]">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-700">Por haber comprado</p>
+        <h2 id="oferta-titulo" className="mt-1.5 text-base font-semibold text-zinc-900">
+          Sumá otra planilla con 40 % menos
+        </h2>
+        <p className="mt-0.5 text-sm text-zinc-500">Vale hasta {cuandoVence(vence)}.</p>
+        <ul className="mt-3 divide-y divide-zinc-100">
+          {opciones.map((p) => (
+            <li key={p.slug} className="flex items-center gap-3 py-2.5">
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold leading-snug text-zinc-900">{p.tituloCorto.replace(/^Planilla (de )?/, "").replace(/ 2026$/, "").replace(/^./, (c) => c.toUpperCase())}</p>
+                <p className="text-sm tabular-nums">
+                  <span className="text-zinc-400 line-through">${p.precio.toLocaleString("es-AR")}</span>{" "}
+                  <span className="font-semibold text-emerald-700">${precioOferta(p).toLocaleString("es-AR")}</span>
+                </p>
+              </div>
+              <form method="post" action="/api/mp/checkout">
+                <input type="hidden" name="p" value={p.slug} />
+                <input type="hidden" name="oferta" value={paymentId} />
+                <input type="hidden" name="desde" value="gracias-oferta" />
+                <input type="hidden" name="sitio" value="" />
+                <button
+                  type="submit"
+                  data-evento="cta_compra"
+                  data-producto="bump-checkout"
+                  data-ubicacion="gracias-oferta"
+                  className="inline-flex min-h-11 items-center rounded-xl bg-zinc-900 px-4 text-sm font-semibold text-white shadow-[0_1px_2px_rgba(0,0,0,0.16)] transition-[background-color,transform] duration-200 ease-[var(--ease-snappy)] hover:bg-zinc-800 active:scale-[0.97]"
+                >
+                  Sumarla
+                </button>
+              </form>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }
 
