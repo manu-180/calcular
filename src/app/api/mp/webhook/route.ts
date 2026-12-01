@@ -29,6 +29,7 @@ import { permitido } from "@/lib/limite";
 import { datosDelPago } from "@/lib/prefill/servidor";
 import { CUENTAS_ACTIVAS } from "@/lib/funciones";
 import { servicio } from "@/lib/supabase/servicio";
+import { avisoDeSuscripcion } from "@/lib/liquidador/servidor";
 import { esReferenciaSuscripcion, idDeReferencia, ofertaDe } from "@/lib/suscripcion/catalogo";
 import { bloqueSuscripcionEntrega } from "@/lib/suscripcion/emails";
 import { obtenerFactura } from "@/lib/suscripcion/mp";
@@ -190,6 +191,22 @@ export async function POST(req: NextRequest) {
     cuerpo = crudo ? (JSON.parse(crudo) as CuerpoNotificacion) : null;
   } catch {
     cuerpo = null; // MP también notifica con los datos solo en la query string.
+  }
+
+  // Suscripciones del liquidador de casas particulares: se re-leen de MP y se concilian (el cron diario hace
+  // lo mismo, así que un aviso perdido sólo demora el asiento un día).
+  const tipoAviso = String(cuerpo?.type ?? url.searchParams.get("type") ?? url.searchParams.get("topic") ?? "");
+  if (tipoAviso.startsWith("subscription_")) {
+    const idAviso = String(cuerpo?.data?.id ?? url.searchParams.get("data.id") ?? url.searchParams.get("id") ?? "");
+    try {
+      const r = await avisoDeSuscripcion(tipoAviso, idAviso);
+      // Una suscripción que no es del liquidador sigue de largo: la toma atenderSuscripcion, que responde a cualquier
+      // aviso de suscripción, por eso esta rama va antes.
+      if (r) return NextResponse.json({ ok: true, suscripcion: r });
+    } catch (e) {
+      // Sin 500: el aviso puede ser de otro producto, y si era del liquidador el cron diario lo concilia.
+      console.error("[mp/webhook] suscripción del liquidador:", e instanceof Error ? e.message : e);
+    }
   }
 
   const avisoSuscripcion = await atenderSuscripcion(url, req.headers, cuerpo);

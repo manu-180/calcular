@@ -1,3 +1,4 @@
+import { LiquidadorCTA } from "@/components/liquidador/LiquidadorCTA";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CalculadoraArtCasas } from "@/components/CalculadoraArtCasas";
@@ -164,6 +165,7 @@ export default function Page() {
           {VIGENCIA_APORTES.mesVigente}. No tenés que cargar ninguno de los dos números.
         </p>
         <CalculadoraArtCasas />
+        <LiquidadorCTA desde="art-empleada-domestica" />
       </section>
 
       <PlanillaCTA producto="planilla-casas-particulares" desde="art-empleada-domestica" />
