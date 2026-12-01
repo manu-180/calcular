@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CalculadoraTutelaSindical } from "@/components/CalculadoraTutelaSindical";
+import { OfertaAbogado } from "@/components/abogados/OfertaAbogado";
 import { JsonLd } from "@/components/JsonLd";
 import { RespuestaPrimero } from "@/components/RespuestaPrimero";
 import { articleSchema, ORGANIZACION } from "@/lib/schema";
@@ -171,6 +172,7 @@ export default function DespidoDelegadoGremialPage() {
           precioInforme={productoPorSlug("informe-indemnizacion")?.precio}
           miniaturaInforme={miniaturaInforme()}
         />
+        <OfertaAbogado calculadora="/despido-de-delegado-gremial" />
       </section>
 
       <section className="space-y-3">

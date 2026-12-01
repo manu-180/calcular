@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CalculadoraTrabajoAgrario } from "@/components/CalculadoraTrabajoAgrario";
+import { OfertaAbogado } from "@/components/abogados/OfertaAbogado";
 import { JsonLd } from "@/components/JsonLd";
 import { RespuestaPrimero } from "@/components/RespuestaPrimero";
 import { articleSchema, ORGANIZACION } from "@/lib/schema";
@@ -154,6 +155,7 @@ export default function DespidoTrabajadorRuralPage() {
           : lo que cambia son el período de prueba y el piso.
         </p>
         <CalculadoraTrabajoAgrario />
+        <OfertaAbogado calculadora="/despido-trabajador-rural" />
       </section>
 
       <section className="space-y-3">

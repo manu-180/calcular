@@ -195,6 +195,11 @@ export async function POST(req: NextRequest) {
       console.warn("[mp/webhook] pago de la cuenta legado sin marca de planilla, no es una venta nuestra:", paymentId);
       return NextResponse.json({ ok: true, ignorado: "pago ajeno" });
     }
+    // Las cuotas de los estudios las asienta /api/abogados/mp: sin esto, productoDePago las tomaría
+    // por una planilla de Comercio.
+    if ((pago.external_reference ?? "").startsWith("lead-abogado:")) {
+      return NextResponse.json({ ok: true, ignorado: "cuota de estudio" });
+    }
 
     const producto = productoDePago(pago);
     if (!producto) {

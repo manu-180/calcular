@@ -7,6 +7,7 @@ import { MESES_PERIODO_PRUEBA } from "@/data/indemnizacion";
 import { olvidarDatosCompra, recordarDatosCompra } from "@/lib/prefill/cliente";
 import { datosDeLaCalculadora, prefill } from "@/lib/prefill/indemnizacion";
 import { OfertaInformeIndemnizacion } from "@/components/informe-indemnizacion/OfertaInforme";
+import { OfertaAbogado } from "@/components/abogados/OfertaAbogado";
 import { PRECIO_INFORME_REFERENCIA, SLUG_INFORME } from "@/app/(ar)/informes/indemnizacion/_modelo";
 
 function textoAntiguedad(antiguedad: { anios: number; meses: number; dias: number }): string {
@@ -360,6 +361,13 @@ export function CalculadoraIndemnizacion({
     {/* Sin `datosCompra` también: con una fecha fuera de 1940-2100 hay resultado pero el prefill no
         valida, y la oferta desaparecía sin aviso. La compra sale igual; el informe pide los datos. */}
     {resultado && <OfertaInformeIndemnizacion r={resultado} precio={precioInforme} />}
+    {resultado && (
+      <OfertaAbogado
+        monto={resultado.enPeriodoPrueba ? resultado.totalLiquidacionFinal : resultado.totalGeneral}
+        calculadora="/indemnizacion"
+        tipo={resultado.enPeriodoPrueba ? "liquidacion-impaga" : "despido-sin-causa"}
+      />
+    )}
     </>
   );
 }

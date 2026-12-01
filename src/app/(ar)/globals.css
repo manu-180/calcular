@@ -987,3 +987,37 @@ html:has(dialog.ca-bloquea[open]) {
     animation: none;
   }
 }
+
+/* Oferta de revisión con un abogado: la hoja del formulario sale de la tarjeta oscura. */
+.abogado-hoja {
+  transition: grid-template-rows 0.5s var(--ease-sereno);
+}
+.abogado-campo {
+  animation: abogado-sube 0.46s var(--ease-sereno) calc(0.12s + var(--i, 0) * 0.04s) backwards;
+}
+.abogado-entra {
+  animation: abogado-sube 0.5s var(--ease-sereno) backwards;
+}
+.abogado-giro {
+  animation: abogado-gira 0.7s linear infinite;
+}
+@keyframes abogado-sube {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+    filter: blur(3px);
+  }
+}
+@keyframes abogado-gira {
+  to {
+    rotate: 360deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .abogado-hoja,
+  .abogado-campo,
+  .abogado-entra {
+    transition: none;
+    animation: none;
+  }
+}
