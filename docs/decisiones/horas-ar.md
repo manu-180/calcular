@@ -71,3 +71,13 @@ Una sola línea (mismo A/B «con/sin»): ahora lleva a horas y deja el sueldo en
 - **Puntos** (`motor/compartir/puntos.ts`, `CompartirConPuntos.tsx`): en localStorage, sin cuenta ni
   servidor; cada red suma una vez por tarjeta. El toque primero llena la barra y a los 600 ms abre la red:
   más demora pierde la activación del gesto en iOS Safari (share y popups).
+
+## 2026-12-01: precios del INDEC desde la planilla, no desde la API de series
+
+El 30/11 vencieron los precios de agosto y los 12 ítems del INDEC salieron de la página: el refresco del 1/11
+no los había renovado y la API de series de datos.gob.ar ya devolvía estas series con las fechas corridas
+(el precio de septiembre 2026 venía fechado 2020-07, así que el script lo rechazaba por viejo). El script ahora
+lee la planilla oficial `sh_ipc_precios_promedio.xls` (hoja GBA), una fila por ítem (`variedad` en
+`catalogo.ts`), y arma el período de cada columna con el año y el mes de las cabeceras. Los 12 montos de
+agosto coinciden uno a uno con los de la API, así que la fila elegida es la misma serie. Con eso vuelve
+también la yerba, que la API nunca había traído.

@@ -13,7 +13,6 @@ import { esMercadoDePrueba } from "@/motor/datos";
 import { datoDe, mercadoVisible, resolverRequisito, type DatoUsado } from "@/motor/registro";
 import type { FechaISO, PaisDefinido, PuntoSerie, Requisito } from "@/motor/tipos";
 import { hoyEn, hoyMasAdelantado } from "@/motor/vigencia";
-import { hoyAR } from "@/lib/hoy";
 import { ppaArgentina } from "@/lib/mundo/ar";
 import { registro } from "@/paises";
 import { minimoAr } from "./ar";
@@ -21,7 +20,7 @@ import precios from "./precios.json";
 
 const PRECIOS = precios as ArchivoPrecios;
 const PPA = tablaPpa as TablaPpa;
-const ZONA_AR = "America/Argentina/Buenos_Aires";
+export const ZONA_AR = "America/Argentina/Buenos_Aires";
 
 const mensaje = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -243,7 +242,7 @@ export function construirInformeHoras(ahora: Date = new Date(), opciones: { prec
     }
   }
   try {
-    const fecha = hoyAR() as FechaISO;
+    const fecha = hoyEn({ zonaHoraria: ZONA_AR }, ahora);
     agregar(minimoAr(fecha), "AR", "ar", null, fecha);
   } catch (err) {
     excluidos.push({ iso: "AR", mercado: "ar", motivo: `calcular.ar tiró una excepción: ${mensaje(err)}` });
