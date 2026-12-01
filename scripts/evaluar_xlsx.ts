@@ -16,7 +16,9 @@ type Celda = string | number | boolean | null;
 function valorDe(v: ExcelJS.CellValue): Celda {
   if (v === null || v === undefined) return null;
   if (typeof v === "number" || typeof v === "string" || typeof v === "boolean") return v;
-  if (v instanceof Date) return v.getTime();
+  // ExcelJS devuelve como Date toda celda numérica con formato de fecha: vuelve a ser el serial de
+  // Excel (origen 30/12/1899, el de HyperFormula) o DATEDIF/EOMONTH dan #NUM!.
+  if (v instanceof Date) return Math.round((v.getTime() - Date.UTC(1899, 11, 30)) / 86_400_000);
   if (typeof v === "object") {
     if ("formula" in v && v.formula) return `=${v.formula}`;
     if ("sharedFormula" in v) throw new Error("fórmula compartida: el generador no debería producirlas");

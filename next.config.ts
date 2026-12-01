@@ -148,7 +148,9 @@ const nextConfig: NextConfig = {
     "/api/planilla-plazo-fijo/download": ["./private/**"],
     "/api/planilla-ganancias-sociedades/download": ["./private/**"],
     "/api/planilla-ganancias-jubilados/download": ["./private/**"],
+    "/api/pack-empleador/download": ["./private/pack-empleador-*.xlsx"],
     "/api/cuenta/descargar/[id]": ["./private/**"],
+    "/api/contadores/planilla/[slug]": ["./private/**"],
     "/api/pagos/descarga": ["./private/intl/**"],
     // El mapa de cada planilla intl (qué calculadora tiene hoja y en qué celda va cada dato) lo leen
     // en runtime las ofertas, el checkout, la compra y las landings (src/lib/pagos/ofertas-servidor.ts).
@@ -198,6 +200,7 @@ const nextConfig: NextConfig = {
     const rutasPrivadas = [
       "/dashboard",
       "/cuenta",
+      "/contadores/panel",
       "/login",
       "/registro",
       "/recuperar",
@@ -215,6 +218,7 @@ const nextConfig: NextConfig = {
       { source: "/:path*", headers: base },
       { source: `/:mercado([a-z]{2}(?:-[a-z]{2,3})?)/${SEGMENTO_EMBED}/:slug`, headers: embebible },
       { source: `/${RAIZ_INTERNA_EMBED}/:mercado/:slug`, headers: embebible },
+      { source: "/widget/:path*", headers: embebible },
       // El script que ajusta el alto lo piden todos los sitios que insertan una calculadora.
       { source: "/embed.js", headers: [{ key: "Cache-Control", value: "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800" }] },
       ...rutasPrivadas.flatMap((r) => [

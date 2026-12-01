@@ -71,10 +71,13 @@ function chequeosEstaticos() {
   igual(
     tablas.sort(),
     [
-      "ca_calculos", "ca_checkouts", "ca_compras", "ca_eventos", "ca_limites", "ca_opiniones", "ca_perfiles", "ca_resumen", "ca_resumen_mercado", "ca_soporte_hilos", "ca_soporte_mensajes", "ca_tipo_cambio", "ca_vistas", "ca_vistas_bots", "ca_frescura",
+      "ca_calculos", "ca_checkouts", "ca_compras", "ca_eventos", "ca_limites", "ca_opiniones", "ca_perfiles", "ca_resumen", "ca_resumen_mercado", "ca_soporte_hilos", "ca_soporte_mensajes", "ca_tipo_cambio", "ca_vistas", "ca_vistas_bots", "ca_frescura", "ca_ingreso_fuentes", "ca_suscripciones",
+      "ca_api_claves", "ca_api_uso", "ca_contadores_escalas", "ca_estudio_clientes", "ca_estudios",
+      "ca_liq_cobros", "ca_liq_cuentas", "ca_liq_empleadas", "ca_liq_recibos",
       "ca_sueldos_aportes", "ca_sueldos_dias", "ca_sueldos_estado", "ca_sueldos_huellas", "ca_sueldos_pendientes", "ca_sueldos_publicados",
+      "ca_abogados_estudios", "ca_abogados_pedidos",
     ].sort(),
-    "están las 21 tablas",
+    "están las 34 tablas",
   );
   // Las tablas que se encierran dentro de un `foreach t in array array[...] loop` (ca_sueldos_endurecer)
   // no llevan el `alter table public.<t>` literal: se cuentan por el arreglo, si el loop hace las dos cosas.
@@ -91,9 +94,9 @@ function chequeosEstaticos() {
   // Una función borrada por una migración posterior (ca_sueldos_agregados, ca_sueldos_aportar, ca_sueldos_tope)
   // ya no existe: para definer y grants a anon sólo cuenta lo que queda vivo.
   const viva = (nombre: string) => todo.lastIndexOf(`create or replace function public.${nombre}(`) > todo.lastIndexOf(`drop function if exists public.${nombre}(`);
-  const DEFINER = new Set(["ca_vincular_compras", "ca_sueldos_publicar", "ca_sueldos_al_dia", "ca_sueldos_sumar", "ca_sueldos_leer", "ca_sueldos_paises"]);
+  const DEFINER = new Set(["ca_vincular_compras", "ca_sueldos_publicar", "ca_sueldos_al_dia", "ca_sueldos_sumar", "ca_sueldos_leer", "ca_sueldos_paises", "ca_abogados_provincias", "ca_abogados_demanda"]);
   const bloques = [...todo.matchAll(/create or replace function public\.(\w+)\(([\s\S]*?)\n\$\$;/g)];
-  igual(bloques.length, 52, "se encontraron las 52 definiciones de funciones");
+  igual(bloques.length, 56, "se encontraron las 56 definiciones de funciones");
   const revocadas = [...todo.matchAll(/revoke execute on function([\s\S]*?)from public, anon, authenticated;/g)].map((m) => m[1]).join("\n");
   for (const [, nombre, cuerpo] of bloques) {
     ok(/\nset search_path = ''\n/.test(cuerpo), `${nombre}: set search_path = ''`);
@@ -955,7 +958,7 @@ async function probarIdempotencia(db: Db) {
   const despues = await panel(db, SEMANA.desde, SEMANA.hasta);
   igual(JSON.stringify({ ...despues, vivo: null }) === JSON.stringify({ ...antes, vivo: null }), true, "re-aplicar las migraciones con datos no cambia nada");
   const politicas = (await filas(db, "select count(*)::int as n from pg_policies where tablename like 'ca\\_%'"))[0].n;
-  igual(politicas, 9, "9 policies, sin duplicados");
+  igual(politicas, 13, "13 policies (9 + las 4 de lectura propia de ca_liq_*), sin duplicados");
 }
 
 async function probarDefaultsNuevos(PGlite: new (dataDir?: string) => Db) {

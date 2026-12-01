@@ -6,6 +6,8 @@ import {
   destinosDeEntrega,
   esPagoDePlanilla,
   pagoAprobado,
+  precioCobrado,
+  precioPackCobrado,
   productoDePago,
   rutaEntrega,
   type Producto,
@@ -16,6 +18,8 @@ import {
   extraerPaymentId,
   marcarEntrega,
   registrarDevolucion,
+  registrarDevolucionPack,
+  registrarPack,
   registrarVenta,
   sincronizarPago,
   verificarFirma,
@@ -29,6 +33,12 @@ import { permitido } from "@/lib/limite";
 import { datosDelPago } from "@/lib/prefill/servidor";
 import { CUENTAS_ACTIVAS } from "@/lib/funciones";
 import { servicio } from "@/lib/supabase/servicio";
+import { FUENTE_BUMP, ofertaDelPago, packDelPago, rutaEntregaPack, type Pack } from "@/lib/pack";
+import { avisoDeSuscripcion } from "@/lib/liquidador/servidor";
+import { esReferenciaSuscripcion, idDeReferencia, ofertaDe } from "@/lib/suscripcion/catalogo";
+import { bloqueSuscripcionEntrega } from "@/lib/suscripcion/emails";
+import { obtenerFactura } from "@/lib/suscripcion/mp";
+import { reconciliar, suscripcionPorId, suscripcionPorPreapproval } from "@/lib/suscripcion/servidor";
 
 // Node: HMAC + fetch server-side con tokens. Nunca edge, nunca cacheado.
 export const runtime = "nodejs";
@@ -53,6 +63,7 @@ async function enviarEntrega(
   email: string,
   checkoutId: string | null,
   conDatos: boolean,
+  pack: Pack | null,
 ): Promise<boolean> {
   const urlEntrega = `${SITE}${rutaEntrega(producto, paymentId)}`;
   const otras = CATALOGO.filter((p) => p.slug !== producto.slug).map((p) => ({
@@ -86,6 +97,9 @@ async function enviarEntrega(
               disparadorActualizacion: producto.disparadorActualizacion,
               checkoutId,
               otras,
+              pack: pack ? { titulo: pack.tituloCorto, url: `${SITE}${rutaEntregaPack(paymentId)}` } : null,
+              urlOferta: `${SITE}/planillas/gracias?payment_id=${encodeURIComponent(paymentId)}#oferta`,
+              suscripcion: ofertaEnEntrega(producto),
             }),
     });
   } catch (e) {
@@ -101,15 +115,46 @@ async function entregarPorEmail(
   destinos: string[],
   checkoutId: string | null,
   conDatos: boolean,
+  pack: Pack | null,
 ): Promise<string | null> {
   for (const email of destinos) {
-    if (await enviarEntrega(producto, paymentId, email, checkoutId, conDatos)) return email;
+    if (await enviarEntrega(producto, paymentId, email, checkoutId, conDatos, pack)) return email;
     console.error(`[mp/webhook] la entrega a ${enmascararEmail(email)} falló después de reintentar · pago ${paymentId}`);
   }
   return null;
 }
 
 const DIA_SEG = 24 * 60 * 60;
+
+function ofertaEnEntrega(producto: Producto): string | undefined {
+  const o = ofertaDe(producto.slug);
+  return o ? bloqueSuscripcionEntrega({ nombre: o.nombre, mensual: o.mensual, url: `${SITE}${producto.rutaLanding}?desde=mail-entrega#suscripcion` }) : undefined;
+}
+
+const TOPICOS_SUSCRIPCION = new Set(["subscription_preapproval", "subscription_authorized_payment", "preapproval", "authorized_payment"]);
+
+/** Avisos de la suscripción a la planilla (preapproval y sus cobros). No asientan nada por su cuenta:
+ *  re-consultan la suscripción a MP y la reconcilian, igual que el cron, así que un aviso repetido o
+ *  sin firma no puede inventar un cobro. Devuelve null si el aviso no es de suscripciones. */
+async function atenderSuscripcion(url: URL, headers: Headers, cuerpo: CuerpoNotificacion | null): Promise<NextResponse | null> {
+  const tipo = String(cuerpo?.type ?? cuerpo?.topic ?? url.searchParams.get("type") ?? url.searchParams.get("topic") ?? "").toLowerCase();
+  if (!TOPICOS_SUSCRIPCION.has(tipo)) return null;
+  const id = String(cuerpo?.data?.id ?? url.searchParams.get("data.id") ?? url.searchParams.get("id") ?? "").trim();
+  if (!/^[0-9A-Za-z]{1,64}$/.test(id)) return NextResponse.json({ ok: true, ignorado: "aviso de suscripción sin id" });
+  if (verificarFirma(url, headers, process.env.MP_WEBHOOK_SECRET, id) === "invalida") {
+    return NextResponse.json({ error: "firma inválida" }, { status: 401 });
+  }
+  try {
+    const preId = tipo.includes("authorized_payment") ? (await obtenerFactura(id)).preapproval_id : id;
+    const s = preId ? await suscripcionPorPreapproval(preId) : null;
+    if (!s) return NextResponse.json({ ok: true, ignorado: "suscripción desconocida" });
+    const r = await reconciliar(s);
+    return NextResponse.json({ ok: true, suscripcion: s.id, estado: r.estado });
+  } catch (e) {
+    console.error("[mp/webhook] suscripción", tipo, id, e instanceof Error ? e.message : e);
+    return NextResponse.json({ error: "error procesando la suscripción" }, { status: 500 });
+  }
+}
 
 // El comprador pagó y no le llegó nada: sin este aviso el fallo sólo vive en un log que nadie mira.
 async function avisarEntregaFallida(producto: Producto, paymentId: string, motivo: string): Promise<void> {
@@ -157,6 +202,25 @@ export async function POST(req: NextRequest) {
     cuerpo = null; // MP también notifica con los datos solo en la query string.
   }
 
+  // Suscripciones del liquidador de casas particulares: se re-leen de MP y se concilian (el cron diario hace
+  // lo mismo, así que un aviso perdido sólo demora el asiento un día).
+  const tipoAviso = String(cuerpo?.type ?? url.searchParams.get("type") ?? url.searchParams.get("topic") ?? "");
+  if (tipoAviso.startsWith("subscription_")) {
+    const idAviso = String(cuerpo?.data?.id ?? url.searchParams.get("data.id") ?? url.searchParams.get("id") ?? "");
+    try {
+      const r = await avisoDeSuscripcion(tipoAviso, idAviso);
+      // Una suscripción que no es del liquidador sigue de largo: la toma atenderSuscripcion, que responde a cualquier
+      // aviso de suscripción, por eso esta rama va antes.
+      if (r) return NextResponse.json({ ok: true, suscripcion: r });
+    } catch (e) {
+      // Sin 500: el aviso puede ser de otro producto, y si era del liquidador el cron diario lo concilia.
+      console.error("[mp/webhook] suscripción del liquidador:", e instanceof Error ? e.message : e);
+    }
+  }
+
+  const avisoSuscripcion = await atenderSuscripcion(url, req.headers, cuerpo);
+  if (avisoSuscripcion) return avisoSuscripcion;
+
   const paymentId = extraerPaymentId(url, cuerpo);
   if (!paymentId) {
     // merchant_order y demás eventos del mismo checkout: reconocidos y descartados.
@@ -191,9 +255,19 @@ export async function POST(req: NextRequest) {
       console.warn("[mp/webhook] pago inexistente para nuestro token:", paymentId);
       return NextResponse.json({ ok: true, ignorado: "pago desconocido" });
     }
+    if (!encontrado?.legado && esReferenciaSuscripcion(pago.external_reference)) {
+      const s = await suscripcionPorId(idDeReferencia(pago.external_reference));
+      if (s) await reconciliar(s);
+      return NextResponse.json({ ok: true, suscripcion: s?.id ?? null });
+    }
     if (encontrado && esPagoAjeno(encontrado)) {
       console.warn("[mp/webhook] pago de la cuenta legado sin marca de planilla, no es una venta nuestra:", paymentId);
       return NextResponse.json({ ok: true, ignorado: "pago ajeno" });
+    }
+    // Las cuotas de los estudios las asienta /api/abogados/mp: sin esto, productoDePago las tomaría
+    // por una planilla de Comercio.
+    if ((pago.external_reference ?? "").startsWith("lead-abogado:")) {
+      return NextResponse.json({ ok: true, ignorado: "cuota de estudio" });
     }
 
     const producto = productoDePago(pago);
@@ -220,14 +294,34 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    const pack = packDelPago(pago);
+    const montoPack = pack ? (precioPackCobrado(pago) ?? 0) : 0;
+    const origenOferta = ofertaDelPago(pago)
+      ? { projectSlug: "calcular-ar", source: FUENTE_BUMP, detalle: `oferta post-compra del pago ${ofertaDelPago(pago)}` }
+      : undefined;
+
     if ((pago.status === "refunded" || pago.status === "charged_back") && esPagoDePlanilla(pago)) {
       if (SUPABASE_URL && SERVICE_ROLE) {
+        const deps = { fetch, supabaseUrl: SUPABASE_URL, serviceRole: SERVICE_ROLE };
+        if (pack) {
+          try {
+            await registrarDevolucionPack(deps, {
+              paymentId,
+              monto: montoPack,
+              moneda: pago.currency_id ?? producto.moneda,
+              motivo: pago.status === "refunded" ? "reembolso" : "contracargo",
+            });
+          } catch (e) {
+            console.error("[mp/webhook] no pude asentar la devolución del pack", paymentId, e);
+          }
+        }
         try {
           const d = await registrarDevolucion(
-            { fetch, supabaseUrl: SUPABASE_URL, serviceRole: SERVICE_ROLE },
+            deps,
             {
               paymentId,
-              monto: pago.transaction_amount ?? producto.precio,
+              origen: origenOferta,
+              monto: (pago.transaction_amount ?? producto.precio) - montoPack,
               moneda: pago.currency_id ?? producto.moneda,
               motivo: pago.status === "refunded" ? "reembolso" : "contracargo",
               productoTitulo: producto.titulo,
@@ -261,13 +355,29 @@ export async function POST(req: NextRequest) {
       { fetch, supabaseUrl: SUPABASE_URL, serviceRole: SERVICE_ROLE },
       {
         paymentId,
-        monto: pago.transaction_amount ?? producto.precio,
+        // Con pack, la venta de la planilla es su precio y el pack va en su propia fila (bump-checkout).
+        monto: pack ? (precioCobrado(pago) ?? producto.precio) : (pago.transaction_amount ?? producto.precio),
         moneda: pago.currency_id ?? producto.moneda,
         email: pago.payer?.email,
         productoTitulo: producto.titulo,
         productoSlug: producto.slug,
+        origen: origenOferta,
       },
     );
+    // Idempotente por su propia marca: se intenta también en los reintentos, por si la primera vez
+    // la venta base entró y el pack no.
+    if (pack) {
+      try {
+        await registrarPack(
+          { fetch, supabaseUrl: SUPABASE_URL, serviceRole: SERVICE_ROLE },
+          { paymentId, monto: montoPack, moneda: pago.currency_id ?? producto.moneda, packTitulo: pack.titulo, productoSlug: producto.slug },
+        );
+      } catch (e) {
+        // Sin throw: un 500 haría reintentar a MP, el reintento vería la venta base duplicada y el
+        // comprador se quedaría sin mail. El pack se vuelve a intentar con el próximo aviso del pago.
+        console.error("[mp/webhook] no pude asentar el pack del pago", paymentId, e);
+      }
+    }
 
     // La entrega va atada al mismo gate de idempotencia que el registro: un solo mail por pago.
     let entregado: boolean | null = null;
@@ -282,6 +392,7 @@ export async function POST(req: NextRequest) {
           destinos,
           checkoutIdDeReferencia(pago.external_reference),
           datosDelPago(pago, producto) !== null,
+          pack,
         );
         entregado = entregadoA !== null;
         if (!entregado) {

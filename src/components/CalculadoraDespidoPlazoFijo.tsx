@@ -6,6 +6,7 @@ import { ANIOS_MAXIMO_PLAZO, ARTICULO_REFORMADO } from "@/data/despido-plazo-fij
 import { calcularDespidoPlazoFijo } from "@/lib/despido-plazo-fijo";
 import { formatARS, errorMonto, primerError, parseMonto } from "@/lib/formato";
 import { ErrorCalculo } from "@/components/ErrorCalculo";
+import { OfertaAbogado } from "@/components/abogados/OfertaAbogado";
 
 const TONOS = {
   ok: "border-emerald-200 bg-emerald-50/70 text-emerald-900",
@@ -311,6 +312,7 @@ export function CalculadoraDespidoPlazoFijo() {
           </p>
         </div>
       )}
+      {res ? <OfertaAbogado monto={res.totalGeneral} calculadora="/despido-plazo-fijo" /> : null}
     </div>
   );
 }

@@ -41,20 +41,25 @@ const FUERA_DEL_SITEMAP = new Set<string>([
   "/registro",
   "/recuperar",
   "/dashboard",
+  "/liquidador-casas-particulares/panel", // panel privado del liquidador, noindex
   // Redirección permanente a /jubilacion (src/app/(ar)/jubilaciones/page.tsx), no es una página.
   "/jubilaciones",
+  // Confirmaciones del alta de un estudio y de «Lo tomo» (noindex).
+  "/abogados/listo",
+  "/abogados/tomado",
 ]);
 /** Rutas que entran al sitemap solo cuando sus datos lo piden: ni obligatorias ni prohibidas. */
 const CONDICIONALES = new Set<string>([
   "/sueldos-reales", // entra cuando la foto diaria publica una ocupación (paisesConSueldos); si no, noindex
 ]);
-const PREFIJOS_FUERA = ["/cuenta", "/dashboard/", "/auth/", "/informes/cuota-alimentaria/ver", "/informes/indemnizacion/ver", "/informes/ganancias/ver", "/informes/inflacion/ver", "/informes/credito-laboral/ver"];
+const PREFIJOS_FUERA = ["/cuenta", "/contadores/panel", "/suscripcion/", "/dashboard/", "/auth/", "/informes/cuota-alimentaria/ver", "/informes/indemnizacion/ver", "/informes/ganancias/ver", "/informes/inflacion/ver", "/informes/credito-laboral/ver"];
 
 function rutasEnDisco(dir: string, base = ""): string[] {
   const salida: string[] = [];
   if (existsSync(join(dir, "page.tsx"))) salida.push(base === "" ? "/" : base);
   for (const e of readdirSync(dir, { withFileTypes: true })) {
-    if (!e.isDirectory() || e.name.startsWith("_") || e.name === "api") continue;
+    // Sólo la carpeta api de la raíz es de Route Handlers: /contadores/api es una página.
+    if (!e.isDirectory() || e.name.startsWith("_") || (e.name === "api" && base === "")) continue;
     salida.push(...rutasEnDisco(join(dir, e.name), `${base}/${e.name}`));
   }
   return salida;

@@ -177,6 +177,9 @@ export type Venta = {
   email?: string;
   productoTitulo: string;
   productoSlug: string;
+  /** La oferta post-compra se asienta como `calcular-ar`/`bump-checkout` (contrato del tablero): la
+   *  venta existe por el embudo del checkout. Sin esto, la de siempre (`planillas-ar`/`mercadopago`). */
+  origen?: { projectSlug: string; source: string; detalle: string };
 };
 
 /**
@@ -207,15 +210,54 @@ export async function registrarVenta(
 ): Promise<{ duplicado: boolean; filaId?: number }> {
   const marca = marcaPago(v.paymentId);
   return asentarUnaVez(deps, marca, {
-    project_slug: "planillas-ar",
-    source: "mercadopago",
+    project_slug: v.origen?.projectSlug ?? "planillas-ar",
+    source: v.origen?.source ?? "mercadopago",
     amount: v.monto,
     currency: v.moneda,
     note:
       `Venta automática de ${v.productoTitulo} ${marca}` +
       ` · producto ${v.productoSlug}` +
+      (v.origen ? ` · ${v.origen.detalle}` : "") +
       (v.email ? ` · comprador ${v.email}` : "") +
       ". Registrada por el webhook de MercadoPago. Monto bruto, sin descontar comisión.",
+  });
+}
+
+/** Marca del pack del empleador cobrado en el mismo pago. No matchea `[mp:<id>]` ni su índice único:
+ *  la venta de la planilla y la del pack son dos filas del mismo pago. Su nota NUNCA puede contener
+ *  `[mp:<id>]`: el dedupe de la venta base (ilike) y el índice la tomarían por la venta misma. */
+export function marcaPack(paymentId: string): string {
+  return `[mp-pack:${paymentId}]`;
+}
+
+/** El pack del empleador como fila propia (`calcular-ar`/`bump-checkout`), una sola vez por pago. */
+export async function registrarPack(
+  deps: DepsVenta,
+  v: { paymentId: string; monto: number; moneda: string; packTitulo: string; productoSlug: string },
+): Promise<{ duplicado: boolean; filaId?: number }> {
+  const marca = marcaPack(v.paymentId);
+  return asentarUnaVez(deps, marca, {
+    project_slug: "calcular-ar",
+    source: "bump-checkout",
+    amount: v.monto,
+    currency: v.moneda,
+    note: `${v.packTitulo} ${marca} · sumado al comprar ${v.productoSlug} en el pago ${v.paymentId}. Registrado por el webhook de MercadoPago.`,
+  });
+}
+
+/** Devolución del pack: sólo si su venta se había asentado. */
+export async function registrarDevolucionPack(
+  deps: DepsVenta,
+  d: { paymentId: string; monto: number; moneda: string; motivo: "reembolso" | "contracargo" },
+): Promise<{ duplicado: boolean; sinVenta?: boolean }> {
+  if ((await idsConLaMarca(deps, marcaPack(d.paymentId))).length === 0) return { duplicado: false, sinVenta: true };
+  const marca = `[mp-pack-devuelto:${d.paymentId}]`;
+  return asentarUnaVez(deps, marca, {
+    project_slug: "calcular-ar",
+    source: "bump-checkout",
+    amount: -Math.abs(d.monto),
+    currency: d.moneda,
+    note: `${d.motivo === "reembolso" ? "Reembolso" : "Contracargo"} del pack del empleador ${marca} · descuenta ${marcaPack(d.paymentId)}.`,
   });
 }
 
@@ -301,6 +343,7 @@ export type Devolucion = {
   motivo: "reembolso" | "contracargo";
   productoTitulo: string;
   productoSlug: string;
+  origen?: { projectSlug: string; source: string };
 };
 
 /** Asienta el monto negativo de un pago devuelto, una sola vez y sólo si la venta se había
@@ -312,8 +355,8 @@ export async function registrarDevolucion(
   if ((await idsConLaMarca(deps, marcaPago(d.paymentId))).length === 0) return { duplicado: false, sinVenta: true };
   const marca = marcaDevolucion(d.paymentId);
   return asentarUnaVez(deps, marca, {
-    project_slug: "planillas-ar",
-    source: "mercadopago",
+    project_slug: d.origen?.projectSlug ?? "planillas-ar",
+    source: d.origen?.source ?? "mercadopago",
     amount: -Math.abs(d.monto),
     currency: d.moneda,
     note:

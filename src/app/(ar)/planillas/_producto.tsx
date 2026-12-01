@@ -23,8 +23,12 @@ import { HojaCalculo, type FilaHoja, type HojaPrevia } from "@/components/HojaCa
 import { AvisoDatosCargados, PreviaPersonal, type SlugPersonalizable } from "@/components/oferta/PreviaPersonal";
 import { JsonLd } from "@/components/JsonLd";
 import { PlanillaComprarBtn } from "@/components/PlanillaComprarBtn";
+import { CasillaPack, PrecioConPack } from "@/components/compra/CasillaPack";
 import { RespuestaPrimero } from "@/components/RespuestaPrimero";
 import { formatARS } from "@/lib/formato";
+import { OfertaSuscripcion } from "@/components/oferta/OfertaSuscripcion";
+import { ofertaDe } from "@/lib/suscripcion/catalogo";
+import { ultimasEscalas } from "@/lib/suscripcion/version";
 import type { Producto } from "@/lib/mp";
 
 export type FilaPreview = {
@@ -116,6 +120,7 @@ export function PlanillaLanding(c: ConfigLanding) {
       ? { producto: producto.slug as SlugPersonalizable, archivo: producto.archivo }
       : null;
   const hojaEjemplo = c.hoja ?? hojaDesdeFilas(c);
+  const suscripcion = ofertaDe(producto.slug);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -207,16 +212,28 @@ export function PlanillaLanding(c: ConfigLanding) {
           className="mt-6 scroll-mt-6 rounded-xl border border-emerald-200 bg-emerald-50/60 p-5 sm:flex sm:items-center sm:gap-6"
         >
           <div className="shrink-0">
-            <p className="text-3xl font-bold text-zinc-900">{precio}</p>
-            <p className="text-sm text-zinc-600">pago único · sin suscripción</p>
+            <p className="text-3xl font-bold text-zinc-900">
+              <PrecioConPack slug={producto.slug} precio={producto.precio} />
+            </p>
+            <p className="text-sm text-zinc-600">{suscripcion ? "pago único · la escala del año" : "pago único · sin suscripción"}</p>
           </div>
           <div id="compra-hero" className="mt-4 flex-1 sm:mt-0">
+            <CasillaPack slug={producto.slug} ubicacion="landing-hero" className="mb-3" />
             <Comprar producto={producto} id="cta-hero" />
             <p className="mt-2 text-center text-xs text-zinc-600">
               Pagás con MercadoPago (tarjeta, débito o dinero en cuenta) y te llega al mail al instante.
             </p>
           </div>
         </div>
+        {suscripcion ? (
+          <OfertaSuscripcion
+            producto={producto.slug}
+            nombre={suscripcion.nombre}
+            mensual={suscripcion.mensual}
+            anual={suscripcion.anual}
+            escalas={ultimasEscalas(producto.slug, 3)}
+          />
+        ) : null}
         {c.personal ? c.personal.aviso : personal ? <AvisoDatosCargados producto={personal.producto} archivo={personal.archivo} /> : null}
 
         <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-zinc-600">

@@ -14,6 +14,12 @@
       "port": 3231
     },
     {
+      "name": "calcular-dev-datos",
+      "runtimeExecutable": "envkit",
+      "runtimeArgs": ["run", "-p", "calcular-ar", "--", "npx", "next", "dev", "-p", "3241"],
+      "port": 3241
+    },
+    {
       "name": "calcularya-dev",
       "runtimeExecutable": "bash",
       "runtimeArgs": [
@@ -22,6 +28,22 @@
       ],
       "port": 3232,
       "url": "http://intl.localhost:3232"
+    },
+    {
+      "name": "calcular-dev-envkit",
+      "runtimeExecutable": "envkit",
+      "runtimeArgs": [
+        "run",
+        "-p",
+        "calcular-ar",
+        "--",
+        "npx",
+        "next",
+        "dev",
+        "-p",
+        "3233"
+      ],
+      "port": 3233
     }
   ]
 }

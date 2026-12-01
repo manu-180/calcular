@@ -30,8 +30,24 @@
       "schedule": "25 3 * * *"
     },
     {
+      "path": "/api/cron/suscripciones",
+      "schedule": "10 12,23 * * *"
+    },
+    {
       "path": "/api/cron/oportunidades",
       "schedule": "40 13 * * *"
+    },
+    {
+      "path": "/api/cron/liquidador",
+      "schedule": "0 12 * * *"
+    },
+    {
+      "path": "/api/cron/contadores",
+      "schedule": "50 13 * * *"
+    },
+    {
+      "path": "/api/cron/abogados",
+      "schedule": "55 13 * * *"
     }
   ],
   "ignoreCommand": "bash scripts/vercel-ignorar.sh"

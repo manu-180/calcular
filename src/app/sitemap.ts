@@ -29,6 +29,9 @@ export const revalidate = 3600
 // la página declara como dateModified en su JSON-LD (check_seo.ts falla si el sitemap queda atrás
 // de una fecha literal de la página). Las páginas sin fecha propia toman la del último cambio en git.
 const PAGINAS: readonly (readonly [string, string])[] = [
+  [`${BASE}/contadores`, '2026-12-01'],
+  [`${BASE}/contadores/api`, '2026-12-01'],
+  [`${BASE}/contadores/widget`, '2026-12-01'],
   [`${BASE}/aguinaldo`, '2026-06-13'],
   [`${BASE}/aguinaldo/neto`, '2026-06-19'],
   [`${BASE}/aguinaldo/fechas`, '2026-06-19'],
@@ -132,6 +135,7 @@ const PAGINAS: readonly (readonly [string, string])[] = [
   [`${BASE}/empleada-domestica`, '2026-09-28'],
   [`${BASE}/aportes-empleada-domestica`, '2026-09-05'],
   [`${BASE}/deduccion-empleada-domestica`, '2026-08-13'],
+  [`${BASE}/liquidador-casas-particulares`, '2026-12-01'],
   [`${BASE}/ganancias-autonomos`, '2026-09-22'],
   [`${BASE}/ganancias-jubilados`, '2026-09-22'],
   [`${BASE}/deducciones-generales-ganancias`, '2026-09-16'],
@@ -141,6 +145,7 @@ const PAGINAS: readonly (readonly [string, string])[] = [
   [`${BASE}/convenios/uocra`, '2026-09-28'],
   [`${BASE}/convenios/camioneros`, '2026-06-13'],
   [`${BASE}/sobre`, '2026-09-30'],
+  [`${BASE}/abogados`, '2026-12-01'],
 ]
 
 const BLOG_POSTS: readonly (readonly [string, string])[] = [

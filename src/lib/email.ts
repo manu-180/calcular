@@ -169,7 +169,7 @@ export function newsletterEmailHtml(opts: {
 // MercadoPago y sirve SIEMPRE la última versión del .xlsx, así que "todas las actualizaciones
 // del año incluidas" se cumple sola, sin mandar un archivo nuevo cada paritaria.
 
-function shellTransaccional(content: string, pie?: string, marca: Marca = MARCA_AR): string {
+export function shellTransaccional(content: string, pie?: string, marca: Marca = MARCA_AR): string {
   return `<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -232,7 +232,34 @@ export function planillaEntregaHtml(opts: {
   otras?: { titulo: string; paraQuien: string; url: string }[];
   /** uuid del checkout (`ca_checkouts.id`): prellena el registro sin poner el mail en la URL. */
   checkoutId?: string | null;
+  /** Pack del empleador cobrado en el mismo pago: su propio botón de descarga. */
+  pack?: { titulo: string; url: string } | null;
+  /** Página de gracias del pago, donde vive la oferta post-compra con descuento. */
+  urlOferta?: string | null;
+  /** HTML ya armado de la oferta de suscripción (lib/suscripcion/emails.ts), sólo en las planillas que la tienen. */
+  suscripcion?: string;
 }): string {
+  const pack = opts.pack
+    ? `<table cellpadding="0" cellspacing="0" style="margin:-8px 0 20px;">
+  <tr>
+    <td style="border:1px solid #059669;border-radius:8px;padding:12px 24px;">
+      <a href="${opts.pack.url}" style="color:#047857;font-size:15px;font-weight:600;text-decoration:none;">Descargar el ${opts.pack.titulo} (.xlsx) →</a>
+    </td>
+  </tr>
+</table>
+<p style="margin:-8px 0 20px;font-size:13px;color:#6b7280;line-height:1.6;">Recibo de sueldo con duplicado, aguinaldo y liquidación final, con los datos del convenio.</p>`
+    : "";
+  const oferta = opts.urlOferta
+    ? `<table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;background:#fafaf9;border:1px solid #e7e5e4;border-radius:8px;">
+  <tr><td style="padding:16px 20px;">
+    <p style="margin:0 0 6px;font-size:15px;font-weight:600;color:#111827;">Otra planilla con 40 % de descuento, por 48 horas</p>
+    <p style="margin:0 0 10px;font-size:14px;color:#4b5563;line-height:1.6;">
+      Por haber comprado, cualquier otra planilla de calcular.ar te sale 40 % menos hasta pasado mañana.
+    </p>
+    <a href="${opts.urlOferta}" style="color:#059669;font-size:14px;font-weight:600;">Ver la oferta →</a>
+  </td></tr>
+</table>`
+    : "";
   const otras = opts.otras?.length
     ? `<p style="margin:24px 0 8px;font-size:13px;color:#6b7280;">Más de calcular.ar, por si te sirve:</p>
 <ul style="margin:0;padding-left:18px;font-size:13px;color:#374151;line-height:1.9;">
@@ -254,6 +281,7 @@ ${opts.otras.map((o) => `  <li><a href="${o.url}" style="color:#059669;">${o.tit
 <p style="margin:0 0 24px;font-size:14px;color:#6b7280;line-height:1.6;">
   Abre en Excel y en Google Sheets, sin instalar nada.
 </p>
+${pack}
 <table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;">
   <tr><td style="padding:16px 20px;">
     <p style="margin:0 0 6px;font-size:15px;font-weight:600;color:#065f46;">Guardá este mail</p>
@@ -264,6 +292,7 @@ ${opts.otras.map((o) => `  <li><a href="${o.url}" style="color:#059669;">${o.tit
     </p>
   </td></tr>
 </table>
+${opts.suscripcion ?? ""}
 ${bloqueCuenta(opts.checkoutId)}
 <p style="margin:0 0 8px;font-size:14px;color:#374151;line-height:1.6;">
   Los números de la planilla son los mismos que los de la
@@ -273,6 +302,7 @@ ${bloqueCuenta(opts.checkoutId)}
 <p style="margin:0;font-size:14px;color:#374151;line-height:1.6;">
   Si la planilla no te sirve, respondé este mail dentro de los 7 días y te devolvemos el dinero.
 </p>
+${oferta}
 ${otras}
   `);
 }
@@ -585,6 +615,8 @@ interface ResendPayload {
   html: string;
   text?: string;
   headers?: Record<string, string>;
+  /** Resend: `content` en base64. */
+  attachments?: { filename: string; content: string }[];
 }
 
 async function resendFetch(path: string, body: unknown): Promise<Response> {
