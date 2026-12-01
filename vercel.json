@@ -40,6 +40,10 @@
     {
       "path": "/api/cron/liquidador",
       "schedule": "0 12 * * *"
+    },
+    {
+      "path": "/api/cron/contadores",
+      "schedule": "50 13 * * *"
     }
   ],
   "ignoreCommand": "bash scripts/vercel-ignorar.sh"
