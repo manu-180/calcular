@@ -2,6 +2,7 @@
 
 import "./panel.css";
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { IngresosMes } from "@/lib/panel/ingresos";
 import type { KpiClave, PanelDatos } from "@/lib/panel/tipos";
 import { Boca } from "./boca/Boca";
 import { Busquedas } from "./Busquedas";
@@ -13,6 +14,7 @@ import { DetallePagina } from "./DetallePagina";
 import { Embudos } from "./Embudos";
 import { Encabezado } from "./Encabezado";
 import { Hoja } from "./Hoja";
+import { Ingresos } from "./Ingresos";
 import { desplazarA, useAncho, useMenosMovimiento } from "./hooks";
 import { Kpis } from "./Kpis";
 import { Lecturas } from "./Lecturas";
@@ -24,7 +26,7 @@ import { usePanelDatos } from "./usePanelDatos";
 
 type EnHoja = { tipo: "kpi"; clave: KpiClave } | { tipo: "pagina"; path: string };
 
-export default function Panel({ inicial, demo }: { inicial: PanelDatos; demo: string | null }) {
+export default function Panel({ inicial, demo, ingresos = null }: { inicial: PanelDatos; demo: string | null; ingresos?: IngresosMes | null }) {
   const p = usePanelDatos(inicial, demo);
   const { datos, rango } = p;
   const ancho = useAncho();
@@ -163,6 +165,7 @@ export default function Panel({ inicial, demo }: { inicial: PanelDatos; demo: st
                 onCerrar={() => setKpi(null)}
                 onAncla={ancla}
               />
+              {ingresos && (!p.mercado || p.mercado === "ar") ? <Ingresos ingresos={ingresos} /> : null}
               <Embudos datos={datos} />
               <Calculadoras
                 datos={datos}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth/admin";
 import { cargarPanel, leerMercado } from "@/lib/panel/datos";
+import { cargarIngresos } from "@/lib/panel/ingresos";
 import { hoyAR, leerRango } from "@/lib/panel/fechas";
 import type { PanelDatos } from "@/lib/panel/tipos";
 import Panel from "@/components/panel/Panel";
@@ -29,13 +30,14 @@ export default async function DashboardPage({ searchParams }: Props) {
     return (
       <>
         <EnlaceOpiniones demo={sp.demo} />
-        <Panel inicial={datos} demo={sp.demo} />
+        <Panel inicial={datos} demo={sp.demo} ingresos={await cargarIngresos()} />
       </>
     );
   }
 
   await requireAdmin("/dashboard");
 
+  const ingresos = cargarIngresos();
   let datos: PanelDatos;
   try {
     datos = await cargarPanel(rango, mercado);
@@ -46,7 +48,7 @@ export default async function DashboardPage({ searchParams }: Props) {
   return (
     <>
       <EnlaceOpiniones demo={null} />
-      <Panel inicial={datos} demo={null} />
+      <Panel inicial={datos} demo={null} ingresos={await ingresos} />
     </>
   );
 }
