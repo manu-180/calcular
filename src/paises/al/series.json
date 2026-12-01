@@ -84,8 +84,10 @@
         "titulo": "Indeksi i Çmimeve të Konsumit (COICOP Ver.2)",
         "url": "https://www.instat.gov.al/media/45gobr53/tab-3-ick-coicop-ver2.xlsx",
         "tipo": "primaria",
-        "verificadoEl": "2026-11-01"
+        "verificadoEl": "2026-12-01",
+        "nota": "Octubre 2026 leído del mismo xlsx actualizado el 9/11 (fila Gjithsej); julio a septiembre sin revisiones. Nota de prensa: https://www.instat.gov.al/en/themes/prices/consumer-price-index/publications/2026/consumer-price-index-october-2026/"
       },
+      "altas": [["2026-12-01", "2026-10-01"]],
       "puntos": [
         [
           "2021-01-01",
@@ -362,6 +364,10 @@
         [
           "2026-09-01",
           103.4394
+        ],
+        [
+          "2026-10-01",
+          103.9292
         ]
       ]
     }
