@@ -81,7 +81,7 @@ as $$
   from public.ca_abogados_estudios e
   where e.estado = 'activo' and e.pagado_hasta > now() - interval '5 days';
 $$;
-revoke all on function public.ca_abogados_provincias() from public, anon, authenticated;
+revoke execute on function public.ca_abogados_provincias() from public, anon, authenticated;
 grant execute on function public.ca_abogados_provincias() to service_role;
 
 update public.ca_ingreso_fuentes
@@ -106,5 +106,5 @@ as $$
   where p.creado > now() - interval '90 days' and p.estado <> 'descartado'
   group by 1;
 $$;
-revoke all on function public.ca_abogados_demanda() from public, anon, authenticated;
+revoke execute on function public.ca_abogados_demanda() from public, anon, authenticated;
 grant execute on function public.ca_abogados_demanda() to service_role;

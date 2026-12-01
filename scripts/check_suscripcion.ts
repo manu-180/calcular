@@ -9,7 +9,7 @@
 
 import "./sin-server-only";
 import { CATALOGO } from "../src/lib/mp";
-import { SUSCRIPCIONES, esReferenciaSuscripcion, idDeReferencia, referencia } from "../src/lib/suscripcion/catalogo";
+import { SUSCRIPCIONES, esReferenciaSuscripcion, motivo, idDeReferencia, referencia } from "../src/lib/suscripcion/catalogo";
 import { ultimasEscalas, versionActual } from "../src/lib/suscripcion/version";
 import { nuevoToken, pagadoHasta, puedeDescargar, tokenValido, type Suscripcion } from "../src/lib/suscripcion/servidor";
 
@@ -26,6 +26,7 @@ for (const [slug, o] of Object.entries(SUSCRIPCIONES)) {
   if (!o) continue;
   ok(!preciosSueltos.has(o.mensual) && !preciosSueltos.has(o.anual), `${slug}: un precio de suscripción coincide con uno suelto`);
   ok(o.anual < o.mensual * 12, `${slug}: el anual no tiene descuento`);
+  ok(motivo(o, "mensual").length <= 60 && motivo(o, "anual").length <= 60, `${slug}: el motivo pasa los 60 caracteres que acepta MP`);
   ok(o.producto.slug === slug, `${slug}: oferta apunta a otro producto`);
   const v1 = versionActual(o.producto.slug);
   const v2 = versionActual(o.producto.slug);
