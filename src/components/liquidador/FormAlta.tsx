@@ -68,10 +68,15 @@ export function FormAlta({ emailSesion }: { emailSesion?: string | null }) {
         <div className="motion-safe:animate-[ca-col_0.4s_var(--ease-fluid)_backwards]">
           <p className="text-sm font-semibold text-emerald-700">Listo</p>
           <h2 className="mt-1 text-3xl font-bold tracking-tight text-zinc-900">
-            {estado.conPdf ? `El recibo de ${estado.recibo.periodoTexto} va camino a tu mail` : "Te mandamos el link a tu panel"}
+            {estado.sinSesion ? "Revisá tu mail" : estado.conPdf ? `El recibo de ${estado.recibo.periodoTexto} va camino a tu mail` : "Te mandamos el link a tu panel"}
           </h2>
           <p className="mt-3 text-[15px] leading-relaxed text-zinc-600">
-            {estado.conPdf ? (
+            {estado.sinSesion ? (
+              <>
+                Le escribimos a <strong className="text-zinc-900">{estado.email}</strong>: el recibo de {estado.recibo.periodoTexto} en PDF para
+                imprimir y firmar o, si ya tenías cuenta, el link para entrar a tu panel. Sin clave.
+              </>
+            ) : estado.conPdf ? (
               <>
                 Lo mandamos a <strong className="text-zinc-900">{estado.email}</strong> en PDF, para imprimir y firmar. En el mismo mail
                 hay un botón para entrar a tu panel, sin clave.

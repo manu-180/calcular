@@ -27,7 +27,7 @@ import {
 export type EstadoAlta =
   | { estado: "inicial" }
   | { estado: "error"; mensaje: string; campo?: string }
-  | { estado: "listo"; email: string; recibo: ReciboMes; trabajadora: string; conPdf: boolean; yaUsoPrueba: boolean };
+  | { estado: "listo"; email: string; recibo: ReciboMes; trabajadora: string; conPdf: boolean; yaUsoPrueba: boolean; sinSesion: boolean };
 
 const CATEGORIAS = ["supervisor", "tareas-especificas", "caseros", "asistencia-personas", "tareas-generales"];
 const CONDICIONES = ["activo-mayor-18", "activo-menor-18", "jubilado"];
@@ -107,6 +107,24 @@ export async function darDeAlta(_prev: EstadoAlta, fd: FormData): Promise<Estado
   const link = await enlacePanel(email);
   if (!link) return { estado: "error", mensaje: "No pudimos crear tu cuenta. Probá de nuevo en un minuto." };
   const s = servicio();
+  const listo = (conPdf: boolean, yaUsoPrueba: boolean): EstadoAlta => ({
+    estado: "listo",
+    email,
+    recibo: vista,
+    trabajadora: leido.datos.nombre,
+    conPdf: sesion ? conPdf : true,
+    yaUsoPrueba: sesion ? yaUsoPrueba : false,
+    sinSesion: !sesion,
+  });
+
+  // Sin sesión nadie probó ser dueño del mail: a una cuenta que ya existe no se le escribe nada, sólo le sale
+  // el link para entrar. La pantalla responde igual en los dos casos, así no revela qué mails tienen cuenta.
+  const yaTenia = await s.from("ca_liq_cuentas").select("user_id", { head: true, count: "exact" }).eq("user_id", link.userId);
+  if (!sesion && (yaTenia.count ?? 0) > 0) {
+    const m = mailCuenta("entrar", link.url, "ar");
+    await sendSingle({ from: remitente("ar"), to: [email], subject: m.asunto, html: m.html, text: m.texto }).catch(() => false);
+    return listo(false, true);
+  }
   await asegurarPerfil(link.userId, email, false);
   const nombre = t(fd, "empleador").slice(0, 80) || null;
   const cuit = t(fd, "cuit").replace(/\s/g, "") || null;
@@ -142,7 +160,7 @@ export async function darDeAlta(_prev: EstadoAlta, fd: FormData): Promise<Estado
   after(() =>
     registrarEvento({ tipo: "registro", path: LIQUIDADOR.ruta, producto: LIQUIDADOR.slug, userId: link.userId, props: { via: "liquidador", pdf: puedePdf } }),
   );
-  return { estado: "listo", email, recibo: vista, trabajadora: leido.datos.nombre, conPdf: puedePdf, yaUsoPrueba: !puedePdf };
+  return listo(puedePdf, !puedePdf);
 }
 
 async function sesionObligatoria() {
