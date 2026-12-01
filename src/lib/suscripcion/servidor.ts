@@ -117,11 +117,20 @@ async function mandar(s: Suscripcion, m: { asunto: string; html: string }, motiv
   return ok;
 }
 
-function estadoDesde(pre: Preapproval, rechazada: boolean): EstadoSuscripcion {
+// «authorized» sólo dice que la persona aceptó el débito, no que pagó: sin ningún cobro aprobado la
+// suscripción sigue «iniciada» y no da acceso, aunque el primer intento haya sido rechazado.
+function estadoDesde(pre: Preapproval, rechazada: boolean, cobrada: boolean): EstadoSuscripcion {
   if (pre.status === "cancelled") return "cancelada";
   if (pre.status === "paused") return "pausada";
-  if (pre.status === "authorized") return rechazada ? "pago_rechazado" : "activa";
+  if (pre.status === "authorized" && cobrada) return rechazada ? "pago_rechazado" : "activa";
   return "iniciada";
+}
+
+/** Hasta cuándo cubre el último cobro aprobado: un mes o un año desde ese cobro. */
+export function pagadoHasta(ultimoCobro: string, plan: Plan): string {
+  const d = new Date(ultimoCobro);
+  d.setUTCMonth(d.getUTCMonth() + (plan === "anual" ? 12 : 1));
+  return d.toISOString();
 }
 
 const fecha = (f: Factura) => Date.parse(f.date_created ?? f.debit_date ?? "") || 0;
@@ -176,18 +185,19 @@ export async function reconciliar(s: Suscripcion): Promise<Suscripcion> {
   const ultimaCobrada = orden.find((f) => f.payment?.status === "approved");
   const ultima = orden[0];
   const rechazada = !!ultima && ultima.payment?.status === "rejected";
-  const estado = estadoDesde(pre, rechazada);
+  const estado = estadoDesde(pre, rechazada, !!ultimaCobrada);
   const ahora = new Date().toISOString();
+  const ultimoCobro = ultimaCobrada ? (ultimaCobrada.date_created ?? ultimaCobrada.debit_date ?? ahora) : null;
 
   const cambios: Partial<Suscripcion> & Record<string, unknown> = {
     estado,
     actualizada_at: ahora,
     proximo_cobro_at: pre.next_payment_date ?? s.proximo_cobro_at,
   };
-  if (ultimaCobrada) cambios.ultimo_cobro_at = ultimaCobrada.date_created ?? ultimaCobrada.debit_date ?? ahora;
+  if (ultimoCobro) cambios.ultimo_cobro_at = ultimoCobro;
   if (estado === "cancelada" && !s.cancelada_at) cambios.cancelada_at = ahora;
-  // Cancelada antes de pagar nunca dio acceso: el período «pagado» no existe.
-  if (estado === "cancelada" && !s.activada_at) cambios.proximo_cobro_at = null;
+  // Dada de baja, el enlace vale lo que cubre el último cobro aprobado, no la fecha que diga MP.
+  if (estado === "cancelada") cambios.proximo_cobro_at = ultimoCobro && s.activada_at ? pagadoHasta(ultimoCobro, s.plan) : null;
   await db.from("ca_suscripciones").update(cambios).eq("id", s.id).abortSignal(tope());
   let actual: Suscripcion = { ...s, ...(cambios as Partial<Suscripcion>) };
 

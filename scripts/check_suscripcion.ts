@@ -11,7 +11,7 @@ import "./sin-server-only";
 import { CATALOGO } from "../src/lib/mp";
 import { SUSCRIPCIONES, esReferenciaSuscripcion, idDeReferencia, referencia } from "../src/lib/suscripcion/catalogo";
 import { ultimasEscalas, versionActual } from "../src/lib/suscripcion/version";
-import { nuevoToken, puedeDescargar, tokenValido, type Suscripcion } from "../src/lib/suscripcion/servidor";
+import { nuevoToken, pagadoHasta, puedeDescargar, tokenValido, type Suscripcion } from "../src/lib/suscripcion/servidor";
 
 let fallas = 0;
 function ok(cond: unknown, msg: string) {
@@ -51,6 +51,9 @@ ok(!puedeDescargar({ ...base, estado: "iniciada" }, ahora), "iniciada descarga s
 ok(puedeDescargar({ ...base, estado: "cancelada", proximo_cobro_at: "2026-12-31T00:00:00Z" }, ahora), "cancelada pierde el mes pagado");
 ok(!puedeDescargar({ ...base, estado: "cancelada", proximo_cobro_at: "2026-12-05T00:00:00Z" }, ahora), "cancelada vencida sigue descargando");
 ok(!puedeDescargar({ ...base, estado: "cancelada", activada_at: null, proximo_cobro_at: "2026-12-31T00:00:00Z" }, ahora), "cancelada sin pagar descarga");
+
+ok(pagadoHasta("2026-12-15T13:00:00.000Z", "mensual") === "2027-01-15T13:00:00.000Z", "mensual no cubre un mes");
+ok(pagadoHasta("2026-12-15T13:00:00.000Z", "anual") === "2027-12-15T13:00:00.000Z", "anual no cubre un año");
 
 if (fallas) {
   console.error(`check_suscripcion: ${fallas} falla(s)`);
