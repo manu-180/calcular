@@ -957,7 +957,7 @@ async function probarIdempotencia(db: Db) {
   const despues = await panel(db, SEMANA.desde, SEMANA.hasta);
   igual(JSON.stringify({ ...despues, vivo: null }) === JSON.stringify({ ...antes, vivo: null }), true, "re-aplicar las migraciones con datos no cambia nada");
   const politicas = (await filas(db, "select count(*)::int as n from pg_policies where tablename like 'ca\\_%'"))[0].n;
-  igual(politicas, 9, "9 policies, sin duplicados");
+  igual(politicas, 13, "13 policies (9 + las 4 de lectura propia de ca_liq_*), sin duplicados");
 }
 
 async function probarDefaultsNuevos(PGlite: new (dataDir?: string) => Db) {
