@@ -74,12 +74,12 @@ begin
   end loop;
 end $$;
 
+-- Sin security definer: la llama sólo service_role, que ya lee y escribe estas tablas.
 -- Valida la clave, aplica el tope del mes y cuenta el pedido en una sola transacción. Pasado el tope no
 -- escribe más (bajo un abuso, cada pedido extra no genera otra versión de la fila).
 create or replace function public.ca_api_consumir(p_hash text, p_tope_gratis integer, p_tope_inicial integer, p_tope_estudio integer, p_tope_pro integer)
 returns jsonb
 language plpgsql
-security definer
 set search_path = ''
 as $$
 declare
@@ -116,7 +116,7 @@ begin
 end;
 $$;
 
-revoke all on function public.ca_api_consumir(text, integer, integer, integer, integer) from public, anon, authenticated;
+revoke execute on function public.ca_api_consumir(text, integer, integer, integer, integer) from public, anon, authenticated;
 grant execute on function public.ca_api_consumir(text, integer, integer, integer, integer) to service_role;
 
 update public.ca_ingreso_fuentes
