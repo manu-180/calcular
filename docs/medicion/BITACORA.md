@@ -14,6 +14,61 @@ Formato:
 - Evaluado: <cambio anterior> → <resultado con números> · <se queda | se revierte>
 ```
 
+## 2026-12-01 (corrida del agente)
+- **ALARMA calcularya** (informe: 115 impresiones contra 26.498, clics 3 contra 174): no es una caída
+  nueva, es el eco de la del 2/11. `saludBuscador` corre las fechas 3 días por la demora de Search
+  Console: la ventana del 17/11-1/12 lee del 14/11 al 27/11 y el período anterior del 31/10 al 13/11,
+  que todavía arrastra el 31/10 (15.471) y el 1/11 (9.855), los dos últimos días antes de la baja.
+  Sin esos dos días el período anterior suma unas 1.170, contra 115 ahora: calcularya sigue afuera y
+  sin señal de vuelta (la señal es > 5.000 impresiones por día durante 14 días). El informe del 8/12
+  ya compara 14/11-27/11 contra 28/11-11/12 y la alarma debería apagarse sola aunque nada mejore.
+  - Serie diaria e inspección de URL: no se pudieron pedir. El paso del agente no tiene la cuenta de
+    Search Console (`GSC_SERVICE_ACCOUNT_JSON` sólo entra en el paso del informe). Último estado
+    conocido (`docs/decisiones/desindexacion-2026-11.md`, 27/11): de 2 a 19 impresiones por día del
+    15 al 24/11; `/py/salario-por-hora`, `/ec/jornada-parcial`, `/cr/trabajo-domestico` y
+    `/bo/jubilacion` «rastreada, sin indexar», `/py` «Google no reconoce esta URL», home indexada.
+    En `ultimo.json` sólo 6 páginas de calcularya tienen impresiones; la que más, 36
+    (`/ca-fr/plafond-cotisation-reer`, posición 71).
+  - Ningún cambio en calcularya en esta corrida (regla de la alarma), y por eso tampoco el repaso
+    por país del primer lunes del mes: ningún mercado llega a 100 sesiones (el más grande, `ni`, 53).
+- **Retomado el cambio del 24/11, que nunca se mergeó**: la rama `mejora/2026-11-24` quedó sin
+  mergear una semana y el informe de hoy lo confirma: `/empleada-domestica` es la fuga 1 del sitio
+  (0 % vs 98 %, 88 perdidas), `/actualizacion-creditos-laborales` la 4 (0 %, 27) y `/renuncia` la 5
+  (0 %, 23), las tres por la medición, no por la gente. `/cuota-alimentaria` sigue 2.ª de Google
+  (0,9 % vs 4,9 %, 3.576 impresiones, 145 perdidas). Revalidado con el informe nuevo, el cambio es el
+  mismo de la entrada del 24/11 (aria-live en 66 calculadoras de calcular.ar; title y description de
+  `/cuota-alimentaria`), rebasado sobre `main` de hoy en la rama **`mejora/2026-12-01`**. Un conflicto
+  en `CalculadoraRenuncia.tsx` (el #343 sumó la oferta del informe y un fragmento `<>`): se resolvió
+  dejando el fragmento y poniendo `aria-live` en el bloque del resultado, no en el de la oferta.
+  `check_medicion_fugas` pasa de 10 a 11 pruebas. Son los dos cambios de esta corrida.
+  - Antes, revalidado: `/empleada-domestica` 0 de 107 que empezaron a completar; `/renuncia` 0/36;
+    `/actualizacion-creditos-laborales` 0/41. `/cuota-alimentaria`: «cuanto corresponde de cuota
+    alimentaria por hijo 2026 argentina» 1/279 (pos 4.7); «cuanto es la cuota alimentaria por hijo
+    2026» 3/259 (pos 4.9); «cuota alimentaria 2026» 0/252 (pos 5.7). Página: 0,9 % de 3.576.
+  - Se evalúa: aria-live, en el primer informe con ventana completa desde el merge; el title, 4
+    semanas después del merge en Search Console, con esas tres consultas. Las fechas del 24/11
+    (8/12 y 22/12) ya no valen.
+  - **Hay que mergear `mejora/2026-12-01` a `main` antes de las 23:50 UTC** (comparte el build de
+    `datos-paises`). Si queda otra vez sin mergear, la próxima corrida va a volver a leer 0 % en esas
+    páginas. `mejora/2026-11-24` queda reemplazada y se puede borrar.
+- Evaluaciones que vencían hoy:
+  - **/planillas** title sin «calculadora» (3/11) → sigue rankeando por consultas de calculadora:
+    33 impresiones, 0 clics, posición 59; «calculadora empleados de comercio» 4 (pos 77),
+    «calcular sueldo empleado de comercio» 2 (pos 66). «planilla liquidacion de sueldo» aparece con
+    2 impresiones en posición 14; «planilla liquidación sueldos comercio excel» no aparece. Muy poco
+    volumen para decidir nada · se queda, se vuelve a mirar el 2026-12-29.
+  - **Compra directa** (3/11) y **planilla de Comercio para el que paga** (15/12) → no se pueden
+    medir desde acá: `tools/embudo-planillas.ts` necesita Supabase y el paso del agente no tiene la
+    clave. Quedan para una sesión con Manuel o para cuando el informe traiga el embudo de compra.
+- Experimentos: `comercio-quien` **sigue** (a 2.8 % n=246, b 1.7 % n=230, P=23 %): no se toca. Vence
+  el 2026-12-15.
+- Sin cambio, anotado: `/desempleo` INP 210 ms (límite 200, fuga 12, `#aportes` y `#neto`): apenas
+  arriba del límite; si el próximo informe lo repite, es candidato a arreglo directo.
+- Línea de base: `check-all` en `main` limpio 177/178, roja heredada `check_horas_ar` («al menos 6
+  ítems publicados»: nafta, tanque, spotify…, datos de precios de la sección horas, no mía). Con el
+  cambio, la misma roja y nada más (177/178); `npm run build` verde, las páginas tocadas siguen
+  estáticas (`○`).
+
 ## 2026-11-24 (corrida del agente)
 - **66 calculadoras de calcular.ar** (entre ellas `/empleada-domestica`, `/renuncia`, `/reingreso`,
   `/aportes-empleada-domestica`, `/ganancias-jubilados`, `/licencia-por-maternidad`,
