@@ -13,6 +13,7 @@ import { calcularCasasParticulares, categoriaPorId, type Modalidad } from "@/lib
 import { formatARS, primerError, errorCantidad, parseDecimal } from "@/lib/formato";
 import { ErrorCalculo } from "@/components/ErrorCalculo";
 import { OfertaPlanilla } from "@/components/OfertaPlanilla";
+import { LiquidadorCTA } from "@/components/liquidador/LiquidadorCTA";
 import { hojaCasas } from "@/components/oferta/hojas";
 import { prefill } from "@/lib/prefill/casas";
 import { olvidarDatosCompra, recordarDatosCompra } from "@/lib/prefill/cliente";
@@ -321,6 +322,13 @@ export function CalculadoraCasasParticulares({ oferta }: { oferta?: DatosOferta 
           </div>
         )}
       </div>
+
+      {!error && res && (
+        <LiquidadorCTA
+          desde="empleada-domestica"
+          prefill={{ categoria: categoriaId, modalidad: modalidadEfectiva, horas: horasSemanales, zona }}
+        />
+      )}
 
       {oferta && previa && (
         <OfertaPlanilla

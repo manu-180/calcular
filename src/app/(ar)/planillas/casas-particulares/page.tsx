@@ -1,3 +1,4 @@
+import { LiquidadorCTA } from "@/components/liquidador/LiquidadorCTA";
 import type { Metadata } from "next";
 import { PlanillaLanding } from "../_producto";
 import { hojaCasas } from "@/components/oferta/hojas";
@@ -56,6 +57,7 @@ type DatosDelMes = ReturnType<typeof datosDelMes>;
 export default function PlanillaCasasPage() {
   const { CATEGORIA, HORAS, EJEMPLO } = datosDelMes();
   return (
+    <div className="space-y-12">
     <PlanillaLanding
       producto={PRODUCTO}
       etiquetaConvenio="Ley 26.844 · Casas Particulares"
@@ -159,5 +161,7 @@ export default function PlanillaCasasPage() {
         { href: "/deduccion-empleada-domestica", texto: "Deducción en Ganancias" },
       ]}
     />
+    <LiquidadorCTA desde="planilla-casas-particulares" />
+    </div>
   );
 }

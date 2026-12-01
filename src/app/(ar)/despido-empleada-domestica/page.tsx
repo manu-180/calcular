@@ -1,3 +1,4 @@
+import { LiquidadorCTA } from "@/components/liquidador/LiquidadorCTA";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CalculadoraDespidoCasas } from "@/components/CalculadoraDespidoCasas";
@@ -152,6 +153,7 @@ export default function DespidoEmpleadaDomesticaPage() {
           la calculadora aplica el que corresponde y te muestra cuánto habría dado con el otro.
         </p>
         <CalculadoraDespidoCasas oferta={datosOferta("planilla-casas-particulares")} />
+        <LiquidadorCTA desde="despido-empleada-domestica" />
       </section>
 
       <section className="space-y-3">

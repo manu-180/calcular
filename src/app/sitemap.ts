@@ -132,6 +132,7 @@ const PAGINAS: readonly (readonly [string, string])[] = [
   [`${BASE}/empleada-domestica`, '2026-09-28'],
   [`${BASE}/aportes-empleada-domestica`, '2026-09-05'],
   [`${BASE}/deduccion-empleada-domestica`, '2026-08-13'],
+  [`${BASE}/liquidador-casas-particulares`, '2026-12-01'],
   [`${BASE}/ganancias-autonomos`, '2026-09-22'],
   [`${BASE}/ganancias-jubilados`, '2026-09-22'],
   [`${BASE}/deducciones-generales-ganancias`, '2026-09-16'],

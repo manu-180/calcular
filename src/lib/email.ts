@@ -169,7 +169,7 @@ export function newsletterEmailHtml(opts: {
 // MercadoPago y sirve SIEMPRE la última versión del .xlsx, así que "todas las actualizaciones
 // del año incluidas" se cumple sola, sin mandar un archivo nuevo cada paritaria.
 
-function shellTransaccional(content: string, pie?: string, marca: Marca = MARCA_AR): string {
+export function shellTransaccional(content: string, pie?: string, marca: Marca = MARCA_AR): string {
   return `<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -585,6 +585,8 @@ interface ResendPayload {
   html: string;
   text?: string;
   headers?: Record<string, string>;
+  /** Resend: `content` en base64. */
+  attachments?: { filename: string; content: string }[];
 }
 
 async function resendFetch(path: string, body: unknown): Promise<Response> {
