@@ -1,5 +1,6 @@
 import "server-only";
 import { servicio } from "@/lib/supabase/servicio";
+import { RUTAS_DESPIDO } from "@/lib/abogados/catalogo";
 
 export type Tomada = { provincia: string; nombre: string; matricula: string; colegio: string };
 
@@ -9,15 +10,6 @@ export type Panorama = {
   visitasDespido: number | null;
 };
 
-const RUTAS_DESPIDO = [
-  "/indemnizacion",
-  "/despido-de-delegado-gremial",
-  "/despido-trabajador-rural",
-  "/despido-plazo-fijo",
-  "/despido-empleada-domestica",
-  "/periodo-de-prueba",
-  "/renuncia",
-];
 
 // Se arma una vez por día (ISR): si la base no responde en el build, la página sale igual sin los
 // números en vez de romper el deploy.
