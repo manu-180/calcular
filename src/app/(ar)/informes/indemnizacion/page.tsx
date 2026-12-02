@@ -225,7 +225,7 @@ export default function InformeIndemnizacionLanding() {
               Esto es lo que te llevás
             </h2>
             <p className="mt-2 text-zinc-600">
-              El mismo informe que vas a recibir, calculado ahora. Si venís de la calculadora, ya tiene tus números.
+              El mismo informe que vas a recibir, calculado ahora. Poné tu sueldo y tus fechas y lo ves con tus números.
             </p>
           </div>
           <InformeIndemnizacionVistaPrevia />
