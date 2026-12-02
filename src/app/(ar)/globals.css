@@ -1117,3 +1117,20 @@ html:has(dialog.ca-bloquea[open]) {
     animation: none;
   }
 }
+
+/* Aviso de compra sin terminar (RetomarCompra). */
+@keyframes ca-retomar-entra {
+  from { opacity: 0; transform: translateY(1.25rem) scale(0.98); }
+}
+@keyframes ca-retomar-paso {
+  from { opacity: 0; transform: translateY(0.375rem); filter: blur(3px); }
+}
+@keyframes ca-retomar-punto {
+  50% { transform: scale(1.7); opacity: 0.45; }
+}
+.ca-retomar { animation: ca-retomar-entra 0.5s var(--ease-fluid) 0.35s both; }
+.ca-retomar-paso { animation: ca-retomar-paso 0.3s var(--ease-fluid) both; }
+.ca-retomar-punto { animation: ca-retomar-punto 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .ca-retomar, .ca-retomar-paso, .ca-retomar-punto { animation: none; }
+}

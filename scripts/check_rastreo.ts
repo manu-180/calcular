@@ -520,12 +520,29 @@ async function main() {
     } as RequestInit);
     assert.equal(await leerCuerpo(mentiroso), null, "un stream sin content-length también se corta");
   });
+  await prueba("retorno_pago: pasos y motivos cerrados, y el aviso nombra todo el catálogo", async () => {
+    assert.equal(cuantos([{ t: "e", k: "retorno_pago", pr: "planilla-uocra", pp: { paso: "visto" } }]), 1);
+    assert.equal(cuantos([{ t: "e", k: "retorno_pago", pp: { paso: "motivo", motivo: "precio" } }]), 1);
+    assert.equal(cuantos([{ t: "e", k: "retorno_pago", pp: { paso: "motivo", motivo: "es muy caro para mi" } }]), 0);
+    assert.equal(cuantos([{ t: "e", k: "retorno_pago", pp: {} }]), 0);
+    const { PRODUCTOS } = await import("../src/lib/mp");
+    const { PRODUCTOS_RETORNO, leerPendiente, serializarPendiente } = await import("../src/lib/retorno-pago");
+    assert.deepEqual(
+      PRODUCTOS_RETORNO,
+      Object.fromEntries(Object.values(PRODUCTOS).map((p) => [p.slug, [p.tituloCorto, p.rutaLanding]])),
+    );
+    const marca = serializarPendiente("planilla-uocra", 14900, 1_000);
+    assert.deepEqual(leerPendiente(marca, 2_000), { slug: "planilla-uocra", precio: 14900, ts: 1_000 });
+    assert.equal(leerPendiente(marca, 1_000 + 73 * 3_600_000), null, "a los 3 días ya no se muestra");
+    assert.equal(leerPendiente(serializarPendiente("otra-cosa", 1, 1_000), 2_000), null);
+    assert.equal(leerPendiente("{roto", 2_000), null);
+  });
   await prueba("la lista de tipos de eventos es la del SPEC", () => {
     assert.deepEqual(
       [...TIPOS_EVENTO].sort(),
       [
         "afiliado_clic", "busqueda", "checkout", "compartir", "copiar_resultado", "cta_compra", "descarga", "dialogo_compra",
-        "error", "guardar_calculo", "imprimir", "llegada", "login", "puente_clic", "puente_visto", "registro", "suscripcion", "vista_oferta",
+        "error", "guardar_calculo", "imprimir", "llegada", "login", "puente_clic", "puente_visto", "registro", "retorno_pago", "suscripcion", "vista_oferta",
       ],
     );
     assert.ok(esTipoEvento("checkout") && !esTipoEvento("planilla_compra_completada"));

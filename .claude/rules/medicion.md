@@ -8,6 +8,7 @@ paths:
   - "scripts/medicion/**"
   - "supabase/migrations/*fugas*"
   - "docs/medicion/**"
+  - "src/app/api/mp/checkout/**"
 ---
 
 # Medición de fugas y experimentos
@@ -22,3 +23,5 @@ paths:
 - Cambiar la firma de `ca_fugas` o `ca_cerrar_vista2` exige ajustar revoke/grant y el conteo de
   funciones de `check_panel_sql`.
 - Detalle y porqués: `docs/decisiones/medicion-fugas.md`.
+- Probar el checkout por script va con user-agent de bot (`curl -A "Googlebot/2.1" ".../api/mp/checkout?p=<slug>"`):
+  sin eso crea una fila en `ca_checkouts` y el panel la cuenta como «fue a pagar» (1/12/2026: 5 de 9 eran pruebas).

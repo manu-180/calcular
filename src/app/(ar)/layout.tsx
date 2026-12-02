@@ -7,6 +7,7 @@ import { ScriptExperimentos } from "@/components/Experimentos";
 import { Rastreador } from "@/components/Rastreador";
 import { AcordeonesFluidos } from "@/components/AcordeonesFluidos";
 import { HerramientasCalculo } from "@/components/herramientas/HerramientasCalculo";
+import { RetomarCompra } from "@/components/compra/RetomarCompra";
 import { tabsDelEncabezado } from "@/data/navegacion";
 import { JsonLd } from "@/components/JsonLd";
 import { grafoDelSitio } from "@/lib/seo";
@@ -103,6 +104,7 @@ export default function RootLayout({
         <Rastreador />
         <AcordeonesFluidos />
         <HerramientasCalculo />
+        <RetomarCompra />
         <AdSense />
       </body>
     </html>
