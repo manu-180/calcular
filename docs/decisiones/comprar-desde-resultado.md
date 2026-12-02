@@ -34,3 +34,15 @@ landing el informe saldría sin los números de la persona.
 Pagos de esos cinco productos en los 30 días siguientes contra el 1 de 96 de antes. Si sube la
 llegada a MercadoPago pero no los pagos, el freno está en MercadoPago y lo va a decir la pregunta
 de «qué te frenó» del aviso de retorno (PR #395).
+
+## Desempleo, renuncia y delegado gremial: la landing ahora deja cargar el caso (2/12/2026)
+
+Esas tres ofertas siguen yendo a `/informes/indemnizacion`, y prometen «cargás tu sueldo y tus fechas
+y lo ves entero, con tus números, antes de pagar». La landing no tenía dónde cargarlos: mostraba el
+ejemplo (21 de 21 que llegaron desde `/desempleo` en 30 días se fueron sin tocar nada). La vista previa
+suma tres campos (mejor sueldo bruto, ingreso, despido) y el preaviso; con un caso válido el informe se
+rehace ahí mismo y queda guardado con `recordarDatosCompra`, igual que desde la calculadora, así la
+compra sale con esos números. El tope de convenio no se pide: si vino de la calculadora, se conserva.
+
+Se juzga con `ca_vistas` de `/informes/indemnizacion`: `interacciones` y `campo_ult` (antes 0 en 89
+visitas) y los checkouts de `informe-indemnizacion` con `desde` de esas tres calculadoras.

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import { idVisitante, normalizarRuta, rastrear } from "@/lib/rastreo";
 import { leerDatosCompra } from "@/lib/prefill/cliente";
 import { packParaCompra } from "@/components/compra/pack-elegido";
+import { CLAVE_PAGO_PENDIENTE, serializarPendiente } from "@/lib/retorno-pago";
 
 // «Comprar» va derecho a MercadoPago. Hasta el 3/11/2026 abría un diálogo que pedía el mail antes de
 // pagar (para un recordatorio de recupero): de 27 personas que lo abrieron en 30 días lo mandaron 13,
@@ -78,6 +79,11 @@ export function comprar(slug: string, precio?: number): boolean {
   // que el checkout, que la vacía de un saque porque la página se va a MercadoPago.
   setTimeout(() => {
     rastrear("checkout", { producto: slug, valor: precio });
+    try {
+      localStorage.setItem(CLAVE_PAGO_PENDIENTE, serializarPendiente(slug, precio, Date.now()));
+    } catch {
+      // sin storage no hay aviso al volver; la compra sigue
+    }
     f.submit();
   }, 0);
   return true;

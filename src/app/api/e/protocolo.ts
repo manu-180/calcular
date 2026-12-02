@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { esMercadoIntl, mercadoDeRuta, type Sitio } from "@/lib/medicion/mercados";
 import { SOCIOS_AR } from "@/lib/patrocinados";
 import { esTipoEvento, limpiarRuta, type TipoEvento } from "@/lib/rastreo";
+import { MOTIVOS_FRENO } from "@/lib/retorno-pago";
 import { CANALES_COMPARTIR, ORIGENES_COMPARTIR, ORIGENES_CORTOS, REF_VALIDO, VARIANTES_PUENTE } from "@/motor/compartir/ref";
 import { origenIntl } from "@/motor/sitio";
 
@@ -160,7 +161,12 @@ const CALCULADORA = /^(?=.{4,72}$)(?:[a-z]{2}(?:-[a-z]{2,3})?|global)\.[a-z0-9-]
 const CANALES = [...CANALES_COMPARTIR, "link"] as const;
 const VARIANTE = enLista(VARIANTES_PUENTE);
 
-type Esquema = { requeridas: Readonly<Record<string, Regla>>; opcionales?: Readonly<Record<string, Regla>> };
+type Esquema = {
+  requeridas: Readonly<Record<string, Regla>>;
+  opcionales?: Readonly<Record<string, Regla>>;
+  /** Los eventos con esquema no llevan producto, salvo los que lo declaran. */
+  conProducto?: true;
+};
 
 // Los eventos del boca en boca se guardan con una lista cerrada de props por tipo: una clave de más se
 // tira y un valor que no cumple tira el evento. Así no entra un monto ni un texto libre por ahí, aunque
@@ -172,6 +178,11 @@ const ESQUEMAS: Partial<Record<TipoEvento, Esquema>> = {
   afiliado_clic: {
     requeridas: { socio: enLista(["wise", "deel", ...SOCIOS_AR]) },
     opcionales: { pais: conForma(/^[A-Z]{2}$/), desde: conForma(/^[a-z0-9-]{1,40}$/) },
+  },
+  retorno_pago: {
+    requeridas: { paso: enLista(["visto", "retomar", "motivo", "cerrar"]) },
+    opcionales: { motivo: enLista(MOTIVOS_FRENO) },
+    conProducto: true,
   },
   compartir: {
     requeridas: { canal: enLista(CANALES) },
@@ -337,7 +348,7 @@ export function validarLote(cuerpo: unknown, ctx: Contexto): Lote | { error: str
       const esquema = esTipoEvento(it.k) ? ESQUEMAS[it.k] : undefined;
       const props = esquema ? propsDeEsquema(esquema, it.pp) : limpiarProps(it.pp);
       const valorOk = it.va === undefined || (!esquema && typeof it.va === "number" && Number.isFinite(it.va) && Math.abs(it.va) <= 1e10);
-      const productoOk = it.pr === undefined || (!esquema && esProducto(it.pr));
+      const productoOk = it.pr === undefined || ((!esquema || esquema.conProducto === true) && esProducto(it.pr));
       const vistaOk = it.v === undefined || esUuid(it.v);
       if (!esTipoEvento(it.k) || (it.p !== undefined && !path) || props === undefined || !valorOk || !productoOk || !vistaOk || !mercadoOk(it.m)) {
         lote.descartados.push("evento");

@@ -22,11 +22,12 @@ export const TIPOS_EVENTO = [
   "puente_visto",
   "puente_clic",
   "afiliado_clic",
+  "retorno_pago",
 ] as const;
 
 // Los tipos de boca en boca entran a la base con las migraciones 20261023130000 y 20261023170000. Antes de
 // aplicarlas el CHECK de ca_eventos los rechaza, y /api/e los saca del lote para no perder los demás eventos.
-export const TIPOS_BOCA_A_BOCA: ReadonlySet<string> = new Set(["llegada", "puente_visto", "puente_clic", "afiliado_clic"]);
+export const TIPOS_BOCA_A_BOCA: ReadonlySet<string> = new Set(["llegada", "puente_visto", "puente_clic", "afiliado_clic", "retorno_pago"]);
 
 export type TipoEvento = (typeof TIPOS_EVENTO)[number];
 
