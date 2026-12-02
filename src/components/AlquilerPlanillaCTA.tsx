@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ComprarDesdeResultado } from "@/components/compra/ComprarDesdeResultado";
 import { formatARS, formatPct } from "@/lib/formato";
 import { nombrePeriodo, sumarMeses, ULTIMO_PERIODO, type Periodo, type ResultadoAlquiler } from "@/lib/inflacion";
 import { PLANILLA_ALQ } from "@/lib/prefill/alquileres";
@@ -75,28 +75,16 @@ export function AlquilerPlanillaCTA({
             ))}
           </ul>
 
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-            <Link
-              href={`${oferta.rutaLanding}?desde=alquiler`}
-              data-evento="cta_compra"
-              data-producto="planilla-alquileres"
-              data-ubicacion="calculadora-resultado"
-              className="group inline-flex min-h-12 items-center justify-between gap-3 rounded-full bg-emerald-600 py-1.5 pl-6 pr-1.5 text-[15px] font-semibold text-white shadow-[0_1px_2px_rgba(0,0,0,0.16)] transition-[background-color,transform,box-shadow] duration-300 ease-[var(--ease-snappy)] hover:bg-emerald-700 hover:shadow-[0_8px_20px_-10px_rgba(0,0,0,0.3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 active:scale-[0.98]"
-            >
-              Ver la planilla
-              <span
-                aria-hidden
-                className="grid size-9 place-items-center rounded-full bg-white/15 transition-transform duration-300 ease-[var(--ease-snappy)] group-hover:translate-x-0.5 group-hover:-translate-y-px"
-              >
-                <svg viewBox="0 0 20 20" fill="none" className="size-4">
-                  <path d="M7 13l6-6M8 7h5v5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </span>
-            </Link>
-            <p className="text-sm text-zinc-600">
-              <span className="font-semibold tabular-nums text-zinc-900">${oferta.precio.toLocaleString("es-AR")}</span> pago
-              único · devolución dentro de los 7 días
-            </p>
+          <div className="mt-6">
+            <ComprarDesdeResultado
+              producto="planilla-alquileres"
+              precio={oferta.precio}
+              rutaLanding={oferta.rutaLanding}
+              desde="alquiler"
+              etiqueta="Quiero la planilla"
+              verEtiqueta="Ver qué trae"
+              sinAclaracion
+            />
           </div>
         </div>
 
@@ -139,7 +127,7 @@ export function AlquilerPlanillaCTA({
           {cargado
             ? "Si la comprás ahora, este contrato viene cargado en la planilla."
             : `Este contrato empezó hace más de ${PLANILLA_ALQ.duracionMax / 12} años, más de lo que abarca la planilla: te llega lista para que cargues el contrato actual.`}{" "}
-          Pagás con MercadoPago y te llega al mail al instante.
+          Pago único con MercadoPago, te llega al mail al instante y tenés 7 días para pedir la devolución.
         </p>
       </div>
     </section>

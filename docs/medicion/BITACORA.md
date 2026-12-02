@@ -14,6 +14,18 @@ Formato:
 - Evaluado: <cambio anterior> → <resultado con números> · <se queda | se revierte>
 ```
 
+## 2026-12-02 (turno noche)
+- **Ofertas debajo del resultado** (indemnización, cuota alimentaria, crédito laboral, Ganancias,
+  alquileres) · fuga entre «Ver mi informe» y pagar (1 pago de 96 personas en 45 días; los botones
+  con precio que van directo a pagar: 13 de 115)
+  - Cambio: el botón dice «Quiero mi informe · $precio» y abre MercadoPago con los números cargados;
+    la landing queda como enlace secundario («Ver cómo es», `ubicacion: resultado-ver-landing`) ·
+    directo. Retoma la parte de alquileres de #262, que nunca se mergeó.
+  - Antes: 96 personas tocaron el botón (`calculadora-resultado`), 0 fueron a MercadoPago desde ahí,
+    1 pagó desde la landing. Mediana en la landing: 9 s (alquileres), 16 s (indemnización).
+  - Se evalúa: 2/1/2027, pagos de esos cinco productos en 30 días.
+  - Detalle: `docs/decisiones/comprar-desde-resultado.md`.
+
 ## 2026-12-01 (corrida del agente)
 - **ALARMA calcularya** (informe: 115 impresiones contra 26.498, clics 3 contra 174): no es una caída
   nueva, es el eco de la del 2/11. `saludBuscador` corre las fechas 3 días por la demora de Search

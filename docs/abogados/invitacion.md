@@ -9,18 +9,19 @@ No sale nada hasta que Manuel apruebe este texto (ver INBOX de libre_albedrio y 
 
 Hola, equipo de {{estudio}}:
 
-Les escribo de calcular.ar, una web de calculadoras laborales con datos oficiales. El último mes,
-{{visitas}} personas usaron nuestras calculadoras de despido e indemnización.
+Les escribo de calcular.ar, una web de calculadoras laborales con datos oficiales. En los últimos
+30 días, las calculadoras de despido e indemnización tuvieron {{visitas}} visitas.
 
 Abajo del resultado, quien calculó su despido puede pedir que un estudio laboralista de su provincia
 revise su caso sin cargo. Deja su nombre, WhatsApp, el tipo de caso y el monto que le dio la cuenta,
 con su permiso expreso para que lo contacten.
 
 Hay un solo estudio por provincia y {{provincia}} está libre. El estudio paga una cuota fija por mes
-({{precio}} en {{provincia}}, el primer mes {{precio_primer_mes}}), sin comisión ni pago por contacto:
-es publicidad con tarifa fija, para que no choque con los arts. 16 y 17 del Código de Ética.
+({{precio}} en {{provincia}}, el primer mes {{precio_primer_mes}}), sin comisión, sin pago por
+contacto ni por caso y sin permanencia: es un espacio de publicidad con tarifa fija.
 
-Si les interesa, el alta lleva dos minutos: https://calcular.ar/abogados
+En https://calcular.ar/abogados está cómo le llega cada pedido al estudio y las condiciones. El alta
+lleva dos minutos.
 
 Si no es para ustedes, no les vuelvo a escribir.
 
