@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 import { JsonLd } from "@/components/JsonLd";
 import { FormAlta } from "@/components/liquidador/FormAlta";
 import { ORGANIZACION } from "@/lib/schema";
@@ -87,9 +86,7 @@ export default function LiquidadorPage() {
           </p>
         </header>
         <div className="relative mt-10">
-          <Suspense fallback={<div className="h-[34rem] rounded-2xl bg-white/50" />}>
-            <FormAlta />
-          </Suspense>
+          <FormAlta />
         </div>
       </section>
 
