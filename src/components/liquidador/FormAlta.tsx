@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { enviarSinReset } from "@/lib/enviar-sin-reset";
 import { escalaVigente } from "@/data/casas-particulares";
 import { LIQUIDADOR } from "@/data/liquidador-casas";
 import { liquidarMes, periodoInicial } from "@/lib/liquidador/motor";
@@ -21,28 +21,34 @@ function haceAnios(n: number): string {
 }
 
 export function FormAlta({ emailSesion }: { emailSesion?: string | null }) {
-  const q = useSearchParams();
   const categorias = escalaVigente();
   const [estado, accion, enviando] = useActionState<EstadoAlta, FormData>(darDeAlta, { estado: "inicial" });
 
   const [trabajadora, setTrabajadora] = useState("");
-  const [categoria, setCategoria] = useState(categorias.some((c) => c.id === q.get("categoria")) ? q.get("categoria")! : "tareas-generales");
-  const [modalidad, setModalidad] = useState<"con-retiro" | "sin-retiro">(q.get("modalidad") === "sin-retiro" ? "sin-retiro" : "con-retiro");
-  const [horas, setHoras] = useState(() => {
-    const h = Number(q.get("horas"));
-    return Number.isFinite(h) && h > 0 && h <= 48 ? String(h) : "24";
-  });
+  const [categoria, setCategoria] = useState("tareas-generales");
+  const [modalidad, setModalidad] = useState<"con-retiro" | "sin-retiro">("con-retiro");
+  const [horas, setHoras] = useState("24");
   const [ingreso, setIngreso] = useState(() => haceAnios(2));
-  const [zona, setZona] = useState(q.get("zona") === "si");
+  const [zona, setZona] = useState(false);
   const [pactado, setPactado] = useState("");
   const [mas, setMas] = useState(false);
 
   const soloSinRetiro = categoria === "caseros";
   const mod = soloSinRetiro ? "sin-retiro" : modalidad;
 
+  // Los parámetros se leen al montar y no con useSearchParams: eso obligaba a envolver el formulario en
+  // Suspense y en el celular la mitad de la pantalla quedaba vacía hasta hidratar.
   useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const cat = q.get("categoria");
+    if (cat && categorias.some((c) => c.id === cat)) setCategoria(cat);
+    if (q.get("modalidad") === "sin-retiro") setModalidad("sin-retiro");
+    const h = Number(q.get("horas"));
+    if (Number.isFinite(h) && h > 0 && h <= 48) setHoras(String(h));
+    if (q.get("zona") === "si") setZona(true);
     rastrear("vista_oferta", { producto: LIQUIDADOR.slug, props: { desde: q.get("desde") ?? "directo" } });
-  }, [q]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const vista = useMemo(() => {
     const h = parseDecimal(horas);
@@ -109,7 +115,7 @@ export function FormAlta({ emailSesion }: { emailSesion?: string | null }) {
     <div className="grid items-start gap-8 md:grid-cols-[minmax(0,1fr)_21rem]">
       <form
         action={accion}
-        onSubmit={() => rastrear("cta_compra", { producto: LIQUIDADOR.slug, props: { paso: "alta" } })}
+        onSubmit={enviarSinReset(accion, () => rastrear("cta_compra", { producto: LIQUIDADOR.slug, props: { paso: "alta" } }))}
         className="space-y-5"
         noValidate
       >
