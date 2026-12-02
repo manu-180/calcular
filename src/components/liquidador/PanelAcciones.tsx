@@ -12,6 +12,7 @@ import {
   type EstadoForm,
 } from "@/app/(ar)/liquidador-casas-particulares/acciones";
 import type { FilaEmpleada } from "@/lib/liquidador/servidor";
+import { enviarSinReset } from "@/lib/enviar-sin-reset";
 
 const ESPERA = 6000;
 const campo =
@@ -112,7 +113,7 @@ export function EditarEmpleada({ e }: { e: FilaEmpleada }) {
         Cambiar datos
       </button>
       {abierto && (
-        <form action={accion} className="mt-3 grid gap-3 rounded-xl bg-zinc-50 p-4 sm:grid-cols-2 motion-safe:animate-[ca-col_0.26s_var(--ease-fluid)_backwards]">
+        <form action={accion} onSubmit={enviarSinReset(accion)} className="mt-3 grid gap-3 rounded-xl bg-zinc-50 p-4 sm:grid-cols-2 motion-safe:animate-[ca-col_0.26s_var(--ease-fluid)_backwards]">
           <input type="hidden" name="id" value={e.id} />
           <input type="hidden" name="ingreso" value={e.fecha_ingreso} />
           <input type="hidden" name="cuil" value={e.cuil ?? ""} />
@@ -169,7 +170,7 @@ export function TerminarRelacion({ e, habilitado }: { e: FilaEmpleada; habilitad
         Terminar la relación
       </button>
       {abierto && (
-        <form action={accion} className="mt-3 grid gap-3 rounded-xl bg-zinc-50 p-4 sm:grid-cols-2 motion-safe:animate-[ca-col_0.26s_var(--ease-fluid)_backwards]">
+        <form action={accion} onSubmit={enviarSinReset(accion)} className="mt-3 grid gap-3 rounded-xl bg-zinc-50 p-4 sm:grid-cols-2 motion-safe:animate-[ca-col_0.26s_var(--ease-fluid)_backwards]">
           <input type="hidden" name="id" value={e.id} />
           <label className="text-sm text-zinc-700">
             Último día de trabajo

@@ -66,6 +66,18 @@ export function tipoCaso(slug: unknown) {
 // Precio fijo por mes, independiente de cuántos pedidos lleguen o de si el caso se cierra: cobrar por
 // contacto o por resultado haría de calcular.ar un «corredor» (art. 17 del Código de Ética del CPACF).
 // Números del panel de founder-pricing del 1/12/2026: docs/decisiones/abogados.md.
+// La cifra «visitas a despido en 30 días» de /abogados y la de la invitación a estudios salen de acá:
+// si difieren, el estudio que abre el link ve un número distinto al del mail.
+export const RUTAS_DESPIDO = [
+  "/indemnizacion",
+  "/despido-de-delegado-gremial",
+  "/despido-trabajador-rural",
+  "/despido-plazo-fijo",
+  "/despido-empleada-domestica",
+  "/periodo-de-prueba",
+  "/renuncia",
+];
+
 export const PRECIO_MENSUAL: Record<Zona, number> = { a: 35000, b: 20000 };
 export const PRECIO_PRIMER_MES = 15000;
 export const DIAS_PERIODO = 30;
