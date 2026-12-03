@@ -3,7 +3,22 @@
 # hilos pendientes, lanza claude con scripts/soporte/AGENTE.md en un worktree propio (HEAD suelto
 # en origin/main). Sin pendientes no gasta un token.
 
-param([int]$TimeoutMin = 90)
+param([int]$TimeoutMin = 90, [string]$Verificar = "")
+
+# El 02/12/2026 node_modules del worktree quedo vacio (la carpeta seguia ahi) y el lock no habia
+# cambiado: el chequeo viejo (Test-Path node_modules + hash) no reinstalaba y la tarea fallo 36 h
+# seguidas con "Cannot find module '@supabase/supabase-js'". Se mira lo que soporte.ts necesita.
+function Dependencias-Rotas($dir) {
+    foreach ($f in @("node_modules\.package-lock.json", "node_modules\@supabase\supabase-js\package.json", "node_modules\tsx\package.json")) {
+        if (-not (Test-Path (Join-Path $dir $f))) { return "falta $f" }
+    }
+    return $null
+}
+if ($Verificar) {
+    $r = Dependencias-Rotas $Verificar
+    if ($r) { Write-Output "roto: $r" } else { Write-Output "ok" }
+    exit 0
+}
 
 $ErrorActionPreference = "Continue"
 $REPO  = "C:\MisProyectos\Armagedon\libre_albedrio\calcular-ar"
@@ -49,16 +64,26 @@ try {
     Copy-Item (Join-Path $WT "scripts\soporte\despachar.ps1") (Join-Path $BASE "despachar.ps1") -Force -ErrorAction SilentlyContinue
     $lock = (Get-FileHash package-lock.json).Hash
     $lockMarca = Join-Path $BASE "lock.hash"
-    if (-not (Test-Path node_modules) -or ((Get-Content $lockMarca -ErrorAction SilentlyContinue) -ne $lock)) {
-        L "npm ci"
-        npm ci --no-audit --no-fund --loglevel=error | Out-Null
+    $rotas = Dependencias-Rotas $WT
+    if ($rotas -or ((Get-Content $lockMarca -ErrorAction SilentlyContinue) -ne $lock)) {
+        L "npm ci ($(if ($rotas) { $rotas } else { 'cambio el lock' }))"
+        Remove-Item $lockMarca -Force -ErrorAction SilentlyContinue
+        $salida = (npm ci --no-audit --no-fund --loglevel=error 2>&1) -join " "
+        $rotas = Dependencias-Rotas $WT
+        if ($LASTEXITCODE -ne 0 -or $rotas) {
+            $m = "npm ci fallo (exit=$LASTEXITCODE $rotas): $salida"
+            L $m; Anotar-Falla $m; exit 1
+        }
         Set-Content -Path $lockMarca -Value $lock -Encoding ASCII
     }
 
     # PowerShell se come un -- suelto: envkit recibiria "run npx" y fallaria con su ayuda.
     envkit run '--' npx tsx scripts/soporte/soporte.ts sincronizar 2>&1 | Out-Null
     $pend = (envkit run '--' npx tsx scripts/soporte/soporte.ts pendientes 2>$null) -join "`n"
-    if ($LASTEXITCODE -ne 0) { L "pendientes fallo: $pend"; exit 1 }
+    if ($LASTEXITCODE -ne 0) {
+        $err = (envkit run '--' npx tsx scripts/soporte/soporte.ts pendientes 2>&1 | Select-Object -Last 8) -join " "
+        L "pendientes fallo: $err"; Anotar-Falla "pendientes fallo: $err"; exit 1
+    }
     if ($pend.Trim() -eq "[]") { exit 0 }
 
     $CANDIDATOS = @("$env:USERPROFILE\.local\bin\claude.exe", "$env:APPDATA\npm\claude.cmd") | Where-Object { Test-Path $_ }
