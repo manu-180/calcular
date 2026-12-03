@@ -20,9 +20,9 @@ import { registro } from '@/paises'
 
 const BASE = SITIO
 
-// «Sueldos reales» entra cuando la foto diaria publica una ocupación de Argentina: se rearma cada hora
+// «Sueldos reales» entra cuando la foto diaria publica una ocupación de Argentina: se rearma una vez por día
 // para enterarse sin deploy (la lectura está cacheada y tiene tope de espera).
-export const revalidate = 3600
+export const revalidate = 86400
 
 // Sin changeFrequency ni priority: Google y Bing los ignoran. Lo único que usan es lastmod, y solo
 // mientras sea creíble, así que cada fecha es la del último cambio real de la página: la misma que

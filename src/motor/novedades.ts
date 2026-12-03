@@ -126,12 +126,19 @@ export function feedDe(registro: Registro, codigo: CodigoMercado, fecha: FechaIS
     }
   }
 
+  const fichas = registro.fichas(codigo, fecha);
+  const vigentesDe = (dato: Dato) => verificados(dato).filter((t) => t.desde <= fecha && (t.hasta === undefined || fecha <= t.hasta));
+  const revisables = fichas.flatMap((f) => vigentesDe(f.dato)).filter((t) => !anunciados.has(t) && t.fuente.verificadoEl <= fecha);
+  // Sin ninguna revisión en la ventana, la ventana arranca en la última que hubo: un país cuyos datos
+  // no cambiaron (sin series ni notas) dejaba /<m>/novedades vacío y check_frescura en rojo (li, 2/12).
+  const ultimaRevision = revisables.reduce<FechaISO | null>((max, t) => (max === null || t.fuente.verificadoEl > max ? t.fuente.verificadoEl : max), null);
+  const inicioRevision = ultimaRevision !== null && ultimaRevision < desdeRevision ? ultimaRevision : desdeRevision;
   const revisiones = new Map<FechaISO, DatoRevisado[]>();
-  for (const ficha of registro.fichas(codigo, fecha)) {
-    const tramosVigentes = verificados(ficha.dato).filter((t) => t.desde <= fecha && (t.hasta === undefined || fecha <= t.hasta));
+  for (const ficha of fichas) {
+    const tramosVigentes = vigentesDe(ficha.dato);
     const porRevision = new Map<FechaISO, TramoVerificado[]>();
     for (const t of tramosVigentes) {
-      if (anunciados.has(t) || t.fuente.verificadoEl < desdeRevision || t.fuente.verificadoEl > fecha) continue;
+      if (anunciados.has(t) || t.fuente.verificadoEl < inicioRevision || t.fuente.verificadoEl > fecha) continue;
       porRevision.set(t.fuente.verificadoEl, [...(porRevision.get(t.fuente.verificadoEl) ?? []), t]);
     }
     for (const [dia, tramos] of porRevision) {

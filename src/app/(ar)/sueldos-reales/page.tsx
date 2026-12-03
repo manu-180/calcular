@@ -16,7 +16,7 @@ import "../sueldo-en-el-mundo/estilos-ar.css";
 // el aporte en /sueldo-en-el-mundo. Sin ocupaciones publicadas, fuera del índice y del sitemap
 // (sitemap.ts lee los mismos datos).
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 const LOCALE = "es-AR";
 const t = textosSueldos("es", "vos", LOCALE);
