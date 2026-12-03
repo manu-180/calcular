@@ -177,6 +177,25 @@ igual("feed: último punto de la serie con el anterior", s && s.tipo === "serie"
 verdad("feed: la serie vencida no aparece", !feed.some((e) => e.tipo === "serie" && e.serie === "zz.t"));
 igual("feed: última entrada", ultimaEntrada(feed), "2026-10-11");
 
+// Un país sin series ni notas cuyos datos no cambiaron (li, 2/12): sin revisiones en la ventana el feed
+// quedaba vacío y /<m>/novedades sin nada. Se muestra la última revisión con su fecha real.
+const quieto = crearRegistro([
+  {
+    ...pais,
+    datos: [
+      { id: "zz.b", nombre: "Dato B", tipo: "numero", unidad: "%", tramos: [verificado("2025-01-01", "2026-07-20", 5)] },
+      { id: "zz.c", nombre: "Dato C", tipo: "numero", unidad: "%", tramos: [verificado("2025-01-01", "2026-06-01", 6)] },
+    ],
+    series: [],
+    novedades: [],
+    detectores: [],
+  },
+]);
+const fq = feedDe(quieto, "zz", HOY);
+igual("feed quieto: muestra la última revisión aunque pase la ventana", fq.map((e) => e.id), ["revision-2026-07-20"]);
+const conVentana = feedDe(reg, "zz", HOY).filter((e) => e.tipo === "revision").map((e) => e.id);
+verdad("feed: con revisiones en la ventana no suma una vieja", !conVentana.some((id) => id < "revision-2026-08-28"), conVentana.join(", "));
+
 // destino del selector
 const mapa: MapaEquivalentes = {
   porMercado: { mx: { aguinaldo: "bono-semestral", ptu: "reparto-utilidades" }, pe: { gratificacion: "bono-semestral" }, cl: {} },
