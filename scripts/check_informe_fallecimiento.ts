@@ -19,6 +19,7 @@ import { DIVISOR_DIA } from "../src/data/indemnizacion";
 import { DIAS_LIBERACION_EMPLEADOR } from "../src/data/muerte-trabajador";
 import { prefill, datosDeLaCalculadoraFallecimiento } from "../src/lib/prefill/indemnizacion";
 import { armarInforme } from "../src/app/(ar)/informes/indemnizacion/_modelo";
+import { cifrasFallecimiento } from "../src/components/informe-indemnizacion/OfertaFallecimiento";
 
 let fallas = 0;
 function check(nombre: string, cond: boolean, detalle?: unknown) {
@@ -164,6 +165,102 @@ for (const { nombre, d: crudo } of casos) {
   ]) {
     check(`la calculadora de fallecimiento contiene «${linea}»`, fuente.includes(linea));
   }
+}
+
+// ===========================================================================
+// 4 · La oferta se pinta SIEMPRE, no sólo con resultado
+// ===========================================================================
+// POR QUÉ (5/12/2026): la página se usaba 52 veces por mes y el panel la daba por «no vende nada»
+// con el producto ya construido. La oferta colgaba de `resultado && datosCompra`, o sea que sólo
+// aparecía si la persona cargaba sueldo y las dos fechas. Dos consecuencias, ninguna visible como
+// error: quien no completa el formulario (la mayoría de las visitas) no se enteraba de que había
+// algo a la venta, y el marcador `data-oferta` no llegaba al HTML del servidor, que es lo único que
+// mira el observador de ofertas de rastreo.ts (barre `[data-oferta]` al cargar y a los 2,5 s, y no
+// vuelve) y el smoke de post-deploy. Sin esa medición `interesCompra` queda clavado en 0 y la regla
+// de lecturas.ts vuelve a dar la página por muda. Es el molde de /despido-de-delegado-gremial.
+{
+  const oferta = readFileSync(join(__dirname, "..", "src", "components", "informe-indemnizacion", "OfertaFallecimiento.tsx"), "utf8");
+  const calc = readFileSync(join(__dirname, "..", "src", "components", "CalculadoraMuerteTrabajador.tsx"), "utf8");
+
+  check("la oferta acepta un resultado nulo", oferta.includes("res: ResultadoMuerte | null"));
+  check("la oferta lleva el marcador data-oferta", oferta.includes("data-oferta={SLUG_INFORME}"));
+  check(
+    "la calculadora no condiciona la oferta a tener resultado",
+    !calc.includes("{resultado && datosCompra && <OfertaInformeFallecimiento") &&
+      calc.includes("<OfertaInformeFallecimiento res={resultado}"),
+  );
+  check(
+    "el smoke de post-deploy vigila la oferta en producción",
+    readFileSync(join(__dirname, "datos-vivos", "smoke.ts"), "utf8").includes(
+      '{ ruta: "/indemnizacion-por-fallecimiento", debeContener:',
+    ),
+  );
+  check(
+    "el precio sale del catálogo, no escrito a mano en la página",
+    readFileSync(join(__dirname, "..", "src", "app", "(ar)", "indemnizacion-por-fallecimiento", "page.tsx"), "utf8").includes(
+      'productoPorSlug("informe-indemnizacion")?.precio',
+    ),
+  );
+
+  // Las cifras que la oferta llega a nombrar, en los dos bordes. Sin resultado no se afirma nada;
+  // sin beneficiarios cargados hay total y NO hay reparto (dividir por cero o inventar un titular
+  // serían las dos formas de mentir); en período de prueba no hay art. 248 pero sí liquidación
+  // final, así que el total sigue siendo un monto real.
+  check("sin resultado la oferta no afirma ninguna cifra", cifrasFallecimiento(null) === null);
+
+  const res = (f: typeof familia, extra?: { ingreso?: string; despido?: string }) =>
+    calcularMuerteTrabajador({
+      ingresoISO: extra?.ingreso ?? "2018-05-10",
+      fallecimientoISO: extra?.despido ?? "2026-10-17",
+      mejorRemuneracion: 1_300_000,
+      familia: f,
+    })!;
+
+  const conFamilia = res(familia);
+  const c = cifrasFallecimiento(conFamilia);
+  check("con beneficiarios se afirman total y reparto", c !== null && c.total > 0 && c.porBeneficiario !== null, c);
+  check(
+    "el total es el del motor y el reparto es el del art. 248",
+    c !== null && c.total === conFamilia.totalGeneral && c.porBeneficiario === conFamilia.porBeneficiario,
+  );
+  // El reparto es una parte de la indemnización del art. 248, NO del total: la liquidación final no
+  // se divide con la regla del 248. Importa para el texto, que tiene que atribuirlo a esa
+  // indemnización; si no, poner las dos cifras juntas invita a dividir el total por los titulares y
+  // eso da otro número (acá: 2.759.605 en vez de 2.250.000).
+  check(
+    "el reparto por titular sale del art. 248 y no del total general",
+    c !== null &&
+      c.porBeneficiario !== null &&
+      cerca(c.porBeneficiario * conFamilia.beneficiarios.titulares, conFamilia.indemnizacionArt248) &&
+      !cerca(c.porBeneficiario * conFamilia.beneficiarios.titulares, conFamilia.totalGeneral),
+    { porTitular: c?.porBeneficiario, titulares: conFamilia.beneficiarios.titulares, art248: conFamilia.indemnizacionArt248, total: conFamilia.totalGeneral },
+  );
+  check(
+    "la oferta atribuye el reparto a la indemnización del art. 248, no al total",
+    oferta.includes("de esa indemnización") && oferta.includes("cada titular cobra"),
+  );
+
+  const SIN_NADIE = { conyugeOConviviente: false, hijosMenores: 0, hijosMayoresConCUD: 0, hijosMayores: 0, padresACargo: 0 };
+  const sinNadie = res(SIN_NADIE);
+  const cSin = cifrasFallecimiento(sinNadie);
+  check(
+    "sin beneficiarios cargados hay total pero no se afirma ningún reparto",
+    sinNadie.porBeneficiario === null && cSin !== null && cSin.total > 0 && cSin.porBeneficiario === null,
+    { porBeneficiario: sinNadie.porBeneficiario, cifras: cSin },
+  );
+
+  const enPrueba = res(familia, { ingreso: "2026-08-01", despido: "2026-10-15" });
+  const cPrueba = cifrasFallecimiento(enPrueba);
+  check(
+    "en período de prueba no hay art. 248 pero el total de la liquidación final sigue siendo real",
+    enPrueba.indemnizacionArt248 === 0 && enPrueba.totalGeneral > 0 && cPrueba !== null && cPrueba.total > 0,
+    { art248: enPrueba.indemnizacionArt248, total: enPrueba.totalGeneral },
+  );
+  check(
+    "en período de prueba, sin indemnización que repartir, no se afirma un reparto",
+    cPrueba !== null && cPrueba.porBeneficiario === null,
+    { porBeneficiario: enPrueba.porBeneficiario },
+  );
 }
 
 if (fallas) {

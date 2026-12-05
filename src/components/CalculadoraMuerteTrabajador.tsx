@@ -418,7 +418,11 @@ export function CalculadoraMuerteTrabajador({
         </div>
       )}
     </div>
-    {resultado && datosCompra && <OfertaInformeFallecimiento precio={precioInforme} />}
+    {/* La oferta se muestra SIEMPRE, no sólo con resultado: quien no completa el formulario es la
+        mayoría de las visitas y si no, no se entera de que hay algo a la venta (y el `data-oferta`
+        no llega al HTML del servidor, que es lo único que ven rastreo.ts y el smoke de
+        post-deploy). Con resultado, la oferta suma las cifras del caso. */}
+    <OfertaInformeFallecimiento res={resultado} precio={precioInforme} />
     </>
   );
 }
