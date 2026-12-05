@@ -30,7 +30,9 @@ export function InformeIndemnizacionVistaPrevia() {
 
   useEffect(() => {
     const d = prefill.validar(leerDatosCompra(SLUG_INFORME));
-    if (!d || !armarInforme(d)) return;
+    // Un caso de fallecimiento no entra en este formulario de despido: se compra desde su página y
+    // la entrega lo arma con su propio documento.
+    if (!d || d.motivo === "fallecimiento" || !armarInforme(d)) return;
     setPropios(d);
     setSueldoInput(d.sueldo.toLocaleString("es-AR", { maximumFractionDigits: 2 }));
     setIngresoISO(d.ingreso);

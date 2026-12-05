@@ -15,7 +15,9 @@ import { aISO, parseFechaISO, sumarDias } from "@/lib/licencias";
 import { DIVISOR_DIA, MESES_PERIODO_PRUEBA } from "@/data/indemnizacion";
 import { PLAZO_ENTREGA_DIAS_HABILES } from "@/data/certificado-trabajo";
 import { REGLAS_DESEMPLEO } from "@/data/desempleo";
-import { entradaDelMotor, type Datos } from "@/lib/prefill/indemnizacion";
+import { entradaDelMotor, entradaFallecimiento, type Datos } from "@/lib/prefill/indemnizacion";
+import { calcularMuerteTrabajador, type ResultadoMuerte } from "@/lib/muerte-trabajador";
+import { DIAS_LIBERACION_EMPLEADOR } from "@/data/muerte-trabajador";
 
 export const SLUG_INFORME = "informe-indemnizacion";
 export const RUTA_LANDING_INFORME = "/informes/indemnizacion";
@@ -53,6 +55,9 @@ export type Rubro = {
 export type Plazo = { clave: string; titulo: string; fecha: string | null; detalle: string; norma: string };
 
 export type Informe = {
+  motivo: "despido" | "fallecimiento";
+  /** Sólo en fallecimiento: el resultado de la calculadora de /indemnizacion-por-fallecimiento. */
+  muerte: ResultadoMuerte | null;
   r: ResultadoIndemnizacion;
   g: TratamientoGanancias;
   rubros: Rubro[];
@@ -122,7 +127,107 @@ export function plazosDe(despidoISO: string, enPeriodoPrueba: boolean): Plazo[] 
   return plazos;
 }
 
+/** Plazos de un fallecimiento: el del art. 248 para que el empleador pague, y la prescripción. Sin
+ *  desempleo (no es un despido) y sin la fecha del certificado: el art. 80 no la fija para este caso. */
+export function plazosFallecimiento(fallecimientoISO: string): Plazo[] {
+  return [
+    {
+      clave: "liberacion",
+      titulo: "Pago del empleador",
+      fecha: sumarCorridos(fallecimientoISO, DIAS_LIBERACION_EMPLEADOR),
+      detalle: `El empleador queda liberado si paga dentro de los ${DIAS_LIBERACION_EMPLEADOR} días del fallecimiento, con la documentación que tenía o que le entregaron. Por eso conviene llevarle los papeles del vínculo cuanto antes: lo que no le llegue a tiempo puede quedar afuera de ese pago.`,
+      norma: "art. 248 LCT (texto Ley 27.802)",
+    },
+    {
+      clave: "prescripcion",
+      titulo: "Plazo para reclamar",
+      fecha: null,
+      detalle: "Las acciones por créditos laborales prescriben a los dos años. Si el empleador no paga o paga de menos, no lo dejen para el final.",
+      norma: "art. 256 LCT",
+    },
+  ];
+}
+
+function armarInformeFallecimiento(d: Datos, opciones: { sueldoMes?: number }): Informe | null {
+  const m = calcularMuerteTrabajador(entradaFallecimiento(d));
+  // El `r` del despido sólo queda para no romper el tipo: el documento de fallecimiento no lo lee.
+  const r = calcularIndemnizacion({ ...entradaDelMotor(d), preavisoOtorgado: true });
+  if (!m || !r) return null;
+  const base = ars0(m.base);
+
+  const dias = diasDelMesTrabajados(d.ingreso, d.despido);
+  const sueldoMes = opciones.sueldoMes && opciones.sueldoMes > 0 ? opciones.sueldoMes : d.sueldo;
+  const diasMes = { dias, sueldoMes, monto: (sueldoMes / DIVISOR_DIA) * dias };
+
+  const rubros: Rubro[] = [];
+  if (!m.enPeriodoPrueba) {
+    rubros.push({
+      clave: "antiguedad",
+      nombre: "Indemnización por fallecimiento",
+      norma: "arts. 248, 247 y 245 LCT",
+      cuenta: `½ × ${m.aniosComputables} ${m.aniosComputables === 1 ? "año" : "años"} × ${ars0(m.baseAplicada)}${m.topeAplicado ? " (base con tope)" : ""}`,
+      monto: m.indemnizacionArt248,
+      grupo: "indemnizacion",
+      ganancias: "exento",
+    });
+  }
+  rubros.push(
+    {
+      clave: "dias-mes",
+      nombre: "Días trabajados del mes",
+      norma: "art. 255 bis LCT",
+      cuenta: `${ars0(sueldoMes)} ÷ ${DIVISOR_DIA} × ${dias} ${dias === 1 ? "día" : "días"}`,
+      monto: diasMes.monto,
+      grupo: "liquidacion",
+      ganancias: "sin-exencion",
+    },
+    {
+      clave: "sac-proporcional",
+      nombre: "Aguinaldo proporcional",
+      norma: "art. 123 LCT",
+      cuenta: `${base} ÷ 2 × ${m.sacProporcional.dias}/${m.sacProporcional.totalDiasSemestre} días del semestre`,
+      monto: m.sacProporcional.monto,
+      grupo: "liquidacion",
+      ganancias: "sin-exencion",
+    },
+    {
+      clave: "vacaciones",
+      nombre: "Vacaciones no gozadas",
+      norma: "arts. 155 y 156 LCT",
+      cuenta: `${dec1(m.vacaciones.dias)} días × ${base} ÷ 25`,
+      monto: m.vacaciones.monto,
+      grupo: "liquidacion",
+      ganancias: "sin-exencion",
+    },
+    {
+      clave: "sac-vacaciones",
+      nombre: "Aguinaldo sobre vacaciones",
+      norma: "arts. 121 y 156 LCT",
+      cuenta: `${ars0(m.vacaciones.monto)} ÷ 12`,
+      monto: m.vacaciones.sac,
+      grupo: "liquidacion",
+      ganancias: "sin-exencion",
+    },
+  );
+
+  const totalLiquidacion = m.totalLiquidacionFinal + diasMes.monto;
+  return {
+    motivo: "fallecimiento",
+    muerte: m,
+    r,
+    g: tratamientoGanancias(r),
+    rubros,
+    diasMes,
+    totalCalculadora: m.totalGeneral,
+    totalIndemnizacion: m.indemnizacionArt248,
+    totalLiquidacion,
+    total: m.totalGeneral + diasMes.monto,
+    plazos: plazosFallecimiento(d.despido),
+  };
+}
+
 export function armarInforme(d: Datos, opciones: { sueldoMes?: number } = {}): Informe | null {
+  if (d.motivo === "fallecimiento") return armarInformeFallecimiento(d, opciones);
   const r = calcularIndemnizacion(entradaDelMotor(d));
   if (!r) return null;
   const g = tratamientoGanancias(r);
@@ -231,6 +336,8 @@ export function armarInforme(d: Datos, opciones: { sueldoMes?: number } = {}): I
   const totalLiquidacion = r.totalLiquidacionFinal + diasMes.monto;
 
   return {
+    motivo: "despido",
+    muerte: null,
     r,
     g,
     rubros,

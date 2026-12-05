@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CalculadoraMuerteTrabajador } from "@/components/CalculadoraMuerteTrabajador";
 import { JsonLd } from "@/components/JsonLd";
 import { RespuestaPrimero } from "@/components/RespuestaPrimero";
+import { productoPorSlug } from "@/lib/mp";
 import { articleSchema, ORGANIZACION } from "@/lib/schema";
 import {
   ARTICULO_SUSTITUTIVO,
@@ -136,7 +137,7 @@ export default function IndemnizacionPorFallecimientoPage() {
 
       <section className="space-y-4">
         <h2 className="text-xl font-semibold text-zinc-900">Calculá el monto y el reparto</h2>
-        <CalculadoraMuerteTrabajador />
+        <CalculadoraMuerteTrabajador precioInforme={productoPorSlug("informe-indemnizacion")?.precio} />
       </section>
 
       <section className="space-y-4">

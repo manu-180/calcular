@@ -476,6 +476,7 @@ const DEFS: Record<GrupoId, Def[]> = {
       href: "/indemnizacion-por-fallecimiento",
       titulo: "Muerte del trabajador",
       descripcion: "Quién cobra y cuánto (art. 248)",
+      vende: DESPIDO,
       claves: ["fallecimiento", "murio", "muerte", "viuda", "herederos", "art 248"],
     },
     {

@@ -24,11 +24,11 @@ const FUENTES = [
     .map((f) => ({ texto: f.nombre, url: f.url, consultado: CERTIFICADO_FUENTES.consultadoEl })),
 ];
 
-const ars = (n: number) => formatARS(n, 0);
+export const ars = (n: number) => formatARS(n, 0);
 
-const SERIF = "[font-family:var(--font-informe),Georgia,serif]";
+export const SERIF = "[font-family:var(--font-informe),Georgia,serif]";
 
-function Seccion({ n, titulo, children }: { n: number; titulo: string; children: ReactNode }) {
+export function Seccion({ n, titulo, children }: { n: number; titulo: string; children: ReactNode }) {
   return (
     <section className="inf-seccion border-t border-zinc-200 pt-6 print:pt-4">
       <h2 className={`${SERIF} inf-titulo flex items-baseline gap-3 text-[1.35rem] font-medium leading-tight tracking-[-0.01em] text-zinc-900`}>
@@ -42,11 +42,11 @@ function Seccion({ n, titulo, children }: { n: number; titulo: string; children:
   );
 }
 
-function Casilla() {
+export function Casilla() {
   return <span aria-hidden className="mt-[0.3em] size-3.5 shrink-0 rounded-[3px] border border-zinc-400" />;
 }
 
-function Lista({ items }: { items: ReactNode[] }) {
+export function Lista({ items }: { items: ReactNode[] }) {
   return (
     <ul className="space-y-2">
       {items.map((t, i) => (
@@ -59,7 +59,7 @@ function Lista({ items }: { items: ReactNode[] }) {
   );
 }
 
-function Diferencia({ n }: { n: number }) {
+export function Diferencia({ n }: { n: number }) {
   if (Math.abs(n) < 1) return <span className="text-zinc-500">Coincide</span>;
   return (
     <span className={n > 0 ? "font-semibold text-amber-800" : "text-zinc-600"}>
@@ -68,7 +68,7 @@ function Diferencia({ n }: { n: number }) {
   );
 }
 
-function TablaRubros({ titulo, rubros, subtotal }: { titulo: string; rubros: Rubro[]; subtotal: number }) {
+export function TablaRubros({ titulo, rubros, subtotal }: { titulo: string; rubros: Rubro[]; subtotal: number }) {
   if (rubros.length === 0) return null;
   return (
     <>
