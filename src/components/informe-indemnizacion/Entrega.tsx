@@ -2,9 +2,10 @@
 
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { parseMonto } from "@/lib/formato";
-import { datosDeLaCalculadora, prefill, type Datos } from "@/lib/prefill/indemnizacion";
+import { datosDeLaCalculadora, datosDeLaCalculadoraFallecimiento, prefill, type Datos } from "@/lib/prefill/indemnizacion";
 import { armarInforme, comparar, type ClaveRubro } from "@/app/(ar)/informes/indemnizacion/_modelo";
 import { InformeIndemnizacionDocumento } from "@/components/informe-indemnizacion/Documento";
+import { InformeFallecimientoDocumento } from "@/components/informe-indemnizacion/DocumentoFallecimiento";
 
 const MAX_NOMBRE = 60;
 
@@ -30,6 +31,15 @@ function montoInicial(n: number | null | undefined): string {
   return typeof n === "number" ? n.toLocaleString("es-AR", { maximumFractionDigits: 2 }) : "";
 }
 
+function cantidad(s: string): number {
+  const n = Number(s.replace(/[^\d]/g, "") || 0);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function cantidadInicial(n: number | undefined): string {
+  return n ? String(n) : "";
+}
+
 function montoOpcional(s: string): number | null {
   return s.trim() === "" ? null : parseMonto(s);
 }
@@ -49,6 +59,13 @@ export function InformeIndemnizacionEntrega({
   const [ingresoISO, setIngresoISO] = useState(inicial?.ingreso ?? "");
   const [despidoISO, setDespidoISO] = useState(inicial?.despido ?? "");
   const [preaviso, setPreaviso] = useState(inicial?.preaviso ?? false);
+  const [motivo, setMotivo] = useState<"despido" | "fallecimiento">(inicial?.motivo ?? "despido");
+  const [conyuge, setConyuge] = useState(inicial?.familia?.conyugeOConviviente ?? false);
+  const [menores, setMenores] = useState(cantidadInicial(inicial?.familia?.hijosMenores));
+  const [conCUD, setConCUD] = useState(cantidadInicial(inicial?.familia?.hijosMayoresConCUD));
+  const [mayores, setMayores] = useState(cantidadInicial(inicial?.familia?.hijosMayores));
+  const [padres, setPadres] = useState(cantidadInicial(inicial?.familia?.padresACargo));
+  const fallecimiento = motivo === "fallecimiento";
   const [conoceTope, setConoceTope] = useState(inicial ? inicial.tope !== null : false);
   const [topeInput, setTopeInput] = useState(montoInicial(inicial?.tope));
   const [sueldoMesInput, setSueldoMesInput] = useState("");
@@ -60,16 +77,31 @@ export function InformeIndemnizacionEntrega({
   const datos = useMemo(
     () =>
       prefill.validar(
-        datosDeLaCalculadora({
-          sueldo: parseMonto(sueldoInput),
-          ingresoISO,
-          despidoISO,
-          preavisoOtorgado: preaviso,
-          conoceTope,
-          topeInput,
-        }),
+        fallecimiento
+          ? datosDeLaCalculadoraFallecimiento({
+              sueldo: parseMonto(sueldoInput),
+              ingresoISO,
+              fallecimientoISO: despidoISO,
+              conoceTope,
+              topeInput,
+              familia: {
+                conyugeOConviviente: conyuge,
+                hijosMenores: cantidad(menores),
+                hijosMayoresConCUD: cantidad(conCUD),
+                hijosMayores: cantidad(mayores),
+                padresACargo: Math.min(2, cantidad(padres)),
+              },
+            })
+          : datosDeLaCalculadora({
+              sueldo: parseMonto(sueldoInput),
+              ingresoISO,
+              despidoISO,
+              preavisoOtorgado: preaviso,
+              conoceTope,
+              topeInput,
+            }),
       ),
-    [sueldoInput, ingresoISO, despidoISO, preaviso, conoceTope, topeInput],
+    [fallecimiento, sueldoInput, ingresoISO, despidoISO, preaviso, conoceTope, topeInput, conyuge, menores, conCUD, mayores, padres],
   );
   const sueldoMes = montoOpcional(sueldoMesInput);
   const informe = useMemo(
@@ -84,12 +116,15 @@ export function InformeIndemnizacionEntrega({
   }, [informe, ofrecido, totalOfrecido]);
 
   const fechasInvertidas = Boolean(ingresoISO && despidoISO && despidoISO <= ingresoISO);
+  const evento = fallecimiento ? "fallecimiento" : "despido";
   const falta = !parseMonto(sueldoInput)
-    ? "Falta tu mejor sueldo bruto mensual"
+    ? fallecimiento
+      ? "Falta el mejor sueldo bruto mensual"
+      : "Falta tu mejor sueldo bruto mensual"
     : !ingresoISO || !despidoISO
-      ? "Faltan las fechas de ingreso y de despido"
+      ? `Faltan las fechas de ingreso y de ${evento}`
       : fechasInvertidas
-        ? "La fecha de despido tiene que ser posterior a la de ingreso"
+        ? `La fecha de ${evento} tiene que ser posterior a la de ingreso`
         : "Revisá los datos";
 
   return (
@@ -106,7 +141,9 @@ export function InformeIndemnizacionEntrega({
             </p>
             <p className="mt-1 max-w-xl text-sm leading-relaxed text-zinc-600">
               {informe
-                ? "Revisalo con calma. Si ya te pasaron un número, cargalo en «Editar datos» y el informe compara rubro por rubro. Todo se recalcula al instante."
+                ? fallecimiento
+                  ? "Revisalo con calma. Si el empleador ya pasó un número, cargalo en «Editar datos» y el informe compara rubro por rubro. Todo se recalcula al instante."
+                  : "Revisalo con calma. Si ya te pasaron un número, cargalo en «Editar datos» y el informe compara rubro por rubro. Todo se recalcula al instante."
                 : "No nos llegaron los datos de la calculadora, o les falta algo. Cargalos acá abajo: con el sueldo y las dos fechas alcanza."}
             </p>
           </div>
@@ -157,25 +194,43 @@ export function InformeIndemnizacionEntrega({
         <div className="space-y-6 rounded-[calc(1.5rem-0.375rem)] bg-white p-5 shadow-[var(--shadow-apoyo)] sm:p-6">
           <fieldset className="grid gap-4 md:grid-cols-2">
             <legend className="mb-3 text-sm font-semibold text-zinc-900">El cálculo</legend>
+            <div role="radiogroup" aria-label="Cómo terminó el contrato" className="flex w-fit gap-1 rounded-full bg-zinc-100 p-1 md:col-span-2">
+              {(["despido", "fallecimiento"] as const).map((op) => (
+                <button
+                  key={op}
+                  type="button"
+                  role="radio"
+                  aria-checked={motivo === op}
+                  onClick={() => setMotivo(op)}
+                  className="min-h-9 rounded-full px-4 text-sm font-medium text-zinc-600 transition-[background-color,color,box-shadow] duration-200 ease-[var(--ease-snappy)] aria-checked:bg-white aria-checked:text-zinc-900 aria-checked:shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
+                >
+                  {op === "despido" ? "Despido" : "Fallecimiento"}
+                </button>
+              ))}
+            </div>
             <Campo id="sueldo" etiqueta="Mejor sueldo bruto mensual del último año" ayuda="Sin aguinaldo ni premios que no se paguen todos los meses.">
               <Monto id="sueldo" valor={sueldoInput} onChange={setSueldoInput} placeholder="Ej: 1.500.000" />
             </Campo>
-            <Campo id="sueldo-mes" etiqueta="Sueldo del mes del despido" ayuda="Opcional. Sólo para los días trabajados, si fue distinto del mejor sueldo.">
+            <Campo id="sueldo-mes" etiqueta={`Sueldo del mes del ${evento}`} ayuda="Opcional. Sólo para los días trabajados, si fue distinto del mejor sueldo.">
               <Monto id="sueldo-mes" valor={sueldoMesInput} onChange={setSueldoMesInput} placeholder="Igual al anterior" />
             </Campo>
             <Campo id="ingreso" etiqueta="Fecha de ingreso">
               <input id="ingreso" type="date" value={ingresoISO} onChange={(e) => setIngresoISO(e.target.value)} className={INPUT} />
             </Campo>
-            <Campo id="despido" etiqueta="Fecha del despido">
+            <Campo id="despido" etiqueta={`Fecha del ${evento}`}>
               <input id="despido" type="date" value={despidoISO} onChange={(e) => setDespidoISO(e.target.value)} className={INPUT} />
             </Campo>
-            <label className="flex cursor-pointer items-start gap-2.5 text-sm text-zinc-700">
-              <input type="checkbox" checked={preaviso} onChange={(e) => setPreaviso(e.target.checked)} className="mt-0.5 size-4 accent-emerald-600" />
-              <span>
-                Me dieron preaviso y lo trabajé
-                <span className="block text-xs text-zinc-500">Si no, se calcula el preaviso que te deben.</span>
-              </span>
-            </label>
+            {fallecimiento ? (
+              <p className="text-xs leading-relaxed text-zinc-500">Sin preaviso ni integración del mes: la muerte no es un despido.</p>
+            ) : (
+              <label className="flex cursor-pointer items-start gap-2.5 text-sm text-zinc-700">
+                <input type="checkbox" checked={preaviso} onChange={(e) => setPreaviso(e.target.checked)} className="mt-0.5 size-4 accent-emerald-600" />
+                <span>
+                  Me dieron preaviso y lo trabajé
+                  <span className="block text-xs text-zinc-500">Si no, se calcula el preaviso que te deben.</span>
+                </span>
+              </label>
+            )}
             <div className="space-y-3">
               <label className="flex cursor-pointer items-start gap-2.5 text-sm text-zinc-700">
                 <input type="checkbox" checked={conoceTope} onChange={(e) => setConoceTope(e.target.checked)} className="mt-0.5 size-4 accent-emerald-600" />
@@ -192,13 +247,40 @@ export function InformeIndemnizacionEntrega({
             </div>
           </fieldset>
 
+          {fallecimiento ? (
+            <div className="border-t border-zinc-100 pt-5">
+              <fieldset className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+                <legend className="mb-1 text-sm font-semibold text-zinc-900">Quiénes quedaron</legend>
+                <p className="text-xs leading-relaxed text-zinc-500 sm:col-span-2 md:col-span-3">
+                  Para el reparto del art. 248. Sólo cuántos: los nombres no hacen falta.
+                </p>
+                <label className="flex cursor-pointer items-start gap-2.5 text-sm text-zinc-700 sm:col-span-2 md:col-span-3">
+                  <input type="checkbox" checked={conyuge} onChange={(e) => setConyuge(e.target.checked)} className="mt-0.5 size-4 accent-emerald-600" />
+                  <span>Cónyuge o conviviente</span>
+                </label>
+                <Campo id="menores" etiqueta="Hijos menores de edad">
+                  <Cantidad id="menores" valor={menores} onChange={setMenores} />
+                </Campo>
+                <Campo id="con-cud" etiqueta="Hijos mayores con CUD">
+                  <Cantidad id="con-cud" valor={conCUD} onChange={setConCUD} />
+                </Campo>
+                <Campo id="mayores" etiqueta="Hijos mayores sin CUD">
+                  <Cantidad id="mayores" valor={mayores} onChange={setMayores} />
+                </Campo>
+                <Campo id="padres" etiqueta="Padres que estaban a cargo" ayuda="Cobran sólo si no hay hijos ni cónyuge.">
+                  <Cantidad id="padres" valor={padres} onChange={setPadres} max={2} />
+                </Campo>
+              </fieldset>
+            </div>
+          ) : null}
+
           <div className="border-t border-zinc-100 pt-5">
           <fieldset className="grid gap-4 md:grid-cols-2">
             <legend className="mb-3 text-sm font-semibold text-zinc-900">Para el encabezado (opcional)</legend>
-            <Campo id="trabajador" etiqueta="Tu nombre">
+            <Campo id="trabajador" etiqueta={fallecimiento ? "Nombre del trabajador o trabajadora" : "Tu nombre"}>
               <input id="trabajador" value={trabajador} maxLength={MAX_NOMBRE} autoComplete="off" onChange={(e) => setTrabajador(limpiarNombre(e.target.value))} className={INPUT} />
             </Campo>
-            <Campo id="empresa" etiqueta="La empresa">
+            <Campo id="empresa" etiqueta={fallecimiento ? "El empleador" : "La empresa"}>
               <input id="empresa" value={empresa} maxLength={MAX_NOMBRE} autoComplete="off" onChange={(e) => setEmpresa(limpiarNombre(e.target.value))} className={INPUT} />
             </Campo>
           </fieldset>
@@ -207,7 +289,7 @@ export function InformeIndemnizacionEntrega({
           {informe ? (
             <div className="border-t border-zinc-100 pt-5">
             <fieldset>
-              <legend className="text-sm font-semibold text-zinc-900">Lo que te ofrecen (opcional)</legend>
+              <legend className="text-sm font-semibold text-zinc-900">{fallecimiento ? "Lo que ofrece el empleador (opcional)" : "Lo que te ofrecen (opcional)"}</legend>
               <p className="mt-1 text-xs leading-relaxed text-zinc-500">
                 Cargá los rubros que te pasaron, o sólo el total si es lo único que tenés. Lo que dejes vacío no se compara.
               </p>
@@ -224,7 +306,7 @@ export function InformeIndemnizacionEntrega({
                 ))}
               </div>
               <div className="mt-4 border-t border-dashed border-zinc-200 pt-4 sm:max-w-[calc(50%-0.375rem)]">
-                <Campo id="of-total" etiqueta="O sólo el total que te ofrecen" ayuda="Se usa si no cargaste ningún rubro.">
+                <Campo id="of-total" etiqueta={fallecimiento ? "O sólo el total que ofrece" : "O sólo el total que te ofrecen"} ayuda="Se usa si no cargaste ningún rubro.">
                   <Monto id="of-total" valor={totalOfrecido} onChange={setTotalOfrecido} placeholder="Sin dato" />
                 </Campo>
               </div>
@@ -243,7 +325,16 @@ export function InformeIndemnizacionEntrega({
       {/* ── La hoja ── */}
       <div className="rounded-[1.75rem] bg-zinc-900/[0.035] p-1.5 ring-1 ring-zinc-900/5 print:rounded-none print:bg-transparent print:p-0 print:ring-0">
         <div className="rounded-[calc(1.75rem-0.375rem)] bg-white px-5 py-8 shadow-[var(--shadow-alzada)] sm:px-10 sm:py-12 md:px-14 print:rounded-none print:p-0 print:shadow-none">
-          {informe && datos ? (
+          {informe && datos && informe.motivo === "fallecimiento" ? (
+            <InformeFallecimientoDocumento
+              datos={datos}
+              informe={informe}
+              comparacion={comparacion}
+              personales={{ trabajador, empresa }}
+              numero={numero}
+              emitido={emitido}
+            />
+          ) : informe && datos ? (
             <InformeIndemnizacionDocumento
               datos={datos}
               informe={informe}
@@ -307,6 +398,25 @@ function Monto({ id, valor, onChange, placeholder }: { id: string; valor: string
         onChange={(e) => onChange(e.target.value)}
         className={`${INPUT} pl-7 tabular-nums`}
       />
+    </div>
+  );
+}
+
+function Cantidad({ id, valor, onChange, max = 30 }: { id: string; valor: string; onChange: (v: string) => void; max?: number }) {
+  return (
+    <div className="w-24">
+    <input
+      id={id}
+      inputMode="numeric"
+      autoComplete="off"
+      placeholder="0"
+      value={valor}
+      onChange={(e) => {
+        const limpio = e.target.value.replace(/[^\d]/g, "").slice(0, 2);
+        onChange(limpio === "" ? "" : String(Math.min(max, Number(limpio))));
+      }}
+      className={`${INPUT} tabular-nums`}
+    />
     </div>
   );
 }

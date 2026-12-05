@@ -1,10 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { calcularMuerteTrabajador } from "@/lib/muerte-trabajador";
 import { formatARS, parseMonto } from "@/lib/formato";
 import { MESES_PERIODO_PRUEBA } from "@/data/indemnizacion";
 import { DIAS_LIBERACION_EMPLEADOR } from "@/data/muerte-trabajador";
+import { olvidarDatosCompra, recordarDatosCompra } from "@/lib/prefill/cliente";
+import { datosDeLaCalculadoraFallecimiento, prefill } from "@/lib/prefill/indemnizacion";
+import { PRECIO_INFORME_REFERENCIA, SLUG_INFORME } from "@/app/(ar)/informes/indemnizacion/_modelo";
+import { OfertaInformeFallecimiento } from "@/components/informe-indemnizacion/OfertaFallecimiento";
 
 function textoAntiguedad(a: { anios: number; meses: number; dias: number }): string {
   const partes: string[] = [];
@@ -57,7 +61,13 @@ function ContadorPersonas({
   );
 }
 
-export function CalculadoraMuerteTrabajador() {
+export function CalculadoraMuerteTrabajador({
+  precioInforme = PRECIO_INFORME_REFERENCIA,
+}: {
+  /** Del catálogo de MP, leído en el servidor. El cobro lo valida siempre src/lib/mp.ts. */
+  precioInforme?: number;
+}) {
+  const [tocado, setTocado] = useState(false);
   const [sueldoInput, setSueldoInput] = useState("");
   const [ingresoISO, setIngresoISO] = useState("");
   const [fallecimientoISO, setFallecimientoISO] = useState("");
@@ -104,8 +114,38 @@ export function CalculadoraMuerteTrabajador() {
     padres,
   ]);
 
+  // El caso que viaja al informe de fallecimiento, armado con el mismo criterio con que se calcula
+  // arriba (scripts/check_informe_fallecimiento.ts lo vigila). Sólo si pasa el `validar` del servidor.
+  const datosCompra = useMemo(
+    () =>
+      resultado
+        ? prefill.validar(
+            datosDeLaCalculadoraFallecimiento({
+              sueldo,
+              ingresoISO,
+              fallecimientoISO,
+              conoceTope,
+              topeInput,
+              familia: {
+                conyugeOConviviente: conyuge,
+                hijosMenores: Number(menores || 0),
+                hijosMayoresConCUD: Number(conCUD || 0),
+                hijosMayores: Number(mayores || 0),
+                padresACargo: Number(padres || 0),
+              },
+            }),
+          )
+        : null,
+    [resultado, sueldo, ingresoISO, fallecimientoISO, conoceTope, topeInput, conyuge, menores, conCUD, mayores, padres],
+  );
+  useEffect(() => {
+    if (datosCompra) recordarDatosCompra(SLUG_INFORME, datosCompra);
+    else if (tocado) olvidarDatosCompra(SLUG_INFORME);
+  }, [tocado, datosCompra]);
+
   return (
-    <div className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm sm:p-6">
+    <>
+    <div onChange={() => setTocado(true)} className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm sm:p-6">
       <div className="space-y-5">
         <div>
           <label htmlFor="mejor-sueldo" className="block text-sm font-semibold text-zinc-800">
@@ -378,5 +418,7 @@ export function CalculadoraMuerteTrabajador() {
         </div>
       )}
     </div>
+    {resultado && datosCompra && <OfertaInformeFallecimiento precio={precioInforme} />}
+    </>
   );
 }

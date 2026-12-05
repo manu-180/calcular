@@ -20,7 +20,8 @@ export function ComprarDesdeResultado({
 }: {
   producto: string;
   precio: number;
-  rutaLanding: string;
+  /** null = sin enlace a la landing: cuando la landing muestra otro caso que el de esta página. */
+  rutaLanding: string | null;
   /** Página de la calculadora: viaja en la referencia de MercadoPago y en el enlace a la landing. */
   desde: string;
   etiqueta: string;
@@ -54,6 +55,7 @@ export function ComprarDesdeResultado({
             </svg>
           </span>
         </a>
+        {rutaLanding ? (
         <Link
           href={`${rutaLanding}?desde=${desde}`}
           data-evento="cta_compra"
@@ -63,6 +65,7 @@ export function ComprarDesdeResultado({
         >
           {verEtiqueta}
         </Link>
+        ) : null}
       </div>
       {!sinAclaracion && (
         <p className="text-xs leading-relaxed text-zinc-500">

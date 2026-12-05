@@ -49,6 +49,7 @@ export const RUTAS_QUE_VENDEN_EXACTAS = [
   "/indemnizacion",
   "/desempleo",
   "/renuncia",
+  "/indemnizacion-por-fallecimiento",
   "/despido-de-delegado-gremial",
   "/inflacion",
   "/ganancias",
