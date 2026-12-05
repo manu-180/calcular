@@ -47,6 +47,11 @@ const CASOS: Caso[] = [
   // valores por otros que no dan resultado, la oferta se va del HTML del server, el observador de
   // rastreo.ts deja de medir `vista_oferta` y la página vuelve a figurar como que no vende.
   { ruta: "/renuncia", debeContener: ['data-oferta="informe-indemnizacion"'] },
+  // Y en /indemnizacion-por-fallecimiento, que es el caso que estrenó la trampa: entre el 5/12/2026
+  // y ese mismo día la oferta existía pero colgaba de `resultado && datosCompra`, o sea que no
+  // estaba en el HTML del server y la página figuraba como que no vendía nada. Si alguien la vuelve
+  // a condicionar al resultado, esto lo dice al deploy siguiente.
+  { ruta: "/indemnizacion-por-fallecimiento", debeContener: ['data-oferta="informe-indemnizacion"'] },
   { ruta: "/sitemap.xml", debeContener: ["<loc>"] },
   { ruta: "/jubilacion", debeContener: [prestacionesVigentes().resolucion.replace("Resolución ANSES ", ""), bonoVigente().norma, miles(prestacionesVigentes().haberMinimo)] },
   { ruta: "/asignaciones-familiares", debeContener: [asignacionesVigentes().resolucion.replace("Resolución ANSES ", ""), miles(asignacionesVigentes().universales.hijo.general), `data-oferta="${MI_SUELDO}"`] },
