@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cronAutorizado } from "@/lib/cron";
 import { FROM, sendBatch } from "@/lib/email";
+import { emitirPendientes } from "@/lib/facturas/servidor";
 import { referenciaSuscripcion, sincronizarSuscripcion } from "@/lib/contadores/estudio";
 import { CONVENIOS, ultimoMes, type ConvenioId } from "@/lib/contadores/escalas";
 import { buscarPreapprovals } from "@/lib/mp-preapproval";
@@ -80,6 +81,11 @@ export async function GET(req: NextRequest) {
     if (mails.length) resumen.avisos = (await sendBatch(mails)).sent;
   }
 
-  console.log("[cron/contadores]", JSON.stringify(resumen));
-  return NextResponse.json(resumen);
+  const facturas = await emitirPendientes().catch((e) => {
+    console.error("[cron/contadores] facturas", e instanceof Error ? e.message : e);
+    return null;
+  });
+
+  console.log("[cron/contadores]", JSON.stringify({ ...resumen, facturas }));
+  return NextResponse.json({ ...resumen, facturas });
 }

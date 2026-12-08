@@ -5,6 +5,7 @@ import { CATALOGO } from "@/lib/mp";
 import { servicio } from "@/lib/supabase/servicio";
 import { estudioDe, sincronizarSuscripcion } from "@/lib/contadores/estudio";
 import { PLANES, esPlanPago, planVigente } from "@/lib/contadores/planes";
+import { facturasActivas } from "@/lib/facturas/servidor";
 import { diaAR } from "@/lib/hora-argentina";
 import { Panel, type ClaveFila, type ClienteFila } from "./Panel";
 
@@ -33,10 +34,13 @@ export default async function PanelContadores({ searchParams }: { searchParams: 
 
   const db = servicio();
   const mes = `${diaAR().slice(0, 7)}-01`;
-  const [clientes, claves, uso] = await Promise.all([
+  const [clientes, claves, uso, factura] = await Promise.all([
     db.from("ca_estudio_clientes").select("id, nombre, cuit, convenio, empleados").eq("estudio_id", estudio.id).is("borrado_at", null).order("creado"),
     db.from("ca_api_claves").select("id, nombre, prefijo, creada, ultimo_uso").eq("estudio_id", estudio.id).is("revocada_at", null).order("creada"),
     db.from("ca_api_uso").select("pedidos").eq("estudio_id", estudio.id).eq("mes", mes).maybeSingle(),
+    facturasActivas()
+      ? db.from("ca_estudios").select("factura_doc, factura_nombre, factura_condicion, factura_domicilio").eq("id", estudio.id).single()
+      : null,
   ]);
 
   const vigente = planVigente(estudio);
@@ -54,6 +58,11 @@ export default async function PanelContadores({ searchParams }: { searchParams: 
       clientes={(clientes.data ?? []) as ClienteFila[]}
       claves={(claves.data ?? []) as ClaveFila[]}
       usoMes={uso.data?.pedidos ?? 0}
+      facturacion={
+        factura?.data && (vigente !== "gratis" || esPlanPago(pedido))
+          ? { doc: factura.data.factura_doc ?? "", nombre: factura.data.factura_nombre ?? "", condicion: factura.data.factura_condicion ?? "", domicilio: factura.data.factura_domicilio ?? "" }
+          : null
+      }
       planillas={CATALOGO.filter((p) => p.entrega === "xlsx").map((p) => ({ slug: p.slug, titulo: p.tituloCorto, convenio: p.convenio }))}
     />
   );

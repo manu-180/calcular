@@ -6,6 +6,7 @@ import { permitido } from "@/lib/limite";
 import { cancelarPreapproval } from "@/lib/mp-preapproval";
 import { servicio } from "@/lib/supabase/servicio";
 import { nuevaClave } from "@/lib/contadores/claves";
+import { receptorDe } from "@/lib/facturas/receptor";
 import { estudioDe, sincronizarSuscripcion, type Estudio } from "@/lib/contadores/estudio";
 import { PLANES, planVigente } from "@/lib/contadores/planes";
 
@@ -49,6 +50,24 @@ export async function revocarClave(id: string, revocada: boolean): Promise<Resul
     .eq("id", id)
     .eq("estudio_id", est.id);
   return error ? { ok: false, error: "No pudimos guardar el cambio." } : { ok: true };
+}
+
+export async function guardarFacturacion(d: { doc: string; nombre: string; condicion: string; domicilio: string }): Promise<Resultado> {
+  const est = await propio();
+  if (!est) return SIN_SESION;
+  const r = receptorDe(d);
+  if (!r.ok) return r;
+  const { error } = await servicio()
+    .from("ca_estudios")
+    .update({
+      factura_doc: r.receptor.doc_nro,
+      factura_nombre: r.receptor.razon_social,
+      factura_condicion: r.receptor.condicion_iva,
+      factura_domicilio: r.receptor.domicilio,
+      actualizado: new Date().toISOString(),
+    })
+    .eq("id", est.id);
+  return error ? { ok: false, error: "No pudimos guardar tus datos." } : { ok: true };
 }
 
 export async function agregarCliente(c: { nombre: string; cuit: string; convenio: string; empleados: string }): Promise<Resultado<{ id: string }>> {
