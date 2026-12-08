@@ -1,4 +1,5 @@
 import "server-only";
+import { anotarCobro } from "@/lib/facturas/servidor";
 import { asentarUnaVez } from "@/lib/mp-webhook";
 import { claveServicio, servicio } from "@/lib/supabase/servicio";
 import { cancelarPreapproval, leerPreapproval, pagoCobrado, pagosDeSuscripcion, type Preapproval } from "@/lib/mp-preapproval";
@@ -97,6 +98,15 @@ export async function sincronizarSuscripcion(preapprovalId: string, previo?: Pre
       note: `[sub:${pre.id}] ${marca} Plan Contadores ${PLANES[ref.plan].nombre} · estudio ${estudio.id}. Cobro mensual de MercadoPago, monto bruto.`,
     });
     if (!r.duplicado) cobrosNuevos++;
+    if ((p.currency_id ?? "ARS") === "ARS") {
+      await anotarCobro({
+        referencia: `mpsub-${p.id}`,
+        estudioId: estudio.id,
+        importe: monto,
+        pagadoAt: new Date(Number.isFinite(cuando) ? cuando : Date.now()).toISOString(),
+        concepto: `Plan Contadores ${PLANES[ref.plan].nombre} de calcular.ar`,
+      });
+    }
   }
 
   if (vieja) return { estudioId: estudio.id, estado: estudio.estado, cobrosNuevos };

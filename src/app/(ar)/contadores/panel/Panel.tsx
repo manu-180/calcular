@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useRef, useState, useTransition, type FormEvent } from "react";
 import { DeshacerToast, useDeshacer } from "@/components/ui/DeshacerToast";
+import { CONDICIONES } from "@/lib/facturas/receptor";
 import { insertarEn, quitarEn, type Quitada } from "@/lib/deshacer";
 import { PLANES_PAGOS, precioARS, type Plan, type PlanPagoId } from "@/lib/contadores/planes";
 import { BotonPlan } from "../_cliente";
-import { agregarCliente, cambiarAvisos, cancelarSuscripcion, crearClave, quitarCliente, revocarClave } from "./acciones";
+import { agregarCliente, cambiarAvisos, cancelarSuscripcion, crearClave, guardarFacturacion, quitarCliente, revocarClave } from "./acciones";
 
 export type ClienteFila = { id: string; nombre: string; cuit: string | null; convenio: string; empleados: number | null };
 export type ClaveFila = { id: string; nombre: string; prefijo: string; creada: string; ultimo_uso: string | null };
@@ -57,6 +58,7 @@ export function Panel(p: {
   clientes: ClienteFila[];
   claves: ClaveFila[];
   usoMes: number;
+  facturacion: { doc: string; nombre: string; condicion: string; domicilio: string } | null;
   planillas: { slug: string; titulo: string; convenio: string }[];
 }) {
   const [clientes, setClientes] = useState(p.clientes);
@@ -65,6 +67,7 @@ export function Panel(p: {
   const [aviso, setAviso] = useState<string | null>(p.error === "mp" ? "MercadoPago no respondió. Probá de nuevo en un minuto." : p.error === "demasiados" ? "Demasiados intentos. Esperá un rato." : null);
   const [avisos, setAvisos] = useState(p.avisos);
   const [cancelando, setCancelando] = useState(false);
+  const [guardado, setGuardado] = useState(false);
   const [pendiente, empezar] = useTransition();
   const formCliente = useRef<HTMLFormElement>(null);
   const pago = p.plan.id !== "gratis";
@@ -127,6 +130,20 @@ export function Panel(p: {
       else {
         setClientes((l) => l.filter((c) => c.id !== temporal.id));
         if (!r.ok) setAviso(r.error);
+      }
+    });
+  }
+
+  function guardarFactura(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const campoDe = (k: string) => String(fd.get(k) ?? "");
+    setGuardado(true);
+    empezar(async () => {
+      const r = await guardarFacturacion({ doc: campoDe("doc"), nombre: campoDe("nombre"), condicion: campoDe("condicion"), domicilio: campoDe("domicilio") });
+      if (!r.ok) {
+        setGuardado(false);
+        setAviso(r.error);
       }
     });
   }
@@ -287,6 +304,24 @@ export function Panel(p: {
               Crear clave
             </button>
           </Tarjeta>
+
+          {p.facturacion && (
+            <Tarjeta titulo="Datos para tu factura">
+              <form onSubmit={guardarFactura} onChange={() => setGuardado(false)} className="grid gap-2.5 sm:grid-cols-2">
+                <input name="nombre" required maxLength={150} defaultValue={p.facturacion.nombre} placeholder="Nombre o razón social" aria-label="Nombre o razón social para la factura" className={`${campo} sm:col-span-2`} />
+                <input name="doc" required inputMode="numeric" defaultValue={p.facturacion.doc} placeholder="CUIT o DNI" aria-label="CUIT o DNI" className={campo} />
+                <select name="condicion" required aria-label="Condición frente al IVA" defaultValue={p.facturacion.condicion} className={campo}>
+                  <option value="" disabled>Condición de IVA</option>
+                  {CONDICIONES.map(([id, n]) => (
+                    <option key={id} value={id}>{n}</option>
+                  ))}
+                </select>
+                <input name="domicilio" maxLength={300} defaultValue={p.facturacion.domicilio} placeholder="Domicilio (opcional)" aria-label="Domicilio" className={`${campo} sm:col-span-2`} />
+                <button type="submit" disabled={pendiente} className={botonSec}>{guardado ? "Guardado" : "Guardar"}</button>
+              </form>
+              <p className="mt-3 text-sm text-zinc-500">Te llega la factura C por mail después de cada cobro.</p>
+            </Tarjeta>
+          )}
 
           <Tarjeta titulo="Avisos de paritarias">
             <label className="flex cursor-pointer items-center justify-between gap-4">
