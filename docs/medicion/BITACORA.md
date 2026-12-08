@@ -14,6 +14,61 @@ Formato:
 - Evaluado: <cambio anterior> → <resultado con números> · <se queda | se revierte>
 ```
 
+## 2026-12-08 (corrida del agente)
+- **ALARMA calcularya** (informe: 58 impresiones contra 549, clics 2 contra 19; ventana 23/11-7/12
+  contra 9/11-22/11): sigue afuera de Google desde el 2/11 y sin señal de vuelta. Ya no es el eco
+  del 31/10-1/11 (eso explicaba la alarma del 1/12): el período anterior ya era todo posterior a la
+  baja, y aun así cae de 549 a 58. En `ultimo.json` sólo 4 páginas de calcularya tienen impresiones:
+  `/ca-fr/plafond-cotisation-reer` 19 (pos 58,7), `/pe/fuentes` 4 (pos 2,5), `/` 2 (pos 57),
+  `/es/iprem` 1 (pos 71).
+  - Serie diaria e inspección de URL: otra vez no se pudieron pedir. El paso del agente sigue sin la
+    cuenta de Search Console (`GSC_SERVICE_ACCOUNT_JSON` sólo entra en el paso del informe;
+    `GOOGLE_APPLICATION_CREDENTIALS` viene vacío). Para que la regla de la alarma se pueda cumplir,
+    alguien tiene que pasarle ese secreto al paso `agente` de `mejora-continua.yml` (yo no toco
+    workflows). Último estado conocido: el del 1/12 (`docs/decisiones/desindexacion-2026-11.md`).
+  - Ningún cambio en calcularya (regla de la alarma). El repaso por país del primer lunes del mes
+    tampoco aplica: ningún mercado llega a 100 sesiones (el más grande, `hn`, 67).
+- **Retomado por segunda vez el arreglo de medición del 24/11**: `mejora/2026-12-01` tampoco se
+  mergeó y el informe vuelve a leer 0 % donde la medición no ve el resultado: `/empleada-domestica`
+  fuga 1 del sitio (0 % vs 95 %, 127 perdidas, 0 resultados de 151 que empezaron), `/renuncia` fuga 4
+  (0 %, 26 perdidas, 0/41), `/actualizacion-creditos-laborales` 0/29. `/cuota-alimentaria` sigue 2.ª
+  de Google (1,1 % vs 4,9 %, 4.449 impresiones, 166 perdidas). Mismo commit (aria-live en 66
+  calculadoras + title y description de `/cuota-alimentaria`), rebasado sin conflictos sobre `main`
+  de hoy en **`mejora/2026-12-08`**, con PR abierto (#425) para que no quede otra rama huérfana. Son los
+  dos cambios de esta corrida.
+  - Antes, revalidado: `/cuota-alimentaria` 50 clics de 4.449; «cuanto corresponde de cuota
+    alimentaria por hijo 2026 argentina» 1/321 (pos 4,5); «cuota alimentaria por hijo 2026» 7/263
+    (pos 4,1); «cuanto es la cuota alimentaria por hijo 2026» 5/241 (pos 4,4).
+  - Se evalúa: aria-live, en el primer informe con ventana completa desde el merge; el title, 4
+    semanas después del merge en Search Console, con esas tres consultas.
+  - Por qué PR y no push a `main`: `AGENTE.md` dice push, pero `CLAUDE.md` y
+    `.claude/rules/costo-vercel.md` dicen que ningún workflow commitea código a `main` y que lo no
+    urgente se mergea a la noche para compartir el build de `datos-paises`. Gana la regla de costo.
+    Dos semanas sin merge dejan al agente ciego en esas páginas: **mergear el #425 antes de las
+    23:50 UTC**. `mejora/2026-11-24` y `mejora/2026-12-01` quedan reemplazadas y se pueden borrar.
+  - Pendiente para el cambio de año: `/cuota-alimentaria` tiene «2026» fijo en title, H1, FAQ y
+    schema (el title nuevo también, para no quedar desparejo con la página). Antes del 1/1/2027
+    hay que pasarlo a 2027 o derivarlo de `hoyAR()` en toda la página, no sólo en el title.
+- Evaluaciones que vencían:
+  - **Links calcular.ar → calcularya** (24/10, cierre 5/12) → no se puede leer: la desindexación del
+    2/11 tapa cualquier efecto (58 impresiones en 14 días en todo calcularya). Queda sin veredicto
+    hasta que vuelva la señal.
+  - **Compra directa** y **planilla de Comercio para el que paga** (15/12) → siguen sin poder
+    medirse desde acá (Supabase no está en el paso del agente).
+- Experimentos: `comercio-quien` **sigue** (a 2,3 % n=217, b 4,1 % n=218, P=84 %; falta P ≥ 95 %):
+  no se toca. Vence el 2026-12-15.
+- Sin cambio, anotado:
+  - `/desempleo` INP: bajó a 186 ms (era 210): ya no es fuga, no se toca.
+  - `/canasta-basica` INP 204 ms (límite 200, fuga 9, `#edad-0` y el input): apenas arriba, primera
+    vez. Si el próximo informe lo repite, arreglo directo.
+  - `/inflacion/alquiler` rabia 4,2 % (19) sobre `html.__variable_*` (toques sobre el fondo, no
+    sobre un control) y errores `M_ID` ahí y en `/despido-empleada-domestica` (6 y 3): `M_ID` no
+    está en el código del repo, parece de un script de terceros o una extensión. No se reproduce,
+    no se toca.
+  - `/cuota-alimentaria` fuga resultado (67 % vs 95 %, 39, «Hijo 1» 23): la idea del 24/11 (mostrar
+    el costo de crianza apenas se elige la edad) espera a que el title esté medido.
+- Línea de base: `check-all` en `main` limpio 185/185 verdes, sin rojas heredadas.
+
 ## 2026-12-02 (turno noche)
 - **Ofertas debajo del resultado** (indemnización, cuota alimentaria, crédito laboral, Ganancias,
   alquileres) · fuga entre «Ver mi informe» y pagar (1 pago de 96 personas en 45 días; los botones
