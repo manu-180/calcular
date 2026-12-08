@@ -72,12 +72,12 @@ function chequeosEstaticos() {
     tablas.sort(),
     [
       "ca_calculos", "ca_checkouts", "ca_compras", "ca_eventos", "ca_limites", "ca_opiniones", "ca_perfiles", "ca_resumen", "ca_resumen_mercado", "ca_soporte_hilos", "ca_soporte_mensajes", "ca_tipo_cambio", "ca_vistas", "ca_vistas_bots", "ca_frescura", "ca_ingreso_fuentes", "ca_suscripciones",
-      "ca_api_claves", "ca_api_uso", "ca_contadores_escalas", "ca_estudio_clientes", "ca_estudios",
+      "ca_api_claves", "ca_api_uso", "ca_contadores_escalas", "ca_estudio_clientes", "ca_estudios", "ca_facturas",
       "ca_liq_cobros", "ca_liq_cuentas", "ca_liq_empleadas", "ca_liq_recibos",
       "ca_sueldos_aportes", "ca_sueldos_dias", "ca_sueldos_estado", "ca_sueldos_huellas", "ca_sueldos_pendientes", "ca_sueldos_publicados",
       "ca_abogados_estudios", "ca_abogados_pedidos",
     ].sort(),
-    "están las 34 tablas",
+    "están las 35 tablas",
   );
   // Las tablas que se encierran dentro de un `foreach t in array array[...] loop` (ca_sueldos_endurecer)
   // no llevan el `alter table public.<t>` literal: se cuentan por el arreglo, si el loop hace las dos cosas.
