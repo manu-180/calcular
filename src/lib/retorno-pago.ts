@@ -32,6 +32,13 @@ export const PRODUCTOS_RETORNO: Readonly<Record<string, readonly [nombre: string
   "informe-credito-laboral": ["Informe de crédito laboral", "/informes/credito-laboral"],
 };
 
+// La marca sólo la borra la página de gracias, y mucha gente paga en la app de MercadoPago y vuelve sin
+// pasar por ahí: antes de ofrecer «Terminar la compra» hay que preguntarle a la base. El 4/12/2026 el
+// aviso le salió a un comprador 25 s después de pagar, lo tocó y 3 minutos después abrió un reclamo.
+export function yaPago(estados: readonly unknown[]): boolean {
+  return estados.some((e) => e === "pagado" || e === "pendiente" || e === "reembolsado");
+}
+
 export function serializarPendiente(slug: string, precio: number | undefined, ahora: number): string {
   return JSON.stringify({ slug, precio: precio ?? null, ts: ahora });
 }

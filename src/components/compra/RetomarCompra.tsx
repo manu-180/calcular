@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { CLAVE_PAGO_PENDIENTE, leerPendiente, rutaSinAviso } from "@/lib/retorno-pago";
@@ -49,10 +49,34 @@ export function RetomarCompra() {
   const crudo = useSyncExternalStore(suscribir, marca, () => null);
   const donde = rutaSinAviso(pathname);
 
+  const [sinPagar, setSinPagar] = useState<string | null>(null);
+
   useEffect(() => {
     if (donde === "pagado") olvidarPagoPendiente();
   }, [donde]);
 
-  if (!crudo || donde) return null;
+  // Si la consulta falla no se muestra nada: perder un recordatorio es más barato que cobrar dos veces.
+  useEffect(() => {
+    const pendiente = !donde && crudo ? leerPendiente(crudo, Date.now()) : null;
+    // Del storage y no de `idVisitante()`: al volver, el rastreo puede no haber arrancado todavía.
+    const vid = pendiente ? localStorage.getItem("ca_vid") : null;
+    if (!pendiente || !vid) return;
+    const corte = new AbortController();
+    fetch("/api/mp/estado", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ vid: vid.toLowerCase(), p: pendiente.slug }),
+      signal: corte.signal,
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((r: { pagado?: boolean } | null) => {
+        if (r?.pagado === true) olvidarPagoPendiente();
+        else if (r?.pagado === false) setSinPagar(crudo);
+      })
+      .catch(() => {});
+    return () => corte.abort();
+  }, [crudo, donde, pathname]);
+
+  if (!crudo || donde || sinPagar !== crudo) return null;
   return <Panel key={crudo} crudo={crudo} onCerrar={olvidarPagoPendiente} />;
 }
