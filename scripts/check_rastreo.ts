@@ -536,6 +536,11 @@ async function main() {
     assert.equal(leerPendiente(marca, 1_000 + 73 * 3_600_000), null, "a los 3 días ya no se muestra");
     assert.equal(leerPendiente(serializarPendiente("otra-cosa", 1, 1_000), 2_000), null);
     assert.equal(leerPendiente("{roto", 2_000), null);
+    const { yaPago } = await import("../src/lib/retorno-pago");
+    assert.equal(yaPago(["iniciado", "pagado"]), true, "pagó y después volvió a tocar Comprar");
+    assert.equal(yaPago(["pendiente"]), true, "pago en revisión: no se le pide que pague de nuevo");
+    assert.equal(yaPago(["iniciado"]), false);
+    assert.equal(yaPago([]), false);
   });
   await prueba("la lista de tipos de eventos es la del SPEC", () => {
     assert.deepEqual(
