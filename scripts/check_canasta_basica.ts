@@ -14,7 +14,7 @@ import {
   TABLA_ADULTO_EQUIVALENTE,
   adultoEquivalente,
 } from "../src/data/adulto-equivalente";
-import { calcularCanastaBasica } from "../src/lib/canasta-basica";
+import { calcularCanastaBasica, TOPE_SUBA_PCT } from "../src/lib/canasta-basica";
 import {
   CANASTA_MES_DESDE,
   MESES_CANASTA,
@@ -130,6 +130,58 @@ for (const h of HOGARES_OFICIALES) {
     "sin ingreso informado: las líneas se calculan igual, la situación queda en null",
     sinIngreso !== null && sinIngreso.situacion === null && sinIngreso.brechaPobreza === null && sinIngreso.lineaPobreza > 0,
   );
+}
+
+// ===========================================================================
+// 3b · La suba necesaria: es la cifra que muestra la oferta de /canasta-basica
+// ===========================================================================
+//
+// POR QUÉ ACÁ (12/12/2026): el panel avisó que /canasta-basica se usaba 52 veces por mes y no
+// vendía nada. La página ahora ofrece la Planilla Mi Sueldo, y el gancho es esta cifra: cuánto
+// tiene que SUBIR el ingreso del hogar para pasar la línea. Es la única de la página que no está
+// en ninguna otra parte de ella, y la que es fácil de confundir con `vecesLineaPobreza`. Un
+// porcentaje derivado de lo que cargó la persona se prueba en los bordes, no en el caso del medio.
+{
+  const base = HOGARES_OFICIALES[1]; // familia tipo
+  const suba = (ingreso: number | null) =>
+    calcularCanastaBasica({ integrantes: base.integrantes, ingresoHogar: ingreso, mes: jun })
+      ?.subaNecesariaPct ?? null;
+
+  // La línea sale del motor, no del `lp` de la ficha: ése es el valor que publica el INDEC
+  // redondeado, y un borde medido contra un número que difiere en centavos prueba otra cosa.
+  const LP = calcularCanastaBasica({ integrantes: base.integrantes, ingresoHogar: null, mes: jun })!
+    .lineaPobreza;
+
+  // El caso que la oferta muestra: la mitad de la línea no es «te falta el 50%», es «subí el 100%».
+  check(
+    "la mitad de la línea necesita duplicar el ingreso (100%)",
+    aprox(suba(LP / 2) ?? 0, 100, 0.01),
+    suba(LP / 2),
+  );
+  // Y el caso que prueba que NO es 1 - vecesLineaPobreza: 0,72 veces la línea son 39%, no 28%.
+  check(
+    "0,72 veces la línea da 38,89% de suba, no 28%",
+    aprox(suba(LP * 0.72) ?? 0, 38.89, 0.01),
+    suba(LP * 0.72),
+  );
+
+  // Los tres bordes donde la cifra no existe. En los tres la UI va sin número.
+  check("sin ingreso informado no hay suba que mostrar", suba(null) === null);
+  check("ingreso 0 no tiene porcentaje de aumento (no hay de qué subir)", suba(0) === null);
+  check("justo en la línea: no falta nada, y eso es null, no 0", suba(LP) === null);
+  check("por encima de la línea: null", suba(LP + 1) === null);
+  check("$1 debajo de la línea: la cifra existe y es casi 0", (suba(LP - 1) ?? -1) === 0);
+
+  // El tope, medido de los dos lados: con la línea de jun-2026 de la familia tipo
+  // ($1.531.473) la décima parte es $153.147,30.
+  const decima = LP / 10;
+  check(
+    `justo en la décima parte de la línea ($${Math.round(decima).toLocaleString("es-AR")}) informa 900%`,
+    aprox(suba(decima) ?? 0, TOPE_SUBA_PCT, 0.01),
+    suba(decima),
+  );
+  check("un peso menos que la décima parte pasa el tope y queda en null", suba(decima - 1) === null);
+  check("un ingreso de $1 no informa un 153.147.200% ilegible", suba(1) === null);
 }
 
 // ===========================================================================

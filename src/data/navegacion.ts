@@ -775,6 +775,7 @@ const DEFS: Record<GrupoId, Def[]> = {
       href: "/canasta-basica",
       titulo: "Canasta básica",
       descripcion: "La línea de pobreza de tu hogar",
+      vende: MI_SUELDO,
       claves: ["cbt", "cba", "pobreza", "indigencia", "indec"],
     },
     {

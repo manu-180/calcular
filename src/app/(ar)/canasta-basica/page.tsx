@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AdSlot } from "@/components/AdSlot";
 import { CalculadoraCanastaBasica } from "@/components/CalculadoraCanastaBasica";
 import { JsonLd } from "@/components/JsonLd";
 import { ArchivoMensualLinks } from "@/components/ArchivoMensualLinks";
@@ -15,6 +14,7 @@ import {
   slugDeMesCanasta,
 } from "@/lib/canasta-basica-meses";
 import { formatARS } from "@/lib/formato";
+import { datosOferta } from "@/lib/oferta";
 
 const U = CANASTA_BASICA_ULTIMO;
 const MES = etiquetaPeriodo(U.periodo);
@@ -152,7 +152,7 @@ export default function CanastaBasicaPage() {
         </p>
       </RespuestaPrimero>
 
-      <CalculadoraCanastaBasica />
+      <CalculadoraCanastaBasica oferta={datosOferta("planilla-mi-sueldo")} />
 
       <section className="space-y-3">
         <h2 className="text-xl font-bold text-zinc-900">
@@ -321,8 +321,6 @@ export default function CanastaBasicaPage() {
           </ul>
         </div>
       </section>
-
-      <AdSlot />
 
       <section className="space-y-4">
         <h2 className="text-xl font-bold text-zinc-900">Preguntas frecuentes</h2>

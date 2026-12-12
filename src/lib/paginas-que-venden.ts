@@ -44,6 +44,10 @@ export const RUTAS_QUE_VENDEN = [
 export const RUTAS_QUE_VENDEN_EXACTAS = [
   "/inflacion/alquiler",
   "/cuota-alimentaria",
+  // Exacta y no por prefijo a propósito: `/canasta-basica/[mes]` es la serie mensual, sin CTA, y
+  // uno de sus meses es testigo de que las páginas informativas siguen pudiendo monetizar
+  // (check_ads_no_canibalizan.ts). Igual que con /cuota-alimentaria.
+  "/canasta-basica",
   "/empleada-domestica",
   "/sueldo-neto",
   "/indemnizacion",
