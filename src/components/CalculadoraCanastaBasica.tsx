@@ -5,10 +5,13 @@ import {
   calcularCanastaBasica,
   etiquetaPeriodo,
   type IntegranteHogar,
+  type ResultadoCanastaBasica,
 } from "@/lib/canasta-basica";
 import { CANASTA_BASICA_ULTIMO } from "@/data/canasta-basica";
 import type { SexoAE } from "@/data/adulto-equivalente";
 import { formatARS, parseMonto } from "@/lib/formato";
+import { OfertaMiSueldo } from "@/components/mi-sueldo/OfertaMiSueldo";
+import type { DatosOferta } from "@/lib/oferta";
 
 const MAX_INTEGRANTES = 10;
 
@@ -44,7 +47,7 @@ const TEXTO_SITUACION = {
   },
 } as const;
 
-export function CalculadoraCanastaBasica() {
+export function CalculadoraCanastaBasica({ oferta }: { oferta?: DatosOferta }) {
   const [integrantes, setIntegrantes] = useState<IntegranteHogar[]>(INICIAL);
   const [ingresoInput, setIngresoInput] = useState("");
 
@@ -63,6 +66,7 @@ export function CalculadoraCanastaBasica() {
     setIntegrantes((prev) => prev.map((p, j) => (j === i ? { ...p, ...cambio } : p)));
 
   return (
+    <div className="space-y-6">
     <div className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm sm:p-6">
       <div className="space-y-5">
         <fieldset>
@@ -230,5 +234,70 @@ export function CalculadoraCanastaBasica() {
         </p>
       )}
     </div>
+
+      {/* `datos` va SIEMPRE en null: acá la persona carga el ingreso del HOGAR, que no es su
+          sueldo bruto. Pasárselo a la planilla como bruto escribiría el ingreso de toda la casa en
+          el recibo de una sola persona y el termómetro le pediría un aumento calculado sobre eso.
+          La oferta se queda en su versión corta y habla con las cifras del hogar, que sí son suyas.
+          Montada sin esperar el dato cargado, como pide check_ofertas_mi_sueldo.ts: el marcador
+          `data-oferta` tiene que estar en el HTML del server o `vista_oferta` no se mide nunca. */}
+      {oferta && (
+        <OfertaMiSueldo
+          producto={oferta}
+          datos={null}
+          onUltimoAumento={NO_APLICA}
+          desde="canasta-basica"
+          titulo="¿Y tu sueldo le sigue el ritmo a los precios?"
+          bajada={<BajadaOferta resultado={resultado} />}
+        />
+      )}
+    </div>
+  );
+}
+
+// El select del último aumento sólo existe en la versión completa de la oferta, y acá nunca se
+// llega a ella: no hay nada que avisar.
+const NO_APLICA = () => {};
+
+// Los cuatro estados del hogar, cada uno con lo que la planilla puede hacer de verdad por él. Lo
+// que nunca se dice es que la planilla consigue el aumento: dice cuánto se lo comió la inflación y
+// arma el pedido, que es otra cosa y es la que el producto hace.
+function BajadaOferta({ resultado }: { resultado: ResultadoCanastaBasica | null }) {
+  const planilla = (
+    <>
+      La planilla Mi Sueldo revisa los descuentos de cada recibo, te dice cuánto perdiste contra la
+      inflación desde tu último aumento y te arma el pedido con el dato del INDEC detrás.
+    </>
+  );
+
+  if (resultado === null || resultado.situacion === null) {
+    return (
+      <>
+        Hasta acá sabés cuánto necesita tu hogar. La otra mitad de la cuenta es de dónde sale ese
+        ingreso. {planilla}
+      </>
+    );
+  }
+
+  if (resultado.situacion === "no-pobre") {
+    return (
+      <>
+        Tu hogar pasa su línea. Lo que mantiene eso es que tu sueldo no se quede atrás. {planilla}
+      </>
+    );
+  }
+
+  if (resultado.subaNecesariaPct === null) {
+    return <>Tu hogar está por debajo de su línea. {planilla}</>;
+  }
+
+  return (
+    <>
+      Para pasar su línea, al hogar le falta un{" "}
+      <strong className="font-semibold text-zinc-800">
+        {resultado.subaNecesariaPct.toFixed(1).replace(".", ",")}% de ingreso
+      </strong>
+      , que se cuenta sobre lo que entra hoy y no sobre la línea. {planilla}
+    </>
   );
 }

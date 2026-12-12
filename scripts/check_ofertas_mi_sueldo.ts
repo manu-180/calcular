@@ -26,6 +26,7 @@ import { vendeAlgo } from "../src/lib/paginas-que-venden";
 import { PRODUCTOS } from "../src/lib/mp";
 import { datosOferta } from "../src/lib/oferta";
 import { OfertaMiSueldo } from "../src/components/mi-sueldo/OfertaMiSueldo";
+import { CalculadoraCanastaBasica } from "../src/components/CalculadoraCanastaBasica";
 
 let fallas = 0;
 function check(nombre: string, cond: boolean, detalle?: unknown) {
@@ -45,6 +46,12 @@ const PAGINAS_QUE_LA_MONTAN = [
   { ruta: "/salario-minimo", desde: "salario-minimo", calculadora: "src/components/CalculadoraSalarioMinimo.tsx", pagina: "src/app/(ar)/salario-minimo/page.tsx" },
   { ruta: "/descuentos-del-sueldo", desde: "descuentos-del-sueldo", calculadora: "src/components/CalculadoraDescuentos.tsx", pagina: "src/app/(ar)/descuentos-del-sueldo/page.tsx" },
   { ruta: "/asignaciones-familiares", desde: "asignaciones-familiares", calculadora: "src/components/CalculadoraAsignaciones.tsx", pagina: "src/app/(ar)/asignaciones-familiares/page.tsx" },
+  // La sexta no es una calculadora del sueldo: /canasta-basica pide el ingreso del HOGAR y nunca
+  // un bruto (12/12/2026, el panel la avisó con 52 usos y sin producto). Por eso monta la oferta
+  // siempre en su versión corta —`datos` en null— y le pone sus propias cifras en la bajada. Lo
+  // que esta suite le exige es lo mismo que a las otras cinco: declarar el `vende`, no servir
+  // anuncios, marcar el `?desde=` y no colgar el marcador del dato que cargue la persona.
+  { ruta: "/canasta-basica", desde: "canasta-basica", calculadora: "src/components/CalculadoraCanastaBasica.tsx", pagina: "src/app/(ar)/canasta-basica/page.tsx" },
 ] as const;
 
 // ─── 1. El producto existe y se puede cobrar ─────────────────────────────────
@@ -113,6 +120,36 @@ check("sin datos cargados el link a la landing conserva el ?desde=", html.includ
 // Sin el sueldo de la persona no hay previa ni termómetro: lo que se afirma no sale de ningún dato
 // suyo. Si apareciera el select del último aumento, estaría pidiendo un dato que no usa.
 check("sin datos cargados no pide el mes del último aumento", !html.includes("¿Desde qué mes cobrás este sueldo?"));
+
+// ─── 4. /canasta-basica: la que no conoce el sueldo ─────────────────────────
+//
+// Es la única de las seis que monta la oferta sin un bruto, así que su estado por defecto es el
+// corto y ahí el texto por defecto del componente MENTIRÍA: dice «cargá tu sueldo acá arriba» y
+// esta página no tiene ese campo. Se renderiza la calculadora de verdad, con el hogar con el que
+// arranca (familia tipo, sin ingreso), que es exactamente lo que sirve el server.
+{
+  const html = renderToStaticMarkup(
+    createElement(CalculadoraCanastaBasica, { oferta: datosOferta(SLUG) }),
+  );
+
+  check("/canasta-basica trae el marcador en el HTML del server", html.includes(`data-oferta="${SLUG}"`));
+  check("/canasta-basica muestra el precio del catálogo", html.includes(producto.precio.toLocaleString("es-AR")));
+  check("/canasta-basica no pide el mes del último aumento", !html.includes("¿Desde qué mes cobrás este sueldo?"));
+  check(
+    "/canasta-basica NO manda a cargar un sueldo que no tiene dónde cargarse",
+    !html.includes("Cargá tu sueldo acá arriba"),
+  );
+  check(
+    "/canasta-basica habla de la otra mitad de la cuenta mientras no hay ingreso",
+    html.includes("La otra mitad de la cuenta"),
+  );
+  // Lo que la oferta no puede prometer: la planilla no consigue el aumento, dice cuánto se lo
+  // comió la inflación y arma el pedido.
+  check(
+    "/canasta-basica no promete que la planilla consiga el aumento",
+    !/consegu[ií]|te lo consigue/i.test(html),
+  );
+}
 
 console.log("");
 if (fallas > 0) {

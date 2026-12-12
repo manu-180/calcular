@@ -47,7 +47,16 @@ export function OfertaMiSueldo({
   desde?: string;
   insignia?: string;
   titulo?: string;
-  /** Sólo se usa con `datos`: sin ellos no hay cifra de la persona que poner en la bajada. */
+  /**
+   * Reemplaza el párrafo de arriba en los DOS estados.
+   *
+   * Las cinco calculadoras del empleado la pasan sólo con `datos` (sin el bruto no tienen cifra
+   * de la persona que poner) y sin ella sale el texto por defecto. Pero una calculadora puede
+   * tener números propios de la persona sin conocer su sueldo: /canasta-basica sabe lo que le
+   * falta al hogar y no le pregunta un bruto a nadie, así que monta la oferta siempre en versión
+   * corta y habla con SUS cifras. Ahí el texto por defecto además mentiría: dice «cargá tu sueldo
+   * acá arriba» y en esa página no hay dónde.
+   */
   bajada?: ReactNode;
 }) {
   const idTitulo = `oferta-${producto.slug}`;
@@ -61,7 +70,7 @@ export function OfertaMiSueldo({
       className="rounded-[1.75rem] bg-zinc-900/[0.035] p-1.5 ring-1 ring-zinc-900/[0.06]"
     >
       {datos === null ? (
-        <OfertaCorta producto={producto} desde={desde} idTitulo={idTitulo} insignia={insignia} titulo={titulo} />
+        <OfertaCorta producto={producto} desde={desde} idTitulo={idTitulo} insignia={insignia} titulo={titulo} bajada={bajada} />
       ) : (
         <OfertaCompleta
           producto={producto}
@@ -78,20 +87,23 @@ export function OfertaMiSueldo({
   );
 }
 
-// La versión corta: mismo estuche, sin previa ni herramienta de inflación. Nada de lo que dice
-// depende de un dato de la persona, así que no hay nada que inventarle.
+// La versión corta: mismo estuche, sin previa ni herramienta de inflación. Sin `bajada` nada de
+// lo que dice depende de un dato de la persona, así que no hay nada que inventarle; con `bajada`,
+// la cifra la pone quien la monta y es de la persona (ver el comentario de la prop).
 function OfertaCorta({
   producto,
   desde,
   idTitulo,
   insignia,
   titulo,
+  bajada,
 }: {
   producto: DatosOferta;
   desde: string;
   idTitulo: string;
   insignia: string;
   titulo: string;
+  bajada?: ReactNode;
 }) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 rounded-[1.375rem] bg-white p-4 shadow-[var(--shadow-apoyo)] sm:p-7 md:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] md:gap-x-8">
@@ -101,8 +113,13 @@ function OfertaCorta({
           {titulo}
         </h3>
         <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-zinc-600">
-          La planilla Mi Sueldo revisa cada recibo línea por línea, proyecta tu aguinaldo de los dos semestres y te
-          dice si tu sueldo le gana a la inflación. Cargá tu sueldo acá arriba y la previa se arma con tus números.
+          {bajada ?? (
+            <>
+              La planilla Mi Sueldo revisa cada recibo línea por línea, proyecta tu aguinaldo de los dos semestres y
+              te dice si tu sueldo le gana a la inflación. Cargá tu sueldo acá arriba y la previa se arma con tus
+              números.
+            </>
+          )}
         </p>
       </header>
 

@@ -52,9 +52,33 @@ export type ResultadoCanastaBasica = {
   brechaPobreza: number | null;
   /** Cuántas veces la línea de pobreza cubre el ingreso del hogar (1 = justo en la línea). */
   vecesLineaPobreza: number | null;
+  /**
+   * Cuánto tendría que SUBIR el ingreso del hogar, en %, para llegar a la línea de pobreza.
+   *
+   * No es `1 - vecesLineaPobreza` y la diferencia es justo la que la gente calcula mal: un hogar
+   * con 0,72 veces su línea no está a un 28% de distancia, está a un 39% de aumento. Por eso es la
+   * única cifra de esta página que no sale de ninguna otra parte de ella.
+   *
+   * null cuando no hay ingreso informado, cuando ya llega a la línea (no falta nada) o cuando el
+   * ingreso no alcanza ni la décima parte de su línea: ver `TOPE_SUBA_PCT`.
+   */
+  subaNecesariaPct: number | null;
 };
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
+
+/**
+ * Tope a partir del cual `subaNecesariaPct` deja de informarse (un ingreso por debajo de la décima
+ * parte de su línea).
+ *
+ * Por qué hay tope: el porcentaje es correcto para cualquier ingreso mayor que cero, pero deja de
+ * querer decir algo mucho antes de dejar de ser correcto. Con la canasta de hoy, la línea de la
+ * familia tipo ronda $1.690.000: un ingreso de $1 da «subí un 168.900.000%», que no es un aumento
+ * que nadie pueda pedir, y un ingreso de menos de $169.000 es mucho más probable que sea un dedazo
+ * (un sueldo diario, un cero de menos) que el ingreso mensual de un hogar de cuatro personas. En
+ * ese borde la UI muestra el titular sin la cifra, nunca una cifra que no se puede leer.
+ */
+export const TOPE_SUBA_PCT = 900;
 
 const MESES = [
   "enero", "febrero", "marzo", "abril", "mayo", "junio",
@@ -114,6 +138,7 @@ export function calcularCanastaBasica(e: EntradaCanastaBasica): ResultadoCanasta
   let situacion: SituacionHogar | null = null;
   let brechaPobreza: number | null = null;
   let vecesLineaPobreza: number | null = null;
+  let subaNecesariaPct: number | null = null;
 
   if (e.ingresoHogar !== null) {
     situacion =
@@ -124,6 +149,13 @@ export function calcularCanastaBasica(e: EntradaCanastaBasica): ResultadoCanasta
           : "no-pobre";
     brechaPobreza = r2(e.ingresoHogar - lineaPobreza);
     vecesLineaPobreza = lineaPobreza > 0 ? r2(e.ingresoHogar / lineaPobreza) : null;
+
+    // Un ingreso de 0 no tiene porcentaje de aumento (no hay de qué subir), y uno que ya llega a
+    // la línea no necesita ninguno: en los dos casos la cifra no existe, no vale 0.
+    if (e.ingresoHogar > 0 && e.ingresoHogar < lineaPobreza) {
+      const pct = r2((lineaPobreza / e.ingresoHogar - 1) * 100);
+      subaNecesariaPct = pct <= TOPE_SUBA_PCT ? pct : null;
+    }
   }
 
   return {
@@ -135,5 +167,6 @@ export function calcularCanastaBasica(e: EntradaCanastaBasica): ResultadoCanasta
     situacion,
     brechaPobreza,
     vecesLineaPobreza,
+    subaNecesariaPct,
   };
 }

@@ -36,6 +36,12 @@ const CASOS: Caso[] = [
   { ruta: "/monotributo" },
   { ruta: "/aguinaldo", debeContener: [`data-oferta="${MI_SUELDO}"`] },
   { ruta: "/salario-minimo", debeContener: [`data-oferta="${MI_SUELDO}"`] },
+  // /canasta-basica se sumó el 12/12/2026 (el panel: 52 usos por mes y ningún producto). Es la
+  // única de las seis que NO conoce el sueldo de la persona: monta la oferta siempre en versión
+  // corta, así que el marcador tiene que estar en el HTML del server sí o sí. Es también lo único
+  // que el contenedor de una sesión de Kairo no puede comprobar —la política de red no llega a
+  // calcular.ar—: si la oferta se cae de producción, esto abre el issue solo.
+  { ruta: "/canasta-basica", debeContener: [`data-oferta="${MI_SUELDO}"`] },
   { ruta: "/descuentos-del-sueldo", debeContener: [`data-oferta="${MI_SUELDO}"`] },
   { ruta: "/planillas" },
   // Que /desempleo siga ofreciendo el informe de liquidación final. Es lo único que el
