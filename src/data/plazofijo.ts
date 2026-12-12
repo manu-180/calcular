@@ -51,7 +51,7 @@ export const PLAZOFIJO_FUENTES = {
 export const BCRA_TNA_URL = "https://api.bcra.gob.ar/estadisticas/v4.0/monetarias/12?limit=1";
 
 // Fallback si la API del BCRA no responde (la fecha SIEMPRE se muestra al usuario).
-export const TNA_FALLBACK = { valor: 21.17, fechaISO: "2026-12-09" };
+export const TNA_FALLBACK = { valor: 22.46, fechaISO: "2026-12-10" };
 
 // Última inflación mensual oficial (INDEC). Editable por el usuario en la calculadora.
 export const INFLACION_DEFAULT = { mensualPct: 2.2, periodo: "octubre 2026" };
