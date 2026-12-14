@@ -52,3 +52,21 @@ de la oferta y cero altas, se prueba bajar el mensual o un primer mes gratis.
   `/api/suscripcion/tarjeta` (vuelve al checkout de esa suscripción).
 - Embudo: `vista_oferta` y `cta_compra` con `producto='suscripcion-planilla'`, `checkout` al mandar el
   formulario. Ningún precio de suscripción puede ser igual a uno suelto (`check_suscripcion.ts`).
+
+## 14/12/2026: la suscripción sale de la tarjeta de compra
+
+Pedido de Manuel: «bajaron un montonazo las ventas». Medido: 3 a 4 ventas por semana del 12/10 al 15/11
+y una por semana desde el 16/11, con el mismo tráfico de Google y el cobro andando (checkout probado en
+producción, cero pagos rechazados en MercadoPago). Lo que cayó es el paso de «Comprar» a pagar: 5 de 8
+en la landing del 3 al 15/11, 2 de 20 desde el 16/11. La semana del 30/11 tuvo el mayor tráfico del
+trimestre a Casas Particulares, Camioneros y UOCRA y dio una venta; es la semana en que la tarjeta de
+compra de esas cuatro planillas sumó el pack y este bloque, y cambió «sin suscripción» por «la escala
+del año» justo arriba de «O que te llegue sola cada escala nueva» (se lee como que la compra suelta no
+trae las escalas nuevas). El bloque: 94 personas lo vieron, 2 tocaron, 0 altas.
+
+Cambio: la tarjeta vuelve a precio, «pago único · sin suscripción», pack, botón y garantías; el bloque
+de suscripción baja a «Qué pasa cuando cambia la paritaria». No se tocó precio ni el pack (1 venta).
+
+No está probado que ésta sea la causa: la caída arranca el 16/11, dos semanas antes del bloque, sin
+ningún cambio de código en el medio. Se evalúa el 2026-12-28: pagos sobre checkouts de landing
+(`ca_checkouts` con `pagina like '/planillas/%'`) contra 2 de 20.
