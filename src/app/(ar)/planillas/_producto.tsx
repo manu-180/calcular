@@ -215,7 +215,7 @@ export function PlanillaLanding(c: ConfigLanding) {
             <p className="text-3xl font-bold text-zinc-900">
               <PrecioConPack slug={producto.slug} precio={producto.precio} />
             </p>
-            <p className="text-sm text-zinc-600">{suscripcion ? "pago único · la escala del año" : "pago único · sin suscripción"}</p>
+            <p className="text-sm text-zinc-600">pago único · sin suscripción</p>
           </div>
           <div id="compra-hero" className="mt-4 flex-1 sm:mt-0">
             <CasillaPack slug={producto.slug} ubicacion="landing-hero" className="mb-3" />
@@ -225,15 +225,6 @@ export function PlanillaLanding(c: ConfigLanding) {
             </p>
           </div>
         </div>
-        {suscripcion ? (
-          <OfertaSuscripcion
-            producto={producto.slug}
-            nombre={suscripcion.nombre}
-            mensual={suscripcion.mensual}
-            anual={suscripcion.anual}
-            escalas={ultimasEscalas(producto.slug, 3)}
-          />
-        ) : null}
         {c.personal ? c.personal.aviso : personal ? <AvisoDatosCargados producto={personal.producto} archivo={personal.archivo} /> : null}
 
         <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-zinc-600">
@@ -364,6 +355,15 @@ export function PlanillaLanding(c: ConfigLanding) {
               El enlace de descarga que te llega por mail no vence: siempre te baja la última versión.
               No hay que pedir nada ni pagar de nuevo.
             </p>
+            {suscripcion ? (
+              <OfertaSuscripcion
+                producto={producto.slug}
+                nombre={suscripcion.nombre}
+                mensual={suscripcion.mensual}
+                anual={suscripcion.anual}
+                escalas={ultimasEscalas(producto.slug, 3)}
+              />
+            ) : null}
           </section>
 
           {/* ── 5. Objeción principal: ¿y si no me sirve? ── */}
