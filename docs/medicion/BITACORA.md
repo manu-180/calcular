@@ -14,6 +14,16 @@ Formato:
 - Evaluado: <cambio anterior> → <resultado con números> · <se queda | se revierte>
 ```
 
+## 2026-12-15 (a mano)
+- Evaluado: `comercio-quien` → **queda la «a»**, aunque el informe del 14/12 daba ganadora a la «b»
+  (5,9 % n=205 contra 0,9 % n=222). La métrica `acciones` suma compartir e imprimir, y ahí está toda la
+  diferencia: 7 personas compartieron en la «b» contra 1. La hipótesis era que tocara más el que paga, y
+  no pasó: `cta_compra` 3 contra 1 personas, checkouts 4 a 4, pagos 0 a 0, y la oferta la vieron menos
+  (60 contra 89), porque la «b» la empuja hacia abajo. Experimento borrado del código.
+- Para la próxima: una hipótesis de venta se mide con `compras`, no con `acciones`.
+- La alarma de buscador compara también contra el mejor período de seis meses: con calcularya en 36
+  impresiones contra 115 ya no avisaba. El informe trae la serie diaria y la inspección de cinco URLs.
+
 ## 2026-12-08 (corrida del agente)
 - **ALARMA calcularya** (informe: 58 impresiones contra 549, clics 2 contra 19; ventana 23/11-7/12
   contra 9/11-22/11): sigue afuera de Google desde el 2/11 y sin señal de vuelta. Ya no es el eco
