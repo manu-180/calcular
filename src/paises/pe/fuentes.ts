@@ -88,18 +88,20 @@ const MESES_ES: Record<string, number> = {
 };
 
 // El FSD publica en su página "El monto máximo de cobertura (MMC) es S/ 123,000 para el periodo
-// Setiembre – Noviembre 2026" (leído el 12/10/2026). El punto se fecha el día 1 del primer mes del
-// trimestre; si el periodo cruza el año (diciembre a febrero), el primer mes es del año anterior.
-async function coberturaFsd(http: Http): Promise<PuntoSerie[] | null> {
+// Setiembre – Noviembre 2026" (leído el 12/10/2026). Desde diciembre pone el año en cada mes:
+// "Diciembre 2026 – Febrero 2027" (leído el 15/12/2026, scripts/check_pe_fsd-cobertura.ts). El punto
+// se fecha el día 1 del primer mes del trimestre; si el periodo cruza el año y sólo viene el año del
+// final, el primer mes es del año anterior.
+export async function coberturaFsd(http: Http): Promise<PuntoSerie[] | null> {
   const html = await http.texto("https://fsd.org.pe/cobertura/", { userAgentNavegador: true });
   const texto = html.replace(/<[^>]+>/g, " ").replace(/&nbsp;|\s+/g, " ");
-  const m = /monto m[aá]ximo de cobertura.{0,80}?S\/\s*([\d,]+(?:\.\d+)?).{0,120}?periodo\s+([A-Za-zÁÉÍÓÚáéíóú]+)\s*[–-]\s*([A-Za-zÁÉÍÓÚáéíóú]+)\s+(\d{4})/i.exec(texto);
+  const m = /monto m[aá]ximo de cobertura.{0,80}?S\/\s*([\d,]+(?:\.\d+)?).{0,120}?periodo\s+([A-Za-zÁÉÍÓÚáéíóú]+)(?:\s+(\d{4}))?\s*(?:[–-]|&#8211;|&ndash;)\s*([A-Za-zÁÉÍÓÚáéíóú]+)\s+(\d{4})/i.exec(texto);
   if (!m) return null;
   const valor = Number(m[1].replace(/,/g, ""));
   const desde = MESES_ES[m[2].toLowerCase()];
-  const hasta = MESES_ES[m[3].toLowerCase()];
+  const hasta = MESES_ES[m[4].toLowerCase()];
   if (!Number.isFinite(valor) || !desde || !hasta) return null;
-  const anio = Number(m[4]) - (desde > hasta ? 1 : 0);
+  const anio = m[3] ? Number(m[3]) : Number(m[5]) - (desde > hasta ? 1 : 0);
   const fecha = `${anio}-${String(desde).padStart(2, "0")}-01`;
   if (!esFechaISO(fecha)) return null;
   return [{ fecha, valor }];
