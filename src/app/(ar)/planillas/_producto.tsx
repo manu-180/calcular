@@ -59,7 +59,7 @@ export type ConfigLanding = {
   /** Link a la calculadora gratis que da estos mismos números. */
   calculadoraGratis: { href: string; texto: string };
   hojas: { titulo: string; descripcion: string }[];
-  fuente: { nombre: string; url: string; verificadoEl: string };
+  fuente: { nombre: string; url: string; verificadoEl: string; /** Hasta qué mes llega la escala: en la tarjeta de compra dice más que la fecha en que se leyó. */ cobertura?: string };
   actualizacion: string;
   /** Título de la sección de actualizaciones: no todo producto depende de una paritaria. */
   tituloActualizacion?: string;
@@ -235,7 +235,7 @@ export function PlanillaLanding(c: ConfigLanding) {
             <Check /> Devolución dentro de los 7 días
           </li>
           <li className="flex items-start gap-1.5">
-            <Check /> Fuente oficial verificada el {c.fuente.verificadoEl}
+            <Check /> {c.fuente.cobertura ?? `Fuente oficial verificada el ${c.fuente.verificadoEl}`}
           </li>
         </ul>
       </section>

@@ -28,6 +28,7 @@ import { resolverValores } from "../src/motor/registro";
 import { textosMotor } from "../src/motor/textos";
 import { type CodigoMercado, type DefinicionCalculadora, type Idioma, type Mercado, type Trato, type ValorEntrada } from "../src/motor/tipos";
 import { hoyEn } from "../src/motor/vigencia";
+import { usarUltimoDiaConDatos } from "./hoy_de_prueba";
 import { registro } from "../src/paises";
 import { PRODUCTOS_INTL, productoIntl, productoIntlDe, leerReferenciaIntl, type ProductoIntl } from "../src/lib/pagos/catalogo-intl";
 import { FAMILIAS, SIN_FAMILIA, campoEscenario, familiaDeConcepto, nombreDeCalculo, precioUSD } from "../src/lib/pagos/ofertas-intl";
@@ -36,7 +37,7 @@ import { zhHans } from "../src/lib/pagos/textos/zh-hans";
 import { direccionDe } from "../src/motor/i18n/direccion";
 import { idiomaDeLocale } from "../src/motor/i18n/resolver";
 import { problemasDeTexto } from "./reglas_idioma";
-import { bloqueDe, calculadorasDeProducto, mapaDePlanillaIntl, ofertasDeMercado, planillaConDatos, validarDatosDeProducto } from "../src/lib/pagos/ofertas-servidor";
+import { bloqueDe, calculadorasDeProducto, mapaDePlanillaIntl, ofertasDeMercado, planillaConDatos, validarDatosDeProducto, vendibleHoy } from "../src/lib/pagos/ofertas-servidor";
 import { calcularEscenarios, estadoDelInforme, filaClave } from "../src/lib/pagos/informe-intl";
 import { valorDeCelda } from "../src/lib/pagos/mapa-planilla-intl";
 import { asuntoEntregaIntl, entregaIntlHtml } from "../src/lib/pagos/email-intl";
@@ -120,6 +121,7 @@ function checkCobertura(): Map<string, { oferta: string; paises: Set<string> }[]
     for (const c of pais.calculadoras) {
       const def = c.definicion;
       if (def.estado === "borrador") continue;
+      if (!registro.publicabilidad(m, def.slug, hoyEn(pais.mercado), "interno").publicable) continue;
       const de = ofertas.porCalculadora[def.id];
       const f = familiaDeConcepto(def.concepto);
       if (f && !de?.ofertas.some((o) => o.tipo === "informe" && o.familia === f.clave)) fallo(`${def.id}: el concepto ${def.concepto} tiene la familia ${f.clave} y la calculadora no la ofrece`);
@@ -257,7 +259,7 @@ async function checkPlanillas() {
       if (filtro && m !== filtro) continue;
       const prod = PRODUCTOS_INTL.find((x) => x.mercado === m && x.tipo === "planilla") as ProductoIntl | undefined;
       const construida = construirPlanilla(planilla);
-      if (!prod || !construida) continue;
+      if (!prod || !construida || !vendibleHoy(prod)) continue;
       const mapa = mapaDePlanillaIntl(prod);
       if (!mapa) {
         fallo(`${m}: falta el mapa de la planilla (correr scripts/paises/gen_planillas_intl.ts)`);
@@ -470,6 +472,7 @@ function checkTextos() {
 }
 
 async function main() {
+  usarUltimoDiaConDatos([["mx", "finiquito"], ["mx", "sueldo-neto"]]);
   const tiempos: string[] = [];
   const medir = async (nombre: string, f: () => unknown) => {
     const t = Date.now();

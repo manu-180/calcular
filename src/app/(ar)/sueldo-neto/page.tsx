@@ -7,6 +7,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { RespuestaPrimero } from "@/components/RespuestaPrimero";
 import { articleSchema, datasetSchema, ORGANIZACION } from "@/lib/schema";
 import { brutoANeto } from "@/lib/sueldo";
+import { pisoBrutoGanancias } from "@/lib/ganancias";
 import { SUELDO_FUENTES, topeSipa } from "@/data/sueldo";
 import {
   DEDUCCIONES,
@@ -18,7 +19,7 @@ import { formatARS } from "@/lib/formato";
 import { datosOferta } from "@/lib/oferta";
 import { OtrosPaises } from "@/components/OtrosPaises";
 
-const ACTUALIZADO_EL = "13 de junio de 2026";
+const ACTUALIZADO_EL = GANANCIAS_FUENTES.consultadoEl;
 
 // Función y no constante: el clúster hreflang se evalúa con la fecha del día (check_mes_en_render).
 export function generateMetadata(): Metadata {
@@ -42,18 +43,18 @@ export function generateMetadata(): Metadata {
 // Tabla "cuánto es X en mano" — neto con los aportes de ley (sin Ganancias ni sindical).
 const SUELDOS_TABLA = [800_000, 1_000_000, 1_200_000, 1_500_000, 2_000_000, 2_500_000];
 
-const crearFaqs = () => [
+const crearFaqs = (pisoGanancias: string) => [
   {
     q: "¿Cómo se calcula el sueldo neto en Argentina?",
     a: "Al sueldo bruto se le restan los aportes de ley: 11% de jubilación (SIPA), 3% de PAMI (Ley 19.032) y 3% de obra social. En total, 17%. A eso se pueden sumar la cuota sindical (si estás afiliado) y, en sueldos altos, la retención de Ganancias. El neto es lo que queda después de esos descuentos: en la mayoría de los casos, alrededor del 83% del bruto.",
   },
   {
     q: "¿Qué descuentos tiene el sueldo?",
-    a: "Los obligatorios son tres: jubilación 11%, PAMI/INSSJP 3% y obra social 3% (17% en total). Son aportes a la seguridad social, no impuestos. Después, según tu caso, pueden aparecer la cuota sindical de tu convenio (1% a 3%) y la retención de Ganancias de 4ta categoría, que recién empieza desde unos $2.800.000 de sueldo bruto si sos soltero y sin hijos.",
+    a: `Los obligatorios son tres: jubilación 11%, PAMI/INSSJP 3% y obra social 3% (17% en total). Son aportes a la seguridad social, no impuestos. Después, según tu caso, pueden aparecer la cuota sindical de tu convenio (1% a 3%) y la retención de Ganancias de 4ta categoría, que recién empieza desde unos ${pisoGanancias} de sueldo bruto si sos soltero y sin hijos.`,
   },
   {
     q: "¿Desde cuánto se paga Ganancias en 2026?",
-    a: `Con las deducciones del segundo semestre 2026, un trabajador soltero y sin hijos empieza a pagar Ganancias entre los $2.800.000 y los $3.000.000 de sueldo bruto por mes. El piso sube si tenés cónyuge o hijos a cargo, o deducciones como prepaga o alquiler. El mínimo no imponible vigente es de ${formatARS(DEDUCCIONES.mni, 0)} anuales y la deducción especial para empleados es de ${formatARS(DEDUCCIONES.deduccionEspecialDependencia, 0)} anuales.`,
+    a: `Con las deducciones del segundo semestre 2026, un trabajador soltero y sin hijos empieza a pagar Ganancias desde unos ${pisoGanancias} de sueldo bruto por mes. El piso sube si tenés cónyuge o hijos a cargo, o deducciones como prepaga o alquiler. El mínimo no imponible vigente es de ${formatARS(DEDUCCIONES.mni, 0)} anuales y la deducción especial para empleados es de ${formatARS(DEDUCCIONES.deduccionEspecialDependencia, 0)} anuales.`,
   },
   {
     q: "Gano mucho y me descuentan proporcionalmente menos de aportes, ¿por qué?",
@@ -74,7 +75,8 @@ const crearFaqs = () => [
 ];
 
 export default function SueldoNetoPage() {
-  const faqs = crearFaqs();
+  const pisoGanancias = formatARS(pisoBrutoGanancias(), 0);
+  const faqs = crearFaqs(pisoGanancias);
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -137,7 +139,7 @@ export default function SueldoNetoPage() {
           <strong>11% de jubilación + 3% de PAMI + 3% de obra social = 17%</strong>. Para la
           mayoría, el neto es <strong>alrededor del 83% del bruto</strong>. Si estás afiliado al
           sindicato también se descuenta la cuota sindical (1% a 3%), y desde unos{" "}
-          <strong>$2.800.000 de bruto</strong> (soltero sin hijos) aparece la retención de Ganancias.
+          <strong>{pisoGanancias} de bruto</strong> (soltero sin hijos) aparece la retención de Ganancias.
           Los aportes tienen tope: por la parte del sueldo que pasa{" "}
           {formatARS(topeSipa().baseMaxima, 0)} ({topeSipa().vigencia}) el 17% deja de crecer. El
           detalle de cada descuento posible está en{" "}
@@ -222,7 +224,7 @@ export default function SueldoNetoPage() {
           </table>
         </div>
         <p className="text-xs text-zinc-400">
-          Por encima de $2.800.000 de bruto (soltero) suele aparecer además la retención de
+          Por encima de {pisoGanancias} de bruto (soltero) suele aparecer además la retención de
           Ganancias, que baja el neto. Usá la calculadora de arriba con la opción de Ganancias
           activada. Si querés llevar la cuenta de todo el año en Excel, está la{" "}
           <Link href="/planillas/mi-sueldo" className="text-emerald-700 underline">

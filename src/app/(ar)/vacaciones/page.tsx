@@ -112,7 +112,7 @@ export default function VacacionesPage() {
         </p>
       </header>
 
-      <RespuestaPrimero actualizado="13 de junio de 2026">
+      <RespuestaPrimero>
         <p>
           Los días de vacaciones dependen de tu antigüedad al 31 de diciembre:{" "}
           <strong>hasta 5 años, 14 días corridos</strong>; hasta 10, <strong>21 días</strong>; hasta

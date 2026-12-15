@@ -5,6 +5,8 @@ import { JsonLd } from "@/components/JsonLd";
 import { RespuestaPrimero } from "@/components/RespuestaPrimero";
 import { ORGANIZACION, datasetSchema } from "@/lib/schema";
 import { INFLACION_FUENTES } from "@/data/inflacion";
+import { IPC_DESCARGADO_EL } from "@/data/ipc-serie";
+import { fechaLarga } from "@/lib/hoy";
 import {
   actualizarMonto,
   aniosDisponibles,
@@ -144,7 +146,7 @@ export default async function InflacionAnioPage({
         </p>
       </header>
 
-      <RespuestaPrimero actualizado={INFLACION_FUENTES.consultadoEl}>
+      <RespuestaPrimero actualizado={fechaLarga(IPC_DESCARGADO_EL)}>
         <p>
           {acumulada.completa ? (
             <>
@@ -278,7 +280,7 @@ export default async function InflacionAnioPage({
           ))}
         </ul>
         <p className="text-xs text-zinc-400">
-          Última verificación: {INFLACION_FUENTES.consultadoEl}. Si alquilás, calculá tu{" "}
+          Última verificación: {fechaLarga(IPC_DESCARGADO_EL)}. Si alquilás, calculá tu{" "}
           <Link href="/inflacion/alquiler" className="text-emerald-700 underline">
             ajuste de alquiler por IPC
           </Link>

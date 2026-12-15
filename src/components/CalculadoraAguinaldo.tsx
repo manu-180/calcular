@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { calcularAguinaldo } from "@/lib/aguinaldo";
 import { formatARS, parseMonto } from "@/lib/formato";
-import { SEMESTRES_2026, type Semestre } from "@/data/aguinaldo";
+import { semestresDe, type Semestre } from "@/data/aguinaldo";
 import { CompartirWhatsApp } from "@/components/CompartirWhatsApp";
 import { OfertaMiSueldo } from "@/components/mi-sueldo/OfertaMiSueldo";
 import { useDatosMiSueldo } from "@/components/mi-sueldo/useDatosMiSueldo";
+import { hoyAR } from "@/lib/hoy";
 import type { DatosOferta } from "@/lib/oferta";
 import { Patrocinados } from "@/components/patrocinados/Patrocinados";
 
@@ -23,7 +24,9 @@ export function CalculadoraAguinaldo({ oferta }: { oferta?: DatosOferta }) {
     if (new Date().getMonth() >= 6) setSemestreId("segundo");
   }, []);
 
-  const semestre = SEMESTRES_2026.find((s) => s.id === semestreId) ?? SEMESTRES_2026[0];
+  const anio = Number(hoyAR().slice(0, 4));
+  const semestres = semestresDe(anio);
+  const semestre = semestres.find((s) => s.id === semestreId) ?? semestres[0];
   const sueldo = useMemo(() => parseMonto(sueldoInput), [sueldoInput]);
 
   const resultado = useMemo(
@@ -75,7 +78,7 @@ export function CalculadoraAguinaldo({ oferta }: { oferta?: DatosOferta }) {
         <fieldset>
           <legend className="text-sm font-semibold text-zinc-800">¿Qué cuota querés calcular?</legend>
           <div className="mt-2 grid grid-cols-2 gap-2">
-            {SEMESTRES_2026.map((s) => (
+            {semestres.map((s) => (
               <button
                 key={s.id}
                 type="button"
@@ -89,7 +92,7 @@ export function CalculadoraAguinaldo({ oferta }: { oferta?: DatosOferta }) {
               >
                 {s.etiqueta}
                 <span className="block text-xs font-normal opacity-75">
-                  se paga el {s.fechaPago.replace(" de 2026", "")}
+                  se paga el {s.fechaPago.replace(` de ${anio}`, "")}
                 </span>
               </button>
             ))}
@@ -155,7 +158,7 @@ export function CalculadoraAguinaldo({ oferta }: { oferta?: DatosOferta }) {
               <p className="font-semibold">Las fechas no caen dentro del semestre elegido</p>
               <p className="mt-1">
                 Con esa fecha de ingreso o egreso no hay días trabajados entre el{" "}
-                {semestre.periodo} de 2026. Revisá las fechas o cambiá de semestre.
+                {semestre.periodo} de {anio}. Revisá las fechas o cambiá de semestre.
               </p>
             </div>
           ) : (

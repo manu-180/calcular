@@ -32,21 +32,27 @@ export type Semestre = {
   fechaPago: string; // vencimiento legal (art. 122 LCT, texto Ley 27.073)
 };
 
-export const SEMESTRES_2026: Semestre[] = [
-  {
-    id: "primero",
-    etiqueta: "1er semestre 2026",
-    periodo: "enero a junio",
-    inicioISO: "2026-01-01",
-    finISO: "2026-06-30",
-    fechaPago: "30 de junio de 2026",
-  },
-  {
-    id: "segundo",
-    etiqueta: "2do semestre 2026",
-    periodo: "julio a diciembre",
-    inicioISO: "2026-07-01",
-    finISO: "2026-12-31",
-    fechaPago: "18 de diciembre de 2026",
-  },
-];
+// Los vencimientos (30/6 y 18/12) son de ley y no cambian: sólo cambia el año.
+export function semestresDe(anio: number): Semestre[] {
+  return [
+    {
+      id: "primero",
+      etiqueta: `1er semestre ${anio}`,
+      periodo: "enero a junio",
+      inicioISO: `${anio}-01-01`,
+      finISO: `${anio}-06-30`,
+      fechaPago: `30 de junio de ${anio}`,
+    },
+    {
+      id: "segundo",
+      etiqueta: `2do semestre ${anio}`,
+      periodo: "julio a diciembre",
+      inicioISO: `${anio}-07-01`,
+      finISO: `${anio}-12-31`,
+      fechaPago: `18 de diciembre de ${anio}`,
+    },
+  ];
+}
+
+/** Los de la planilla 2026 y las notas fechadas. Las páginas vivas usan semestresDe(año en curso). */
+export const SEMESTRES_2026 = semestresDe(2026);

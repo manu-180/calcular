@@ -10,7 +10,7 @@ import { proveedorIntl, ventaIntlActiva } from "@/lib/pagos";
 import { productoIntl, referenciaIntl } from "@/lib/pagos/catalogo-intl";
 import { origenDelPedido, origenesPermitidos, rutaComprarIntl } from "@/lib/pagos/flujo-intl";
 import { filaCheckoutIntl, registrarCheckoutIntl } from "@/lib/pagos/ventas-intl";
-import { validarDatosDeProducto } from "@/lib/pagos/ofertas-servidor";
+import { validarDatosDeProducto, vendibleHoy } from "@/lib/pagos/ofertas-servidor";
 import { parsearDatosIntl, serializarDatosIntl, type DatosIntl } from "@/lib/prefill/intl";
 
 export const runtime = "nodejs";
@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
   const comprar = rutaComprarIntl(producto);
   const volver = (estado: string) => `${base}${comprar}?p=${producto.slug}&pago=${estado}`;
 
-  if (!ventaIntlActiva()) return ir(volver("pronto"));
+  if (!ventaIntlActiva() || !vendibleHoy(producto)) return ir(volver("pronto"));
 
   const email = emailValido(String(form.get("email") ?? ""));
   if (!email) return ir(`${base}${comprar}?p=${producto.slug}&error=email`);

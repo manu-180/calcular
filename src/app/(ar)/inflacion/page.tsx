@@ -7,6 +7,8 @@ import { JsonLd } from "@/components/JsonLd";
 import { RespuestaPrimero } from "@/components/RespuestaPrimero";
 import { articleSchema, datasetSchema, ORGANIZACION } from "@/lib/schema";
 import { INFLACION_FUENTES, IPC_DIA_PUBLICACION } from "@/data/inflacion";
+import { IPC_DESCARGADO_EL } from "@/data/ipc-serie";
+import { fechaLarga } from "@/lib/hoy";
 import {
   aniosDisponibles,
   inflacionAcumuladaAnio,
@@ -136,7 +138,7 @@ export default function InflacionPage() {
         </p>
       </header>
 
-      <RespuestaPrimero actualizado={INFLACION_FUENTES.consultadoEl}>
+      <RespuestaPrimero actualizado={fechaLarga(IPC_DESCARGADO_EL)}>
         <p>
           Para <strong>actualizar un monto por inflación</strong> se multiplica por el cociente de
           índices: <strong>monto × (índice IPC del mes de llegada ÷ índice del mes de origen)</strong>.
@@ -314,7 +316,7 @@ export default function InflacionPage() {
           ))}
         </ul>
         <p className="text-xs text-zinc-400">
-          Última verificación: {INFLACION_FUENTES.consultadoEl}. ¿La plata te quedó corta? Mirá
+          Última verificación: {fechaLarga(IPC_DESCARGADO_EL)}. ¿La plata te quedó corta? Mirá
           cuánto rinde en un{" "}
           <Link href="/plazo-fijo" className="text-emerald-700 underline">
             plazo fijo

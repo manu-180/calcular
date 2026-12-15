@@ -128,7 +128,7 @@ export default function IndemnizacionPage() {
         </p>
       </header>
 
-      <RespuestaPrimero actualizado="13 de junio de 2026">
+      <RespuestaPrimero>
         <p>
           Si te despiden <strong>sin causa</strong>, te corresponde{" "}
           <strong>un mes de sueldo por cada año trabajado</strong> (o fracción de más de 3
