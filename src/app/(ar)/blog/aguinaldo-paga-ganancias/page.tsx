@@ -31,7 +31,7 @@ const faqs = [
   },
   {
     q: "¿Desde qué sueldo se paga Ganancias en 2026?",
-    a: "Con las deducciones de enero a junio 2026 que publicó ARCA, un empleado soltero sin deducciones extra empieza a tener retenciones con sueldos brutos de alrededor de $3.000.000 por mes. Con cónyuge e hijos a cargo, el piso es más alto. El número exacto depende de las deducciones que cargaste en el SIRADIG.",
+    a: "Con las deducciones de julio a diciembre 2026 que publicó ARCA, un empleado soltero sin deducciones extra empieza a tener retenciones con sueldos brutos de alrededor de $3.000.000 por mes. Con cónyuge e hijos a cargo, el piso es más alto. El número exacto depende de las deducciones que cargaste en el SIRADIG.",
   },
   {
     q: "¿El aguinaldo de los jubilados paga Ganancias?",
@@ -72,7 +72,7 @@ export default function Post() {
         </h1>
         <p className="text-zinc-600">
           En corto: <strong>el aguinaldo es ganancia gravada, pero solo lo pagan los sueldos
-          altos</strong>. Con las deducciones de enero a junio 2026, la retención aparece cerca de
+          altos</strong>. Con las deducciones de julio a diciembre 2026, la retención aparece cerca de
           los $3.000.000 brutos por mes para una persona soltera sin deducciones. Y no se descuenta
           todo junto: se reparte durante el año.
         </p>
@@ -81,7 +81,7 @@ export default function Post() {
       <RespuestaPrimero actualizado={PUBLICADO}>
         <p>
           <strong>El aguinaldo sí es ganancia gravada, pero solo lo pagan los sueldos altos.</strong>{" "}
-          Con las deducciones de enero a junio 2026 (tablas de ARCA), una persona soltera sin
+          Con las deducciones de julio a diciembre 2026 (tablas de ARCA), una persona soltera sin
           deducciones recién empieza a tener retención cerca de los <strong>$3.000.000 brutos
           por mes</strong>. Con cónyuge e hijos a cargo, el piso sube. Y no te lo descuentan todo
           junto: el régimen <strong>reparte una doceava parte del aguinaldo en cada mes</strong>,
@@ -156,7 +156,7 @@ export default function Post() {
         <p className="text-xs text-zinc-400">
           Los valores exactos salen de las tablas semestrales de deducciones y escalas del art. 94
           que publica ARCA (se actualizan por IPC en enero y julio). El piso es una referencia para
-          enero a junio 2026: tu caso depende de tus deducciones.
+          julio a diciembre 2026: tu caso depende de tus deducciones.
         </p>
       </section>
 

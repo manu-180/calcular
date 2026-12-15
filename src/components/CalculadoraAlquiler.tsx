@@ -151,6 +151,27 @@ export function CalculadoraAlquiler({ oferta }: { oferta?: OfertaAlquileres }) {
               )}
             </div>
 
+            {oferta && (
+              <a
+                href="#planilla-alquileres"
+                data-evento="cta_compra"
+                data-producto="planilla-alquileres"
+                data-ubicacion="resultado-arriba"
+                className="group flex items-center justify-between gap-4 rounded-xl bg-emerald-50 px-4 py-3 ring-1 ring-emerald-200 transition-colors duration-200 hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+              >
+                <span className="min-w-0 text-sm leading-snug text-emerald-900">
+                  <strong className="block font-semibold">¿Sos el propietario? Llevá este contrato en una planilla</strong>
+                  Te avisa cada aumento y te arma el recibo del mes · {formatARS(oferta.precio, 0)}, pago único
+                </span>
+                <span className="shrink-0 text-sm font-semibold text-emerald-800">
+                  Verla{" "}
+                  <span aria-hidden className="inline-block transition-transform duration-200 group-hover:translate-y-0.5">
+                    ↓
+                  </span>
+                </span>
+              </a>
+            )}
+
             {resultado.ajustes.length > 0 ? (
               <div className="max-h-72 overflow-y-auto rounded-lg border border-zinc-200">
                 <table className="w-full text-sm">

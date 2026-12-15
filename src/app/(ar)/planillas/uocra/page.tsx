@@ -13,6 +13,7 @@ import {
 import { MESES_UOCRA_HISTORICO } from "@/data/convenios/uocra-historico";
 import { MESES_UOCRA_577 } from "@/data/convenios/uocra-577";
 import { textoProximaParitaria } from "@/lib/convenios";
+import { comprobadoEnFuente } from "@/lib/datos-vivos/comprobado";
 import { PRODUCTOS } from "@/lib/mp";
 import { openGraphDe } from "@/lib/seo";
 import { hoyAR } from "@/lib/hoy";
@@ -48,7 +49,8 @@ const EJEMPLO = hojaUocra(datosOferta("planilla-uocra").archivo, {
   aporteSolidario: true,
 })!;
 
-export default function PlanillaUocraPage() {
+export default async function PlanillaUocraPage() {
+  const comprobadoEl = await comprobadoEnFuente("convenio-uocra", UOCRA_PROXIMA_PARITARIA.comprobadoEl);
   return (
     <PlanillaLanding
       producto={PRODUCTOS["planilla-uocra"]}
@@ -126,11 +128,12 @@ export default function PlanillaUocraPage() {
         },
       ]}
       fuente={{
-        nombre: UOCRA_FUENTES.anexoTramo2.nombre,
-        url: UOCRA_FUENTES.anexoTramo2.url,
+        nombre: UOCRA_FUENTES.acuerdoTramo3.nombre,
+        url: UOCRA_FUENTES.acuerdoTramo3.url,
         verificadoEl: UOCRA_FUENTES.consultadoEl,
+        cobertura: `Escala oficial cargada hasta ${MES.etiqueta.toLowerCase()}`,
       }}
-      actualizacion={`En la construcción las escalas se renegocian por tramos, así que la tabla cambia varias veces al año. ${textoProximaParitaria(UOCRA_PROXIMA_PARITARIA, hoyAR())} Cuando se firme y se publique el anexo con las tablas, las cargamos, regeneramos la planilla y te llega la versión nueva por mail, sin costo.`}
+      actualizacion={`En la construcción las escalas se renegocian por tramos, así que la tabla cambia varias veces al año. ${textoProximaParitaria(UOCRA_PROXIMA_PARITARIA, hoyAR(), comprobadoEl)} Cuando se firme y se publique el anexo con las tablas, las cargamos, regeneramos la planilla y te llega la versión nueva por mail, sin costo.`}
       faqs={[
         {
           q: "¿Sirve si mi convenio es el CCT 577/10?",

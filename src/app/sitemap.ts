@@ -34,7 +34,7 @@ const PAGINAS: readonly (readonly [string, string])[] = [
   [`${BASE}/contadores/widget`, '2026-12-01'],
   [`${BASE}/aguinaldo`, '2026-06-13'],
   [`${BASE}/aguinaldo/neto`, '2026-06-19'],
-  [`${BASE}/aguinaldo/fechas`, '2026-06-19'],
+  [`${BASE}/aguinaldo/fechas`, '2026-12-15'],
   [`${BASE}/indemnizacion`, '2026-09-21'],
   [`${BASE}/sueldo-neto`, '2026-06-13'],
   [`${BASE}/sueldo-neto/comercio`, '2026-06-15'],

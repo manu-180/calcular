@@ -16,7 +16,8 @@
 //                      hoy vigentes desde 1/8/2026, próxima actualización ARCA febrero 2027)
 //   - plazofijo.ts   → TNA_FALLBACK (refrescar en cada redeploy) e INFLACION_DEFAULT
 //                      (el IPC nuevo sale ~día 10-15 de cada mes)
-//   - aguinaldo.ts   → semestres y fechas de pago atados a 2026 (rotar en diciembre)
+//   - aguinaldo-fechas.ts → calendario de ANSES y provincias (junio y diciembre)
+//   - ganancias.ts   → deducciones y escala semestrales (enero y julio)
 //
 // Excepción a "solo lee archivos": para los datos que YA vencieron por calendario y tienen un
 // detector de su fuente, el semáforo pregunta en vivo si el organismo publicó el reemplazo antes
@@ -504,28 +505,43 @@ for (const gremio of ["comercio", "uocra", "camioneros"] as const) {
   }
 }
 
-// --- aguinaldo.ts: fechas atadas al año ----------------------------------
+// --- aguinaldo-fechas.ts: el calendario de ANSES y de cada provincia --------
+// Los vencimientos de ley salen solos (semestresDe). Esto otro se carga a mano dos veces por año: el
+// 15/12/2026, en la semana de pago, la página seguía mostrando el calendario de junio.
 {
-  const texto = leerArchivo("calcular-ar/src/data/aguinaldo.ts");
-  if (!texto) {
-    problemas.push("No encontré calcular-ar/src/data/aguinaldo.ts");
+  const m = leerArchivo("calcular-ar/src/data/aguinaldo-fechas.ts")?.match(
+    /vencimientoLegal:\s*"[^"]*de (junio|diciembre) de (\d{4})"/,
+  );
+  if (!m) {
+    problemas.push("aguinaldo-fechas.ts: no pude leer vencimientoLegal");
   } else {
-    const anioMatch = texto.match(/SEMESTRES_(\d{4})/);
-    const anio = anioMatch ? Number(anioMatch[1]) : null;
-    const pagos = [...texto.matchAll(/fechaPago:\s*"([^"]+)"/g)].map((m) => m[1]);
-    if (anio) {
-      // Rotar a los semestres del año siguiente apenas se pague el SAC de diciembre.
-      const vence = new Date(Date.UTC(anio, 11, 18)); // 18/12 = pago del 2º SAC
-      filas.push({
-        vence,
-        campo: `Semestres aguinaldo ${anio}`,
-        valorActual: pagos.join(" · ") || `SEMESTRES_${anio}`,
-        venceTexto: `dic ${anio} (tras el pago del 18/12)`,
-        accion: `Rotar SEMESTRES_${anio} → SEMESTRES_${anio + 1} (las fechas legales 30/6 y 18/12 no cambian)`,
-      });
-    } else {
-      problemas.push("aguinaldo.ts: no encontré SEMESTRES_<año>");
-    }
+    const anio = Number(m[2]);
+    const vence = m[1] === "junio" ? new Date(Date.UTC(anio, 11, 1)) : new Date(Date.UTC(anio + 1, 5, 1));
+    filas.push({
+      vence,
+      campo: "Fechas de pago del aguinaldo",
+      valorActual: `cuota de ${m[1]} ${anio}`,
+      venceTexto: `${fmtFecha(vence)} (empieza el mes de pago siguiente)`,
+      accion: "Cargar en aguinaldo-fechas.ts y en /aguinaldo/fechas el calendario de ANSES y las provincias; mirar que la nota sea de ESTE año",
+    });
+  }
+}
+
+// --- ganancias.ts: deducciones y escala semestrales -----------------------
+{
+  const m = leerArchivo("calcular-ar/src/data/ganancias.ts")?.match(/GANANCIAS_VIGENCIA = "(1er|2do) semestre (\d{4})/);
+  if (!m) {
+    problemas.push("ganancias.ts: no pude leer GANANCIAS_VIGENCIA");
+  } else {
+    const anio = Number(m[2]);
+    const vence = m[1] === "1er" ? new Date(Date.UTC(anio, 5, 30)) : new Date(Date.UTC(anio, 11, 31));
+    filas.push({
+      vence,
+      campo: "Ganancias",
+      valorActual: `${m[1]} semestre ${anio}`,
+      venceTexto: fmtFecha(vence),
+      accion: "Cargar en ganancias.ts las deducciones (art. 30) y la escala (art. 94) del semestre nuevo desde los PDF de ARCA",
+    });
   }
 }
 

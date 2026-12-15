@@ -15,6 +15,7 @@ import {
   vecinos,
 } from "@/lib/archivo-mensual";
 import { calcularUocra, textoProximaParitaria } from "@/lib/convenios";
+import { comprobadoEnFuente } from "@/lib/datos-vivos/comprobado";
 import {
   CATEGORIAS_UOCRA,
   MESES_UOCRA,
@@ -92,6 +93,7 @@ export default async function UocraMesPage({
   const sereno = CATEGORIAS_UOCRA.find((c) => c.mensual)!;
   const tramo = TRAMO_POR_MES[mes.id];
   const esUltimoMes = siguiente === null;
+  const comprobadoEl = await comprobadoEnFuente("convenio-uocra", UOCRA_PROXIMA_PARITARIA.comprobadoEl);
 
   // Referencia del answer-first y de las variaciones: jornal del Oficial en Zona A.
   const jornalOficialA = mes.jornales["oficial"]["a"];
@@ -463,7 +465,7 @@ export default async function UocraMesPage({
           {esUltimoMes ? (
             <div>
               <h3 className="font-semibold text-zinc-900">¿Cuándo se define el próximo tramo?</h3>
-              <p className="mt-1 text-zinc-600">{textoProximaParitaria(UOCRA_PROXIMA_PARITARIA, hoyAR())}</p>
+              <p className="mt-1 text-zinc-600">{textoProximaParitaria(UOCRA_PROXIMA_PARITARIA, hoyAR(), comprobadoEl)}</p>
             </div>
           ) : null}
         </div>

@@ -117,6 +117,7 @@ export default function PlanillaCamionerosPage() {
         nombre: CAMIONEROS_FUENTES.verificacion.nombre,
         url: CAMIONEROS_FUENTES.verificacion.url,
         verificadoEl: VERIFICADO,
+        cobertura: `Escala oficial cargada hasta ${MESES_CAMIONEROS.at(-1)!.etiqueta.toLowerCase()}`,
       }}
       actualizacion={`En Camioneros la escala cambia casi todos los meses y la publica FADEEAC como un PDF escaneado. ${proxima}`}
       faqs={[

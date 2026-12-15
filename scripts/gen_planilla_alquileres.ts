@@ -22,6 +22,7 @@ import { existsSync, mkdirSync } from "node:fs";
 import { IPC_SERIE, IPC_DESCARGADO_EL } from "../src/data/ipc-serie";
 import { INFLACION_FUENTES, IPC_DIA_PUBLICACION } from "../src/data/inflacion";
 import { MESES_LARGOS, nombrePeriodo, sumarMeses, ULTIMO_PERIODO } from "../src/lib/inflacion";
+import { fechaLarga } from "../src/lib/hoy";
 import { PLANILLA_ALQ, hojaContrato } from "../src/lib/prefill/alquileres";
 import {
   ARS_FMT,
@@ -858,7 +859,7 @@ export async function generarPlanillaAlquileres(): Promise<string> {
     [INFLACION_FUENTES.ipc, INFLACION_FUENTES.indec, INFLACION_FUENTES.dnu, INFLACION_FUENTES.ccyc1199],
     INFLACION_FUENTES.consultadoEl,
     [],
-    `Planilla de calcular.ar. Serie del IPC descargada el ${IPC_DESCARGADO_EL}. Cada vez que el INDEC publica un IPC nuevo regeneramos el archivo: el mismo enlace de descarga te baja la versión al día, sin costo.`,
+    `Planilla de calcular.ar. Serie del IPC descargada el ${fechaLarga(IPC_DESCARGADO_EL)}. Cada vez que el INDEC publica un IPC nuevo regeneramos el archivo: el mismo enlace de descarga te baja la versión al día, sin costo.`,
   );
   for (const ws of hojas) await proteger(ws);
   // Abre en el tablero, que es lo que se mira todos los meses.

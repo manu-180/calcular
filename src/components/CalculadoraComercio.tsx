@@ -12,7 +12,6 @@ import { calcularComercio } from "@/lib/convenios";
 import { formatARS, parseDecimal } from "@/lib/formato";
 import { CompartirWhatsApp } from "@/components/CompartirWhatsApp";
 import Link from "next/link";
-import { Variante } from "@/components/Experimentos";
 import { OfertaPlanilla } from "@/components/OfertaPlanilla";
 import { hojaComercio } from "@/components/oferta/hojas";
 import { prefill } from "@/lib/prefill/comercio";
@@ -345,44 +344,6 @@ Escala oficial CCT 130/75: https://calcular.ar/convenios/comercio`);
 
       {oferta && previa && datosCompra && categoria && (
         <>
-          {/* Experimento comercio-quien (docs/medicion/BITACORA.md, 2026-11-03): a esta página entran
-              empleados mirando su sueldo y la planilla es para quien lo paga. La «b» separa los dos
-              públicos antes de la oferta; la oferta y su botón quedan iguales en las dos variantes. */}
-          <Variante exp="comercio-quien" v="b">
-            <div className="mb-6 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-2xl bg-emerald-50 p-5 ring-1 ring-emerald-700/10">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-800">
-                  Si pagás sueldos
-                </p>
-                <p className="mt-1.5 text-lg font-bold leading-snug tracking-tight text-zinc-900">
-                  ¿Liquidás sueldos de comercio?
-                </p>
-                <p className="mt-1.5 text-sm leading-relaxed text-zinc-600">
-                  La planilla de abajo es para vos: liquidás a todo el personal, mes a mes, con la escala
-                  oficial ya cargada y el recibo listo para imprimir.
-                </p>
-              </div>
-              <div className="rounded-2xl bg-white p-5 ring-1 ring-zinc-900/[0.06]">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-500">
-                  Si cobrás un sueldo
-                </p>
-                <p className="mt-1.5 text-lg font-bold leading-snug tracking-tight text-zinc-900">
-                  ¿Sos empleado de comercio?
-                </p>
-                <p className="mt-1.5 text-sm leading-relaxed text-zinc-600">
-                  Lo tuyo ya está, y es gratis: copiá o compartí el resultado de arriba, y mirá cuánto te
-                  queda en mano en{" "}
-                  <Link
-                    href="/sueldo-neto/comercio"
-                    className="font-semibold text-emerald-700 underline decoration-emerald-300 underline-offset-4 hover:text-emerald-900"
-                  >
-                    sueldo neto de comercio
-                  </Link>
-                  .
-                </p>
-              </div>
-            </div>
-          </Variante>
           <OfertaPlanilla
             producto={oferta}
             desde="cta-comercio"

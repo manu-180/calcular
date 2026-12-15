@@ -9,6 +9,7 @@
 //
 // Uso: npx tsx scripts/check_planillas_intl.ts [mercado]
 
+import "./sin-server-only";
 import ExcelJS from "exceljs";
 import path from "node:path";
 import { existsSync } from "node:fs";
@@ -18,6 +19,7 @@ import { resolverValores } from "../src/motor/registro";
 import type { Campo, DefinicionCalculadora, FechaISO, PaisDefinido, ValoresDe } from "../src/motor/tipos";
 import { diasEntre, sumarDias } from "../src/motor/vigencia";
 import { PRODUCTOS_INTL, rutaArchivoIntl } from "../src/lib/pagos/catalogo-intl";
+import { vendibleHoy } from "../src/lib/pagos/ofertas-servidor";
 import { abrirLibro, type LibroEvaluable } from "./evaluar_xlsx";
 import { archivosBajo, DIR_PAISES, importar } from "./paises_comun";
 import { PLANILLAS_INTL, construirPlanilla, type PlanillaConstruida } from "./planillas-intl";
@@ -219,6 +221,11 @@ async function main(): Promise<void> {
       console.log(`--   ${m}: sin hojas publicables hoy`);
       continue;
     }
+    const enVenta = PRODUCTOS_INTL.find((x) => x.mercado === m && x.slug === SLUG_PRODUCTO);
+    if (p.faltan.length && enVenta && !vendibleHoy(enVenta)) {
+      console.log(`AVISO ${m}: faltan valores vigentes para ${p.faltan.join(", ")}; la planilla no se vende hasta cargarlos`);
+      continue;
+    }
     if (p.faltan.length) {
       fallo(`${m}: faltan hojas que el catálogo promete (${p.faltan.join(", ")}); el generador conserva el archivo anterior`);
       continue;
@@ -248,6 +255,7 @@ async function main(): Promise<void> {
   for (const prod of PRODUCTOS_INTL.filter((x) => x.slug === SLUG_PRODUCTO)) {
     if (filtro && prod.mercado !== filtro) continue;
     const p = pasan.get(prod.mercado);
+    if (!p && !vendibleHoy(prod)) continue;
     if (!p) fallo(`catálogo: ${prod.id} está a la venta pero su planilla no pasa este check (o no existe)`);
     else if (prod.archivo !== p.archivo) fallo(`catálogo: ${prod.id} apunta a ${prod.archivo} y la planilla de hoy es ${p.archivo}`);
     else if (!existsSync(rutaArchivoIntl(prod))) fallo(`catálogo: ${prod.id} apunta a ${prod.archivo}, que no existe`);
