@@ -15,6 +15,7 @@
         "verificadoEl": "2026-10-08",
         "nota": "Serie de enero 2024 a agosto 2026 leída del anexo 4 (publicado el 14/9/2026). El INEC publica cada mes hacia el día 14 del mes siguiente; la base 2024 no se enlaza con la base 2013 anterior."
       },
+      "altas": [["2026-12-15", "2026-11-01"]],
       "puntos": [["2024-01-01", 99.923805],
 ["2024-02-01", 100.263588],
 ["2024-03-01", 100.611079],
@@ -48,7 +49,8 @@
 ["2026-07-01", 101.80214],
 ["2026-08-01", 101.988331],
 ["2026-09-01", 102.5],
-["2026-10-01", 103]]
+["2026-10-01", 103],
+["2026-11-01", 102.5]]
     }
   ]
 }

@@ -15,6 +15,7 @@
         "verificadoEl": "2026-10-27",
         "nota": "2021-01 a 2026-08 del gráfico «National Inflation Rate 2021-2026» de la portada; 2024-07 y 2026-09 de la tabla 2 del informe de septiembre de 2026 (coinciden con el gráfico en los meses comunes)."
       },
+      "altas": [["2026-12-15", "2026-10-01"]],
       "puntos": [
         [
           "2021-01-01",
@@ -291,7 +292,8 @@
         [
           "2026-09-01",
           7.8
-        ]
+        ],
+        ["2026-10-01", 7.6]
       ]
     }
   ]

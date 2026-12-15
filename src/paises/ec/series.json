@@ -15,7 +15,7 @@
         "verificadoEl": "2026-11-26",
         "nota": "Serie empalmada por el INEC con la base nueva (julio 2025 a junio 2026 = 100). Septiembre y octubre de 2026 leídos del cuadro 1 de la planilla nacional del ZIP de octubre (octubre: variación mensual 0,33 %). Los meses que suma el detector se reconstruyen con la variación anual publicada sobre el índice de 12 meses antes."
       },
-      "altas": [["2026-11-26", "2026-09-01"]],
+      "altas": [["2026-11-26", "2026-09-01"], ["2026-12-15", "2026-11-01"]],
       "puntos": [
         ["2000-01-01", 24.06681834],
         ["2000-02-01", 26.48185052],
@@ -338,7 +338,8 @@
         ["2026-07-01", 100.79474503],
         ["2026-08-01", 100.83802381],
         ["2026-09-01", 101.14126992],
-        ["2026-10-01", 101.47775645]
+        ["2026-10-01", 101.47775645],
+        ["2026-11-01", 101.63424932]
       ]
     }
   ]
