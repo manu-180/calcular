@@ -7,6 +7,22 @@ import type { Novedad } from "@/lib/novedades";
 
 export const NOVEDADES_REGISTRADAS: Novedad[] = [
   {
+    "id": "canasta-basica-2026-11",
+    "serie": "canasta-basica",
+    "organismo": "INDEC",
+    "tipo": "dato",
+    "cargadoEl": "2026-12-16",
+    "titulo": "Canasta básica de noviembre: $ 549.233 por adulto",
+    "detalle": "Es la línea de pobreza que marca el INDEC para una persona adulta en el Gran Buenos Aires en noviembre de 2026. La de indigencia quedó en $ 245.193.",
+    "fuente": {
+      "nombre": "INDEC · Canasta básica alimentaria y total",
+      "url": "https://www.indec.gob.ar/indec/web/Nivel4-Tema-4-43-149"
+    },
+    "rutas": [
+      "/canasta-basica"
+    ]
+  },
+  {
     "id": "asignaciones-2026-12",
     "serie": "asignaciones",
     "organismo": "ANSES",
