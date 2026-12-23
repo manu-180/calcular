@@ -49,6 +49,10 @@ export type Fuente = {
   soloUrl?: RegExp;
 };
 
+// Los últimos PDF subidos al WordPress del gremio o de la cámara. No depende del diseño del sitio: ve la
+// circular aunque la nota no esté enlazada en la portada.
+const SUBIDOS = "/wp-json/wp/v2/media?mime_type=application/pdf&per_page=100&_fields=source_url";
+
 const FUENTES: Fuente[] = [
   {
     clave: "comercio",
@@ -56,6 +60,7 @@ const FUENTES: Fuente[] = [
     urls: [
       "https://www.faecys.org.ar/category/secretarias/asuntos-laborales/escalas-y-acuerdos/",
       "https://www.faecys.org.ar/",
+      `https://www.faecys.org.ar${SUBIDOS}`,
     ],
     patron: /(circular|acuerdo|escala|paritaria)/,
     // FAECYS publica en el mismo índice las circulares de turismo, cereales, hoteles,
@@ -76,12 +81,13 @@ const FUENTES: Fuente[] = [
       "https://www.camarco.org.ar/categorias_laborales/acuerdos-salariales/",
       "https://www.uocra.org/",
       "https://www.uocra.org/acuerdos-salariales/",
+      `https://www.camarco.org.ar${SUBIDOS}`,
     ],
     patron: /(acuerdo|escala|salarial|paritaria|uocra|76-75)/,
     // CAMARCO publica en el mismo índice los convenios de las otras entidades de la
     // construcción (empleados administrativos, Córdoba, mosaístas…). calcular.ar cubre
-    // el CCT 76/75 de obreros.
-    otrasRamas: /(uecara|ueca|socamglyp|660-13|735-15|200-75|545-08|577-10|topes)/,
+    // los de obreros: 76/75 y 577/10.
+    otrasRamas: /(uecara|ueca|socamglyp|660-13|735-15|200-75|545-08|topes)/,
   },
   {
     clave: "camioneros",
@@ -98,8 +104,9 @@ const FUENTES: Fuente[] = [
     urls: [
       "https://www.fadeeac.org.ar/departamento-legislacion-legales-y-seguros/",
       "https://www.camioneros.org.ar/",
+      `https://www.fadeeac.org.ar${SUBIDOS}`,
     ],
-    patron: /(acuerdo|escala|salarial|paritaria|planilla|revision|homolog|disp)/,
+    patron: /(acuerdo|escala|salarial|paritaria|planilla|revision|homolog)/,
     // FADEEAC publica su archivo histórico completo (escalas desde 2017) en la misma página.
     soloUrl: /\/uploads\/202[6-9]\//,
   },
@@ -127,8 +134,16 @@ const YA_CARGADAS = new Set(
     // Empleado de Comercio (Ley 26.541, 26/9) al lunes 28/9/2026, y que ese lunes no se
     // puede dar como franco compensatorio del descanso semanal.
     "circular-traslado-dia-del-gremio-septiembre-2026.pdf",
+    // Acuerdo del 27/10/2026: reemplaza octubre a diciembre. Se cargó el 23/12/2026, ocho semanas tarde.
+    "circular-acuerdo-27-octubre-2026.pdf",
+    "circular-escalas-acuerdo-octubre-2026-cct-130.pdf",
+    "circular-faecys-paritaria.pdf", // homologación
     // UOCRA
     "acuerdo-uocra-camarco-19-05-2026.pdf",
+    // Cuarto tramo (acuerdo del 15/12/2026, diciembre a febrero), cargado el 23/12/2026.
+    "ci-091-26-adj-ac-sal-uocra-dic26-feb27-1.pdf",
+    "ci-091-26-ac-sal-uocra-cct-76-75-y-577-10-pend-homol-1.pdf",
+    "nco-092-26-adj-disp-2026-1248.pdf", // homologación del tercer tramo
     // Línea de base de CAMARCO, tomada el 1/8/2026 (s65) al sumar la cámara como fuente.
     // Las tres se leyeron con tools/pdf-extraer.ts antes de darlas por vistas:
     "di-2026-54712766-apn-dnryrtmch-uocra-1.pdf", // homologación del acuerdo UOCRA 76/75 jun-jul-ago 2026 (ya cargado)
@@ -187,12 +202,23 @@ async function bajar(url: string): Promise<string | null> {
   return httpGetTextTolerante(url);
 }
 
+const EN_PARALELO = 4;
+
+async function bajarTodas(urls: string[], traer: typeof bajar): Promise<(string | null)[]> {
+  const out: (string | null)[] = [];
+  for (let i = 0; i < urls.length; i += EN_PARALELO) {
+    out.push(...(await Promise.all(urls.slice(i, i + EN_PARALELO).map(traer))));
+  }
+  return out;
+}
+
 // Los PDF aparecen tanto en href= como dentro del query de un visor
 // (…/pdf-viewer/…/viewer.html?file=https://…/CIRCULAR.pdf), así que se buscan en crudo.
 function extraerPdfs(html: string): string[] {
   const encontrados = new Set<string>();
   const re = /https?:\/\/[^\s"'<>()]+?\.pdf/gi;
-  for (const m of html.matchAll(re)) encontrados.add(m[0]);
+  // La API de WordPress escapa las barras: https:\\/\\/…
+  for (const m of html.replace(/\\\//g, "/").matchAll(re)) encontrados.add(m[0]);
   return [...encontrados];
 }
 
@@ -247,14 +273,15 @@ export type ResultadoGremio = {
 };
 
 /** Rastrea un gremio y devuelve el veredicto, sin imprimir nada. */
-export async function rastrearFuente(fuente: Fuente): Promise<ResultadoGremio> {
+export async function rastrearFuente(fuente: Fuente, traer = bajar): Promise<ResultadoGremio> {
   const base = { clave: fuente.clave, gremio: fuente.gremio };
   const pdfs = new Map<string, string>(); // nombre → url
   let alguno = false;
   const notas = new Set<string>();
 
-  for (const url of fuente.urls) {
-    const html = await bajar(url);
+  const indices = await bajarTodas(fuente.urls, traer);
+  for (const [i, url] of fuente.urls.entries()) {
+    const html = indices[i];
     if (html === null) continue;
     alguno = true;
     for (const pdf of extraerPdfs(html)) {
@@ -272,8 +299,7 @@ export async function rastrearFuente(fuente: Fuente): Promise<ResultadoGremio> {
   }
 
   // Segundo salto: entrar a las notas y buscar el PDF adentro.
-  for (const nota of [...notas].slice(0, MAX_NOTAS)) {
-    const html = await bajar(nota);
+  for (const html of await bajarTodas([...notas].slice(0, MAX_NOTAS), traer)) {
     if (html === null) continue;
     for (const pdf of extraerPdfs(html)) {
       const nombre = nombreArchivo(pdf);
@@ -305,10 +331,10 @@ export async function rastrearFuente(fuente: Fuente): Promise<ResultadoGremio> {
 /** Rastrea todos los gremios (o solo los de `claves`) y devuelve los veredictos. */
 export async function rastrearGremios(claves?: Fuente["clave"][]): Promise<ResultadoGremio[]> {
   const objetivo = claves ? FUENTES.filter((f) => claves.includes(f.clave)) : FUENTES;
-  const out: ResultadoGremio[] = [];
-  for (const fuente of objetivo) out.push(await rastrearFuente(fuente));
-  return out;
+  return Promise.all(objetivo.map((f) => rastrearFuente(f)));
 }
+
+export const fuenteDe = (clave: Fuente["clave"]): Fuente => FUENTES.find((f) => f.clave === clave)!;
 
 async function main() {
   console.log(`— circulares-gremios · ${new Date().toISOString().slice(0, 10)} —\n`);
@@ -316,8 +342,9 @@ async function main() {
   let nuevas = 0;
   let sitiosCaidos = 0;
 
-  for (const fuente of FUENTES) {
-    const r = await rastrearFuente(fuente);
+  const resultados = await rastrearGremios();
+  for (const [i, fuente] of FUENTES.entries()) {
+    const r = resultados[i];
     const pdfs = new Map<string, string>(r.pdfs);
     const { nuestras, ajenas } = r;
 

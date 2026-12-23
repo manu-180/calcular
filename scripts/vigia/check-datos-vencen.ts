@@ -47,6 +47,7 @@ import { asignacionesProximas, asignacionesVigentes } from "../../src/data/asign
 import { httpGetJsonTolerante } from "./datos-oficiales";
 // Para preguntarle al rastreador si el gremio publicó, sin parsear su salida de consola.
 import { rastrearGremios } from "./circulares-gremios";
+import { aplicarVeredicto, veredictoDe, type VeredictoGremio } from "./veredicto-gremios";
 // Y lo mismo para la CNTCP: el rastreador mira el B.O., no el reloj (mina de s115).
 import { nuevasConEscala } from "./rastreador-cntcp";
 import { traerIpc } from "../../src/lib/datos-vivos";
@@ -795,44 +796,19 @@ async function confirmarEscalaCasasParticulares(): Promise<void> {
 // La respuesta la da el rastreador, que es la fuente de verdad de esto (YA_CARGADAS vive ahí).
 // Se le pide el veredicto estructurado, NO se parsea su salida de consola.
 async function confirmarVencimientoConvenios(): Promise<void> {
-  const pendientes = [...filasConvenio.entries()].filter(([, f]) => diasHasta(f.vence) < 0);
-  if (pendientes.length === 0) return; // ninguna escala vencida: no hace falta red
-
-  const claves = pendientes.map(([g]) => g);
-  const cacheados = claves.map((g) => cacheDeHoy(`gremio-${g}`));
-  const veredictos = new Map<string, { publico: boolean; detalle: string }>();
-
-  if (cacheados.some((c) => c === null)) {
-    const rastreo = await conTecho(TIMEOUT_RASTREO_MS, () => rastrearGremios(claves));
-    if (!rastreo) return; // rastreo lento o caído => manda el calendario
-    for (const r of rastreo) {
-      // `sin-lectura` = no pudimos ver => NO degradamos y NO cacheamos un "no publicó" falso.
-      if (r.estado === "sin-lectura") continue;
-      const publico = r.estado === "hay-nuevas";
-      const detalle = publico
-        ? `${r.nuestras.length} circular(es) sin cargar`
-        : `${r.pdfs.length} PDF vistos, ninguno nuevo de nuestra rama`;
-      veredictos.set(r.clave, { publico, detalle });
-      guardarCache(`gremio-${r.clave}`, publico, detalle);
-    }
-  } else {
-    claves.forEach((g, i) => {
-      const c = cacheados[i]!;
-      veredictos.set(g, { publico: c.publico, detalle: c.detalle });
-    });
-  }
-
   const hoy = new Date().toISOString().slice(0, 10);
-  for (const [gremio, fila] of pendientes) {
-    const v = veredictos.get(gremio);
-    if (!v || v.publico) continue; // sin veredicto (no se pudo ver) o hay circular nueva => vencida
-    const comprobado = cacheDeHoy(`gremio-${gremio}`)?.fecha ?? hoy;
-    fila.esperandoFuente = `el gremio todavía no publicó la circular siguiente (comprobado ${comprobado}: ${v.detalle})`;
-    fila.venceTexto = `esperando al gremio (comprobado ${comprobado})`;
-    fila.accion =
-      "Nada que hacer todavía: el rastreador no ve ninguna circular de nuestra rama sin cargar. " +
-      "Cuando el gremio publique, `npx -y tsx tools/circulares-gremios.ts` la lista con su URL.";
-  }
+  await Promise.all(
+    [...filasConvenio].map(async ([gremio, fila]) => {
+      let v: VeredictoGremio | null = cacheDeHoy(`gremio-${gremio}`);
+      if (!v) {
+        const rastreo = await conTecho(TIMEOUT_RASTREO_MS, () => rastrearGremios([gremio]));
+        v = rastreo && veredictoDe(rastreo[0]);
+        // Un «hay circular nueva» no se guarda: apenas se carga la escala tiene que dejar de avisar.
+        if (v && !v.publico) guardarCache(`gremio-${gremio}`, false, v.detalle);
+      }
+      aplicarVeredicto(fila, v, { comprobado: hoy, vencida: diasHasta(fila.vence) < 0 });
+    }),
+  );
 }
 
 // ---------------------------------------------------------------------------

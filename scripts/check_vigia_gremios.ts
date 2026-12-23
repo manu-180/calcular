@@ -1,0 +1,64 @@
+// El semáforo le pregunta al gremio aunque la escala cargada llegue a meses futuros.
+// Uso: npx tsx scripts/check_vigia_gremios.ts   (sin red: las páginas son de mentira)
+import { fuenteDe, rastrearFuente } from "./vigia/circulares-gremios";
+import { aplicarVeredicto, veredictoDe } from "./vigia/veredicto-gremios";
+
+let fallas = 0;
+const check = (que: string, ok: boolean, detalle?: unknown) => {
+  console.log(`${ok ? "OK  " : "FAIL"} ${que}${ok ? "" : ` ${JSON.stringify(detalle)}`}`);
+  if (!ok) fallas++;
+};
+
+const HOY = "2026-10-30";
+const dia = (iso: string) => new Date(`${iso}T12:00:00Z`);
+const fila = (vence: string) => ({ valorActual: "julio a diciembre", vence: dia(vence), venceTexto: vence, accion: "Cargar la escala.", esperandoFuente: undefined as string | undefined });
+type Fila = ReturnType<typeof fila>;
+const FAECYS = "https://www.faecys.org.ar";
+const PORTADA = `${FAECYS}/category/secretarias/asuntos-laborales/escalas-y-acuerdos/`;
+const comercio = fuenteDe("comercio");
+const [, , SUBIDOS] = comercio.urls;
+
+async function semaforo(paginas: Record<string, string>, f: Fila): Promise<Fila> {
+  const r = await rastrearFuente(comercio, async (url) => paginas[url] ?? null);
+  aplicarVeredicto(f, veredictoDe(r), { comprobado: HOY, vencida: f.vence < dia(HOY) });
+  return f;
+}
+const vencida = (f: Fila) => f.vence < dia(HOY) && !f.esperandoFuente;
+
+async function main() {
+  // Lo que pasó el 28/10/2026: escala cargada hasta diciembre y un acuerdo nuevo que la reemplazaba desde octubre.
+  const nota = `${FAECYS}/circular-acuerdo-28-octubre-2099/`;
+  const visor = `<iframe src="${FAECYS}/visor/viewer.html?file=${FAECYS}/uploads/2099/10/CIRCULAR-ACUERDO-NUEVO.pdf"></iframe>`;
+  const conNota = await semaforo({ [PORTADA]: `<a href="${nota}">Circular</a>`, [nota]: visor }, fila("2026-12-31"));
+  check("una circular nueva vence la escala aunque llegue a diciembre", vencida(conNota), conNota);
+  check("y el aviso dice cuál es", conNota.valorActual.includes("CIRCULAR-ACUERDO-NUEVO.pdf"), conNota.valorActual);
+
+  const subidos = "\uFEFF" + JSON.stringify([{ source_url: `${FAECYS}/uploads/2099/10/CIRCULAR-ACUERDO-NUEVO.pdf` }]).replaceAll("/", "\\/");
+  check("la ve por los PDF subidos aunque la portada no la enlace", vencida(await semaforo({ [PORTADA]: "<p>Inicio</p>", [SUBIDOS]: subidos }, fila("2026-12-31"))));
+
+  const turismo = `<a href="${FAECYS}/uploads/2099/11/CIRCULAR-ACUERDO-NOVIEMBRE-TURISMO.pdf">Turismo</a>`;
+  const otra = await semaforo({ [PORTADA]: turismo }, fila("2026-12-31"));
+  check("la circular de otra rama no vence la escala", !vencida(otra) && !otra.esperandoFuente, otra);
+
+  const cargada = `<a href="${FAECYS}/uploads/2026/10/CIRCULAR-ESCALAS-ACUERDO-OCTUBRE-2026-CCT-130.pdf">Escalas</a>`;
+  const alDia = await semaforo({ [PORTADA]: cargada }, fila("2027-05-31"));
+  check("con la circular ya cargada la fila queda como estaba", !vencida(alDia) && !alDia.esperandoFuente && alDia.venceTexto === "2027-05-31", alDia);
+
+  const espera = await semaforo({ [PORTADA]: cargada }, fila("2026-09-30"));
+  check("vencida por calendario y sin circular nueva, espera al gremio", Boolean(espera.esperandoFuente), espera);
+
+  for (const [que, paginas] of [["el sitio no contesta", {}], ["contesta sin un solo PDF", { [PORTADA]: "<p>Mantenimiento</p>" }]] as const) {
+    const vieja = await semaforo(paginas, fila("2026-09-30"));
+    check(`si ${que}, no se da por esperada una escala vencida`, vencida(vieja), vieja);
+    const futura = await semaforo(paginas, fila("2026-12-31"));
+    check(`si ${que}, tampoco se vence una al día`, !vencida(futura) && !futura.esperandoFuente, futura);
+  }
+
+  if (fallas) {
+    console.error(`\n${fallas} FALLAS`);
+    process.exit(1);
+  }
+  console.log("\nTODO OK");
+}
+
+main();
