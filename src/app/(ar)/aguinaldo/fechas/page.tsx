@@ -39,20 +39,20 @@ const faqs = [
     a: "La segunda cuota (julio a diciembre) vence el 18 de diciembre de 2026 (art. 122 LCT, texto Ley 27.073). Tu empleador te la puede pagar antes, pero no después.",
   },
   {
-    q: "¿Cuál fue la fecha límite de la cuota de junio?",
-    a: "Venció el 30 de junio. Con la tolerancia de 4 días hábiles del art. 128, se podía pagar sin infracción hasta el lunes 6 de julio de 2026 (1, 2, 3 y 6 de julio son hábiles; el feriado del 9/7 cae después). Pasado el 6/7, correspondía intimar el pago.",
+    q: "¿Hasta qué día me lo pueden pagar sin infracción?",
+    a: "El vencimiento es el viernes 18 de diciembre. El art. 128 de la LCT da 4 días hábiles más de tolerancia (21, 22, 23 y 24), así que el último día es el jueves 24 de diciembre de 2026. Pasada esa fecha, corresponde intimar el pago.",
   },
   {
     q: "¿Cuándo cobran el aguinaldo los jubilados de ANSES?",
-    a: "Junto con el haber del mes, según la terminación del DNI, y sin hacer ningún trámite. En junio, las mínimas cobraron entre el 8 y el 22, y las superiores a la mínima entre el 23 y el 29. Cuando ANSES publique el calendario de diciembre, lo cargamos acá.",
+    a: "Junto con el haber de diciembre, según la terminación del DNI y sin hacer ningún trámite. Las jubilaciones mínimas cobran entre el 9 y el 16 de diciembre, y las superiores a la mínima, entre el 17 y el 23.",
   },
   {
     q: "¿Los jubilados cobran algún bono junto con el aguinaldo?",
-    a: "En junio 2026 sí: siguió el bono previsional de $70.000 (Decreto 399/2026) para las mínimas del SIPA, la PUAM y las pensiones no contributivas. Una jubilación mínima cobró en total unos $674.977 ($403.318 de haber, $201.659 de medio aguinaldo y $70.000 de bono).",
+    a: `Sí. En diciembre de 2026 hay un bono de hasta $70.000 (Decreto 1432/2026). Lo cobran completo las jubilaciones mínimas, la PUAM y las pensiones no contributivas, y quienes ganan un poco más que la mínima reciben la diferencia hasta $523.797. Una jubilación mínima cobra en total ${ANSES_2026.totalMinima} brutos, unos ${ANSES_2026.netoMinima} en mano.`,
   },
   {
     q: "¿Por qué mi provincia todavía no tiene fecha?",
-    a: "Cada provincia anuncia su propio cronograma, en general en las dos primeras semanas del mes de pago. Si la tuya figura «sin anuncio», casi siempre paga igual en la segunda quincena. Actualizamos la página cuando sale el anuncio oficial.",
+    a: "Cada provincia anuncia su propio cronograma, en general en las dos primeras semanas del mes de pago. Si la tuya figura «sin anuncio», es porque no encontramos una fecha de este año con fuente: preguntá en tu área de personal o mirá el sitio del gobierno provincial.",
   },
   {
     q: "¿Qué hago si pasó la fecha y no me pagaron?",
@@ -70,14 +70,14 @@ export default function FechasAguinaldoPage() {
         descripcion:
           "Cuándo se cobra el aguinaldo de diciembre 2026: privados (vence el 18/12), jubilados de ANSES y estatales por provincia, con la fuente de cada fecha.",
         url: "/aguinaldo/fechas",
-        modificado: "2026-06-19",
+        modificado: "2026-12-15",
       }),
       datasetSchema({
         nombre: "Fechas de pago del aguinaldo 2026 en Argentina (privados, ANSES y provincias)",
         descripcion:
-          "Calendario de pago del aguinaldo (SAC) 2026: vencimiento de diciembre para privados, la cuota de junio con su tope de tolerancia, el cronograma de ANSES por terminación de DNI y la fecha anunciada por cada provincia, con la fuente oficial de cada una.",
+          "Calendario de pago del aguinaldo (SAC) 2026: vencimiento de diciembre para privados, su tope con tolerancia, el cronograma de ANSES por terminación de DNI y la fecha anunciada por cada provincia, con la fuente oficial de cada una.",
         url: "/aguinaldo/fechas",
-        modificado: "2026-06-19",
+        modificado: "2026-12-15",
         fuenteNombre: "Ley de Contrato de Trabajo, arts. 122 y 128 (Infoleg)",
         fuenteUrl:
           "https://servicios.infoleg.gob.ar/infolegInternet/anexos/25000-29999/25552/texact.htm",
@@ -100,7 +100,7 @@ export default function FechasAguinaldoPage() {
           provincia.
         </p>
         <p className="text-sm text-zinc-500">
-          Calendario de junio verificado al {FECHAS_ACTUALIZADO_EL}.
+          Calendario de diciembre verificado al {FECHAS_ACTUALIZADO_EL}.
         </p>
       </header>
 
@@ -108,10 +108,9 @@ export default function FechasAguinaldoPage() {
         <p>
           Si sos <strong>empleado privado</strong>, el aguinaldo de diciembre (julio a diciembre)
           vence el <strong>{DICIEMBRE.fechaPago}</strong> (art. 122 LCT). Los{" "}
-          <strong>jubilados de ANSES</strong> lo cobran con el haber del mes, según la terminación
-          del DNI y sin hacer trámites. Los <strong>estatales</strong> cobran cuando lo anuncia cada
-          provincia. Abajo dejamos el calendario completo de junio como referencia, con la fuente de
-          cada fecha. ¿No sabés cuánto te toca? Calculalo en la{" "}
+          <strong>jubilados de ANSES</strong> lo cobran con el haber de diciembre, según el DNI: las
+          mínimas del 9 al 16 y el resto del 17 al 23. Los <strong>estatales</strong> cobran el día que
+          anuncia cada provincia: abajo están las que ya lo hicieron, con su fuente. ¿No sabés cuánto te toca? Calculalo en la{" "}
           <Link href="/aguinaldo">calculadora de aguinaldo</Link>.
         </p>
       </RespuestaPrimero>
@@ -128,11 +127,11 @@ export default function FechasAguinaldoPage() {
             </p>
           </div>
           <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-            <h3 className="font-semibold text-zinc-800">Cuota de junio (ya pagada)</h3>
-            <p className="mt-1 text-2xl font-bold text-zinc-700">30 de junio</p>
+            <h3 className="font-semibold text-zinc-800">Último día con tolerancia</h3>
+            <p className="mt-1 text-2xl font-bold text-zinc-700">24 de diciembre</p>
             <p className="mt-2 text-sm text-zinc-600">
-              Con los 4 días hábiles de tolerancia del art. 128 LCT, el tope fue el{" "}
-              {PRIVADOS_2026.topeConTolerancia} (1, 2, 3 y 6 de julio eran hábiles).
+              El art. 128 de la LCT suma 4 días hábiles (21, 22, 23 y 24): el tope es el{" "}
+              {PRIVADOS_2026.topeConTolerancia}.
             </p>
           </div>
         </div>
@@ -154,16 +153,15 @@ export default function FechasAguinaldoPage() {
           Jubilados y pensionados de ANSES: calendario por DNI
         </h2>
         <p className="text-zinc-600">
-          El medio aguinaldo llega <strong>junto con la mensualidad</strong>, sin trámite. El de
-          diciembre se cobra con el haber de diciembre, por terminación de DNI. Cuando ANSES
-          publique ese calendario lo cargamos acá. Mientras tanto, este fue el de junio: una
-          jubilación mínima cobró en total {ANSES_2026.totalMinima} ({ANSES_2026.minimaJunio} de
-          haber, {ANSES_2026.sacMinima} de SAC y un bono de {ANSES_2026.bono}).
+          El medio aguinaldo llega <strong>junto con el haber de diciembre</strong>, sin trámite. Una
+          jubilación mínima cobra en total {ANSES_2026.totalMinima} brutos ({ANSES_2026.minima} de
+          haber, {ANSES_2026.sacMinima} de aguinaldo y {ANSES_2026.bono} de bono), unos{" "}
+          {ANSES_2026.netoMinima} en mano.
         </p>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
             <p className="border-b border-zinc-200 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-700">
-              Jubilaciones mínimas (junio)
+              Jubilaciones mínimas
             </p>
             <table className="w-full text-sm">
               <tbody>
@@ -178,7 +176,7 @@ export default function FechasAguinaldoPage() {
           </div>
           <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
             <p className="border-b border-zinc-200 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-700">
-              Superiores a la mínima (junio)
+              Superiores a la mínima
             </p>
             <table className="w-full text-sm">
               <tbody>
@@ -199,8 +197,7 @@ export default function FechasAguinaldoPage() {
           Estatales: fecha provincia por provincia
         </h2>
         <p className="text-zinc-600">
-          Esta tabla es la de la cuota de junio 2026. Cada provincia anuncia la de diciembre por su
-          cuenta, y la sumamos cuando sale. En cada fila vas a ver si la fecha viene de una{" "}
+          Cada provincia anuncia su fecha por su cuenta. En cada fila vas a ver si la fecha viene de una{" "}
           <strong>fuente oficial</strong> del gobierno o de un <strong>anuncio</strong> que
           publicaron los medios.
         </p>
@@ -209,7 +206,7 @@ export default function FechasAguinaldoPage() {
             <thead>
               <tr className="border-b border-zinc-200 bg-zinc-50 text-left text-zinc-600">
                 <th className="px-4 py-3 font-semibold">Jurisdicción</th>
-                <th className="px-4 py-3 font-semibold">Fecha de pago (junio)</th>
+                <th className="px-4 py-3 font-semibold">Fecha de pago</th>
                 <th className="px-4 py-3 font-semibold">Estado</th>
               </tr>
             </thead>
@@ -285,11 +282,14 @@ export default function FechasAguinaldoPage() {
             arts. 122 y 128 de la LCT (Infoleg, texto actualizado)
           </a>
           . Cada fecha provincial tiene su fuente en la tabla (gobiernos provinciales y medios de
-          junio 2026). El calendario de ANSES de junio salió del anuncio oficial que replicaron los
-          medios nacionales el 9/6/2026.
+          diciembre 2026). El calendario de ANSES es el que difundió el organismo, tal como lo{" "}
+          <a href={ANSES_2026.fuenteUrl} rel="nofollow noopener" target="_blank" className="text-emerald-700 underline">
+            publicó Infobae
+          </a>
+          .
         </p>
         <p className="text-xs text-zinc-400">
-          Última verificación del calendario de junio: {FECHAS_ACTUALIZADO_EL}. ¿Te pagaron menos
+          Última verificación: {FECHAS_ACTUALIZADO_EL}. ¿Te pagaron menos
           de lo que esperabas? Revisá la cuenta con la{" "}
           <Link href="/aguinaldo" className="text-emerald-700 underline">
             calculadora de aguinaldo

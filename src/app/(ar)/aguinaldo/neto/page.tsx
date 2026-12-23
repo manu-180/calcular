@@ -20,7 +20,6 @@ export const metadata: Metadata = {
 };
 
 // Fecha de la última revisión del contenido de esta página (mantener al rotar datos).
-const ACTUALIZADO_EL = "12 de junio de 2026";
 
 const TOTAL_APORTES =
   APORTES_PERSONALES.jubilacion + APORTES_PERSONALES.pami + APORTES_PERSONALES.obraSocial; // 0,17
@@ -44,7 +43,7 @@ const faqs = [
   },
   {
     q: "¿El aguinaldo paga impuesto a las Ganancias?",
-    a: "Sí, es ganancia gravada, pero no se retiene todo junto: el empleador reparte el SAC mes a mes durante el año. Con las deducciones vigentes para enero a junio 2026 (tablas de ARCA), la retención recién aparece con sueldos brutos de alrededor de $3.000.000, para una persona soltera sin deducciones. El número exacto depende de tu caso (cargas de familia, deducciones del SIRADIG, etc.).",
+    a: "Sí, es ganancia gravada, pero no se retiene todo junto: el empleador reparte el SAC mes a mes durante el año. Con las deducciones vigentes para julio a diciembre 2026 (tablas de ARCA), la retención recién aparece con sueldos brutos de alrededor de $3.000.000, para una persona soltera sin deducciones. El número exacto depende de tu caso (cargas de familia, deducciones del SIRADIG, etc.).",
   },
   {
     q: "¿Por qué me depositaron un monto distinto al de la tabla?",
@@ -95,11 +94,11 @@ export default function AguinaldoNetoPage() {
           En mano te queda <strong>cerca del 41,5% de tu mejor sueldo bruto</strong>.
         </p>
         <p className="text-sm text-zinc-500">
-          Actualizado al {ACTUALIZADO_EL} · segunda cuota 2026: vence el 18 de diciembre.
+          La segunda cuota de 2026 vence el 18 de diciembre.
         </p>
       </header>
 
-      <RespuestaPrimero actualizado={ACTUALIZADO_EL}>
+      <RespuestaPrimero>
         <p>
           El aguinaldo <strong>se calcula en bruto y se cobra en neto</strong>. La cuota es el{" "}
           <strong>50% de tu mejor sueldo bruto</strong> del semestre (Ley 23.041), y se le
@@ -249,7 +248,7 @@ export default function AguinaldoNetoPage() {
           </li>
         </ul>
         <p className="text-xs text-zinc-400">
-          Última verificación: {ACTUALIZADO_EL}. Calculá tu caso exacto con la{" "}
+          Calculá tu caso exacto con la{" "}
           <Link href="/aguinaldo" className="text-emerald-700 underline">
             calculadora de aguinaldo
           </Link>{" "}

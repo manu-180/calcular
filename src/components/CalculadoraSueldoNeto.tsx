@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { brutoANeto, netoABruto } from "@/lib/sueldo";
-import { estimarGananciasAnual } from "@/lib/ganancias";
+import { estimarGananciasAnual, pisoBrutoGanancias } from "@/lib/ganancias";
 import { topeSipa } from "@/data/sueldo";
 import { formatARS, parseMonto, parseDecimal } from "@/lib/formato";
 import { CompartirWhatsApp } from "@/components/CompartirWhatsApp";
@@ -178,7 +178,7 @@ export function CalculadoraSueldoNeto({ oferta }: { oferta?: DatosOferta }) {
               <span>
                 Estimar también el impuesto a las Ganancias
                 <span className="block text-xs text-zinc-500">
-                  Recién aplica desde aproximadamente $2.800.000 de sueldo bruto (soltero sin
+                  Recién aplica desde aproximadamente {formatARS(pisoBrutoGanancias(), 0)} de sueldo bruto (soltero sin
                   hijos). Estimación anual orientativa, no la liquidación de tu empleador.
                 </span>
               </span>

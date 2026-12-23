@@ -19,9 +19,11 @@ import * as rutaDescarga from "../src/app/api/pagos/descarga/route";
 import * as rutaOfertas from "../src/app/api/pagos/ofertas/[mercado]/route";
 import { registro } from "../src/paises";
 import { hoyEn } from "../src/motor/vigencia";
+import { usarUltimoDiaConDatos } from "./hoy_de_prueba";
 import { parsearEntrada, valoresIniciales } from "../src/motor/formulario";
 
 async function main() {
+  usarUltimoDiaConDatos([["mx", "finiquito"], ["mx", "sueldo-neto"]]);
   process.env.PAYPAL_CLIENT_ID = "cliente-de-prueba";
   process.env.PAYPAL_CLIENT_SECRET = "secreto-de-prueba";
   process.env.PAYPAL_WEBHOOK_ID = "WH-PRUEBA";

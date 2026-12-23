@@ -1,7 +1,9 @@
 name: ci
 
-# Todo PR contra main corre los mismos checks que la puerta de datos-vivos y datos-paises, sin
-# PAISES_TOLERANTE: un error de datos o de textos de un país se ve en el PR, no en main.
+# Todo PR contra main corre los mismos checks que la puerta de datos-vivos y datos-paises. Si toca
+# países, sin PAISES_TOLERANTE: un error de datos o de textos se ve en el PR, no en main. Si no los
+# toca, tolerante: el 1/1 vencen los valores del año en decenas de países y eso no puede trabar un
+# arreglo de calcular.ar que no tiene nada que ver.
 
 on:
   pull_request:
@@ -26,6 +28,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 2
 
       - uses: actions/setup-node@v4
         with:
@@ -39,6 +42,11 @@ jobs:
 
       - name: Planillas
         run: npx tsx scripts/gen_planilla_todas.ts
+
+      - name: Exigencia de los datos de países
+        run: |
+          CAMBIOS=$(git diff --name-only HEAD^1 HEAD)
+          if ! grep -qE '^(src/paises|src/motor|scripts/datos-paises)/' <<< "$CAMBIOS"; then echo "PAISES_TOLERANTE=1" >> "$GITHUB_ENV"; fi
 
       - name: check-all
         run: npx tsx scripts/check-all.ts
