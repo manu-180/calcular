@@ -24,6 +24,8 @@ import * as rutaCheckout from "../src/app/api/pagos/checkout/route";
 import * as rutaVuelta from "../src/app/api/pagos/paypal/vuelta/route";
 import * as rutaWebhook from "../src/app/api/pagos/paypal/webhook/route";
 import * as rutaDescarga from "../src/app/api/pagos/descarga/route";
+import { archivoMapa, type MapaPlanilla } from "../src/lib/pagos/mapa-planilla-intl";
+import { usarUltimoDiaConDatos } from "./hoy_de_prueba";
 
 async function main() {
 
@@ -48,6 +50,7 @@ async function revienta(p: Promise<unknown>): Promise<unknown> {
 }
 
 // ─── Catálogo de prueba y archivo ─────────────────────────────────────────────────────────────
+usarUltimoDiaConDatos([["mx", "finiquito"]]);
 const PRODUCTO = definirProductoIntl({
   mercado: "mx",
   slug: "planilla-prueba",
@@ -64,6 +67,13 @@ const tmp = mkdtempSync(path.join(tmpdir(), "check-pagos-"));
 mkdirSync(path.join(tmp, "private", "intl", "mx"), { recursive: true });
 const BYTES = Buffer.from("PK\u0003\u0004 planilla de prueba");
 writeFileSync(path.join(tmp, "private", "intl", "mx", "planilla-prueba.xlsx"), BYTES);
+// Sin mapa, vendibleHoy la da por no vendible y el checkout vuelve con pago=pronto.
+const MAPA: MapaPlanilla = {
+  version: 1,
+  archivo: PRODUCTO.archivo,
+  bloques: [{ calculadora: "finiquito", hoja: "Finiquito", celdas: {} }],
+};
+writeFileSync(path.join(tmp, "private", "intl", "mx", archivoMapa(PRODUCTO.archivo)), JSON.stringify(MAPA));
 const cwd = process.cwd();
 process.chdir(tmp);
 
