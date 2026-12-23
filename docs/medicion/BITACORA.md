@@ -14,6 +14,115 @@ Formato:
 - Evaluado: <cambio anterior> → <resultado con números> · <se queda | se revierte>
 ```
 
+## 2026-12-21 (corrida del agente)
+- Sin «ALARMA» en el informe. calcularya sigue afuera de Google (42 impresiones contra 58, 0 clics):
+  ningún cambio allá, igual que en las corridas anteriores. No es el primer lunes del mes: no toca el
+  repaso por país (el mercado más grande, `hn`, tiene 125 sesiones).
+- **Retomado el cambio del 15/12, que nunca se mergeó** (PR #445, rama `mejora/2026-12-15`; su entrada
+  queda abajo tal cual). **/asignaciones-familiares** sigue en el informe: fuga 5 de Google (0,3 % vs
+  3,2 %, 1.665 impresiones, 48 perdidas). Mismo title y description, copiados sin cambios sobre `main`
+  de hoy (el archivo no se tocó en `main` desde el 13/10).
+  - Antes, revalidado: «cuanto es la asignacion por hijo» 0/217 (pos 8,7); «asignacion familiar por
+    hijo cuanto es» 0/69 (pos 7,8); «cuanto cobra la asignacion por hijo» 0/51 (pos 9,3). Página: 5 de
+    1.665.
+  - Se evalúa: 4 semanas después de que llegue a producción, esas tres consultas.
+- **/pension-veteranos-malvinas** · fuga buscador (1,0 % vs 9,3 %, 580 impresiones, 48 perdidas, 4.ª de
+  Google; además fuga 3 del sitio en uso: 12 % de 108, lo que encaja con gente que entra a buscar un
+  número y no a calcular).
+  - Cambio: title «¿Cuánto cobra un veterano de Malvinas en diciembre 2026?» (antes «Pensión veteranos
+    de Malvinas diciembre 2026: $ 1.361.390»). Description «La pensión de veteranos y ex combatientes
+    de Malvinas es de $ 1.361.390 en diciembre 2026: tres haberes mínimos, aparte de la jubilación. Y
+    cuánto cobra la familia.» (antes sin monto y sin las palabras de la búsqueda). Mes y monto salen
+    del dato y rotan solos. H1, Open Graph y schema, igual · directo
+  - Hipótesis: el 15/12 se descartó porque el title ya traía el monto («la gente lee la respuesta en
+    Google y no entra»). Justamente por eso: el title pasa a ser la pregunta que hace la gente y el
+    monto queda en la description, que además promete lo que Google no muestra (la familia, la
+    compatibilidad). Es la misma forma que `/cuota-alimentaria` (10/12, temprano todavía: 1,1 % → 1,7 %).
+  - Antes: «cuanto cobra un veterano de malvinas 2026» 2/131 (pos 2,2); «cuanto cobra un ex combatientes
+    de malvinas» 0/50 (pos 4,3); «cuanto cobra un veterano de malvinas» 0/49 (pos 3,7). Página: 6 de 580.
+  - Se evalúa: 4 semanas después de que llegue a producción, esas tres consultas.
+- Los dos van en la rama **`mejora/2026-12-21`** con PR, que reemplaza al #445 (se puede cerrar). Misma
+  regla de costo que el 8/12 y el 15/12: **mergearlo antes de las 23:50 UTC** para que salga con el
+  build de `datos-paises`. No se llevan a calcularya: son prestaciones argentinas (ANSES, Decreto
+  1357/2004) sin página equivalente allá, y calcularya no tiene datos de Search Console para elegir un
+  title.
+- Experimentos: `comercio-quien` → **vencido**, queda la «a». No toco el código: lo saca el PR #444 de
+  Manuel (abierto), que ya lo cerró dejando la «a». Vencido, el script ya no lo asigna y todos ven la
+  «a». Con el #444 `EXPERIMENTOS` queda vacío.
+- Evaluado a medias: **aria-live en 66 calculadoras** (#425, en producción desde el 11/12) → la medición
+  ya ve el resultado: `/empleada-domestica` 0 % → 56 % (25 de 45, p < 0,001), `/renuncia` 21/28,
+  `/actualizacion-creditos-laborales` 7/12; «usos con resultado medido» 100 %. La ventana (7/12-21/12)
+  todavía mezcla días sin el arreglo: la lectura completa es el informe del 28/12 · se queda.
+- No tocado, anotado:
+  - **Pendiente urgente para el 28/12**: `/cuota-alimentaria` sigue con «2026» fijo en title, H1, FAQ y
+    schema (ver 8/12). El #444 no lo toca. La corrida del 28/12 tiene que pasarlo a derivar el año de la
+    fecha antes del 1/1/2027, aunque mueva la medición del title (se evalúa el 2027-01-07).
+  - `/convenios/comercio` (fuga 1 de Google, 333 perdidas): la pista de «noviembre 2026» del 15/12 ya no
+    está; ahora arriba van «cuanto cobra un empleado de comercio por 8 horas» 6/252 (pos 2,4) y «por 4
+    horas 2026» 10/199 (pos 1,5). El title ya dice la cifra de 8 horas; la idea para cuando se mergee
+    el #444 es sumar las 4 horas o pasar a la forma de pregunta si veteranos y cuota dan bien.
+  - `/cuota-alimentaria` resultado (59 %, «Hijo 1» 22) y `/empleada-domestica` uso (23 %): trabajadas en
+    las últimas 4 semanas, se esperan.
+  - `/` INP 264 ms (n=99, fuga 4 del sitio): primera vez, y los selectores lentos son tres distintos con
+    1 caso cada uno (el buscador del hero, un link, un span). Si se repite, arreglo directo.
+  - `/inflacion/alquiler` uso 76 % → 64 % y rebote 15 % → 24 % (n=879): ni la página ni
+    `CalculadoraAlquiler` cambiaron desde el 20/11; parece quién entra en diciembre, no la página.
+    Rabia 3,3 % sobre `html.__variable_*` (toques al fondo), igual que antes.
+  - `/ganancias` rabia 0,8 % → 9,1 % (n=88): 8 casos de 1 cada uno, 6 sobre `html.__variable_*` y el resto
+    sobre texto. No se reproduce, no se toca.
+  - Errores `n.standardSelectors` en `/convenios/comercio` (3) y `Object Not Found Matching Id` (2): no
+    están en el código del repo (scripts de terceros o extensiones).
+  - Compra directa y planilla de Comercio para el que paga: siguen sin poder medirse desde acá.
+- Línea de base: `check-all` en `main` limpio 186/186 verdes, sin rojas heredadas.
+
+## 2026-12-15 (corrida del agente)
+- **/asignaciones-familiares** · fuga buscador (0,3 % vs 3,7 %, 1.526 impresiones, 53 perdidas, 4.ª de
+  Google). Las 8 consultas de arriba son variantes de «¿cuánto es la asignación por hijo?» y casi
+  ninguna tiene clics: el title («Asignaciones familiares diciembre 2026: cuánto por hijo») repetía la
+  pregunta sin contestarla.
+  - Cambio: title «Asignaciones familiares diciembre 2026: $ 81.549 por hijo» y description «¿Cuánto es
+    la asignación por hijo en diciembre 2026? $ 81.549 con un ingreso familiar de hasta $ 1.262.514; la
+    AUH, $ 163.075 ($ 130.460 por mes). Calculá tu tramo y tu zona.» Mes y montos salen de
+    `asignacionesVigentes()` y cambian solos. H1 y schema siguen igual · directo
+  - Antes: «cuanto es la asignacion por hijo» 0/189 (pos 8,3); «asignacion familiar por hijo cuanto es»
+    0/74 (pos 8,2); «cuanto se cobra por asignacion por hijo» 0/58 (pos 9,2). Página: 4 de 1.526.
+  - Se evalúa: 4 semanas después de que llegue a producción, en Search Console, esas tres consultas.
+  - En la rama **`mejora/2026-12-15`** con PR, por la misma regla de costo del 8/12 (`CLAUDE.md` y
+    `costo-vercel.md` ganan sobre el «push a `main`» de `AGENTE.md`): **mergearlo antes de las 23:50
+    UTC** para que salga con el build de `datos-paises`.
+- Un solo cambio en esta corrida. Los demás candidatos no tenían evidencia suficiente o ya estaban
+  trabajados:
+  - `/convenios/comercio` (fuga 1 de Google, 317 perdidas): el experimento terminó, pero lo cierra el
+    PR #444 (ver abajo) y la página todavía no quedó fija. Hay una pista para la próxima: 5 de las 8
+    consultas piden «noviembre 2026» (1.249 impresiones, unos 22 clics) y desde el 1/12 el title dice
+    «diciembre 2026», porque el sueldo de un mes se cobra los primeros días del siguiente. Sería la
+    primera idea si sigue arriba una vez mergeado el #444.
+  - `/empleada-domestica` y `/renuncia` resultado (7,3 % y 19 %): el aria-live (#425) entró el 10/12 y la
+    ventana todavía mezcla días sin él (de 0 % pasaron a 7,3 % y 19 %, p < 0,01: la medición ya ve el
+    resultado). Se mira con la primera ventana completa (informe del 29/12). Si `/empleada-domestica`
+    sigue baja, la pista es «Años completos de antigüedad» (31).
+  - `/cuota-alimentaria` (resultado, rebote, buscador): el title se mergeó el 10/12 y se evalúa el
+    2027-01-07. Va 1,8 % de 4.792 contra 1,1 % de 4.449: es temprano para leerlo. Lo del «2026» fijo
+    antes del 1/1 sigue pendiente (ver 8/12): no lo hago en esta corrida.
+  - `/aportes-empleada-domestica` uso (13 %): el #440 le cambió el title el 12/12 y cambia quién
+    entra. Se espera.
+  - `/pension-veteranos-malvinas` (0,7 %, pos 2,4): el title ya trae el monto, así que puede ser que la
+    gente lea la respuesta en Google y no entre. Cambiar el texto no tiene una hipótesis clara.
+- Experimentos: el informe da **ganador** a la «b» de `comercio-quien` (5,9 % n=205 contra 0,9 %
+  n=222, P=100 %), pero Manuel ya lo cerró a mano dejando la «a» en el PR #444 (abierto): la
+  diferencia viene sólo de compartir, y en compra quedaron iguales. Se respeta esa decisión y acá no
+  se toca el código del experimento. Tampoco se abre otro: `EXPERIMENTOS` queda vacío con el #444.
+- **calcularya**: 36 impresiones contra 115 y 0 clics. El informe no abre con «ALARMA»: el #444 arregla
+  ese aviso. Aun así se aplica la regla: ningún cambio en calcularya. La serie diaria y la inspección
+  de URL tampoco se pudieron pedir: `GOOGLE_APPLICATION_CREDENTIALS` sigue vacío. Este cambio no se
+  lleva a calcularya: sale de consultas argentinas y allá no hay datos de Search Console para elegir
+  un title.
+- Evaluaciones que vencían hoy: **compra directa** y **planilla de Comercio para el que paga** (15/12)
+  → siguen sin poder medirse desde acá (Supabase no entra en el paso del agente).
+- Sin cambio, anotado: `/inflacion/alquiler` rabia 3,8 % sobre `html.__variable_*` y `M_ID` (igual que
+  el 8/12: no se reproduce). `/canasta-basica` INP bajó a 152 ms y `/desempleo` a 168: ya no son fugas.
+- Línea de base: `check-all` en `main` limpio, 186 suites en verde, ninguna roja heredada.
+
 ## 2026-12-08 (corrida del agente)
 - **ALARMA calcularya** (informe: 58 impresiones contra 549, clics 2 contra 19; ventana 23/11-7/12
   contra 9/11-22/11): sigue afuera de Google desde el 2/11 y sin señal de vuelta. Ya no es el eco
