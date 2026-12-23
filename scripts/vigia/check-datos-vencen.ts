@@ -49,6 +49,7 @@ import { httpGetJsonTolerante } from "./datos-oficiales";
 import { rastrearGremios } from "./circulares-gremios";
 // Y lo mismo para la CNTCP: el rastreador mira el B.O., no el reloj (mina de s115).
 import { nuevasConEscala } from "./rastreador-cntcp";
+import { traerIpc } from "../../src/lib/datos-vivos";
 import { avisosDesde, veredicto, vigiladoDe } from "./vigilante-bo";
 
 // ---------------------------------------------------------------------------
@@ -582,7 +583,6 @@ for (const gremio of ["comercio", "uocra", "camioneros"] as const) {
 // no publicó". Si la API no contesta (es lenta y se cae), manda el calendario: preferimos un
 // 🔴 de más que ocultar un dato realmente vencido.
 
-const SERIE_IPC = "148.3_INIVELNAL_DICI_M_26"; // la misma que usa tools/check-apis.ts
 // En el workflow datos-vivos (CI) los techos son otros: ahí no hay un arranque esperando, y desde
 // un runner de GitHub en EE.UU. el rastreo de los tres gremios tarda más que los 45 s que alcanzan
 // desde Argentina (28/9/2026: 35 s acá, expiraba allá y Camioneros salía ⛔ por calendario).
@@ -596,30 +596,13 @@ async function confirmarVencimientoIpc(): Promise<void> {
   if (!filaIpc || !periodoIpcGuardado) return;
   if (diasHasta(filaIpc.vence) >= 0) return; // el calendario todavía no venció: no hace falta red
 
-  const url = `https://apis.datos.gob.ar/series/api/series/?ids=${SERIE_IPC}&format=json&sort=desc&limit=2`;
-  try {
-    const { json } = await httpGetJsonTolerante(url, TIMEOUT_VERIFICACION_MS);
-    // datos.gob.ar devuelve tuplas [fecha, valor] en `data` (no objetos: por eso no sirve
-    // extraerDatosFechados, que busca {fecha, valor}). Ordenamos nosotros, venga como venga.
-    const data = (json as { data?: [string, number][] }).data;
-    if (!Array.isArray(data) || data.length === 0) return;
-    const fechas = data
-      .filter((fila) => Array.isArray(fila) && typeof fila[0] === "string")
-      .map((fila) => fila[0])
-      .sort();
-    const ultima = fechas[fechas.length - 1];
-    if (!ultima) return; // respuesta rara → que mande el calendario
+  const vivo = await traerIpc(TIMEOUT_VERIFICACION_MS);
+  if (!vivo) return; // sin respuesta => manda el calendario
+  if (vivo.periodo > periodoIpcGuardado) return; // vencido de verdad: hay dato nuevo
 
-    const periodoPublicado = ultima.slice(0, 7); // YYYY-MM
-    if (periodoPublicado > periodoIpcGuardado) return; // vencido de verdad: hay dato nuevo
-
-    filaIpc.esperandoFuente = `INDEC todavía no publicó (último período oficial: ${periodoPublicado})`;
-    filaIpc.venceTexto = `esperando a INDEC (último: ${periodoPublicado})`;
-    filaIpc.accion =
-      "Nada que hacer todavía: la serie oficial sigue en el mismo período que el repo. Cuando INDEC publique, check-apis.ts lo detecta → recalcular % mensual y redeploy";
-  } catch {
-    // API caída o lenta → sin verificación, manda el calendario (comportamiento anterior).
-  }
+  filaIpc.esperandoFuente = `INDEC todavía no publicó (último período oficial: ${vivo.periodo}, en la API y en el CSV de datos.gob.ar)`;
+  filaIpc.venceTexto = `esperando a INDEC (último: ${vivo.periodo})`;
+  filaIpc.accion = "Nada que hacer todavía: ninguna de las dos publicaciones oficiales tiene un mes posterior al del repo.";
 }
 
 // ---------------------------------------------------------------------------

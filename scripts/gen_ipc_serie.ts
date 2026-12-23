@@ -1,24 +1,12 @@
-// Regenera src/data/ipc-serie.ts desde la API oficial de series de tiempo de datos.gob.ar.
-// Uso: npx -y tsx scripts/gen_ipc_serie.ts   (correr en cada redeploy mensual, ~día 12-15)
-// OJO: la API puede tardar >30s — por eso la serie se embebe en build y NUNCA se fetchea client-side.
+// Regenera src/data/ipc-serie.ts desde la API oficial de series de tiempo de datos.gob.ar y, para los meses
+// que la API todavía no tiene, desde el CSV del mismo dataset (src/lib/datos-vivos/ipc-fuentes.ts).
+// Uso: npx -y tsx scripts/gen_ipc_serie.ts   (lo corre datos-vivos todos los días)
+// OJO: la API puede tardar >30s: por eso la serie se embebe en build y NUNCA se fetchea client-side.
 
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-
-const API_URL =
-  "https://apis.datos.gob.ar/series/api/series/?ids=148.3_INIVELNAL_DICI_M_26&format=json&limit=1000";
-
-// Períodos verificados a mano cuando la API de datos.gob.ar viene atrasada respecto del INDEC
-// (publica el informe ~día 10-12 y la API tarda unos días más en reflejarlo).
-// REGLA: solo cargar acá valores tomados de la planilla de series históricas del INDEC
-// (https://www.indec.gob.ar/ftp/cuadros/economia/sh_ipc_MM_AA.xls, hoja "Índices IPC Cobertura
-// Nacional", fila "Nivel general") y dejar la fuente + fecha en el comentario.
-// Cuando la API alcanza al período, el script lo detecta, usa el dato de la API y avisa que
-// se puede borrar la entrada.
-const EXTRA_PERIODOS: ReadonlyArray<readonly [string, number]> = [
-  // (vacío) — la API de datos.gob.ar está al día hasta junio 2026 (verificado 2026-07-29:
-  // confirmó 11.607,3937 para mayo, idéntico al valor manual que estaba acá, y trajo junio).
-];
+import { BANDA_IPC } from "../src/lib/datos-vivos";
+import { URL_IPC_API, URL_IPC_CSV, completarIpc, leerCsvIpc, type PuntoIpc } from "../src/lib/datos-vivos/ipc-fuentes";
 
 const MESES = [
   "enero", "febrero", "marzo", "abril", "mayo", "junio",
@@ -32,35 +20,34 @@ function nombrePeriodo(p: string): string {
 
 async function main() {
   console.log("Descargando serie IPC (puede tardar hasta 90s)...");
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 120_000);
-  const res = await fetch(API_URL, { signal: ctrl.signal });
-  clearTimeout(timer);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const json = (await res.json()) as { data: [string, number][] };
-
-  const serie = json.data
+  const traer = async (url: string) => {
+    const res = await fetch(url, { signal: AbortSignal.timeout(120_000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status} en ${new URL(url).host}`);
+    return res.text();
+  };
+  const [textoApi, csv] = await Promise.all([
+    traer(URL_IPC_API),
+    traer(URL_IPC_CSV).then(leerCsvIpc).catch((e: Error) => {
+      console.log(`⚠️ Sin el CSV de respaldo (${e.message}): va sólo la API.`);
+      return null;
+    }),
+  ]);
+  const api = (JSON.parse(textoApi) as { data: [string, number][] }).data
     .filter(([fecha, valor]) => typeof valor === "number" && /^\d{4}-\d{2}-\d{2}$/.test(fecha))
-    .map(([fecha, valor]) => [fecha.slice(0, 7), valor] as const)
-    .map((par) => [par[0], par[1]] as [string, number]);
+    .map(([fecha, valor]): PuntoIpc => [fecha.slice(0, 7), valor])
+    .sort((a, b) => a[0].localeCompare(b[0]));
 
-  // Anexar períodos manuales verificados que la API todavía no tiene.
-  const ultimoApi = serie[serie.length - 1][0];
-  for (const [periodo, valor] of EXTRA_PERIODOS) {
-    if (periodo <= ultimoApi) {
-      const deApi = serie.find(([p]) => p === periodo);
-      console.log(
-        `AVISO: la API ya tiene ${periodo} (${deApi?.[1]}) — borrar la entrada manual de EXTRA_PERIODOS` +
-          (deApi && Math.abs(deApi[1] - valor) > 0.01
-            ? ` ⚠️ DIFIERE del valor manual (${valor}): revisar`
-            : ""),
-      );
-    } else {
-      serie.push([periodo, valor]);
-      console.log(`Anexado período manual verificado: ${periodo} = ${valor} (la API llega hasta ${ultimoApi})`);
+  let serie: PuntoIpc[] = api;
+  if (csv) {
+    try {
+      const r = completarIpc(api, csv, BANDA_IPC);
+      serie = r.serie;
+      if (r.agregados.length) console.log(`🔄 La API llega hasta ${api[api.length - 1][0]}; ${r.agregados.join(", ")} sale del CSV.`);
+    } catch (e) {
+      console.log(`🔴 El CSV no se usa: ${(e as Error).message}`);
+      process.exitCode = 2;
     }
   }
-  serie.sort((a, b) => a[0].localeCompare(b[0]));
 
   if (serie.length < 100) throw new Error(`Serie sospechosamente corta: ${serie.length} valores`);
   if (serie[0][0] !== "2016-12" || serie[0][1] !== 100) {
@@ -72,8 +59,9 @@ async function main() {
   const filas = serie.map(([p, v]) => `  ["${p}", ${v}],`).join("\n");
 
   const contenido = `// Serie histórica del IPC Nacional (INDEC) — nivel general, base diciembre 2016 = 100.
-// GENERADO por scripts/gen_ipc_serie.ts desde la API oficial de series de tiempo: NO editar a mano.
-//   ${API_URL}
+// GENERADO por scripts/gen_ipc_serie.ts desde datos.gob.ar (la API y el CSV del mismo dataset): NO editar a mano.
+//   ${URL_IPC_API}
+//   ${URL_IPC_CSV}
 // Descargado el ${hoy}. Último período: ${nombrePeriodo(ultimo[0])} (índice ${ultimo[1]}).
 // El INDEC publica cada mes ~día 10-15 del mes siguiente: regenerar en cada redeploy mensual.
 
