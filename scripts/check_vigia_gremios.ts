@@ -1,5 +1,8 @@
 // El semáforo le pregunta al gremio aunque la escala cargada llegue a meses futuros.
 // Uso: npx tsx scripts/check_vigia_gremios.ts   (sin red: las páginas son de mentira)
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { hallazgosDelSemaforo } from "../src/lib/datos-vivos/vencidos";
 import { fuenteDe, rastrearFuente } from "./vigia/circulares-gremios";
 import { aplicarVeredicto, veredictoDe } from "./vigia/veredicto-gremios";
 
@@ -58,6 +61,30 @@ async function main() {
     const futura = await semaforo(paginas, fila("2026-12-31"));
     check(`si ${que}, tampoco se vence una al día`, !vencida(futura) && !futura.esperandoFuente, futura);
   }
+
+  // El aviso tiene que llegar: por el mail del cron y con el workflow en rojo.
+  const foto = (campo: string, vence: string, esperandoFuente: string | null = null, visto = HOY) => ({
+    campo,
+    valorActual: "la escala llega hasta diciembre",
+    vence,
+    venceTexto: "VENCIDA",
+    accion: "CARGAR YA",
+    esperandoFuente,
+    vistoEl: `${visto}T21:40:00+00:00`,
+  });
+  const alMail = hallazgosDelSemaforo(
+    [foto("Escalas comercio", "2026-10-29"), foto("Escalas uocra", "2026-10-15", "El gremio no publicó"), foto("Escalas camioneros", "2027-02-28")],
+    HOY,
+  );
+  check("al mail va lo vencido con el reemplazo publicado y nada más", alMail.length === 1 && alMail[0].dato === "Escalas comercio" && alMail[0].severidad === "accion", alMail);
+  const quieto = hallazgosDelSemaforo([foto("Escalas comercio", "2027-05-31", null, "2026-10-25")], HOY);
+  check("si el motor no corre hace más de tres días, avisa eso", quieto.length === 1 && quieto[0].dato === "Motor de datos vivos", quieto);
+  check("sin foto no inventa un vencimiento", hallazgosDelSemaforo([], HOY).length === 0);
+
+  const nueva = await semaforo({ [PORTADA]: `<a href="${FAECYS}/uploads/2099/10/CIRCULAR-ESCALAS-ACUERDO-NUEVO-2099.pdf">Escalas</a>` }, fila("2027-05-31"));
+  const yml = readFileSync(path.join(import.meta.dirname, "..", ".github", "workflows", "datos-vivos.yml"), "utf8");
+  const buscado = /grep -q "([^"]+)" \.datos-vivos\/alerta\.md/.exec(yml)?.[1];
+  check("el workflow queda en rojo con el mismo texto que escribe el veredicto", Boolean(buscado && nueva.venceTexto.includes(buscado)), { buscado, texto: nueva.venceTexto });
 
   if (fallas) {
     console.error(`\n${fallas} FALLAS`);
