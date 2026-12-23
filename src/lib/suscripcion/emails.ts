@@ -38,7 +38,7 @@ export function mailBienvenida(d: DatosMail): { asunto: string; html: string } {
       `
 <h2 style="margin:0 0 12px;font-size:22px;color:#111827;">Listo, ya estás suscripto</h2>
 <p style="margin:0 0 20px;font-size:15px;color:#374151;line-height:1.6;">
-  Acá tenés la <strong>${esc(d.titulo)}</strong> con la escala de <strong>${esc(d.ultimaEscala)}</strong>.
+  Acá tenés la <strong>${esc(d.titulo)}</strong> con la escala cargada hasta <strong>${esc(d.ultimaEscala.toLowerCase())}</strong>.
 </p>
 ${boton(d.urlDescarga, "Descargar la planilla (.xlsx) →")}
 <table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;">
@@ -59,12 +59,12 @@ ${boton(d.urlDescarga, "Descargar la planilla (.xlsx) →")}
 
 export function mailNuevaEscala(d: DatosMail): { asunto: string; html: string } {
   return {
-    asunto: `Escala de ${d.ultimaEscala}: tu planilla de ${d.nombre} ya está actualizada`,
+    asunto: `Escala nueva de ${d.nombre}: tu planilla ya está actualizada`,
     html: shellTransaccional(
       `
-<h2 style="margin:0 0 12px;font-size:22px;color:#111827;">Salió la escala de ${esc(d.ultimaEscala)}</h2>
+<h2 style="margin:0 0 12px;font-size:22px;color:#111827;">Hay una escala nueva de ${esc(d.nombre)}</h2>
 <p style="margin:0 0 20px;font-size:15px;color:#374151;line-height:1.6;">
-  Tu <strong>${esc(d.titulo)}</strong> ya la tiene cargada. Bajala y liquidá con los números nuevos.
+  Tu <strong>${esc(d.titulo)}</strong> ya la tiene cargada hasta <strong>${esc(d.ultimaEscala.toLowerCase())}</strong>. Bajala y liquidá con los números nuevos.
 </p>
 ${boton(d.urlDescarga, "Descargar la planilla actualizada →")}
 <p style="margin:0;font-size:14px;color:#6b7280;line-height:1.6;">

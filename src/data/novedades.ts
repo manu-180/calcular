@@ -7,22 +7,54 @@ import type { Novedad } from "@/lib/novedades";
 
 export const NOVEDADES_REGISTRADAS: Novedad[] = [
   {
-    "id": "comercio-correccion-2026-12-23",
-    "serie": "comercio",
-    "organismo": "FAECYS",
-    "tipo": "correccion",
-    "publicadoEl": "2026-10-28",
+    "id": "canasta-crianza-2026-11",
+    "serie": "canasta-crianza",
+    "organismo": "INDEC",
+    "tipo": "dato",
     "cargadoEl": "2026-12-23",
-    "rigeDesde": "2026-10-01",
-    "titulo": "Comercio: corregimos la escala de octubre en adelante",
-    "detalle": "Mostrábamos la tabla del acuerdo de julio, y el del 27 de octubre la había reemplazado por una más alta. En diciembre, el básico de un Vendedor B es $ 1.323.091 y acá figuraba $ 1.246.349. También suma un bono de $ 50.000, en dos cuotas. Si liquidaste con los valores anteriores, falta pagar la diferencia.",
+    "titulo": "Canasta de crianza de noviembre",
+    "detalle": "Criar a un chico de 6 a 12 años costó $ 765.721 en noviembre de 2026, sumando bienes y tiempo de cuidado. Es la referencia que usa la cuenta de cuota alimentaria.",
     "fuente": {
-      "nombre": "FAECYS · Escalas del acuerdo de octubre de 2026",
-      "url": "https://www.faecys.org.ar/circular-escalas-acuerdo-octubre-2026-cct-130/"
+      "nombre": "INDEC · Canasta de crianza",
+      "url": "https://www.indec.gob.ar/indec/web/Nivel4-Tema-4-43-173"
     },
     "rutas": [
-      "/convenios/comercio",
-      "/sueldo-neto/comercio"
+      "/cuota-alimentaria"
+    ]
+  },
+  {
+    "id": "ipc-2026-11",
+    "serie": "ipc",
+    "organismo": "INDEC",
+    "tipo": "dato",
+    "cargadoEl": "2026-12-23",
+    "titulo": "La inflación de noviembre fue de 1,5%",
+    "detalle": "El INDEC publicó el índice de precios de noviembre de 2026. Ya lo usan las cuentas de inflación, ajuste de alquiler, plazo fijo y actualización de deudas laborales.",
+    "fuente": {
+      "nombre": "INDEC · Índice de precios al consumidor",
+      "url": "https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-5-31"
+    },
+    "rutas": [
+      "/inflacion",
+      "/inflacion/alquiler",
+      "/plazo-fijo",
+      "/actualizacion-creditos-laborales"
+    ]
+  },
+  {
+    "id": "canasta-basica-2026-11",
+    "serie": "canasta-basica",
+    "organismo": "INDEC",
+    "tipo": "dato",
+    "cargadoEl": "2026-12-16",
+    "titulo": "Canasta básica de noviembre: $ 549.233 por adulto",
+    "detalle": "Es la línea de pobreza que marca el INDEC para una persona adulta en el Gran Buenos Aires en noviembre de 2026. La de indigencia quedó en $ 245.193.",
+    "fuente": {
+      "nombre": "INDEC · Canasta básica alimentaria y total",
+      "url": "https://www.indec.gob.ar/indec/web/Nivel4-Tema-4-43-149"
+    },
+    "rutas": [
+      "/canasta-basica"
     ]
   },
   {
@@ -42,22 +74,6 @@ export const NOVEDADES_REGISTRADAS: Novedad[] = [
     "rutas": [
       "/convenios/uocra",
       "/sueldo-neto/construccion"
-    ]
-  },
-  {
-    "id": "canasta-basica-2026-11",
-    "serie": "canasta-basica",
-    "organismo": "INDEC",
-    "tipo": "dato",
-    "cargadoEl": "2026-12-16",
-    "titulo": "Canasta básica de noviembre: $ 549.233 por adulto",
-    "detalle": "Es la línea de pobreza que marca el INDEC para una persona adulta en el Gran Buenos Aires en noviembre de 2026. La de indigencia quedó en $ 245.193.",
-    "fuente": {
-      "nombre": "INDEC · Canasta básica alimentaria y total",
-      "url": "https://www.indec.gob.ar/indec/web/Nivel4-Tema-4-43-149"
-    },
-    "rutas": [
-      "/canasta-basica"
     ]
   },
   {
@@ -274,6 +290,25 @@ export const NOVEDADES_REGISTRADAS: Novedad[] = [
     },
     "rutas": [
       "/asignaciones-familiares"
+    ]
+  },
+  {
+    "id": "comercio-correccion-2026-12-23",
+    "serie": "comercio",
+    "organismo": "FAECYS",
+    "tipo": "correccion",
+    "publicadoEl": "2026-10-28",
+    "cargadoEl": "2026-12-23",
+    "rigeDesde": "2026-10-01",
+    "titulo": "Comercio: corregimos la escala de octubre en adelante",
+    "detalle": "Mostrábamos la tabla del acuerdo de julio, y el del 27 de octubre la había reemplazado por una más alta. En diciembre, el básico de un Vendedor B es $ 1.323.091 y acá figuraba $ 1.246.349. También suma un bono de $ 50.000, en dos cuotas. Si liquidaste con los valores anteriores, falta pagar la diferencia.",
+    "fuente": {
+      "nombre": "FAECYS · Escalas del acuerdo de octubre de 2026",
+      "url": "https://www.faecys.org.ar/circular-escalas-acuerdo-octubre-2026-cct-130/"
+    },
+    "rutas": [
+      "/convenios/comercio",
+      "/sueldo-neto/comercio"
     ]
   },
   {

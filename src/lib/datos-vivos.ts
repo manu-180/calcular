@@ -419,7 +419,7 @@ export function vencidoPorCalendario(
     ...base,
     severidad: "atencion",
     fuente: `API hasta ${periodoANombre(periodoFuente)}`,
-    detalle: `Según el calendario, ${periodoANombre(esperado)} salía el ${cuando}, pero la API de datos.gob.ar todavía no lo tiene. Nada que cargar hasta que aparezca.`,
+    detalle: `Según el calendario, ${periodoANombre(esperado)} salía el ${cuando}, pero datos.gob.ar todavía no lo tiene. Nada que cargar hasta que aparezca.`,
   };
 }
 

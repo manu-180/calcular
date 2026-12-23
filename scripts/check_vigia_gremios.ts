@@ -40,6 +40,11 @@ async function main() {
   const otra = await semaforo({ [PORTADA]: turismo }, fila("2026-12-31"));
   check("la circular de otra rama no vence la escala", !vencida(otra) && !otra.esperandoFuente, otra);
 
+  const ruido = ["05/Circular-Temporada-2026-2027.pdf", "10/Circular-Lomas-1.pdf", "10/Circular-N44-Tender-redes-nos-fortalece-C.pdf"]
+    .map((r) => `<a href="${FAECYS}/uploads/2026/${r}">Circular</a>`)
+    .join("");
+  check("una circular de hoteles, aniversarios o cursos no vence la escala", !vencida(await semaforo({ [PORTADA]: ruido }, fila("2026-12-31"))));
+
   const cargada = `<a href="${FAECYS}/uploads/2026/10/CIRCULAR-ESCALAS-ACUERDO-OCTUBRE-2026-CCT-130.pdf">Escalas</a>`;
   const alDia = await semaforo({ [PORTADA]: cargada }, fila("2027-05-31"));
   check("con la circular ya cargada la fila queda como estaba", !vencida(alDia) && !alDia.esperandoFuente && alDia.venceTexto === "2027-05-31", alDia);

@@ -62,7 +62,8 @@ const FUENTES: Fuente[] = [
       "https://www.faecys.org.ar/",
       `https://www.faecys.org.ar${SUBIDOS}`,
     ],
-    patron: /(circular|acuerdo|escala|paritaria)/,
+    // «Circular» sola no alcanza: FAECYS llama así también a las tarifas de sus hoteles y a los aniversarios.
+    patron: /(acuerdo|escala|salari|paritari|homolog|bono|aumento|remunerativ|sueldo)/,
     // FAECYS publica en el mismo índice las circulares de turismo, cereales, hoteles,
     // prensa y FENAMMF. La rama general (CCT 130/75) es la que usa calcular.ar.
     // "call center" = CCT 781/20 (Cámara Argentina de Centros de Contacto), convenio propio
@@ -138,12 +139,20 @@ const YA_CARGADAS = new Set(
     "circular-acuerdo-27-octubre-2026.pdf",
     "circular-escalas-acuerdo-octubre-2026-cct-130.pdf",
     "circular-faecys-paritaria.pdf", // homologación
+    "circular-acuerdo-julio-2026-1.pdf",
+    "circular-homologacion-acuerdo-julio-2026.pdf",
+    "circular-acuerdo-26-de-marzo-rama-general.pdf",
+    "circular-escalas-salariales-diciembre-2025-abril-2026.pdf",
+    "circular-homologacion-acuerdo-5-de-diciembre-2025.pdf",
     // UOCRA
     "acuerdo-uocra-camarco-19-05-2026.pdf",
     // Cuarto tramo (acuerdo del 15/12/2026, diciembre a febrero), cargado el 23/12/2026.
     "ci-091-26-adj-ac-sal-uocra-dic26-feb27-1.pdf",
     "ci-091-26-ac-sal-uocra-cct-76-75-y-577-10-pend-homol-1.pdf",
     "nco-092-26-adj-disp-2026-1248.pdf", // homologación del tercer tramo
+    "ci-091-26-adj-ac-sal-uocra-dic26-feb27.pdf", // el mismo archivo, subido dos veces
+    "ci-091-26-ac-sal-uocra-cct-76-75-y-577-10-pend-homol.pdf",
+    "acuerdo-salarial-pagina-septiembre_octubre-2026.pdf", // historial de jornales 2004-2026
     // Línea de base de CAMARCO, tomada el 1/8/2026 (s65) al sumar la cámara como fuente.
     // Las tres se leyeron con tools/pdf-extraer.ts antes de darlas por vistas:
     "di-2026-54712766-apn-dnryrtmch-uocra-1.pdf", // homologación del acuerdo UOCRA 76/75 jun-jul-ago 2026 (ya cargado)
