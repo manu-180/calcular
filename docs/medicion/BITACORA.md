@@ -14,6 +14,54 @@ Formato:
 - Evaluado: <cambio anterior> → <resultado con números> · <se queda | se revierte>
 ```
 
+## 2026-12-15 (corrida del agente)
+- **/asignaciones-familiares** · fuga buscador (0,3 % vs 3,7 %, 1.526 impresiones, 53 perdidas, 4.ª de
+  Google). Las 8 consultas de arriba son variantes de «¿cuánto es la asignación por hijo?» y casi
+  ninguna tiene clics: el title («Asignaciones familiares diciembre 2026: cuánto por hijo») repetía la
+  pregunta sin contestarla.
+  - Cambio: title «Asignaciones familiares diciembre 2026: $ 81.549 por hijo» y description «¿Cuánto es
+    la asignación por hijo en diciembre 2026? $ 81.549 con un ingreso familiar de hasta $ 1.262.514; la
+    AUH, $ 163.075 ($ 130.460 por mes). Calculá tu tramo y tu zona.» Mes y montos salen de
+    `asignacionesVigentes()` y cambian solos. H1 y schema siguen igual · directo
+  - Antes: «cuanto es la asignacion por hijo» 0/189 (pos 8,3); «asignacion familiar por hijo cuanto es»
+    0/74 (pos 8,2); «cuanto se cobra por asignacion por hijo» 0/58 (pos 9,2). Página: 4 de 1.526.
+  - Se evalúa: 4 semanas después de que llegue a producción, en Search Console, esas tres consultas.
+  - En la rama **`mejora/2026-12-15`** con PR, por la misma regla de costo del 8/12 (`CLAUDE.md` y
+    `costo-vercel.md` ganan sobre el «push a `main`» de `AGENTE.md`): **mergearlo antes de las 23:50
+    UTC** para que salga con el build de `datos-paises`.
+- Un solo cambio en esta corrida. Los demás candidatos no tenían evidencia suficiente o ya estaban
+  trabajados:
+  - `/convenios/comercio` (fuga 1 de Google, 317 perdidas): el experimento terminó, pero lo cierra el
+    PR #444 (ver abajo) y la página todavía no quedó fija. Hay una pista para la próxima: 5 de las 8
+    consultas piden «noviembre 2026» (1.249 impresiones, unos 22 clics) y desde el 1/12 el title dice
+    «diciembre 2026», porque el sueldo de un mes se cobra los primeros días del siguiente. Sería la
+    primera idea si sigue arriba una vez mergeado el #444.
+  - `/empleada-domestica` y `/renuncia` resultado (7,3 % y 19 %): el aria-live (#425) entró el 10/12 y la
+    ventana todavía mezcla días sin él (de 0 % pasaron a 7,3 % y 19 %, p < 0,01: la medición ya ve el
+    resultado). Se mira con la primera ventana completa (informe del 29/12). Si `/empleada-domestica`
+    sigue baja, la pista es «Años completos de antigüedad» (31).
+  - `/cuota-alimentaria` (resultado, rebote, buscador): el title se mergeó el 10/12 y se evalúa el
+    2027-01-07. Va 1,8 % de 4.792 contra 1,1 % de 4.449: es temprano para leerlo. Lo del «2026» fijo
+    antes del 1/1 sigue pendiente (ver 8/12): no lo hago en esta corrida.
+  - `/aportes-empleada-domestica` uso (13 %): el #440 le cambió el title el 12/12 y cambia quién
+    entra. Se espera.
+  - `/pension-veteranos-malvinas` (0,7 %, pos 2,4): el title ya trae el monto, así que puede ser que la
+    gente lea la respuesta en Google y no entre. Cambiar el texto no tiene una hipótesis clara.
+- Experimentos: el informe da **ganador** a la «b» de `comercio-quien` (5,9 % n=205 contra 0,9 %
+  n=222, P=100 %), pero Manuel ya lo cerró a mano dejando la «a» en el PR #444 (abierto): la
+  diferencia viene sólo de compartir, y en compra quedaron iguales. Se respeta esa decisión y acá no
+  se toca el código del experimento. Tampoco se abre otro: `EXPERIMENTOS` queda vacío con el #444.
+- **calcularya**: 36 impresiones contra 115 y 0 clics. El informe no abre con «ALARMA»: el #444 arregla
+  ese aviso. Aun así se aplica la regla: ningún cambio en calcularya. La serie diaria y la inspección
+  de URL tampoco se pudieron pedir: `GOOGLE_APPLICATION_CREDENTIALS` sigue vacío. Este cambio no se
+  lleva a calcularya: sale de consultas argentinas y allá no hay datos de Search Console para elegir
+  un title.
+- Evaluaciones que vencían hoy: **compra directa** y **planilla de Comercio para el que paga** (15/12)
+  → siguen sin poder medirse desde acá (Supabase no entra en el paso del agente).
+- Sin cambio, anotado: `/inflacion/alquiler` rabia 3,8 % sobre `html.__variable_*` y `M_ID` (igual que
+  el 8/12: no se reproduce). `/canasta-basica` INP bajó a 152 ms y `/desempleo` a 168: ya no son fugas.
+- Línea de base: `check-all` en `main` limpio, 186 suites en verde, ninguna roja heredada.
+
 ## 2026-12-08 (corrida del agente)
 - **ALARMA calcularya** (informe: 58 impresiones contra 549, clics 2 contra 19; ventana 23/11-7/12
   contra 9/11-22/11): sigue afuera de Google desde el 2/11 y sin señal de vuelta. Ya no es el eco
