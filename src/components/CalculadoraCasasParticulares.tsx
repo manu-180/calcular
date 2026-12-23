@@ -335,13 +335,6 @@ export function CalculadoraCasasParticulares({ oferta }: { oferta?: DatosOferta 
         )}
       </div>
 
-      {!error && res && (
-        <LiquidadorCTA
-          desde="empleada-domestica"
-          prefill={{ categoria: categoriaId, modalidad: modalidadEfectiva, horas: horasSemanales, zona }}
-        />
-      )}
-
       {oferta && previa && (
         <OfertaPlanilla
           producto={oferta}
@@ -387,6 +380,13 @@ export function CalculadoraCasasParticulares({ oferta }: { oferta?: DatosOferta 
                   },
                 ]),
           ]}
+        />
+      )}
+
+      {!error && res && (
+        <LiquidadorCTA
+          desde="empleada-domestica"
+          prefill={{ categoria: categoriaId, modalidad: modalidadEfectiva, horas: horasSemanales, zona }}
         />
       )}
     </div>

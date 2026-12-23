@@ -13,6 +13,7 @@ import {
 } from "@/data/convenios/uocra";
 import { formatARS } from "@/lib/formato";
 import { textoProximaParitaria } from "@/lib/convenios";
+import { comprobadoEnFuente } from "@/lib/datos-vivos/comprobado";
 import { datasetSchema, ORGANIZACION } from "@/lib/schema";
 import { RespuestaPrimero } from "@/components/RespuestaPrimero";
 import { SelloVerificado } from "@/components/SelloVerificado";
@@ -57,7 +58,7 @@ export const metadata: Metadata = {
   },
 };
 
-const crearFaqs = ({ MES, MES_TXT, ULTIMO, OFICIAL_A, SNR_OFICIAL_A, TIENE_SNR }: DatosDelMes) => [
+const crearFaqs = ({ MES, MES_TXT, ULTIMO, OFICIAL_A, SNR_OFICIAL_A, TIENE_SNR }: DatosDelMes, comprobadoEl: string) => [
   {
     q: `¿Cuánto cobra un oficial de la construcción en ${MES_TXT}?`,
     a:
@@ -96,7 +97,7 @@ const crearFaqs = ({ MES, MES_TXT, ULTIMO, OFICIAL_A, SNR_OFICIAL_A, TIENE_SNR }
     q: "¿Cuándo es el próximo aumento de UOCRA?",
     a:
       `El acuerdo del 21/9/2026 (tercer tramo de la paritaria de abril 2026 a marzo 2027) fija +1,9% en septiembre, +1,8% en octubre y +1,7% en noviembre, acumulativos y sin suma no remunerativa. La escala está cargada hasta ${ULTIMO.etiqueta.toLowerCase()}. ` +
-      `${textoProximaParitaria(UOCRA_PROXIMA_PARITARIA, hoyAR())} Cuando se firme y se publique la tabla, la cargamos acá.`,
+      `${textoProximaParitaria(UOCRA_PROXIMA_PARITARIA, hoyAR(), comprobadoEl)} Cuando se firme y se publique la tabla, la cargamos acá.`,
   },
   {
     q: "¿El sereno cómo cobra?",
@@ -112,10 +113,11 @@ const crearFaqs = ({ MES, MES_TXT, ULTIMO, OFICIAL_A, SNR_OFICIAL_A, TIENE_SNR }
   },
 ];
 
-export default function UocraPage() {
+export default async function UocraPage() {
+  const comprobadoEl = await comprobadoEnFuente("convenio-uocra", UOCRA_PROXIMA_PARITARIA.comprobadoEl);
   const datos = datosDelMes();
   const { MES, MES_TXT, ULTIMO, OFICIAL_A, TIENE_SNR } = datos;
-  const faqs = crearFaqs(datos);
+  const faqs = crearFaqs(datos, comprobadoEl);
   const catsJornal = CATEGORIAS_UOCRA.filter((c) => !c.mensual);
   const sereno = CATEGORIAS_UOCRA.find((c) => c.mensual)!;
 
@@ -319,7 +321,7 @@ export default function UocraPage() {
             asistencia perfecta + SNR del mes.
           </p>
           <p>
-            {textoProximaParitaria(UOCRA_PROXIMA_PARITARIA, hoyAR())} Cuando salga, cargamos
+            {textoProximaParitaria(UOCRA_PROXIMA_PARITARIA, hoyAR(), comprobadoEl)} Cuando salga, cargamos
             la escala acá desde el documento firmado.
           </p>
         </div>

@@ -97,6 +97,7 @@ export default function PlanillasPage() {
         nombre: COMERCIO_FUENTES.escalas.nombre,
         url: COMERCIO_FUENTES.escalas.url,
         verificadoEl: COMERCIO_FUENTES.consultadoEl,
+        cobertura: `Escala oficial cargada hasta ${MESES_COMERCIO.at(-1)!.etiqueta.toLowerCase()}`,
       }}
       actualizacion="FAECYS publica una circular nueva cada dos o tres meses. Cada vez que sale, cargamos la escala, regeneramos la planilla y te avisamos por mail. Todas las actualizaciones de 2026 están incluidas en lo que pagás hoy: no hay suscripción ni cobro adicional."
       faqs={[

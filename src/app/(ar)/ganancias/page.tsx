@@ -6,12 +6,13 @@ import { CalculadoraGanancias } from "@/components/CalculadoraGanancias";
 import { JsonLd } from "@/components/JsonLd";
 import { RespuestaPrimero } from "@/components/RespuestaPrimero";
 import { articleSchema, datasetSchema, ORGANIZACION } from "@/lib/schema";
+import { pisoBrutoGanancias } from "@/lib/ganancias";
 import { ESCALA_GANANCIAS, GANANCIAS_FUENTES, GANANCIAS_VIGENCIA, DEDUCCIONES } from "@/data/ganancias";
 import { formatARS } from "@/lib/formato";
 import { productoPorSlug } from "@/lib/mp";
 import { OtrosPaises } from "@/components/OtrosPaises";
 
-const ACTUALIZADO_EL = "15 de junio de 2026";
+const ACTUALIZADO_EL = GANANCIAS_FUENTES.consultadoEl;
 
 // Función y no constante: el clúster hreflang se evalúa con la fecha del día (check_mes_en_render).
 export function generateMetadata(): Metadata {
@@ -32,10 +33,10 @@ export function generateMetadata(): Metadata {
   };
 }
 
-const faqs = [
+const crearFaqs = (pisoGanancias: string) => [
   {
     q: "¿Desde qué sueldo pago Ganancias en 2026?",
-    a: `Con las deducciones del segundo semestre 2026, un empleado soltero y sin hijos empieza a pagar con un sueldo bruto de entre $2.800.000 y $3.000.000 por mes. Ese piso sube si tenés cónyuge, hijos u otras deducciones (prepaga, alquiler). El mínimo no imponible vigente es de ${formatARS(DEDUCCIONES.mni, 0)} por año y la deducción especial para empleados, de ${formatARS(DEDUCCIONES.deduccionEspecialDependencia, 0)} por año (2do semestre 2026).`,
+    a: `Con las deducciones del segundo semestre 2026, un empleado soltero y sin hijos empieza a pagar con un sueldo bruto de unos ${pisoGanancias} por mes. Ese piso sube si tenés cónyuge, hijos u otras deducciones (prepaga, alquiler). El mínimo no imponible vigente es de ${formatARS(DEDUCCIONES.mni, 0)} por año y la deducción especial para empleados, de ${formatARS(DEDUCCIONES.deduccionEspecialDependencia, 0)} por año (2do semestre 2026).`,
   },
   {
     q: "¿Por qué me retienen más en junio y diciembre?",
@@ -60,6 +61,8 @@ const faqs = [
 ];
 
 export default function GananciasPage() {
+  const pisoGanancias = formatARS(pisoBrutoGanancias(), 0);
+  const faqs = crearFaqs(pisoGanancias);
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -124,7 +127,7 @@ export default function GananciasPage() {
 
         <RespuestaPrimero actualizado={ACTUALIZADO_EL}>
           <p>
-            Si tu sueldo bruto pasa de <strong>unos $2.800.000</strong> por mes (soltero sin
+            Si tu sueldo bruto pasa de <strong>unos {pisoGanancias}</strong> por mes (soltero sin
             hijos), tu empleador te retiene Ganancias con el <strong>método acumulado</strong>:
             suma lo que ganaste desde enero, aplica la escala del <strong>5% al 35%</strong> y
             retiene la diferencia con los meses anteriores. Por eso en{" "}

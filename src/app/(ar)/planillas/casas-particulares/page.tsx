@@ -108,6 +108,7 @@ export default function PlanillaCasasPage() {
         nombre: CASAS_PARTICULARES_FUENTES.lista[0].nombre,
         url: CASAS_PARTICULARES_FUENTES.lista[0].url,
         verificadoEl: fechaLarga(CASAS_PARTICULARES_FUENTES.consultadoEl),
+        cobertura: `Escala oficial cargada hasta ${vigenciaCasas().ultimoMesPublicado}`,
       }}
       tituloActualizacion="Qué pasa cuando cambia la escala"
       actualizacion={`La escala de casas particulares la fija la Comisión Nacional de Trabajo en Casas Particulares, y la vigente llega hasta ${vigenciaCasas().ultimoMesPublicado}. Cuando sale la resolución siguiente (y cada mes, cuando ARCA publica la tabla de aportes), la cargamos, regeneramos la planilla y te llega la versión nueva por mail, sin costo.`}

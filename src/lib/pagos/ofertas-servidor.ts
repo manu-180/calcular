@@ -58,6 +58,15 @@ export function hoyDe(mercado: string): FechaISO {
   return hoyEn(pais.mercado);
 }
 
+// El 1/1 vencen los valores del año en varios países: la planilla pasa a llamarse con el año nuevo, el
+// generador no la puede armar y quien pagara recibiría el archivo anterior. Hasta que se carguen, la
+// planilla no se vende. Un informe necesita al menos una de sus calculadoras publicada.
+export function vendibleHoy(p: ProductoIntl, fecha: FechaISO = hoyDe(p.mercado)): boolean {
+  const calcs = calculadorasDeProducto(p);
+  const alDia = (slug: string) => registro.publicabilidad(p.mercado, slug, fecha, "interno").publicable;
+  return calcs.length > 0 && (p.tipo === "planilla" ? calcs.every(alDia) : calcs.some(alDia));
+}
+
 export function validarDatosDeProducto(p: ProductoIntl, raw: unknown, fecha: FechaISO = hoyDe(p.mercado)): DatosIntl | null {
   try {
     return validarDatosIntl(p.mercado, calculadorasDeProducto(p), raw, fecha);
@@ -89,7 +98,7 @@ export function ofertasDeMercado(mercado: string): OfertasMercado {
   const porCalculadora: Record<string, OfertasCalculadora> = {};
   if (!pais || mercado === "global" || esMercadoDePrueba(mercado) || !tieneVenta(pais.mercado.idioma)) return { activa: false, porCalculadora, referencia: null };
   const { idioma, trato } = pais.mercado;
-  const productos = productosDeMercado(mercado);
+  const productos = productosDeMercado(mercado).filter((p) => vendibleHoy(p));
   const planillas = productos.filter((p) => p.tipo === "planilla");
   const copy: Record<string, CopyTarjeta> = {};
   for (const c of pais.calculadoras) {

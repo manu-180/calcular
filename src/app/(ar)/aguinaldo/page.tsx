@@ -8,28 +8,41 @@ import { JsonLd } from "@/components/JsonLd";
 import { RespuestaPrimero } from "@/components/RespuestaPrimero";
 import { articleSchema, ORGANIZACION } from "@/lib/schema";
 import { openGraphDe } from "@/lib/seo";
-import { AGUINALDO_FUENTES, SEMESTRES_2026 } from "@/data/aguinaldo";
+import { AGUINALDO_FUENTES, semestresDe } from "@/data/aguinaldo";
+import { hoyAR } from "@/lib/hoy";
 import { OtrosPaises } from "@/components/OtrosPaises";
+
+// El año y qué cuota viene salen del día en que se arma la página: pasa sola a 2027 sin redeploy.
+function cuotas() {
+  const [anio, mes, dia] = hoyAR().split("-").map(Number);
+  const paso = (m: number, d: number) => mes > m || (mes === m && dia > d);
+  return {
+    anio,
+    primera: `${paso(6, 30) ? "venció" : "vence"} el 30 de junio`,
+    segunda: `${paso(12, 18) ? "venció" : "vence"} el 18 de diciembre`,
+  };
+}
 
 // Función y no constante: el clúster hreflang se evalúa con la fecha del día (check_mes_en_render).
 export function generateMetadata(): Metadata {
+  const { anio } = cuotas();
   return {
-    title: "Calculadora de aguinaldo 2026: cuánto cobrás de SAC",
+    title: `Calculadora de aguinaldo ${anio}: cuánto cobrás de SAC`,
     description:
-      "Calculá tu aguinaldo 2026: 50% del mejor sueldo del semestre, proporcional por días. Bruto y en mano, con las fechas de pago de junio y diciembre.",
+      `Calculá tu aguinaldo ${anio}: 50% del mejor sueldo del semestre, proporcional por días. Bruto y en mano, con las fechas de pago de junio y diciembre.`,
     alternates: { canonical: "/aguinaldo", languages: hreflangHeadAR("/aguinaldo") },
     openGraph: openGraphDe({
       ruta: "/aguinaldo",
-      titulo: "Calculadora de aguinaldo 2026",
+      titulo: `Calculadora de aguinaldo ${anio}`,
       bajada: "Cuánto cobrás de SAC, en bruto y en mano",
     }),
   };
 }
 
-const faqs = [
+const crearFaqs = ({ anio, primera, segunda }: ReturnType<typeof cuotas>) => [
   {
-    q: "¿Cuándo se paga el aguinaldo 2026?",
-    a: "La segunda cuota vence el 18 de diciembre de 2026. La primera venció el 30 de junio (art. 122 de la Ley de Contrato de Trabajo, texto según Ley 27.073). Por la tolerancia general del art. 128 de la LCT, se suele aceptar el pago hasta 4 días hábiles después de cada vencimiento.",
+    q: `¿Cuándo se paga el aguinaldo ${anio}?`,
+    a: `La primera cuota ${primera} y la segunda ${segunda} (art. 122 de la Ley de Contrato de Trabajo, texto según Ley 27.073). Por la tolerancia general del art. 128 de la LCT, se suele aceptar el pago hasta 4 días hábiles después de cada vencimiento.`,
   },
   {
     q: "¿Cómo se calcula el aguinaldo?",
@@ -82,13 +95,16 @@ const faqs = [
 ];
 
 export default function AguinaldoPage() {
+  const fechas = cuotas();
+  const { anio, primera, segunda } = fechas;
+  const faqs = crearFaqs(fechas);
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
       ORGANIZACION,
       {
         "@type": "WebApplication",
-        name: "Calculadora de Aguinaldo 2026",
+        name: `Calculadora de Aguinaldo ${anio}`,
         url: "https://calcular.ar/aguinaldo",
         applicationCategory: "FinanceApplication",
         operatingSystem: "Web",
@@ -97,9 +113,9 @@ export default function AguinaldoPage() {
         inLanguage: "es-AR",
       },
       articleSchema({
-        titulo: "Calculadora de aguinaldo 2026: cuánto cobrás de SAC",
+        titulo: `Calculadora de aguinaldo ${anio}: cuánto cobrás de SAC`,
         descripcion:
-          "Cómo se calcula el aguinaldo 2026 (50% del mejor sueldo del semestre), fechas de pago y cuánto queda en mano tras los aportes.",
+          `Cómo se calcula el aguinaldo ${anio} (50% del mejor sueldo del semestre), fechas de pago y cuánto queda en mano tras los aportes.`,
         url: "/aguinaldo",
         modificado: "2026-06-13",
       }),
@@ -120,7 +136,7 @@ export default function AguinaldoPage() {
 
       <header className="space-y-3">
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
-          Calculadora de Aguinaldo 2026
+          Calculadora de Aguinaldo {anio}
         </h1>
         <p className="text-zinc-600">
           Poné tu mejor sueldo del semestre y mirá{" "}
@@ -137,12 +153,11 @@ export default function AguinaldoPage() {
         </p>
       </header>
 
-      <RespuestaPrimero actualizado="13 de junio de 2026">
+      <RespuestaPrimero>
         <p>
           El aguinaldo (en la ley se llama SAC) es{" "}
-          <strong>el 50% de tu mejor sueldo bruto del semestre</strong>. La segunda cuota de 2026
-          vence el <strong>18 de diciembre</strong>; la primera venció el{" "}
-          <strong>30 de junio</strong>. Como es remunerativo, se le descuenta el 17% de aportes:{" "}
+          <strong>el 50% de tu mejor sueldo bruto del semestre</strong>. En {anio}, la primera
+          cuota <strong>{primera}</strong> y la segunda <strong>{segunda}</strong>. Como es remunerativo, se le descuenta el 17% de aportes:{" "}
           <strong>en mano te queda cerca del 41,5%</strong> de tu mejor sueldo bruto. Si no
           trabajaste el semestre completo, cobrás la parte proporcional a los días trabajados.
           Monotributistas y autónomos no cobran aguinaldo.
@@ -167,7 +182,7 @@ export default function AguinaldoPage() {
         >
           <p className="font-semibold text-zinc-900">¿Cuándo se cobra? →</p>
           <p className="mt-1 text-sm text-zinc-600">
-            Fechas de pago 2026: privados, estatales, jubilados y provincia por provincia.
+            Fechas de pago: privados, estatales, jubilados y provincia por provincia.
           </p>
         </Link>
         <Link
@@ -243,9 +258,9 @@ export default function AguinaldoPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-bold text-zinc-900">Cuándo se paga el aguinaldo en 2026</h2>
+        <h2 className="text-xl font-bold text-zinc-900">Cuándo se paga el aguinaldo en {anio}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          {SEMESTRES_2026.map((s) => (
+          {semestresDe(anio).map((s) => (
             <div key={s.id} className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
               <h3 className="font-semibold text-emerald-900">
                 {s.id === "primero" ? "Primera cuota" : "Segunda cuota"}
