@@ -68,7 +68,8 @@ const FUENTES: Fuente[] = [
     // prensa y FENAMMF. La rama general (CCT 130/75) es la que usa calcular.ar.
     // "call center" = CCT 781/20 (Cámara Argentina de Centros de Contacto), convenio propio
     // con escalas propias: verificado el 7/8/2026 leyendo el PDF del acuerdo 07/2026.
-    otrasRamas: /(turismo|cereal|hotel|fenammf|prensa|mmi|maritim|call-?center|781)/,
+    // "SEyE" es la Secretaría de Estudios y Estadísticas: informes y ensayos, nunca una escala.
+    otrasRamas: /(turismo|cereal|hotel|fenammf|prensa|mmi|maritim|call-?center|781|^seye)/,
   },
   {
     clave: "uocra",
@@ -117,6 +118,10 @@ const FUENTES: Fuente[] = [
 // minúsculas (sin la ruta), que es lo único estable entre versiones del sitio.
 const YA_CARGADAS = new Set(
   [
+    // Leídas el 23/12/2026, cuando el rastreador empezó a mirar la biblioteca de medios de cada sitio.
+    "e09cba_acuerdo_contribución_empresaria_76-75_y_577-10.pdf", // 30/7/2026: contribución patronal del 2% a UOCRA, sin escala
+    "planillas-de-escalas-julio-2026-acuerdo-clausula-revision.pdf", // versión firmada de julio: mismos básicos que los cargados
+    "planillas-de-escalas-agosto-2026-acuerdo-clausula-revision.pdf", // ídem agosto
     // Comercio (CCT 130/75) — línea de base tomada el 30/7/2026 (s64). De acá en adelante,
     // cualquier PDF que reporte el rastreador es realmente nuevo.
     "circular-acuerdo-julio-2026.pdf", // ACUERDO 07/2026: escalas jul/2026 → may/2027 (cargado s64)
