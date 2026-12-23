@@ -6,9 +6,12 @@ import { JsonLd } from "@/components/JsonLd";
 import {
   CATEGORIAS_COMERCIO,
   COMERCIO_FUENTES,
-  COMERCIO_HOMOLOGACION,
+  COMERCIO_HOMOLOGACIONES,
   COMERCIO_INCORPORACION,
+  COMERCIO_PROXIMA_PARITARIA,
   MESES_COMERCIO,
+  acuerdoComercioDe,
+  respaldoComercioDe,
 } from "@/data/convenios/comercio";
 import { formatARS } from "@/lib/formato";
 import { datasetSchema, ORGANIZACION } from "@/lib/schema";
@@ -20,10 +23,10 @@ import { periodoDeMes, vigenteEn } from "@/lib/hoy";
 // Title con la cifra de 8 horas del mes vigente: en Search Console la página sale para «cuánto
 // cobra un empleado de comercio por 8 / 4 horas» y casi nadie la elegía (bitácora 2026-10-24).
 export function generateMetadata(): Metadata {
-  const { MES_TXT, AGOSTO_VENDEDOR_B, $ } = datosDelMes();
+  const { MES_TXT, VENDEDOR_B, $ } = datosDelMes();
   return {
-    title: `Sueldo de Comercio ${MES_TXT}: ${$(AGOSTO_VENDEDOR_B.bruto)} por 8 horas`,
-    description: `Cuánto cobra un empleado de comercio por 8 horas en ${MES_TXT}: ${$(AGOSTO_VENDEDOR_B.bruto)} brutos un Vendedor B con presentismo, unos ${$(AGOSTO_VENDEDOR_B.neto)} en mano. Por 4 horas, la mitad. Calculá tu categoría con la escala de FAECYS.`,
+    title: `Sueldo de Comercio ${MES_TXT}: ${$(VENDEDOR_B.bruto)} por 8 horas`,
+    description: `Cuánto cobra un empleado de comercio por 8 horas en ${MES_TXT}: ${$(VENDEDOR_B.bruto)} brutos un Vendedor B con presentismo, unos ${$(VENDEDOR_B.neto)} en mano. Por 4 horas, la mitad. Calculá tu categoría con la escala de FAECYS.`,
     alternates: { canonical: "/convenios/comercio" },
     openGraph: {
       images: [
@@ -41,35 +44,35 @@ export function generateMetadata(): Metadata {
 // mano — al rotar la escala, las respuestas se actualizan solas). El mes es el que se liquida
 // hoy (src/lib/hoy.ts), no uno fijo: la página no se queda anclada en un mes viejo.
 function datosDelMes() {
-  const AGOSTO = vigenteEn(MESES_COMERCIO, periodoDeMes);
-  const MES_TXT = AGOSTO.etiqueta.toLowerCase();
-  const AGOSTO_VENDEDOR_B = calcularComercio({
-    mesId: AGOSTO.id,
+  const MES = vigenteEn(MESES_COMERCIO, periodoDeMes);
+  const MES_TXT = MES.etiqueta.toLowerCase();
+  const VENDEDOR_B = calcularComercio({
+    mesId: MES.id,
     categoriaId: "vendedor-b",
     aniosAntiguedad: 0,
     jornadaFactor: 1,
     conPresentismo: true,
   })!;
-  const AGOSTO_MIN = Math.min(...Object.values(AGOSTO.basicos));
-  const AGOSTO_MAX = Math.max(...Object.values(AGOSTO.basicos));
+  const BASICO_MIN = Math.min(...Object.values(MES.basicos));
+  const BASICO_MAX = Math.max(...Object.values(MES.basicos));
   const $ = (n: number) => formatARS(n, 0);
-  return { AGOSTO, MES_TXT, AGOSTO_VENDEDOR_B, AGOSTO_MIN, AGOSTO_MAX, $ };
+  return { MES, MES_TXT, VENDEDOR_B, BASICO_MIN, BASICO_MAX, $ };
 }
 
 type DatosDelMes = ReturnType<typeof datosDelMes>;
 
-const crearFaqs = ({ AGOSTO, MES_TXT, AGOSTO_VENDEDOR_B, AGOSTO_MIN, AGOSTO_MAX, $ }: DatosDelMes) => [
+const crearFaqs = ({ MES, MES_TXT, VENDEDOR_B, BASICO_MIN, BASICO_MAX, $ }: DatosDelMes) => [
   {
     q: `¿Cuánto cobra un empleado de comercio en ${MES_TXT}?`,
-    a: `Tomemos la categoría más común en locales (Vendedor B), con jornada completa y sin antigüedad: ${$(AGOSTO.basicos["vendedor-b"])} de básico + ${$(AGOSTO.noRemunerativo)} no remunerativos${AGOSTO.asignacionExtraordinaria ? ` + ${$(AGOSTO.asignacionExtraordinaria)} de asignación extraordinaria por única vez` : ""} = ${$(AGOSTO.basicos["vendedor-b"] + AGOSTO.noRemunerativo + (AGOSTO.asignacionExtraordinaria ?? 0))} brutos. Con presentismo sube a ${$(AGOSTO_VENDEDOR_B.bruto)}. En mano quedan unos ${$(AGOSTO_VENDEDOR_B.neto)} (antes de la cuota sindical y Ganancias). Las demás categorías van de ${$(AGOSTO_MIN)} (Maestranza A) a ${$(AGOSTO_MAX)} (Vendedor D y Administrativo F) de básico, siempre más los ${$(AGOSTO.noRemunerativo)}.`,
+    a: `Tomemos la categoría más común en locales (Vendedor B), con jornada completa y sin antigüedad: ${$(MES.basicos["vendedor-b"])} de básico + ${$(MES.noRemunerativo)} no remunerativos${MES.asignacionExtraordinaria ? ` + ${$(MES.asignacionExtraordinaria)} de asignación extraordinaria por única vez` : ""} = ${$(MES.basicos["vendedor-b"] + MES.noRemunerativo + (MES.asignacionExtraordinaria ?? 0))} brutos. Con presentismo sube a ${$(VENDEDOR_B.bruto)}. En mano quedan unos ${$(VENDEDOR_B.neto)} (antes de la cuota sindical y Ganancias). Las demás categorías van de ${$(BASICO_MIN)} (Maestranza A) a ${$(BASICO_MAX)} (Vendedor D y Administrativo F) de básico, siempre más los ${$(MES.noRemunerativo)}.`,
   },
   {
     q: "¿El bono de comercio es de $20.000, de $50.000 o de $120.000?",
-    a: "Las tres cifras existen, y por eso hay tanta confusión. Los $120.000 son la suma no remunerativa que cobrás todos los meses: $100.000 que vienen de los acuerdos de 2025 ($40.000 + $60.000) más los $20.000 nuevos del acuerdo del 26/3/2026. Los $50.000 son otra cosa: el bono del acuerdo del 22/7/2026. Se paga una sola vez, en dos cuotas de $25.000 (julio y agosto de 2026), y no suma antigüedad ni presentismo. Los $120.000 no pasaron al básico en julio, como estaba previsto: el acuerdo nuevo lo corrió al período de diciembre de 2026 a mayo de 2027.",
+    a: "Las tres cifras existen, y por eso hay tanta confusión. Los $120.000 son la suma no remunerativa de todos los meses: $100.000 que vienen de los acuerdos de 2025 ($40.000 + $60.000) más los $20.000 del acuerdo del 26/3/2026. Desde diciembre bajan de a $20.000 por mes, porque pasan al básico. Los $50.000 son otra cosa: un bono por única vez, en dos cuotas de $25.000. Hubo dos: el del acuerdo de julio (se pagó en julio y agosto de 2026) y el del acuerdo del 27/10/2026 (octubre y noviembre). Ninguno suma antigüedad ni presentismo.",
   },
   {
     q: "¿Qué aumento tiene comercio en 2026?",
-    a: "Hubo dos acuerdos. El del 26/3/2026 dio un 5% en tres tramos no acumulativos (+2% abril, +1,5% mayo, +1,5% junio) sobre los básicos de marzo más las sumas no remunerativas. El del 22/7/2026 dio un 5,7% en tres meses, también en tramos no acumulativos y sobre el total de junio (básico + $120.000): +1,9% en julio, +3,8% en agosto y +5,7% en septiembre. Esa escala sigue hasta noviembre. Aparte está el bono de $50.000 en dos cuotas (julio y agosto).",
+    a: "Hubo tres acuerdos, todos en tramos que no se acumulan. El del 26/3/2026 dio un 5% entre abril y junio (+2%, +1,5% y +1,5%). El del 22/7/2026 dio un 5,7% entre julio y septiembre, sobre el total de junio. Y el del 27/10/2026 dio otro 5,7% entre octubre y diciembre, sobre el total de septiembre (básico + $120.000): +1,9% en octubre, +3,8% en noviembre y +5,7% en diciembre. Los dos últimos sumaron además un bono de $50.000 cada uno, en dos cuotas.",
   },
   {
     q: "¿Cómo se calcula la antigüedad en comercio?",
@@ -81,15 +84,15 @@ const crearFaqs = ({ AGOSTO, MES_TXT, AGOSTO_VENDEDOR_B, AGOSTO_MIN, AGOSTO_MAX,
   },
   {
     q: "¿Cuánto cobro si trabajo 6 horas o media jornada?",
-    a: "En proporción a tus horas. Con 6 horas cobrás el 75% del básico y de las sumas no remunerativas ($90.000 en vez de $120.000). Con 4 horas, el 50% ($60.000). La jornada completa del sector es de 8 horas. La proporción sale de la LCT y de la cláusula cuarta del acuerdo 2026.",
+    a: `En proporción a tus horas. Con 6 horas cobrás el 75% del básico y de las sumas no remunerativas${MES.noRemunerativo ? ` (${$(MES.noRemunerativo * 0.75)} en vez de ${$(MES.noRemunerativo)})` : ""}. Con 4 horas, el 50%${MES.noRemunerativo ? ` (${$(MES.noRemunerativo * 0.5)})` : ""}. La jornada completa del sector es de 8 horas. La proporción sale de la LCT y de los acuerdos de 2026.`,
   },
   {
     q: "¿Cuándo se incorporan al básico los $120.000 no remunerativos?",
-    a: "De a poco, entre diciembre de 2026 y mayo de 2027. El acuerdo de marzo pensaba pasarlos de golpe en julio, pero el del 22/7/2026 cambió el calendario. Los $120.000 siguen siendo no remunerativos hasta noviembre. Desde diciembre pasan al básico de a $20.000 por mes ($100.000 en diciembre, $80.000 en enero, y así hasta $0 en mayo de 2027). El total que cobrás no cambia. Lo que cambia es cuánto de ese total es remunerativo: suben tus aportes, pero también tu jubilación, tu indemnización y tus vacaciones.",
+    a: "De a poco, entre diciembre de 2026 y mayo de 2027. El acuerdo de marzo pensaba pasarlos de golpe en julio, pero los de julio y octubre cambiaron el calendario. Hasta noviembre fueron $120.000 no remunerativos. Desde diciembre pasan al básico de a $20.000 por mes: quedan $100.000 en diciembre, $80.000 en enero, y así hasta $0 en mayo de 2027. Por ese pase el total que cobrás no cambia. Lo que cambia es cuánto de ese total es remunerativo: suben tus aportes, pero también tu jubilación, tu indemnización y tus vacaciones.",
   },
   {
     q: "¿Cuándo es la próxima paritaria de comercio?",
-    a: "El acuerdo del 22/7/2026 trae aumentos hasta septiembre de 2026 (la escala sigue hasta noviembre). La próxima negociación se espera para el último trimestre de 2026. Actualizamos esta página apenas FAECYS publique la circular oficial. Nunca antes, y nunca con versiones que circulan en los medios.",
+    a: `En ${COMERCIO_PROXIMA_PARITARIA.cuando}. El acuerdo del 27/10/2026 dice que ese mes las partes se reúnen a revisar las escalas. Hoy la escala ya está fijada hasta mayo de 2027, con el mismo total de diciembre. Si firman un aumento, esos meses suben. Actualizamos esta página apenas FAECYS publique la circular oficial, nunca con versiones que circulan en los medios.`,
   },
   {
     q: "¿Me pueden pagar menos que la escala?",
@@ -101,7 +104,7 @@ const crearFaqs = ({ AGOSTO, MES_TXT, AGOSTO_VENDEDOR_B, AGOSTO_MIN, AGOSTO_MAX,
   },
   {
     q: "¿Las sumas no remunerativas cuentan para el aguinaldo?",
-    a: "Sí. El acuerdo 2026 lo dice con todas las letras: los montos no remunerativos cuentan para el aguinaldo (SAC), las vacaciones, las horas extra, el presentismo, la antigüedad y la indemnización por despido. Para el aguinaldo, tu mejor sueldo del semestre incluye los $120.000.",
+    a: "Sí. El acuerdo 2026 lo dice con todas las letras: los montos no remunerativos cuentan para el aguinaldo (SAC), las vacaciones, las horas extra, el presentismo, la antigüedad y la indemnización por despido. Para el aguinaldo, tu mejor sueldo del semestre incluye la suma no remunerativa de ese mes (el bono de $50.000 no).",
   },
   {
     q: "¿Qué categoría me corresponde?",
@@ -111,11 +114,13 @@ const crearFaqs = ({ AGOSTO, MES_TXT, AGOSTO_VENDEDOR_B, AGOSTO_MIN, AGOSTO_MAX,
 
 export default function ComercioPage() {
   const datos = datosDelMes();
-  const { AGOSTO, MES_TXT, AGOSTO_VENDEDOR_B } = datos;
+  const { MES, MES_TXT, VENDEDOR_B } = datos;
   const faqs = crearFaqs(datos);
   // Mes destacado = el que se liquida hoy.
-  const destacado = AGOSTO;
-  const vendedorB = AGOSTO_VENDEDOR_B;
+  const destacado = MES;
+  const vendedorB = VENDEDOR_B;
+  const respaldo = respaldoComercioDe(MES.id);
+  const acuerdo = acuerdoComercioDe(MES.id);
   const vendedorBSinPresentismo =
     destacado.basicos["vendedor-b"] +
     destacado.noRemunerativo +
@@ -128,9 +133,9 @@ export default function ComercioPage() {
       datasetSchema({
         nombre: "Escala salarial Empleados de Comercio 2026 (CCT 130/75)",
         descripcion:
-          "Básicos por categoría del CCT 130/75 (FAECYS), de abril a diciembre de 2026, con las sumas no remunerativas, la asignación extraordinaria del acuerdo 07/2026 y los adicionales, verificados contra la circular oficial.",
+          "Básicos por categoría del CCT 130/75 (FAECYS), de abril de 2026 a mayo de 2027, con las sumas no remunerativas, los bonos por única vez y los adicionales, verificados contra la circular oficial.",
         url: "/convenios/comercio",
-        modificado: "2026-07-30",
+        modificado: "2026-12-23",
       }),
       {
         "@type": "WebApplication",
@@ -170,7 +175,7 @@ export default function ComercioPage() {
         <p className="text-zinc-600">
           Elegí tu categoría y mirá <strong>tu sueldo de convenio</strong> con antigüedad,
           presentismo y jornada parcial, según la <strong>escala oficial de FAECYS</strong>.
-          Incluye los $120.000 no remunerativos que tanto confunden. Lo chequeamos contra la
+          Incluye las sumas no remunerativas que tanto confunden. Lo chequeamos contra la
           circular, no contra blogs.
         </p>
       </header>
@@ -178,22 +183,25 @@ export default function ComercioPage() {
       <SelloVerificado
         verificadoEl={COMERCIO_FUENTES.consultadoEl}
         fuente={COMERCIO_FUENTES.escalas}
-        norma={`CCT 130/75 · ${COMERCIO_HOMOLOGACION}`}
+        norma={`CCT 130/75 · ${respaldo.homologacion}`}
       />
 
       <RespuestaPrimero actualizado={COMERCIO_FUENTES.consultadoEl}>
         <p>
           El sueldo de un Empleado de Comercio (CCT 130/75) se arma con el{" "}
-          <strong>básico de la categoría</strong> + los{" "}
-          <strong>{formatARS(destacado.noRemunerativo, 0)} no remunerativos</strong> + la{" "}
+          <strong>básico de la categoría</strong> +{" "}
+          {destacado.noRemunerativo > 0 ? (
+            <>
+              los <strong>{formatARS(destacado.noRemunerativo, 0)} no remunerativos</strong> +{" "}
+            </>
+          ) : null}
+          la{" "}
           <strong>antigüedad</strong> (1% por año) + el <strong>presentismo</strong> (8,33%)
           {destacado.asignacionExtraordinaria ? (
             <>
-              , y este mes se suma la{" "}
-              <strong>
-                asignación extraordinaria de {formatARS(destacado.asignacionExtraordinaria, 0)}
-              </strong>{" "}
-              por única vez
+              , y este mes se suma una cuota de{" "}
+              <strong>{formatARS(destacado.asignacionExtraordinaria, 0)}</strong> del bono por única
+              vez
             </>
           ) : null}
           . Un Vendedor B (la categoría más común en locales) en {MES_TXT}, con jornada completa
@@ -222,13 +230,27 @@ export default function ComercioPage() {
         </h2>
         <div className="space-y-3 text-zinc-600">
           <p>
-            Son los básicos de <strong>jornada completa</strong> que publicó FAECYS en la
-            circular del acuerdo 07/2026. A todas las categorías se les suman los{" "}
-            <strong>{formatARS(destacado.noRemunerativo, 0)} no remunerativos</strong> del mes
-            (hasta noviembre: $100.000 que vienen de 2025 + $20.000 del acuerdo de marzo).
-            Solo en julio y agosto de 2026 se suma además la{" "}
-            <strong>asignación extraordinaria de $25.000</strong> por única vez. No está en la
-            tabla porque no suma antigüedad ni presentismo.
+            Son los básicos de <strong>jornada completa</strong> que publicó FAECYS
+            {acuerdo ? <> con el acuerdo del {acuerdo.firmado}</> : null}.
+            {destacado.noRemunerativo > 0 ? (
+              <>
+                {" "}
+                A todas las categorías se les suman los{" "}
+                <strong>{formatARS(destacado.noRemunerativo, 0)} no remunerativos</strong> del mes
+                {destacado.noRemunerativo < 120_000
+                  ? " (eran $120.000 hasta noviembre: pasan al básico de a $20.000 por mes)"
+                  : null}
+                .
+              </>
+            ) : null}
+            {destacado.asignacionExtraordinaria ? (
+              <>
+                {" "}
+                Este mes se paga además una cuota de{" "}
+                <strong>{formatARS(destacado.asignacionExtraordinaria, 0)}</strong> del bono por única
+                vez. No está en la tabla porque no suma antigüedad ni presentismo.
+              </>
+            ) : null}
           </p>
         </div>
         <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
@@ -289,26 +311,28 @@ export default function ComercioPage() {
             no faltaste sin justificar más de una vez).
           </p>
           <p className="rounded-xl bg-white p-4 font-medium text-zinc-800 shadow-sm">
-            Sueldo bruto = (básico + $120.000) × (1 + 1% × años de antigüedad) × (1 + 8,33% si
-            cobrás presentismo), en proporción a tu jornada. En julio y agosto de 2026 se suma
-            aparte la asignación extraordinaria de $25.000. Va sola: no la multiplican ni la
-            antigüedad ni el presentismo.
+            Sueldo bruto = (básico + no remunerativo) × (1 + 1% × años de antigüedad) × (1 + 8,33%
+            si cobrás presentismo), en proporción a tu jornada. En julio, agosto, octubre y
+            noviembre de 2026 se suma aparte una cuota de $25.000 del bono. Va sola: no la
+            multiplican ni la antigüedad ni el presentismo.
           </p>
           <p>
-            El acuerdo del 26 de marzo de 2026 ({COMERCIO_HOMOLOGACION}) dio un{" "}
-            <strong>5% en tres tramos</strong> sobre los básicos de marzo (+2% abril, +1,5%
-            mayo, +1,5% junio). El <strong>acuerdo del 22 de julio de 2026</strong> (FAECYS,
-            CAC, CAME y UDECA) fijó lo que sigue: un <strong>5,7% en tres meses</strong> sobre el
-            total de junio, otra vez en tramos no acumulativos (+1,9% julio, +3,8% agosto, +5,7%
-            septiembre). Esa escala sigue hasta noviembre. Además dio un{" "}
-            <strong>bono de $50.000</strong> en dos cuotas de $25.000 (julio y agosto). Ese
-            mismo acuerdo cambió cuándo pasan los $120.000 al básico: en vez de hacerlo de golpe
-            en julio, pasan de a $20.000 por mes entre diciembre de 2026 y mayo de 2027. Si querés
-            el detalle del último aumento, está en{" "}
+            En 2026 hubo tres acuerdos entre FAECYS y las cámaras (CAC, CAME y UDECA). El del 26 de
+            marzo ({COMERCIO_HOMOLOGACIONES.marzo}) dio un <strong>5% en tres tramos</strong> sobre
+            los básicos de marzo. El del 22 de julio dio un <strong>5,7% en tres meses</strong> sobre
+            el total de junio: lo explicamos en{" "}
             <Link href="/blog/aumento-comercio-agosto-2026" className="text-emerald-700 underline">
-              la guía del aumento de agosto de Comercio
+              la guía del aumento de agosto
             </Link>
-            .
+            . El <strong>acuerdo del 27 de octubre de 2026</strong> dio otro{" "}
+            <strong>5,7% en tres meses</strong> sobre el total de septiembre, en tramos que no se
+            acumulan: +1,9% en octubre, +3,8% en noviembre y +5,7% en diciembre. También sumó un{" "}
+            <strong>bono de $50.000</strong> en dos cuotas (octubre y noviembre) y mantuvo el
+            calendario del pase al básico: $20.000 por mes entre diciembre de 2026 y mayo de 2027.
+          </p>
+          <p>
+            Las partes se vuelven a reunir en <strong>{COMERCIO_PROXIMA_PARITARIA.cuando}</strong>. Si
+            firman un aumento, cambian las escalas de ese mes en adelante.
           </p>
           <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
             <table className="w-full text-sm">
@@ -350,7 +374,7 @@ export default function ComercioPage() {
       <section className="space-y-3 rounded-xl bg-white p-5 shadow-sm">
         <h2 className="text-base font-semibold text-zinc-900">Fuentes oficiales</h2>
         <ul className="space-y-1.5 text-sm text-zinc-600">
-          {[COMERCIO_FUENTES.escalas, COMERCIO_FUENTES.acuerdo, COMERCIO_FUENTES.cct].map(
+          {[...respaldo.fuentes, COMERCIO_FUENTES.cct].map(
             (f) => (
               <li key={f.url}>
                 •{" "}
@@ -390,7 +414,7 @@ export default function ComercioPage() {
           <Link href="/aguinaldo" className="text-emerald-700 underline">
             aguinaldo
           </Link>{" "}
-          (los $120.000 cuentan:{" "}
+          (las sumas no remunerativas cuentan:{" "}
           <Link
             href="/blog/como-calcular-aguinaldo-empleado-de-comercio"
             className="text-emerald-700 underline"

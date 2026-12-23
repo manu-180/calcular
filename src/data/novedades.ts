@@ -7,6 +7,44 @@ import type { Novedad } from "@/lib/novedades";
 
 export const NOVEDADES_REGISTRADAS: Novedad[] = [
   {
+    "id": "comercio-correccion-2026-12-23",
+    "serie": "comercio",
+    "organismo": "FAECYS",
+    "tipo": "correccion",
+    "publicadoEl": "2026-10-28",
+    "cargadoEl": "2026-12-23",
+    "rigeDesde": "2026-10-01",
+    "titulo": "Comercio: corregimos la escala de octubre en adelante",
+    "detalle": "Mostrábamos la tabla del acuerdo de julio, y el del 27 de octubre la había reemplazado por una más alta. En diciembre, el básico de un Vendedor B es $ 1.323.091 y acá figuraba $ 1.246.349. También suma un bono de $ 50.000, en dos cuotas. Si liquidaste con los valores anteriores, falta pagar la diferencia.",
+    "fuente": {
+      "nombre": "FAECYS · Escalas del acuerdo de octubre de 2026",
+      "url": "https://www.faecys.org.ar/circular-escalas-acuerdo-octubre-2026-cct-130/"
+    },
+    "rutas": [
+      "/convenios/comercio",
+      "/sueldo-neto/comercio"
+    ]
+  },
+  {
+    "id": "uocra-acuerdo-2026-12-15",
+    "serie": "uocra",
+    "organismo": "UOCRA y CAMARCO",
+    "tipo": "dato",
+    "publicadoEl": "2026-12-16",
+    "cargadoEl": "2026-12-23",
+    "rigeDesde": "2026-12-01",
+    "titulo": "Construcción (UOCRA): aumentos de diciembre a febrero",
+    "detalle": "El acuerdo del 15 de diciembre suma 2% en diciembre, 1,8% en enero y 1,8% en febrero, sin sumas no remunerativas. Cada mes se aplica sobre el anterior.",
+    "fuente": {
+      "nombre": "Acuerdo UOCRA, CAMARCO y FAEC del 15/12/2026 · PDF firmado",
+      "url": "https://www.camarco.org.ar/wp-content/uploads/2026/12/CI-091-26-ADJ-Ac-Sal-UOCRA-dic26-feb27-1.pdf"
+    },
+    "rutas": [
+      "/convenios/uocra",
+      "/sueldo-neto/construccion"
+    ]
+  },
+  {
     "id": "canasta-basica-2026-11",
     "serie": "canasta-basica",
     "organismo": "INDEC",

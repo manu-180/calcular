@@ -1,20 +1,31 @@
-// Datos del convenio de Empleados de Comercio (CCT 130/75) — escalas abril a diciembre 2026.
-// Fuentes: acuerdo paritario del 26/3/2026 (abril-junio) y **acuerdo paritario del 22/7/2026**
-// (FAECYS + CAC + CAME + UDECA), publicado en la circular oficial "ACUERDO 07/2026" del
-// 28/7/2026, que trae las escalas de JULIO/2026 a MAYO/2027 y **reemplaza la escala anterior
-// desde 07/2026** (textual en el encabezado de cada tabla).
+// Datos del convenio de Empleados de Comercio (CCT 130/75): escalas abril 2026 a mayo 2027.
+// Tres acuerdos (FAECYS + CAC + CAME + UDECA), cada uno reemplaza al anterior desde su primer mes:
+// 26/3/2026 (abril a junio), 22/7/2026 (circular ACUERDO 07/2026) y 27/10/2026 (circular ACUERDO
+// 10/2026, «Reemplaza escala anterior desde 10/2026», escalas de OCTUBRE/2026 a MAYO/2027).
 // REGLA DE ORO: estos datos se verifican SOLO contra circulares oficiales, nunca blogs.
-// Evidencia y citas literales: docs/research/2026-06-12-escalas-comercio-uocra-sprint1.md y
-// docs/research/2026-07-30-acuerdo-comercio-julio-2026.md (repo).
+// Evidencia y citas literales: docs/research/2026-06-12-escalas-comercio-uocra-sprint1.md,
+// docs/research/2026-07-30-acuerdo-comercio-julio-2026.md y
+// docs/research/2026-12-23-acuerdos-comercio-octubre-y-uocra-diciembre.md (repo).
 
 export const COMERCIO_FUENTES = {
   acuerdo: {
+    nombre: "Acuerdo paritario 27/10/2026: CCT 130/75 (+5,7% de octubre a diciembre + bono $50.000)",
+    url: "https://www.faecys.org.ar/circular-acuerdo-27-octubre-2026/",
+  },
+  escalas: {
+    nombre: "FAECYS: circular ACUERDO 10/2026 con las escalas de octubre/2026 a mayo/2027 (28/10/2026)",
+    url: "https://www.faecys.org.ar/circular-escalas-acuerdo-octubre-2026-cct-130/",
+  },
+  homologacion: {
+    nombre: "FAECYS: homologación del acuerdo de octubre de 2026 (3/11/2026)",
+    url: "https://www.faecys.org.ar/14433-2/",
+  },
+  acuerdoJulio: {
     nombre: "Acuerdo paritario 22/7/2026: CCT 130/75 (+5,7% trimestral + bono $50.000)",
     url: "https://www.faecys.org.ar/acuerdo-comercio-23-07-2026-faecys-acordo-un-aumento-del-57-trimestral-y-suma-un-bono-de-50-mil/",
   },
-  escalas: {
-    nombre:
-      "FAECYS: circular ACUERDO 07/2026 con las escalas de julio/2026 a mayo/2027 (28/7/2026)",
+  escalasJulio: {
+    nombre: "FAECYS: circular ACUERDO 07/2026 con las escalas de julio/2026 en adelante (28/7/2026)",
     url: "https://www.faecys.org.ar/circular-acuerdo-julio-2026/",
   },
   acuerdoAnterior: {
@@ -25,12 +36,22 @@ export const COMERCIO_FUENTES = {
     nombre: "Texto del CCT 130/75 (INACAP, arts. 24, 40 y concordantes)",
     url: "https://institutocap.org.ar/inacap/descargarPDF/convenio",
   },
-  consultadoEl: "30 de julio de 2026",
+  consultadoEl: "23 de diciembre de 2026",
 };
 
-// Homologación verificada por convergencia de fuentes profesionales (el BO no la indexa
-// todavía): citarla como "Disp. 550/2026" sin afirmar verificación directa en el BO.
-export const COMERCIO_HOMOLOGACION = "Disposición 550/2026 (Secretaría de Trabajo, 27/4/2026)";
+// La de marzo está verificada por convergencia de fuentes profesionales (el BO no la indexa): citarla
+// sin afirmar verificación directa. La de julio se leyó en la disposición publicada por FAECYS. En la de
+// octubre el PDF trae el expediente pero no el número de disposición: se cita el expediente.
+export const COMERCIO_HOMOLOGACIONES = {
+  marzo: "Disposición 550/2026 (Secretaría de Trabajo, 27/4/2026)",
+  julio: "Disposición DI-2026-964-APN-DNRYRT#MCH (5/8/2026)",
+  octubre: "Homologado, expediente EX-2026-104615077 (comunicado por FAECYS el 3/11/2026)",
+};
+
+// Cláusula TERCERO del acuerdo del 27/10/2026: «asumen el compromiso de reunirse en el mes de ENERO de
+// 2027». Lo que se firme ahí puede reemplazar los meses de 2027 ya cargados: la escala que llega hasta
+// mayo NO significa que no haya nada que revisar.
+export const COMERCIO_PROXIMA_PARITARIA = { cuando: "enero de 2027", desdeISO: "2027-01-01" };
 
 export type CategoriaComercioId =
   | "maestranza-a"
@@ -99,13 +120,15 @@ export type MesComercio = {
   etiqueta: string; // "Junio 2026"
   mes: number;
   anio: number;
+  /** Día en que se cargó o se corrigió la escala, si fue después de publicada la página o antes de que empiece el mes. */
+  cargadoISO?: string;
   // Básico convencional de jornada completa, SIN las sumas no remunerativas.
   basicos: Record<CategoriaComercioId, number>;
   // Total no remunerativo del mes ($40.000 + $60.000 prorrogados + $20.000 nuevos).
   noRemunerativo: number;
-  // "Asignación extraordinaria por única vez" del acuerdo 07/2026: $25.000 en julio y
-  // $25.000 en agosto de 2026 (el bono de $50.000 del acuerdo, pagado en dos cuotas).
-  // La circular la excluye EXPRESAMENTE de la antigüedad y del presentismo.
+  // Bono de $50.000 por única vez en dos cuotas de $25.000: julio y agosto (acuerdo 07/2026, «asignación
+  // extraordinaria») y otra vez octubre y noviembre (acuerdo 10/2026, «Suma No Remunerativa Única»).
+  // Las dos circulares lo excluyen EXPRESAMENTE de la antigüedad y del presentismo.
   asignacionExtraordinaria?: number;
   // Qué pasó con la escala este mes (para las páginas programáticas).
   cambios: string;
@@ -115,20 +138,21 @@ export type MesComercio = {
 // Composición del no remunerativo abril-junio (cláusula TERCERO del acuerdo 26/3/2026):
 // $40.000 + $60.000 prorrogados de los acuerdos 06 y 12/2025 + $20.000 nuevos de
 // "recomposición". El acuerdo de marzo preveía incorporarlos al básico en julio, pero el
-// acuerdo del 22/7/2026 corrió esa incorporación: los $120.000 siguen no remunerativos
-// hasta noviembre y recién se absorben de a $20.000 por mes entre diciembre y mayo de 2027.
+// acuerdo del 22/7/2026 corrió esa incorporación y el del 27/10/2026 la mantuvo: los $120.000 siguen no
+// remunerativos hasta noviembre y se absorben de a $20.000 por mes entre diciembre y mayo de 2027.
 export const NO_REM_COMPOSICION = {
   prorrogados: 100_000,
   recomposicion: 20_000,
   total: 120_000,
 };
 
-// La "asignación extraordinaria por única vez" del acuerdo 07/2026 NO integra la base de
-// antigüedad ni de presentismo (la circular lo dice textual al pie de cada escala) y, por
-// ser una suma no remunerativa extraordinaria, tampoco entra en el aguinaldo. Se paga
-// proporcional a la jornada: la propia escala de jornada reducida la muestra en $18.750
-// (el 75% de $25.000), lo que confirma la proporcionalidad.
-export const COMERCIO_ASIGNACION_EXTRAORDINARIA_TOTAL = 50_000;
+// El bono por única vez de cada acuerdo NO integra la base de antigüedad ni de presentismo (las circulares
+// lo dicen textual al pie de cada escala) y, por ser una suma no remunerativa extraordinaria, tampoco
+// entra en el aguinaldo. Se paga proporcional a la jornada: la escala de menos de 6 horas lo muestra en
+// $18.750 (el 75% de $25.000). El total de cada acuerdo está en COMERCIO_ACUERDOS.
+
+const AVISO_CORRECCION_OCTUBRE =
+  "Corregimos esta escala el 23 de diciembre de 2026. Hasta ese día mostrábamos la del acuerdo de julio, que el acuerdo del 27/10/2026 reemplazó desde octubre con básicos más altos. Si calculaste este mes antes de esa fecha, volvé a hacerlo.";
 
 export const MESES_COMERCIO: MesComercio[] = [
   {
@@ -300,7 +324,7 @@ export const MESES_COMERCIO: MesComercio[] = [
     anio: 2026,
     noRemunerativo: 120_000,
     cambios:
-      "Tercer y último tramo: +5,7% sobre el total de junio, el aumento completo del acuerdo. Se termina la asignación extraordinaria (era por única vez, julio y agosto). Los $120.000 no remunerativos siguen sin incorporarse: la escala de septiembre rige igual en octubre y noviembre.",
+      "Tercer y último tramo: +5,7% sobre el total de junio, el aumento completo del acuerdo. Se termina la asignación extraordinaria (era por única vez, julio y agosto). Los $120.000 no remunerativos siguen sin incorporarse. Esta escala rigió solo en septiembre: el acuerdo del 27/10/2026 la reemplazó desde octubre.",
     basicos: {
       "maestranza-a": 1_183_900,
       "maestranza-b": 1_187_292,
@@ -330,31 +354,34 @@ export const MESES_COMERCIO: MesComercio[] = [
     etiqueta: "Octubre 2026",
     mes: 10,
     anio: 2026,
+    cargadoISO: "2026-12-23",
     noRemunerativo: 120_000,
+    asignacionExtraordinaria: 25_000,
     cambios:
-      "Sin cambios: la circular fija una sola escala para septiembre, octubre y noviembre de 2026 (fila «SEPT.-NOV./2026»). El próximo movimiento es en diciembre, y es de composición, no de monto.",
+      "Primer tramo del acuerdo del 27/10/2026: +1,9% sobre el total de septiembre (básico + los $120.000 no remunerativos), no acumulativo. Reemplaza desde octubre la escala del acuerdo de julio. Se suma un pago de $25.000 por única vez: la primera cuota del bono de $50.000.",
+    advertencia: AVISO_CORRECCION_OCTUBRE,
     basicos: {
-      "maestranza-a": 1_183_900,
-      "maestranza-b": 1_187_292,
-      "maestranza-c": 1_199_176,
-      "administrativo-a": 1_196_632,
-      "administrativo-b": 1_201_729,
-      "administrativo-c": 1_206_821,
-      "administrativo-d": 1_222_103,
-      "administrativo-e": 1_234_836,
-      "administrativo-f": 1_253_514,
-      "cajeros-a": 1_200_875,
-      "cajeros-b": 1_206_821,
-      "cajeros-c": 1_214_462,
-      "auxiliar-a": 1_200_875,
-      "auxiliar-b": 1_209_365,
-      "auxiliar-c": 1_237_383,
-      "auxiliar-especializado-a": 1_211_067,
-      "auxiliar-especializado-b": 1_226_346,
-      "vendedor-a": 1_200_875,
-      "vendedor-b": 1_226_349,
-      "vendedor-c": 1_234_836,
-      "vendedor-d": 1_253_514,
+      "maestranza-a": 1_208_674,
+      "maestranza-b": 1_212_130,
+      "maestranza-c": 1_224_241,
+      "administrativo-a": 1_221_648,
+      "administrativo-b": 1_226_842,
+      "administrativo-c": 1_232_030,
+      "administrativo-d": 1_247_603,
+      "administrativo-e": 1_260_578,
+      "administrativo-f": 1_279_610,
+      "cajeros-a": 1_225_972,
+      "cajeros-b": 1_232_030,
+      "cajeros-c": 1_239_817,
+      "auxiliar-a": 1_225_972,
+      "auxiliar-b": 1_234_623,
+      "auxiliar-c": 1_263_173,
+      "auxiliar-especializado-a": 1_236_357,
+      "auxiliar-especializado-b": 1_251_927,
+      "vendedor-a": 1_225_972,
+      "vendedor-b": 1_251_931,
+      "vendedor-c": 1_260_578,
+      "vendedor-d": 1_279_610,
     },
   },
   {
@@ -362,31 +389,34 @@ export const MESES_COMERCIO: MesComercio[] = [
     etiqueta: "Noviembre 2026",
     mes: 11,
     anio: 2026,
+    cargadoISO: "2026-12-23",
     noRemunerativo: 120_000,
+    asignacionExtraordinaria: 25_000,
     cambios:
-      "Último mes de la escala «SEPT.-NOV./2026»: mismos valores que septiembre y octubre. Es el mes que define el aguinaldo de diciembre si es la mejor remuneración del semestre.",
+      "Segundo tramo: +3,8% sobre el mismo total de septiembre (no acumulativo). Siguen los $120.000 no remunerativos y se paga la segunda y última cuota de $25.000 del bono por única vez.",
+    advertencia: AVISO_CORRECCION_OCTUBRE,
     basicos: {
-      "maestranza-a": 1_183_900,
-      "maestranza-b": 1_187_292,
-      "maestranza-c": 1_199_176,
-      "administrativo-a": 1_196_632,
-      "administrativo-b": 1_201_729,
-      "administrativo-c": 1_206_821,
-      "administrativo-d": 1_222_103,
-      "administrativo-e": 1_234_836,
-      "administrativo-f": 1_253_514,
-      "cajeros-a": 1_200_875,
-      "cajeros-b": 1_206_821,
-      "cajeros-c": 1_214_462,
-      "auxiliar-a": 1_200_875,
-      "auxiliar-b": 1_209_365,
-      "auxiliar-c": 1_237_383,
-      "auxiliar-especializado-a": 1_211_067,
-      "auxiliar-especializado-b": 1_226_346,
-      "vendedor-a": 1_200_875,
-      "vendedor-b": 1_226_349,
-      "vendedor-c": 1_234_836,
-      "vendedor-d": 1_253_514,
+      "maestranza-a": 1_233_448,
+      "maestranza-b": 1_236_969,
+      "maestranza-c": 1_249_305,
+      "administrativo-a": 1_246_664,
+      "administrativo-b": 1_251_955,
+      "administrativo-c": 1_257_240,
+      "administrativo-d": 1_273_103,
+      "administrativo-e": 1_286_320,
+      "administrativo-f": 1_305_707,
+      "cajeros-a": 1_251_069,
+      "cajeros-b": 1_257_240,
+      "cajeros-c": 1_265_171,
+      "auxiliar-a": 1_251_069,
+      "auxiliar-b": 1_259_881,
+      "auxiliar-c": 1_288_963,
+      "auxiliar-especializado-a": 1_261_647,
+      "auxiliar-especializado-b": 1_277_508,
+      "vendedor-a": 1_251_067,
+      "vendedor-b": 1_277_511,
+      "vendedor-c": 1_286_320,
+      "vendedor-d": 1_305_707,
     },
   },
   {
@@ -394,31 +424,198 @@ export const MESES_COMERCIO: MesComercio[] = [
     etiqueta: "Diciembre 2026",
     mes: 12,
     anio: 2026,
+    cargadoISO: "2026-12-23",
     noRemunerativo: 100_000,
     cambios:
-      "Arranca la incorporación de los no remunerativos al básico: $20.000 pasan al básico y quedan $100.000 no remunerativos. El total del mes NO cambia. Cambia la composición, y eso sube la parte que aporta el 17% completo (y la base de indemnización y vacaciones). La incorporación sigue de a $20.000 por mes hasta mayo de 2027, cuando el no remunerativo llega a cero.",
+      "Tercer y último tramo: +5,7% sobre el total de septiembre, el aumento completo del acuerdo. Arranca además el pase de los no remunerativos al básico: $20.000 pasan al básico y quedan $100.000. Ya no hay bono por única vez.",
+    advertencia: AVISO_CORRECCION_OCTUBRE,
     basicos: {
-      "maestranza-a": 1_203_900,
-      "maestranza-b": 1_207_292,
-      "maestranza-c": 1_219_176,
-      "administrativo-a": 1_216_632,
-      "administrativo-b": 1_221_729,
-      "administrativo-c": 1_226_821,
-      "administrativo-d": 1_242_103,
-      "administrativo-e": 1_254_836,
-      "administrativo-f": 1_273_514,
-      "cajeros-a": 1_220_875,
-      "cajeros-b": 1_226_821,
-      "cajeros-c": 1_234_462,
-      "auxiliar-a": 1_220_875,
-      "auxiliar-b": 1_229_365,
-      "auxiliar-c": 1_257_383,
-      "auxiliar-especializado-a": 1_231_067,
-      "auxiliar-especializado-b": 1_246_346,
-      "vendedor-a": 1_220_875,
-      "vendedor-b": 1_246_349,
-      "vendedor-c": 1_254_836,
-      "vendedor-d": 1_273_514,
+      "maestranza-a": 1_278_222,
+      "maestranza-b": 1_281_807,
+      "maestranza-c": 1_294_369,
+      "administrativo-a": 1_291_680,
+      "administrativo-b": 1_297_068,
+      "administrativo-c": 1_302_449,
+      "administrativo-d": 1_318_603,
+      "administrativo-e": 1_332_061,
+      "administrativo-f": 1_351_804,
+      "cajeros-a": 1_296_165,
+      "cajeros-b": 1_302_449,
+      "cajeros-c": 1_310_526,
+      "auxiliar-a": 1_296_165,
+      "auxiliar-b": 1_305_139,
+      "auxiliar-c": 1_334_754,
+      "auxiliar-especializado-a": 1_306_938,
+      "auxiliar-especializado-b": 1_323_088,
+      "vendedor-a": 1_296_165,
+      "vendedor-b": 1_323_091,
+      "vendedor-c": 1_332_061,
+      "vendedor-d": 1_351_804,
+    },
+  },
+  {
+    id: "enero-2027",
+    etiqueta: "Enero 2027",
+    mes: 1,
+    anio: 2027,
+    cargadoISO: "2026-12-23",
+    noRemunerativo: 80_000,
+    cambios:
+      "El total no cambia. Pasan otros $20.000 al básico y quedan $80.000 no remunerativos: sube la parte que descuenta el 17% completo y también la base de vacaciones e indemnización.",
+    basicos: {
+      "maestranza-a": 1_298_222,
+      "maestranza-b": 1_301_807,
+      "maestranza-c": 1_314_369,
+      "administrativo-a": 1_311_680,
+      "administrativo-b": 1_317_068,
+      "administrativo-c": 1_322_449,
+      "administrativo-d": 1_338_603,
+      "administrativo-e": 1_352_061,
+      "administrativo-f": 1_371_804,
+      "cajeros-a": 1_316_165,
+      "cajeros-b": 1_322_449,
+      "cajeros-c": 1_330_526,
+      "auxiliar-a": 1_316_165,
+      "auxiliar-b": 1_325_139,
+      "auxiliar-c": 1_354_754,
+      "auxiliar-especializado-a": 1_326_938,
+      "auxiliar-especializado-b": 1_343_088,
+      "vendedor-a": 1_316_165,
+      "vendedor-b": 1_343_091,
+      "vendedor-c": 1_352_061,
+      "vendedor-d": 1_371_804,
+    },
+  },
+  {
+    id: "febrero-2027",
+    etiqueta: "Febrero 2027",
+    mes: 2,
+    anio: 2027,
+    cargadoISO: "2026-12-23",
+    noRemunerativo: 60_000,
+    cambios:
+      "El total no cambia. Pasan otros $20.000 al básico y quedan $60.000 no remunerativos.",
+    basicos: {
+      "maestranza-a": 1_318_222,
+      "maestranza-b": 1_321_807,
+      "maestranza-c": 1_334_369,
+      "administrativo-a": 1_331_680,
+      "administrativo-b": 1_337_068,
+      "administrativo-c": 1_342_449,
+      "administrativo-d": 1_358_603,
+      "administrativo-e": 1_372_061,
+      "administrativo-f": 1_391_804,
+      "cajeros-a": 1_336_165,
+      "cajeros-b": 1_342_449,
+      "cajeros-c": 1_350_526,
+      "auxiliar-a": 1_336_165,
+      "auxiliar-b": 1_345_139,
+      "auxiliar-c": 1_374_754,
+      "auxiliar-especializado-a": 1_346_938,
+      "auxiliar-especializado-b": 1_363_088,
+      "vendedor-a": 1_336_165,
+      "vendedor-b": 1_363_091,
+      "vendedor-c": 1_372_061,
+      "vendedor-d": 1_391_804,
+    },
+  },
+  {
+    id: "marzo-2027",
+    etiqueta: "Marzo 2027",
+    mes: 3,
+    anio: 2027,
+    cargadoISO: "2026-12-23",
+    noRemunerativo: 40_000,
+    cambios:
+      "El total no cambia. Pasan otros $20.000 al básico y quedan $40.000 no remunerativos.",
+    basicos: {
+      "maestranza-a": 1_338_222,
+      "maestranza-b": 1_341_807,
+      "maestranza-c": 1_354_369,
+      "administrativo-a": 1_351_680,
+      "administrativo-b": 1_357_068,
+      "administrativo-c": 1_362_449,
+      "administrativo-d": 1_378_603,
+      "administrativo-e": 1_392_061,
+      "administrativo-f": 1_411_804,
+      "cajeros-a": 1_356_165,
+      "cajeros-b": 1_362_449,
+      "cajeros-c": 1_370_526,
+      "auxiliar-a": 1_356_165,
+      "auxiliar-b": 1_365_139,
+      "auxiliar-c": 1_394_754,
+      "auxiliar-especializado-a": 1_366_938,
+      "auxiliar-especializado-b": 1_383_088,
+      "vendedor-a": 1_356_165,
+      "vendedor-b": 1_383_091,
+      "vendedor-c": 1_392_061,
+      "vendedor-d": 1_411_804,
+    },
+  },
+  {
+    id: "abril-2027",
+    etiqueta: "Abril 2027",
+    mes: 4,
+    anio: 2027,
+    cargadoISO: "2026-12-23",
+    noRemunerativo: 20_000,
+    cambios:
+      "El total no cambia. Pasan otros $20.000 al básico y quedan los últimos $20.000 no remunerativos.",
+    basicos: {
+      "maestranza-a": 1_358_222,
+      "maestranza-b": 1_361_807,
+      "maestranza-c": 1_374_369,
+      "administrativo-a": 1_371_680,
+      "administrativo-b": 1_377_068,
+      "administrativo-c": 1_382_449,
+      "administrativo-d": 1_398_603,
+      "administrativo-e": 1_412_061,
+      "administrativo-f": 1_431_804,
+      "cajeros-a": 1_376_165,
+      "cajeros-b": 1_382_449,
+      "cajeros-c": 1_390_526,
+      "auxiliar-a": 1_376_165,
+      "auxiliar-b": 1_385_139,
+      "auxiliar-c": 1_414_754,
+      "auxiliar-especializado-a": 1_386_938,
+      "auxiliar-especializado-b": 1_403_088,
+      "vendedor-a": 1_376_165,
+      "vendedor-b": 1_403_091,
+      "vendedor-c": 1_412_061,
+      "vendedor-d": 1_431_804,
+    },
+  },
+  {
+    id: "mayo-2027",
+    etiqueta: "Mayo 2027",
+    mes: 5,
+    anio: 2027,
+    cargadoISO: "2026-12-23",
+    noRemunerativo: 0,
+    cambios:
+      "Termina el pase: los últimos $20.000 van al básico y el no remunerativo llega a cero. El total no cambia y desde ahora todo el sueldo descuenta el 17%.",
+    basicos: {
+      "maestranza-a": 1_378_222,
+      "maestranza-b": 1_381_807,
+      "maestranza-c": 1_394_369,
+      "administrativo-a": 1_391_680,
+      "administrativo-b": 1_397_068,
+      "administrativo-c": 1_402_449,
+      "administrativo-d": 1_418_603,
+      "administrativo-e": 1_432_061,
+      "administrativo-f": 1_451_804,
+      "cajeros-a": 1_396_165,
+      "cajeros-b": 1_402_449,
+      "cajeros-c": 1_410_526,
+      "auxiliar-a": 1_396_165,
+      "auxiliar-b": 1_405_139,
+      "auxiliar-c": 1_434_754,
+      "auxiliar-especializado-a": 1_406_938,
+      "auxiliar-especializado-b": 1_423_088,
+      "vendedor-a": 1_396_165,
+      "vendedor-b": 1_423_091,
+      "vendedor-c": 1_432_061,
+      "vendedor-d": 1_451_804,
     },
   },
 ];
@@ -437,14 +634,70 @@ export const COMERCIO_INCORPORACION = [
   { etiqueta: "Mayo 2027", noRemunerativo: 0 },
 ] as const;
 
-// Tramos del acuerdo del 22/7/2026: porcentajes NO acumulativos sobre el total de junio
-// de 2026 (básico + $120.000). Verificado: los 21 básicos de cada mes reproducen estos
-// porcentajes exactos contra la escala de junio ya cargada.
-export const COMERCIO_TRAMOS_ACUERDO_2026 = [
-  { mesId: "julio-2026", etiqueta: "Julio 2026", porcentaje: 1.9 },
-  { mesId: "agosto-2026", etiqueta: "Agosto 2026", porcentaje: 3.8 },
-  { mesId: "septiembre-2026", etiqueta: "Septiembre 2026", porcentaje: 5.7 },
-] as const;
+// Los acuerdos paritarios del año, en orden. Cada uno reemplaza al anterior desde `desde`, aunque la
+// circular anterior trajera meses más adelante: el de octubre dejó sin efecto oct-dic de la de julio, y
+// darlos por buenos fue el error de ocho semanas que cuida scripts/check_escalas_vigentes.ts. Los tramos
+// son % NO acumulativos sobre el total (básico + no remunerativo) de `mesBase`.
+export type AcuerdoComercio = {
+  id: string;
+  firmado: string;
+  circular: string;
+  desde: string;
+  mesBase: string;
+  tramos: readonly { mesId: string; etiqueta: string; porcentaje: number }[];
+  bono: { total: number; meses: readonly string[] };
+  fuentes: readonly { nombre: string; url: string }[];
+  homologacion: string;
+};
+
+export const COMERCIO_ACUERDOS: readonly AcuerdoComercio[] = [
+  {
+    id: "2026-07",
+    firmado: "22/7/2026",
+    circular: "ACUERDO 07/2026",
+    desde: "julio-2026",
+    mesBase: "junio-2026",
+    tramos: [
+      { mesId: "julio-2026", etiqueta: "Julio 2026", porcentaje: 1.9 },
+      { mesId: "agosto-2026", etiqueta: "Agosto 2026", porcentaje: 3.8 },
+      { mesId: "septiembre-2026", etiqueta: "Septiembre 2026", porcentaje: 5.7 },
+    ],
+    bono: { total: 50_000, meses: ["julio-2026", "agosto-2026"] },
+    fuentes: [COMERCIO_FUENTES.escalasJulio, COMERCIO_FUENTES.acuerdoJulio],
+    homologacion: COMERCIO_HOMOLOGACIONES.julio,
+  },
+  {
+    id: "2026-10",
+    firmado: "27/10/2026",
+    circular: "ACUERDO 10/2026",
+    desde: "octubre-2026",
+    mesBase: "septiembre-2026",
+    tramos: [
+      { mesId: "octubre-2026", etiqueta: "Octubre 2026", porcentaje: 1.9 },
+      { mesId: "noviembre-2026", etiqueta: "Noviembre 2026", porcentaje: 3.8 },
+      { mesId: "diciembre-2026", etiqueta: "Diciembre 2026", porcentaje: 5.7 },
+    ],
+    bono: { total: 50_000, meses: ["octubre-2026", "noviembre-2026"] },
+    fuentes: [COMERCIO_FUENTES.escalas, COMERCIO_FUENTES.acuerdo, COMERCIO_FUENTES.homologacion],
+    homologacion: COMERCIO_HOMOLOGACIONES.octubre,
+  },
+];
+
+/** El acuerdo que fija la escala de un mes (undefined: abril a junio de 2026, del acuerdo de marzo). */
+export function acuerdoComercioDe(mesId: string): AcuerdoComercio | undefined {
+  const i = MESES_COMERCIO.findIndex((m) => m.id === mesId);
+  return COMERCIO_ACUERDOS.findLast((a) => MESES_COMERCIO.findIndex((m) => m.id === a.desde) <= i);
+}
+
+/** Con qué documentos se respalda la escala de un mes. */
+export function respaldoComercioDe(mesId: string): Pick<AcuerdoComercio, "fuentes" | "homologacion"> {
+  return (
+    acuerdoComercioDe(mesId) ?? {
+      fuentes: [COMERCIO_FUENTES.acuerdoAnterior],
+      homologacion: COMERCIO_HOMOLOGACIONES.marzo,
+    }
+  );
+}
 
 // Antigüedad (art. 24 CCT 130/75): 1% por año trabajado. La circular FAECYS instruye
 // aplicarlo "a las cifras remunerativas y no remunerativas" (textual, al pie de cada escala).

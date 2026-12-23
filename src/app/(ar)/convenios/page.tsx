@@ -9,7 +9,7 @@ import {
   MESES_CAMIONEROS,
   basicoCamioneros,
 } from "@/data/convenios/camioneros";
-import { MESES_UOCRA, UOCRA_FUENTES } from "@/data/convenios/uocra";
+import { MESES_UOCRA, respaldoUocraDe } from "@/data/convenios/uocra";
 import { formatARS } from "@/lib/formato";
 import { periodoDeMes, vigenteEn } from "@/lib/hoy";
 
@@ -141,9 +141,11 @@ export default function ConveniosPage() {
           </h2>
           <p className="mt-1.5 text-sm text-zinc-600">
             Básicos de {mesComercio.etiqueta.toLowerCase()}: {formatARS(mesComercio.basicos["maestranza-a"], 0)} a{" "}
-            {formatARS(mesComercio.basicos["vendedor-d"], 0)} +{" "}
-            {formatARS(mesComercio.noRemunerativo, 0)} no remunerativos.
-            Calculadora con antigüedad, presentismo y jornada parcial.
+            {formatARS(mesComercio.basicos["vendedor-d"], 0)}
+            {mesComercio.noRemunerativo > 0
+              ? ` + ${formatARS(mesComercio.noRemunerativo, 0)} no remunerativos`
+              : ""}
+            . Calculadora con antigüedad, presentismo y jornada parcial.
           </p>
         </Link>
         <Link
@@ -242,8 +244,7 @@ export default function ConveniosPage() {
         fuentes={[
           COMERCIO_FUENTES.escalas,
           COMERCIO_FUENTES.acuerdo,
-          UOCRA_FUENTES.acuerdoTramo2,
-          UOCRA_FUENTES.acuerdoTramo1,
+          ...respaldoUocraDe(junioUocra).fuentes,
         ]}
       >
         Con tu sueldo de convenio podés calcular tu{" "}

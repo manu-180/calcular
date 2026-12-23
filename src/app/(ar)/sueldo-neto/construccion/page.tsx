@@ -11,6 +11,7 @@ import {
   UOCRA_FUENTES,
   UOCRA_HORAS_MES_PROMEDIO,
   ZONAS_UOCRA,
+  respaldoUocraDe,
 } from "@/data/convenios/uocra";
 import { calcularUocra } from "@/lib/convenios";
 import { formatARS } from "@/lib/formato";
@@ -45,7 +46,7 @@ const crearFaqs = ({ MES_TXT, HORAS_REF, OFICIAL_REF, redondeo }: DatosDelMes) =
   },
   {
     q: "¿Por qué el neto de la construcción puede ser más del 83% del bruto?",
-    a: "Solo en los meses con Suma No Remunerativa (SNR): la SNR aporta el 3% de obra social y no el 17% completo, y eso deja el neto un poco arriba del 83%. En 2026 la hubo de abril a julio. Desde agosto pasó al básico y el tramo de septiembre a noviembre no la trae, así que el neto vuelve al 83% de lo remunerativo. La asistencia perfecta (20% del básico) siempre es remunerativa y descuenta el 17%.",
+    a: "Solo en los meses con Suma No Remunerativa (SNR): la SNR aporta el 3% de obra social y no el 17% completo, y eso deja el neto un poco arriba del 83%. En 2026 la hubo de abril a julio. Desde agosto pasó al básico y los acuerdos que siguieron no la traen, así que el neto vuelve al 83% de lo remunerativo. La asistencia perfecta (20% del básico) siempre es remunerativa y descuenta el 17%.",
   },
   {
     q: "¿Qué es la asistencia perfecta?",
@@ -90,6 +91,7 @@ export default function SueldoNetoConstruccionPage() {
   }));
 
   const oficial = filas.find((x) => x.cat.id === "oficial")?.r;
+  const fuente = respaldoUocraDe(MES).fuentes[0];
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -100,16 +102,16 @@ export default function SueldoNetoConstruccionPage() {
         descripcion:
           `Cuánto queda en mano según la escala CCT 76/75 por categoría y zona. Bruto, aportes y neto estimado, ${MES_TXT}.`,
         url: "/sueldo-neto/construccion",
-        modificado: "2026-09-28",
+        modificado: "2026-12-23",
       }),
       datasetSchema({
         nombre: `Tabla neto por categoría: Construcción UOCRA CCT 76/75 ${MES_TXT} (Zona A)`,
         descripcion:
           "Bruto, descuentos y neto estimado para las categorías del CCT 76/75 en Zona A, jornada completa con asistencia perfecta.",
         url: "/sueldo-neto/construccion",
-        modificado: "2026-09-28",
-        fuenteNombre: UOCRA_FUENTES.acuerdoTramo3.nombre,
-        fuenteUrl: UOCRA_FUENTES.acuerdoTramo3.url,
+        modificado: "2026-12-23",
+        fuenteNombre: fuente.nombre,
+        fuenteUrl: fuente.url,
       }),
       {
         "@type": "FAQPage",
@@ -276,12 +278,12 @@ export default function SueldoNetoConstruccionPage() {
         <p>
           Fuente:{" "}
           <a
-            href={UOCRA_FUENTES.acuerdoTramo2.url}
+            href={fuente.url}
             target="_blank"
             rel="noopener noreferrer"
             className="underline hover:text-emerald-600"
           >
-            {UOCRA_FUENTES.acuerdoTramo2.nombre}
+            {fuente.nombre}
           </a>
           . Consultado el {UOCRA_FUENTES.consultadoEl}.
         </p>

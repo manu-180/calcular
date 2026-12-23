@@ -23,6 +23,7 @@ import {
 } from "../src/data/convenios/camioneros";
 import { AGUINALDO_FUENTES, APORTES_PERSONALES, SEMESTRES_2026 } from "../src/data/aguinaldo";
 import { diasInclusivos } from "../src/lib/aguinaldo";
+import { periodoDeMes, vigenteEn } from "../src/lib/hoy";
 import { VIATICOS_CAMIONEROS, ZONAS_CAMIONEROS } from "../src/components/camioneros/viaticos";
 import {
   ARS_FMT,
@@ -301,7 +302,7 @@ function buildLiquidador(wb: ExcelJS.Workbook) {
     "Elegí una categoría de la lista.",
   );
   celdaEtiqueta(ws, "A6", "Mes a liquidar");
-  celdaInput(ws, C.mes, ULTIMO_MES.etiqueta).dataValidation = desplegable(
+  celdaInput(ws, C.mes, vigenteEn(MESES_CAMIONEROS, periodoDeMes).etiqueta).dataValidation = desplegable(
     MESES_CAMIONEROS.map((m) => m.etiqueta),
     "Elegí un mes de la lista.",
   );

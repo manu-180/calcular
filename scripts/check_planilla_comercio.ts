@@ -203,8 +203,9 @@ async function checkRecibo() {
 
   const L = HOJA_LIQUIDACION_COMERCIO;
   const R = HOJA_RECIBO_COMERCIO;
-  const mes = MESES_COMERCIO.at(-1)!;
   const cat = CATEGORIAS_COMERCIO.find((c) => c.id === "vendedor-b")!;
+  // Un mes con bono y no remunerativo, uno sólo con no remunerativo y uno con todo en el básico.
+  for (const mes of MESES_COMERCIO.filter((m) => ["noviembre-2026", "diciembre-2026", MESES_COMERCIO.at(-1)!.id].includes(m.id))) {
   libro.cargar(L, {
     [CELDAS_COMERCIO.categoria]: cat.nombre,
     [CELDAS_COMERCIO.mes]: mes.etiqueta,
@@ -216,20 +217,21 @@ async function checkRecibo() {
   const bruto = libro.numero(R, CELDAS_RECIBO_COMERCIO.bruto);
   const neto = libro.numero(R, CELDAS_RECIBO_COMERCIO.neto);
   check(
-    "el recibo muestra el bruto de la Liquidación (== calcular.ar)",
+    `recibo de ${mes.etiqueta}: el bruto es el de la Liquidación (== calcular.ar)`,
     bruto > 0 && aprox(bruto, libro.numero(L, CELDAS_COMERCIO.bruto)) && aprox(bruto, web.bruto),
     { recibo: bruto, liquidacion: libro.numero(L, CELDAS_COMERCIO.bruto), web: web.bruto },
   );
   check(
-    "el recibo muestra el neto de la Liquidación (== calcular.ar)",
+    `recibo de ${mes.etiqueta}: el neto es el de la Liquidación (== calcular.ar)`,
     neto > 0 && aprox(neto, libro.numero(L, CELDAS_COMERCIO.neto)) && aprox(neto, web.neto),
     { recibo: neto, liquidacion: libro.numero(L, CELDAS_COMERCIO.neto), web: web.neto },
   );
   check(
-    "el recibo repite categoría y período de la Liquidación",
+    `recibo de ${mes.etiqueta}: repite categoría y período de la Liquidación`,
     libro.valor(R, CELDAS_RECIBO_COMERCIO.categoria) === cat.nombre && libro.valor(R, CELDAS_RECIBO_COMERCIO.periodo) === mes.etiqueta,
     { categoria: libro.valor(R, CELDAS_RECIBO_COMERCIO.categoria), periodo: libro.valor(R, CELDAS_RECIBO_COMERCIO.periodo) },
   );
+  }
 }
 
 checkRecibo()

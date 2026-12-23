@@ -10,6 +10,7 @@ import {
   UOCRA_HOMOLOGACIONES,
   UOCRA_PROXIMA_PARITARIA,
   ZONAS_UOCRA,
+  respaldoUocraDe,
 } from "@/data/convenios/uocra";
 import { formatARS } from "@/lib/formato";
 import { textoProximaParitaria } from "@/lib/convenios";
@@ -83,7 +84,7 @@ const crearFaqs = ({ MES, MES_TXT, ULTIMO, OFICIAL_A, SNR_OFICIAL_A, TIENE_SNR }
   },
   {
     q: "¿Qué es la suma no remunerativa (SNR) que figura en los acuerdos?",
-    a: "Es un monto fijo por categoría y zona que vino con los aumentos de abril a julio de 2026. Se paga la mitad con cada quincena y solo descuenta el aporte a la obra social (3%). Es transitoria: en agosto de 2026 pasó al básico, y el tramo de septiembre a noviembre ya no la trae.",
+    a: "Es un monto fijo por categoría y zona que vino con los aumentos de abril a julio de 2026. Se paga la mitad con cada quincena y solo descuenta el aporte a la obra social (3%). Fue transitoria: en agosto de 2026 pasó al básico, y desde entonces los acuerdos ya no la traen.",
   },
   {
     q: "¿En la construcción se cobra antigüedad?",
@@ -96,7 +97,7 @@ const crearFaqs = ({ MES, MES_TXT, ULTIMO, OFICIAL_A, SNR_OFICIAL_A, TIENE_SNR }
   {
     q: "¿Cuándo es el próximo aumento de UOCRA?",
     a:
-      `El acuerdo del 21/9/2026 (tercer tramo de la paritaria de abril 2026 a marzo 2027) fija +1,9% en septiembre, +1,8% en octubre y +1,7% en noviembre, acumulativos y sin suma no remunerativa. La escala está cargada hasta ${ULTIMO.etiqueta.toLowerCase()}. ` +
+      `El último acuerdo se firmó el 15/12/2026 (cuarto tramo de la paritaria de abril 2026 a marzo 2027): +2% en diciembre, +1,8% en enero y +1,8% en febrero, acumulativos y sin suma no remunerativa. La escala está cargada hasta ${ULTIMO.etiqueta.toLowerCase()}. ` +
       `${textoProximaParitaria(UOCRA_PROXIMA_PARITARIA, hoyAR(), comprobadoEl)} Cuando se firme y se publique la tabla, la cargamos acá.`,
   },
   {
@@ -117,6 +118,7 @@ export default async function UocraPage() {
   const comprobadoEl = await comprobadoEnFuente("convenio-uocra", UOCRA_PROXIMA_PARITARIA.comprobadoEl);
   const datos = datosDelMes();
   const { MES, MES_TXT, ULTIMO, OFICIAL_A, TIENE_SNR } = datos;
+  const respaldo = respaldoUocraDe(MES);
   const faqs = crearFaqs(datos, comprobadoEl);
   const catsJornal = CATEGORIAS_UOCRA.filter((c) => !c.mensual);
   const sereno = CATEGORIAS_UOCRA.find((c) => c.mensual)!;
@@ -130,8 +132,9 @@ export default async function UocraPage() {
         descripcion:
           `Jornales por categoría y zona del CCT 76/75 (construcción), de ${MESES_UOCRA[0].etiqueta.toLowerCase()} a ${ULTIMO.etiqueta.toLowerCase()}, con asistencia perfecta y suma no remunerativa, verificados contra los acuerdos firmados UOCRA-CAMARCO.`,
         url: "/convenios/uocra",
-        modificado: "2026-09-28",
-        fuenteNombre: UOCRA_HOMOLOGACIONES.tramo3,
+        modificado: "2026-12-23",
+        fuenteNombre: respaldo.fuentes[0].nombre,
+        fuenteUrl: respaldo.fuentes[0].url,
       }),
       {
         "@type": "WebApplication",
@@ -179,8 +182,8 @@ export default async function UocraPage() {
 
       <SelloVerificado
         verificadoEl={UOCRA_FUENTES.consultadoEl}
-        fuente={UOCRA_FUENTES.acuerdoTramo3}
-        norma={`CCT 76/75 · ${UOCRA_HOMOLOGACIONES.tramo3}`}
+        fuente={respaldo.fuentes[0]}
+        norma={`CCT 76/75 · ${respaldo.homologacion}`}
       />
 
       <RespuestaPrimero actualizado={UOCRA_FUENTES.consultadoEl}>
@@ -191,7 +194,7 @@ export default async function UocraPage() {
           {TIENE_SNR ? ", más la suma no remunerativa del mes," : ""} son{" "}
           <strong>unos {formatARS(OFICIAL_A.bruto, 0)} brutos</strong> y{" "}
           <strong>unos {formatARS(OFICIAL_A.neto, 0)} en mano</strong>. Los jornales cambian por
-          zona (de la A a la C Austral) y salen de los acuerdos homologados entre UOCRA y CAMARCO.
+          zona (de la A a la C Austral) y salen de los acuerdos firmados entre UOCRA y CAMARCO.
           En la construcción no hay antigüedad como porcentaje del sueldo: en su lugar está el
           fondo de cese laboral (Ley 22.250).
         </p>
@@ -312,9 +315,14 @@ export default async function UocraPage() {
             <strong>+2,1% en junio, +2% en julio y +1,9% en agosto</strong>. Todos son
             acumulativos y vinieron con una SNR mensual, que en agosto pasó al básico. Los dos
             están homologados ({UOCRA_HOMOLOGACIONES.tramo1}; {UOCRA_HOMOLOGACIONES.tramo2}).
-            El tercer tramo, firmado el 21/9/2026 por UOCRA, CAMARCO y FAEC, da{" "}
-            <strong>+1,9% en septiembre, +1,8% en octubre y +1,7% en noviembre</strong>, sin SNR.
-            Mantiene el aporte solidario del 2% para los no afiliados.
+            El tercer tramo, firmado el 21/9/2026 por UOCRA, CAMARCO y FAEC, dio +1,9% en
+            septiembre, +1,8% en octubre y +1,7% en noviembre, ya sin SNR ({UOCRA_HOMOLOGACIONES.tramo3}).
+          </p>
+          <p>
+            El cuarto, firmado el <strong>15/12/2026</strong>, da{" "}
+            <strong>+2% en diciembre, +1,8% en enero y +1,8% en febrero de 2027</strong>. También es
+            acumulativo, no trae SNR y mantiene el aporte solidario del 2% para los no afiliados. La
+            homologación está pedida.
           </p>
           <p className="rounded-xl bg-white p-4 font-medium text-zinc-800 shadow-sm">
             Sueldo mensual ≈ jornal × horas del mes (190,67 hs la jornada completa) + 20% de
@@ -354,6 +362,7 @@ export default async function UocraPage() {
         <h2 className="text-base font-semibold text-zinc-900">Fuentes oficiales</h2>
         <ul className="space-y-1.5 text-sm text-zinc-600">
           {[
+            UOCRA_FUENTES.acuerdoTramo4,
             UOCRA_FUENTES.acuerdoTramo3,
             UOCRA_FUENTES.acuerdoTramo2,
             UOCRA_FUENTES.acuerdoTramo1,

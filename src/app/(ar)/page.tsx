@@ -374,7 +374,7 @@ const herramientas: { href: string; titulo: string; descripcion: string }[] = [
     href: "/convenios/comercio",
     titulo: "Sueldo de Empleados de Comercio",
     descripcion:
-      "Tu sueldo de convenio por categoría, con antigüedad y presentismo. La escala oficial de FAECYS y los $120.000 no remunerativos, explicados.",
+      "Tu sueldo de convenio por categoría, con antigüedad y presentismo. La escala oficial de FAECYS y las sumas no remunerativas, explicadas.",
   },
   {
     href: "/convenios",

@@ -8,6 +8,8 @@ import { ORGANIZACION, datasetSchema } from "@/lib/schema";
 import {
   breadcrumbSchema,
   compararConIpc,
+  mesLejano,
+  modificadoDelMes,
   pctConSigno,
   puntosConSigno,
   periodoISO,
@@ -20,10 +22,10 @@ import {
   CATEGORIAS_UOCRA,
   MESES_UOCRA,
   UOCRA_FUENTES,
-  UOCRA_HOMOLOGACIONES,
   UOCRA_HORAS_MES_PROMEDIO,
   UOCRA_PROXIMA_PARITARIA,
   ZONAS_UOCRA,
+  respaldoUocraDe,
   type CategoriaUocraId,
 } from "@/data/convenios/uocra";
 import { formatARS } from "@/lib/formato";
@@ -34,20 +36,6 @@ export const dynamicParams = false;
 export function generateStaticParams() {
   return MESES_UOCRA.map((m) => ({ mes: m.id }));
 }
-
-// El acuerdo del 31/3/2026 fijó abril-mayo (tramo 1); el del 19/5/2026 fijó junio-agosto
-// (tramo 2); el del 21/9/2026, septiembre-noviembre (tramo 3). MESES_UOCRA no guarda a qué tramo pertenece cada mes: se deriva acá, no se
-// duplica en el dato — si un mes nuevo entra en un tramo 3, este mapa se extiende una línea.
-const TRAMO_POR_MES: Record<string, { fuente: typeof UOCRA_FUENTES.acuerdoTramo1; homologacion: string }> = {
-  "abril-2026": { fuente: UOCRA_FUENTES.acuerdoTramo1, homologacion: UOCRA_HOMOLOGACIONES.tramo1 },
-  "mayo-2026": { fuente: UOCRA_FUENTES.acuerdoTramo1, homologacion: UOCRA_HOMOLOGACIONES.tramo1 },
-  "junio-2026": { fuente: UOCRA_FUENTES.acuerdoTramo2, homologacion: UOCRA_HOMOLOGACIONES.tramo2 },
-  "julio-2026": { fuente: UOCRA_FUENTES.acuerdoTramo2, homologacion: UOCRA_HOMOLOGACIONES.tramo2 },
-  "agosto-2026": { fuente: UOCRA_FUENTES.acuerdoTramo2, homologacion: UOCRA_HOMOLOGACIONES.tramo2 },
-  "septiembre-2026": { fuente: UOCRA_FUENTES.acuerdoTramo3, homologacion: UOCRA_HOMOLOGACIONES.tramo3 },
-  "octubre-2026": { fuente: UOCRA_FUENTES.acuerdoTramo3, homologacion: UOCRA_HOMOLOGACIONES.tramo3 },
-  "noviembre-2026": { fuente: UOCRA_FUENTES.acuerdoTramo3, homologacion: UOCRA_HOMOLOGACIONES.tramo3 },
-};
 
 export async function generateMetadata({
   params,
@@ -65,6 +53,7 @@ export async function generateMetadata({
     title: `Jornales UOCRA ${nombre}: Oficial ${formatARS(jornalOficialA, 0)} la hora`,
     description: `Jornales oficiales de la construcción de ${nombre} por categoría y zona, con la variación contra el mes anterior y la suma no remunerativa.`,
     alternates: { canonical: `/convenios/uocra/${mes.id}` },
+    robots: mesLejano(mes) ? { index: false, follow: true } : undefined,
     openGraph: {
       images: [
         {
@@ -91,7 +80,8 @@ export default async function UocraMesPage({
   const nombre = mes.etiqueta.toLowerCase();
   const catsJornal = CATEGORIAS_UOCRA.filter((c) => !c.mensual);
   const sereno = CATEGORIAS_UOCRA.find((c) => c.mensual)!;
-  const tramo = TRAMO_POR_MES[mes.id];
+  const { fuentes, homologacion } = respaldoUocraDe(mes);
+  const absorbeSnr = anterior !== null && anterior.snr.oficial.a > 0 && mes.snr.oficial.a === 0;
   const esUltimoMes = siguiente === null;
   const comprobadoEl = await comprobadoEnFuente("convenio-uocra", UOCRA_PROXIMA_PARITARIA.comprobadoEl);
 
@@ -137,11 +127,11 @@ export default async function UocraMesPage({
       {
         ...datasetSchema({
           nombre: `Jornales de la construcción UOCRA, ${mes.etiqueta} (CCT 76/75)`,
-          descripcion: `Jornales básicos por hora y categoría (oficial especializado, oficial, medio oficial, ayudante, sereno) del CCT 76/75 vigentes en ${nombre}, por zona${tieneSnr ? ", con la suma no remunerativa del mes" : " (este mes sin suma no remunerativa: pasó al básico)"}. Verificados contra el acuerdo firmado entre UOCRA y CAMARCO.`,
+          descripcion: `Jornales básicos por hora y categoría (oficial especializado, oficial, medio oficial, ayudante, sereno) del CCT 76/75 vigentes en ${nombre}, por zona${tieneSnr ? ", con la suma no remunerativa del mes" : " (sin suma no remunerativa: desde agosto de 2026 está dentro del básico)"}. Verificados contra el acuerdo firmado entre UOCRA y CAMARCO.`,
           url: `/convenios/uocra/${mes.id}`,
-          modificado: `${mes.anio}-${String(mes.mes).padStart(2, "0")}-01`,
-          fuenteNombre: tramo.fuente.nombre,
-          fuenteUrl: tramo.fuente.url,
+          modificado: modificadoDelMes(mes),
+          fuenteNombre: fuentes[0].nombre,
+          fuenteUrl: fuentes[0].url,
         }),
         // Cobertura temporal del dataset: ISO 8601 YYYY-MM, el mes exacto que documenta la página.
         temporalCoverage: periodo,
@@ -186,7 +176,7 @@ export default async function UocraMesPage({
           ) : null}
           {tieneSnr
             ? ", más la suma no remunerativa del mes. Abajo tenés la tabla completa de jornales por categoría y zona (y la SNR),"
-            : ". Este mes no hay suma no remunerativa: el acuerdo la pasó al básico. Abajo tenés la tabla completa de jornales por categoría y zona,"}{" "}
+            : ". No hay suma no remunerativa: desde agosto de 2026 está dentro del básico. Abajo tenés la tabla completa de jornales por categoría y zona,"}{" "}
           chequeada contra el acuerdo firmado entre UOCRA y CAMARCO. Para pasar del jornal a tu
           sueldo del mes, usá la <Link href="/convenios/uocra">calculadora de sueldo UOCRA</Link>.
         </p>
@@ -303,9 +293,18 @@ export default async function UocraMesPage({
         {!tieneSnr ? (
           <div className="space-y-3 text-zinc-600">
             <p>
-              En {nombre} <strong>no hay suma no remunerativa</strong>: el acuerdo la pasó al
-              jornal básico. Por eso el jornal sube más que el porcentaje del tramo, y todo el
-              sueldo pasa a ser remunerativo.
+              En {nombre} <strong>no hay suma no remunerativa</strong>
+              {absorbeSnr ? (
+                <>
+                  : el acuerdo la pasó al jornal básico. Por eso el jornal sube más que el porcentaje
+                  del tramo, y todo el sueldo pasa a ser remunerativo.
+                </>
+              ) : (
+                <>
+                  : desde agosto de 2026 está dentro del jornal básico, así que todo el sueldo es
+                  remunerativo.
+                </>
+              )}
             </p>
             <p>
               Eso te conviene para lo que se calcula sobre el remunerativo:{" "}
@@ -444,22 +443,21 @@ export default async function UocraMesPage({
             <p className="mt-1 text-zinc-600">
               {tieneSnr
                 ? "Sí. Se paga aparte del jornal, la mitad en cada quincena, y solo descuenta el 3% de obra social."
-                : "No. Este mes el acuerdo la pasó al jornal básico, así que todo el sueldo es remunerativo."}
+                : "No. Desde agosto de 2026 está dentro del jornal básico, así que todo el sueldo es remunerativo."}
             </p>
           </div>
           <div>
             <h3 className="font-semibold text-zinc-900">¿Qué acuerdo fija estos valores?</h3>
             <p className="mt-1 text-zinc-600">
-              El{" "}
               <a
-                href={tramo.fuente.url}
+                href={fuentes[0].url}
                 rel="nofollow noopener"
                 target="_blank"
                 className="font-medium text-emerald-700 hover:underline"
               >
-                {tramo.fuente.nombre}
+                {fuentes[0].nombre}
               </a>
-              , homologado por la {tramo.homologacion}.
+              . {homologacion}.
             </p>
           </div>
           {esUltimoMes ? (
@@ -499,7 +497,7 @@ export default async function UocraMesPage({
       <section className="space-y-3 rounded-xl bg-white p-5 shadow-sm">
         <h2 className="text-base font-semibold text-zinc-900">Fuentes oficiales</h2>
         <ul className="space-y-1.5 text-sm text-zinc-600">
-          {[UOCRA_FUENTES.acuerdoTramo2, UOCRA_FUENTES.acuerdoTramo1].map((f) => (
+          {[...fuentes, UOCRA_FUENTES.cct].map((f) => (
             <li key={f.url}>
               •{" "}
               <a

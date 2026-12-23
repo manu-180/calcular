@@ -6,7 +6,7 @@ import { SelloVerificado } from "@/components/SelloVerificado";
 import {
   CATEGORIAS_COMERCIO,
   COMERCIO_FUENTES,
-  COMERCIO_HOMOLOGACION,
+  respaldoComercioDe,
   MESES_COMERCIO,
 } from "@/data/convenios/comercio";
 import { breadcrumbSchema } from "@/lib/archivo-mensual";
@@ -80,7 +80,7 @@ function datosDelMes() {
     },
     {
       q: "¿La suma no remunerativa también se reduce con media jornada?",
-      a: `Sí, en la misma proporción que tus horas. Con jornada completa son ${$(MES.noRemunerativo)}. Con 4 horas cobrás ${$(MES.noRemunerativo * 0.5)}. Lo dice la cláusula cuarta del acuerdo 2026.`,
+      a: `Sí, en la misma proporción que tus horas.${MES.noRemunerativo ? ` En ${MES_TXT} son ${$(MES.noRemunerativo)} con jornada completa y ${$(MES.noRemunerativo * 0.5)} con 4 horas.` : ""} Lo dicen los acuerdos de 2026, y vale también para el bono por única vez.`,
     },
     {
       q: "¿Puedo hacer horas extra si trabajo media jornada?",
@@ -105,7 +105,7 @@ export default function ComercioPorHorasPage() {
         nombre: `Sueldo de Comercio por 4, 6 y 8 horas en ${MES_TXT} (CCT 130/75)`,
         descripcion: `Sueldo bruto y en mano de cada categoría del CCT 130/75 en ${MES_TXT} para jornadas de 4, 6 y 8 horas, con presentismo y sin antigüedad, calculado sobre la escala oficial de FAECYS.`,
         url: "/convenios/comercio/por-horas",
-        modificado: "2026-10-16",
+        modificado: "2026-12-23",
       }),
       breadcrumbSchema([
         { name: "Inicio", url: "/" },
@@ -148,7 +148,7 @@ export default function ComercioPorHorasPage() {
       <SelloVerificado
         verificadoEl={COMERCIO_FUENTES.consultadoEl}
         fuente={COMERCIO_FUENTES.escalas}
-        norma={`CCT 130/75 · ${COMERCIO_HOMOLOGACION}`}
+        norma={`CCT 130/75 · ${respaldoComercioDe(MES.id).homologacion}`}
       />
 
       <RespuestaPrimero actualizado={COMERCIO_FUENTES.consultadoEl}>

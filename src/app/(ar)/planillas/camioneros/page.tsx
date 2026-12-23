@@ -13,6 +13,7 @@ import {
 import { formatARS } from "@/lib/formato";
 import { PRODUCTOS } from "@/lib/mp";
 import { openGraphDe } from "@/lib/seo";
+import { periodoDeMes, vigenteEn } from "@/lib/hoy";
 
 const PRODUCTO = PRODUCTOS["planilla-camioneros"];
 const PRECIO = PRODUCTO.precio.toLocaleString("es-AR");
@@ -37,21 +38,18 @@ export const metadata: Metadata = {
 };
 
 // Caso de la vista previa: Chofer de Primera (la categoría más buscada) con 5 años de antigüedad en el
-// último mes con planilla firmada. Sale del motor de /convenios/camioneros, igual que la oferta de la
+// mes que se liquida hoy. Sale del motor de /convenios/camioneros, igual que la oferta de la
 // calculadora: la previa no puede mostrar un número que la planilla no dé
 // (scripts/check_planilla_camioneros.ts lo verifica contra el archivo).
 const ARCHIVO = datosOferta("planilla-camioneros").archivo;
-const EJEMPLO = hojaCamioneros(ARCHIVO, {
-  mesId: ULTIMO.id,
-  categoriaId: "chofer-primera",
-  anios: 5,
-})!;
 
 const proxima = ESCALA_HASTA_AGOSTO
   ? "La escala de septiembre de 2026 a febrero de 2027 ya está acordada y FADEEAC publicó la homologación, pero las planillas firmadas de cada mes todavía no salieron. Apenas se publiquen, cargamos los básicos (y los viáticos nuevos), regeneramos la planilla y te llega la versión nueva por mail, sin costo."
   : `La escala llega hasta ${ULTIMO.etiqueta.toLowerCase()}, la última planilla firmada publicada. Cuando FADEEAC publique la siguiente, la cargamos, regeneramos la planilla y te llega la versión nueva por mail, sin costo.`;
 
 export default function PlanillaCamionerosPage() {
+  const mes = vigenteEn(MESES_CAMIONEROS, periodoDeMes);
+  const ejemplo = hojaCamioneros(ARCHIVO, { mesId: mes.id, categoriaId: "chofer-primera", anios: 5 })!;
   return (
     <PlanillaLanding
       producto={PRODUCTO}
@@ -80,9 +78,9 @@ export default function PlanillaCamionerosPage() {
           devolución.
         </p>
       }
-      previewTitulo={`Chofer de Primera · 5 años · ${ULTIMO.etiqueta} · sin viajes`}
+      previewTitulo={`Chofer de Primera · 5 años · ${mes.etiqueta} · sin viajes`}
       previewSubtitulo="Cargás los kilómetros, comidas y pernoctadas y se recalcula todo, recibo incluido."
-      hoja={EJEMPLO.hoja}
+      hoja={ejemplo.hoja}
       textoPreview="No es una captura de pantalla: son los números que la planilla devuelve hoy con la escala firmada vigente, calculados con la misma cuenta que la calculadora gratis. Cuando FADEEAC publica un mes nuevo, cambia esto y cambia el archivo."
       textoComprobar="Con los viajes en cero es la misma escala y la misma cuenta que la calculadora del sitio. Meté el mismo caso y compará: si alguna vez no coinciden, escribinos y lo corregimos."
       beneficioDatos="Básicos firmados y viáticos ya cargados"

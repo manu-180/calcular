@@ -17,6 +17,7 @@ import { AUTOR } from "../src/lib/schema";
 import { aniosDisponibles } from "../src/lib/inflacion";
 import { MESES_COMERCIO } from "../src/data/convenios/comercio";
 import { hoyAR } from "../src/lib/hoy";
+import { mesLejano } from "../src/lib/archivo-mensual";
 
 const RAIZ = resolve(import.meta.dirname, "..");
 const APP = join(RAIZ, "src", "app", "(ar)");
@@ -91,7 +92,7 @@ const porRuta = new Map(
 
   const anios = aniosDisponibles().map((a) => `/inflacion/${a}`);
   check("cada año de la serie de IPC está en el sitemap (salen de los datos)", anios.every((r) => porRuta.has(r)), anios.filter((r) => !porRuta.has(r)));
-  const comercio = MESES_COMERCIO.map((m) => `/convenios/comercio/${m.id}`);
+  const comercio = MESES_COMERCIO.filter((m) => !mesLejano(m, hoy)).map((m) => `/convenios/comercio/${m.id}`);
   check("cada mes de escala de Comercio está en el sitemap", comercio.every((r) => porRuta.has(r)));
 }
 

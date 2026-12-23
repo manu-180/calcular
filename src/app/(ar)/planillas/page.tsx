@@ -5,6 +5,7 @@ import { hojaComercio } from "@/components/oferta/hojas";
 import { datosOferta } from "@/lib/oferta";
 import { PRODUCTOS } from "@/lib/mp";
 import { openGraphDe } from "@/lib/seo";
+import { periodoDeMes, vigenteEn } from "@/lib/hoy";
 
 // URL histórica del producto de Comercio. NO se convierte en hub ni se redirige: está en el
 // sitemap, tiene tráfico orgánico y es la landing de la campaña de Google Ads (la conversión
@@ -22,20 +23,20 @@ export const metadata: Metadata = {
 };
 
 // Caso de la vista previa: Vendedor B (la categoría más frecuente), 5 años, jornada completa,
-// con presentismo, en el último mes publicado. Sale del mismo armado que la oferta de la
+// con presentismo, en el mes que se liquida hoy. Sale del mismo armado que la oferta de la
 // calculadora (motor de /convenios/comercio): la previa no puede mostrar un número que la planilla
 // no dé. Quien viene de la calculadora ve su propio caso en lugar de éste.
-const MES = MESES_COMERCIO.at(-1)!;
 const CATEGORIA = CATEGORIAS_COMERCIO.find((c) => c.id === "vendedor-b")!;
-const EJEMPLO = hojaComercio(datosOferta("planilla-comercio").archivo, {
-  mesId: MES.id,
-  categoriaId: CATEGORIA.id,
-  anios: 5,
-  jornadaId: "8",
-  presentismo: true,
-})!;
 
 export default function PlanillasPage() {
+  const mes = vigenteEn(MESES_COMERCIO, periodoDeMes);
+  const ejemplo = hojaComercio(datosOferta("planilla-comercio").archivo, {
+    mesId: mes.id,
+    categoriaId: CATEGORIA.id,
+    anios: 5,
+    jornadaId: "8",
+    presentismo: true,
+  })!;
   return (
     <PlanillaLanding
       producto={PRODUCTOS["planilla-comercio"]}
@@ -60,9 +61,9 @@ export default function PlanillasPage() {
           pedir la devolución si no te sirve.
         </p>
       }
-      previewTitulo={`${CATEGORIA.nombre} · ${MES.etiqueta} · 5 años de antigüedad`}
+      previewTitulo={`${CATEGORIA.nombre} · ${mes.etiqueta} · 5 años de antigüedad`}
       previewSubtitulo="Cambiás cualquiera de los datos amarillos y todo lo demás se recalcula solo."
-      hoja={EJEMPLO.hoja}
+      hoja={ejemplo.hoja}
       calculadoraGratis={{
         href: "/convenios/comercio",
         texto: "Probar la calculadora gratis de Comercio",

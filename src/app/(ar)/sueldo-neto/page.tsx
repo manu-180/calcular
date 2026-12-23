@@ -166,7 +166,7 @@ export default function SueldoNetoPage() {
           >
             <p className="font-semibold text-zinc-900">Sueldo neto de Comercio →</p>
             <p className="mt-1 text-sm text-zinc-600">
-              Neto por categoría, con los $120.000 no remunerativos bien calculados.
+              Neto por categoría, con las sumas no remunerativas bien calculadas.
             </p>
           </Link>
           <Link

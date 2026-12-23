@@ -5,7 +5,9 @@ import { FirmaAutor } from "@/components/FirmaAutor";
 import { RespuestaPrimero } from "@/components/RespuestaPrimero";
 import { PlanillaComercioCTA } from "@/components/PlanillaComercioCTA";
 import { articleSchema, ORGANIZACION } from "@/lib/schema";
-import { COMERCIO_FUENTES } from "@/data/convenios/comercio";
+import { COMERCIO_FUENTES, COMERCIO_PROXIMA_PARITARIA } from "@/data/convenios/comercio";
+import { ejemploComercio } from "@/lib/ejemplo-comercio";
+import { formatARS } from "@/lib/formato";
 
 export const metadata: Metadata = {
   title: "Cómo liquidar un sueldo de Comercio 2026, paso a paso",
@@ -26,84 +28,101 @@ export const metadata: Metadata = {
 
 const PUBLICADO = "15 de junio de 2026";
 
-const pasos = [
-  {
-    n: 1,
-    titulo: "Identificá la categoría y tomá el básico del mes",
-    cuerpo:
-      "El CCT 130/75 divide al personal en Maestranza, Administrativos (A a F), Cajeros (A a C), Auxiliares, Auxiliares especializados y Vendedores (A a D). La categoría figura en el recibo. Con la categoría y el mes, buscás el básico de convenio en la escala oficial de FAECYS. La más común en locales es Vendedor B.",
-  },
-  {
-    n: 2,
-    titulo: "Agregá las sumas no remunerativas del mes",
-    cuerpo:
-      "Hasta junio de 2026, todas las categorías cobran $120.000 no remunerativos por mes ($100.000 prorrogados de 2025 + $20.000 del acuerdo de marzo). No es un bono que se paga una vez: se cobra todos los meses. En julio de 2026 esos $120.000 se incorporan al básico y dejan de figurar como suma aparte.",
-  },
-  {
-    n: 3,
-    titulo: "Calculá la antigüedad (1% por año)",
-    cuerpo:
-      "Es el 1% del sueldo por cada año cumplido en la empresa (art. 24 del CCT). Ojo, porque es lo que más se calcula mal: por instrucción expresa de FAECYS, la antigüedad va sobre el básico Y sobre las sumas no remunerativas. Con 10 años, sumás un 10% sobre el total (básico + $120.000).",
-  },
-  {
-    n: 4,
-    titulo: "Agregá el presentismo (8,33%) si corresponde",
-    cuerpo:
-      "Es el adicional por asistencia y puntualidad del art. 40: una doceava parte (8,33%) del sueldo del mes, con la antigüedad y las sumas no remunerativas incluidas. Se pierde con más de una falta injustificada en el mes; enfermedad, vacaciones y licencias legales no cuentan.",
-  },
-  {
-    n: 5,
-    titulo: "Ajustá por jornada si es a tiempo parcial",
-    cuerpo:
-      "La jornada completa del sector es de 8 horas. Con 6 horas se cobra el 75% (básico y no remunerativo en proporción), y con 4 horas, el 50%. La antigüedad y el presentismo se calculan sobre esos montos ya ajustados.",
-  },
-  {
-    n: 6,
-    titulo: "Restá los aportes para llegar al neto",
-    cuerpo:
-      "Al sueldo remunerativo se le descuenta el 17% de aportes de ley (11% jubilación + 3% PAMI + 3% obra social). Las sumas no remunerativas solo pagan el 3% de obra social (OSECAC), y por eso «rinden» más en mano. Aparte pueden ir la cuota sindical (2% si está afiliado) y, en sueldos altos, Ganancias.",
-  },
-];
+const $ = (n: number) => formatARS(n, 0);
 
-const errores = [
-  {
-    q: "Confundir el bono de $20.000 con los $120.000",
-    a: "Las dos cifras existen: el acuerdo de marzo creó $20.000 nuevos por mes (de abril a junio) y prorrogó los $100.000 que venían de 2025. El total no remunerativo que se cobra cada mes es $120.000, no $20.000.",
-  },
-  {
-    q: "Aplicar la antigüedad solo sobre el básico",
-    a: "La circular de FAECYS es clara: la antigüedad se calcula sobre el básico más las sumas no remunerativas. Si la liquidás solo sobre el básico, pagás de menos.",
-  },
-  {
-    q: "Descontar el 17% sobre todo el bruto",
-    a: "Las sumas no remunerativas solo pagan el 3% de obra social, no el 17%. Si aplicás el 17% a los $120.000, el neto te da mal (más bajo de lo que corresponde).",
-  },
-  {
-    q: "Olvidar que en julio cambia la estructura",
-    a: "Desde julio de 2026 los $120.000 se incorporan al básico: ya no hay suma no remunerativa aparte y todo el sueldo vuelve a ser remunerativo (con aportes completos).",
-  },
-];
+function contenido() {
+  const { mes, mesTxt, r, respaldo } = ejemploComercio();
+  const noRem = mes.noRemunerativo;
 
-const faqs = [
-  {
-    q: "¿Cuánto cobra un empleado de comercio en junio de 2026?",
-    a: "Un Vendedor B (la categoría más común en locales), con jornada completa y sin antigüedad, cobra $1.153.746 de básico + $120.000 no remunerativos = $1.273.746 brutos. Con presentismo sube a $1.379.892, y en mano le quedan cerca de $1.163.510 antes de cuota sindical y Ganancias. Las demás categorías van de $1.113.585 (Maestranza A) a $1.179.445 (Vendedor D / Administrativo F) de básico, siempre más los $120.000.",
-  },
-  {
-    q: "¿Qué necesito para liquidar un sueldo de comercio?",
-    a: "La categoría del convenio, el mes que vas a liquidar, los años de antigüedad, la jornada y si cobra presentismo. Con eso y la escala oficial de FAECYS armás el bruto. Si le restás los aportes (17% sobre lo remunerativo y 3% sobre lo no remunerativo), llegás al neto.",
-  },
-  {
-    q: "¿La planilla o calculadora reemplaza a un contador?",
-    a: "No. Son herramientas para calcular y controlar. Para emitir los recibos oficiales de una empresa conviene un contador matriculado o un sistema de liquidación habilitado. Sirven para estimar, revisar que el recibo esté bien y liquidar más rápido cada mes.",
-  },
-  {
-    q: "¿Cada cuánto cambia la escala de comercio?",
-    a: "Suele cambiar cada 2 a 4 meses por las paritarias. El acuerdo vigente además fijó una revisión en junio de 2026 según la inflación. Por eso conviene usar siempre la escala del mes que estás liquidando, no una vieja.",
-  },
-];
+  const pasos = [
+    {
+      n: 1,
+      titulo: "Identificá la categoría y tomá el básico del mes",
+      cuerpo:
+        "El CCT 130/75 divide al personal en Maestranza, Administrativos (A a F), Cajeros (A a C), Auxiliares, Auxiliares especializados y Vendedores (A a D). La categoría figura en el recibo. Con la categoría y el mes, buscás el básico de convenio en la escala oficial de FAECYS. La más común en locales es Vendedor B.",
+    },
+    {
+      n: 2,
+      titulo: "Agregá las sumas no remunerativas del mes",
+      cuerpo: `${
+        noRem > 0
+          ? `En ${mesTxt} son ${$(noRem)} para todas las categorías con jornada completa. No es un bono que se paga una vez: se cobra todos los meses. `
+          : `En ${mesTxt} ya no hay: están todas dentro del básico. `
+      }Hasta noviembre de 2026 fueron $120.000. Desde diciembre pasan $20.000 por mes al básico, hasta llegar a cero en mayo de 2027.${
+        mes.asignacionExtraordinaria
+          ? ` Este mes se suma aparte una cuota de ${$(mes.asignacionExtraordinaria)} del bono por única vez.`
+          : ""
+      }`,
+    },
+    {
+      n: 3,
+      titulo: "Calculá la antigüedad (1% por año)",
+      cuerpo:
+        "Es el 1% del sueldo por cada año cumplido en la empresa (art. 24 del CCT). Ojo, porque es lo que más se calcula mal: por instrucción expresa de FAECYS, la antigüedad va sobre el básico Y sobre las sumas no remunerativas. Con 10 años, sumás un 10% sobre el total de las dos.",
+    },
+    {
+      n: 4,
+      titulo: "Agregá el presentismo (8,33%) si corresponde",
+      cuerpo:
+        "Es el adicional por asistencia y puntualidad del art. 40: una doceava parte (8,33%) del sueldo del mes, con la antigüedad y las sumas no remunerativas incluidas. Se pierde con más de una falta injustificada en el mes; enfermedad, vacaciones y licencias legales no cuentan.",
+    },
+    {
+      n: 5,
+      titulo: "Ajustá por jornada si es a tiempo parcial",
+      cuerpo:
+        "La jornada completa del sector es de 8 horas. Con 6 horas se cobra el 75% (básico y no remunerativo en proporción), y con 4 horas, el 50%. La antigüedad y el presentismo se calculan sobre esos montos ya ajustados.",
+    },
+    {
+      n: 6,
+      titulo: "Restá los aportes para llegar al neto",
+      cuerpo:
+        "Al sueldo remunerativo se le descuenta el 17% de aportes de ley (11% jubilación + 3% PAMI + 3% obra social). Las sumas no remunerativas solo pagan el 3% de obra social (OSECAC), y por eso «rinden» más en mano. Aparte pueden ir la cuota sindical (2% si está afiliado) y, en sueldos altos, Ganancias.",
+    },
+  ];
+
+  const errores = [
+    {
+      q: "Confundir el bono con la suma de todos los meses",
+      a: `Son dos cosas distintas. La suma no remunerativa se cobra todos los meses${noRem > 0 ? ` (${$(noRem)} en ${mesTxt})` : ""} y entra en la antigüedad y el presentismo. El bono de $50.000 que trajo cada acuerdo se paga una sola vez, en dos cuotas, y no entra en ninguno de los dos.`,
+    },
+    {
+      q: "Aplicar la antigüedad solo sobre el básico",
+      a: "La circular de FAECYS es clara: la antigüedad se calcula sobre el básico más las sumas no remunerativas. Si la liquidás solo sobre el básico, pagás de menos.",
+    },
+    {
+      q: "Descontar el 17% sobre todo el bruto",
+      a: "Las sumas no remunerativas solo pagan el 3% de obra social, no el 17%. Si les aplicás el 17%, el neto te da mal (más bajo de lo que corresponde).",
+    },
+    {
+      q: "Seguir con la escala del acuerdo anterior",
+      a: "La circular de julio de 2026 traía una escala hasta mayo de 2027, pero el acuerdo del 27 de octubre la reemplazó por otra más alta desde ese mismo mes. Quien siguió con la tabla anterior pagó de menos. Antes de liquidar, fijate de qué acuerdo sale tu escala.",
+    },
+  ];
+
+  const faqs = [
+    {
+      q: `¿Cuánto cobra un empleado de comercio en ${mesTxt}?`,
+      a: `Un Vendedor B (la categoría más común en locales), con jornada completa y sin antigüedad, cobra ${$(r.basico)} de básico${noRem > 0 ? ` + ${$(noRem)} no remunerativos = ${$(r.basico + noRem)} brutos` : ""}. Con presentismo${r.asignacionExtraordinaria ? " y la cuota del bono" : ""} sube a ${$(r.bruto)}, y en mano le quedan cerca de ${$(r.neto)} antes de cuota sindical y Ganancias. Los básicos de las demás categorías van de ${$(mes.basicos["maestranza-a"])} (Maestranza A) a ${$(mes.basicos["vendedor-d"])} (Vendedor D / Administrativo F).`,
+    },
+    {
+      q: "¿Qué necesito para liquidar un sueldo de comercio?",
+      a: "La categoría del convenio, el mes que vas a liquidar, los años de antigüedad, la jornada y si cobra presentismo. Con eso y la escala oficial de FAECYS armás el bruto. Si le restás los aportes (17% sobre lo remunerativo y 3% sobre lo no remunerativo), llegás al neto.",
+    },
+    {
+      q: "¿La planilla o calculadora reemplaza a un contador?",
+      a: "No. Son herramientas para calcular y controlar. Para emitir los recibos oficiales de una empresa conviene un contador matriculado o un sistema de liquidación habilitado. Sirven para estimar, revisar que el recibo esté bien y liquidar más rápido cada mes.",
+    },
+    {
+      q: "¿Cada cuánto cambia la escala de comercio?",
+      a: `Suele cambiar cada 2 a 4 meses por las paritarias. En 2026 hubo tres acuerdos: marzo, julio y octubre. Las partes se vuelven a reunir en ${COMERCIO_PROXIMA_PARITARIA.cuando}. Por eso conviene usar siempre la escala del mes que estás liquidando, no una vieja.`,
+    },
+  ];
+
+  return { mes, mesTxt, r, respaldo, noRem, pasos, errores, faqs };
+}
 
 export default function Post() {
+  const { mesTxt, r, respaldo, noRem, pasos, errores, faqs } = contenido();
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -111,9 +130,9 @@ export default function Post() {
       articleSchema({
         titulo: "Cómo liquidar un sueldo de Comercio 2026, paso a paso",
         descripcion:
-          "Guía práctica para liquidar un sueldo del CCT 130/75 con la escala oficial de FAECYS: básico, sumas no remunerativas, antigüedad, presentismo, jornada parcial y descuentos, con un ejemplo real de junio 2026.",
+          "Guía práctica para liquidar un sueldo del CCT 130/75 con la escala oficial de FAECYS: básico, sumas no remunerativas, antigüedad, presentismo, jornada parcial y descuentos, con un ejemplo real.",
         url: "/blog/como-liquidar-sueldo-empleado-de-comercio",
-        modificado: "2026-06-15",
+        modificado: "2026-12-23",
         publicado: "2026-06-15",
       }),
       {
@@ -133,28 +152,28 @@ export default function Post() {
 
       <header className="space-y-3">
         <p className="text-xs text-zinc-400">
-          Guías · <FirmaAutor prefijo="por" /> · {PUBLICADO} · datos verificados al {PUBLICADO}
+          Guías · <FirmaAutor prefijo="por" /> · {PUBLICADO} · datos verificados al {COMERCIO_FUENTES.consultadoEl}
         </p>
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
           Cómo liquidar el sueldo de un empleado de comercio en 2026, paso a paso
         </h1>
         <p className="text-zinc-600">
           Liquidar un sueldo del CCT 130/75 (Empleados de Comercio) es sumar bien cinco cosas y
-          restar los aportes. Acá tenés el método completo, con un ejemplo real de junio de 2026 y
+          restar los aportes. Acá tenés el método completo, con un ejemplo real de {mesTxt} y
           la escala oficial de FAECYS, sin depender de blogs desactualizados.
         </p>
       </header>
 
-      <RespuestaPrimero actualizado={PUBLICADO}>
+      <RespuestaPrimero actualizado={COMERCIO_FUENTES.consultadoEl}>
         <p>
           Para liquidar un sueldo de comercio: <strong>1)</strong> tomá el básico de la categoría
-          según la escala oficial del mes; <strong>2)</strong> sumá los{" "}
-          <strong>$120.000 no remunerativos</strong> (hasta junio 2026); <strong>3)</strong> sumá la
+          según la escala oficial del mes; <strong>2)</strong> sumá lo no remunerativo
+          {noRem > 0 ? <> (<strong>{$(noRem)}</strong> en {mesTxt})</> : null}; <strong>3)</strong> sumá la
           antigüedad (1% por año, sobre básico + no remunerativo); <strong>4)</strong> sumá el
           presentismo (8,33%) si corresponde; <strong>5)</strong> ajustá por jornada. Después restás
           los aportes: <strong>17% sobre lo remunerativo y solo 3% sobre lo no remunerativo</strong>.
-          Ejemplo: un Vendedor B de junio 2026 sin antigüedad cobra{" "}
-          <strong>$1.273.746 brutos</strong> ($1.379.892 con presentismo) y ≈ $1.163.510 en mano.
+          Ejemplo: un Vendedor B sin antigüedad y con presentismo cobra en {mesTxt}{" "}
+          <strong>{$(r.bruto)} brutos</strong> y le quedan unos {$(r.neto)} en mano.
         </p>
       </RespuestaPrimero>
 
@@ -186,55 +205,75 @@ export default function Post() {
           ))}
         </ol>
         <p className="rounded-xl bg-white p-4 text-sm font-medium text-zinc-800 shadow-sm">
-          La fórmula corta: <strong>Bruto = (básico + $120.000) × (1 + 1% × años de antigüedad) ×
+          La fórmula corta: <strong>Bruto = (básico + no remunerativo) × (1 + 1% × años de antigüedad) ×
           (1 + 8,33% si cobra presentismo)</strong>, proporcional a la jornada. El neto resta 17%
-          sobre lo remunerativo y 3% sobre los $120.000.
+          sobre lo remunerativo y 3% sobre lo no remunerativo.
         </p>
       </section>
 
       <section className="space-y-3">
         <h2 className="text-xl font-bold text-zinc-900">
-          Ejemplo completo: Vendedor B, junio 2026
+          Ejemplo completo: Vendedor B, {mesTxt}
         </h2>
         <p className="text-zinc-600">
-          Jornada completa, sin antigüedad y con presentismo. Los básicos salen de la circular
-          oficial de FAECYS del 7/4/2026:
+          Jornada completa, sin antigüedad y con presentismo. El básico sale de la{" "}
+          <a
+            href={respaldo.fuentes[0].url}
+            rel="nofollow noopener"
+            target="_blank"
+            className="text-emerald-700 underline"
+          >
+            circular oficial de FAECYS
+          </a>
+          :
         </p>
         <div className="overflow-x-auto rounded-2xl border border-zinc-200 bg-white shadow-sm">
           <table className="w-full min-w-[420px] text-sm">
             <tbody className="text-zinc-700">
               <tr className="border-b border-zinc-100">
-                <td className="px-4 py-2.5">Básico convencional (Vendedor B, junio)</td>
-                <td className="px-4 py-2.5 text-right font-medium text-zinc-900">$1.153.746</td>
+                <td className="px-4 py-2.5">Básico convencional (Vendedor B)</td>
+                <td className="px-4 py-2.5 text-right font-medium text-zinc-900">{$(r.basico)}</td>
               </tr>
-              <tr className="border-b border-zinc-100">
-                <td className="px-4 py-2.5">+ Sumas no remunerativas del mes</td>
-                <td className="px-4 py-2.5 text-right font-medium text-zinc-900">$120.000</td>
-              </tr>
-              <tr className="border-b border-zinc-100">
-                <td className="px-4 py-2.5">= Subtotal (sin presentismo)</td>
-                <td className="px-4 py-2.5 text-right font-medium text-zinc-900">$1.273.746</td>
-              </tr>
+              {noRem > 0 ? (
+                <>
+                  <tr className="border-b border-zinc-100">
+                    <td className="px-4 py-2.5">+ Sumas no remunerativas del mes</td>
+                    <td className="px-4 py-2.5 text-right font-medium text-zinc-900">{$(noRem)}</td>
+                  </tr>
+                  <tr className="border-b border-zinc-100">
+                    <td className="px-4 py-2.5">= Subtotal (sin presentismo)</td>
+                    <td className="px-4 py-2.5 text-right font-medium text-zinc-900">{$(r.basico + noRem)}</td>
+                  </tr>
+                </>
+              ) : null}
               <tr className="border-b border-zinc-100">
                 <td className="px-4 py-2.5">+ Presentismo (8,33%)</td>
-                <td className="px-4 py-2.5 text-right font-medium text-zinc-900">$106.146</td>
+                <td className="px-4 py-2.5 text-right font-medium text-zinc-900">{$(r.presentismoTotal)}</td>
               </tr>
+              {r.asignacionExtraordinaria ? (
+                <tr className="border-b border-zinc-100">
+                  <td className="px-4 py-2.5">+ Cuota del bono por única vez</td>
+                  <td className="px-4 py-2.5 text-right font-medium text-zinc-900">
+                    {$(r.asignacionExtraordinaria)}
+                  </td>
+                </tr>
+              ) : null}
               <tr className="border-b border-zinc-100">
                 <td className="px-4 py-2.5 font-semibold text-zinc-900">= Bruto</td>
-                <td className="px-4 py-2.5 text-right font-semibold text-zinc-900">$1.379.892</td>
+                <td className="px-4 py-2.5 text-right font-semibold text-zinc-900">{$(r.bruto)}</td>
               </tr>
               <tr>
                 <td className="px-4 py-2.5">≈ En mano (tras aportes 17%/3%)</td>
                 <td className="px-4 py-2.5 text-right font-semibold text-emerald-700">
-                  ≈ $1.163.510
+                  ≈ {$(r.neto)}
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
         <p className="text-xs text-zinc-400">
-          Si el empleado tuviera, por ejemplo, 10 años de antigüedad, se suma un 10% sobre (básico +
-          $120.000) antes del presentismo. Para cualquier categoría, mes o antigüedad, el número
+          Si el empleado tuviera, por ejemplo, 10 años de antigüedad, se suma un 10% sobre (básico + no
+          remunerativo) antes del presentismo. Para cualquier categoría, mes o antigüedad, el número
           exacto lo da la{" "}
           <Link href="/convenios/comercio" className="text-emerald-700 underline">
             calculadora
@@ -289,7 +328,7 @@ export default function Post() {
       <section className="space-y-3 rounded-xl bg-white p-5 shadow-sm">
         <h2 className="text-base font-semibold text-zinc-900">Fuentes oficiales</h2>
         <ul className="space-y-1.5 text-sm text-zinc-600">
-          {[COMERCIO_FUENTES.escalas, COMERCIO_FUENTES.acuerdo, COMERCIO_FUENTES.cct].map((f) => (
+          {[...respaldo.fuentes, COMERCIO_FUENTES.cct].map((f) => (
             <li key={f.url}>
               •{" "}
               <a
@@ -304,7 +343,7 @@ export default function Post() {
           ))}
         </ul>
         <p className="text-xs text-zinc-400">
-          Última verificación: {PUBLICADO}. Calculá un sueldo puntual en la{" "}
+          Última verificación: {COMERCIO_FUENTES.consultadoEl}. Calculá un sueldo puntual en la{" "}
           <Link href="/convenios/comercio" className="text-emerald-700 underline">
             calculadora de comercio
           </Link>

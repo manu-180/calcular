@@ -227,8 +227,8 @@ async function main(): Promise<void> {
     const ordenUltimoMes = ultimoMes.anio * 12 + ultimoMes.mes;
     const ordenPrimerMesPendiente = Number(anioPendiente) * 12 + meses.indexOf(mesPendiente) + 1;
     check(
-      "si la paritaria sigue sin publicarse, la escala termina antes del primer mes que define",
-      pendiente.publicada || (mesPendienteValido && ordenUltimoMes < ordenPrimerMesPendiente),
+      "si la paritaria sigue sin publicarse, el primer mes que define es el siguiente al último cargado",
+      pendiente.publicada || (mesPendienteValido && ordenUltimoMes + 1 === ordenPrimerMesPendiente),
       { ultimoMesCargado: ultimoMes.id, primerMesQueDefine: pendiente.primerMesQueDefine },
     );
   }

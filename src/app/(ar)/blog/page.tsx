@@ -97,7 +97,7 @@ const POSTS = [
     slug: "como-calcular-aguinaldo-empleado-de-comercio",
     titulo: "Cómo calcular el aguinaldo de un empleado de comercio 2026 (paso a paso)",
     bajada:
-      "El aguinaldo es el 50% del mejor sueldo del semestre, y en Comercio ese sueldo incluye los $120.000 no remunerativos. Fórmula, ejemplo real de junio 2026, el neto correcto y los errores que te hacen cobrar de menos.",
+      "El aguinaldo es el 50% del mejor sueldo del semestre, y en Comercio ese sueldo incluye las sumas no remunerativas. Fórmula, ejemplo real, el neto correcto y los errores que te hacen cobrar de menos.",
     fechaISO: "2026-06-15",
     fecha: "15 de junio de 2026",
   },
@@ -113,7 +113,7 @@ const POSTS = [
     slug: "modelo-recibo-de-sueldo-empleado-de-comercio",
     titulo: "Modelo de recibo de sueldo de Empleado de Comercio 2026 (nuevo formato)",
     bajada:
-      "Cómo queda el recibo de Comercio (CCT 130/75) con el nuevo modelo del Decreto 407/2026: las 4 secciones, el resumen del costo laboral y un recibo de ejemplo con números reales de junio 2026.",
+      "Cómo queda el recibo de Comercio (CCT 130/75) con el nuevo modelo del Decreto 407/2026: las 4 secciones, el resumen del costo laboral y un recibo de ejemplo con los números del mes.",
     fechaISO: "2026-06-15",
     fecha: "15 de junio de 2026",
   },
@@ -121,7 +121,7 @@ const POSTS = [
     slug: "como-liquidar-sueldo-empleado-de-comercio",
     titulo: "Cómo liquidar el sueldo de un empleado de comercio en 2026 (paso a paso)",
     bajada:
-      "El método completo del CCT 130/75: básico, los $120.000 no remunerativos, antigüedad, presentismo y descuentos, con un ejemplo real de junio 2026 y la escala oficial de FAECYS.",
+      "El método completo del CCT 130/75: básico, sumas no remunerativas, antigüedad, presentismo y descuentos, con un ejemplo real del mes y la escala oficial de FAECYS.",
     fechaISO: "2026-06-15",
     fecha: "15 de junio de 2026",
   },

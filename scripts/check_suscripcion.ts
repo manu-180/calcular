@@ -11,6 +11,7 @@ import "./sin-server-only";
 import { CATALOGO } from "../src/lib/mp";
 import { SUSCRIPCIONES, esReferenciaSuscripcion, motivo, idDeReferencia, referencia } from "../src/lib/suscripcion/catalogo";
 import { ultimasEscalas, versionActual } from "../src/lib/suscripcion/version";
+import { MESES_COMERCIO } from "../src/data/convenios/comercio";
 import { nuevoToken, pagadoHasta, puedeDescargar, tokenValido, type Suscripcion } from "../src/lib/suscripcion/servidor";
 
 let fallas = 0;
@@ -33,6 +34,20 @@ for (const [slug, o] of Object.entries(SUSCRIPCIONES)) {
   ok(v1 && v2 && v1.huella === v2.huella && v1.huella.length === 24, `${slug}: huella inestable`);
   ok(v1?.ultimaEscala, `${slug}: sin etiqueta de última escala`);
   ok(ultimasEscalas(o.producto.slug, 3).length === 3, `${slug}: no hay 3 escalas para mostrar`);
+}
+
+// Anotar cuándo se cargó un mes no es una escala nueva; cambiar un importe sí.
+{
+  const antes = versionActual("planilla-comercio")!.huella;
+  const mes = MESES_COMERCIO[0];
+  const { cargadoISO } = mes;
+  mes.cargadoISO = "2000-01-01";
+  ok(versionActual("planilla-comercio")!.huella === antes, "la fecha de carga cambia la huella: saldría un mail falso de escala nueva");
+  mes.cargadoISO = cargadoISO;
+  mes.basicos["vendedor-b"] += 1;
+  ok(versionActual("planilla-comercio")!.huella !== antes, "un básico nuevo no cambia la huella: el suscriptor no se entera");
+  mes.basicos["vendedor-b"] -= 1;
+  ok(versionActual("planilla-comercio")!.huella === antes, "la huella no volvió a su valor");
 }
 
 const id = "3f1c2a9e-8b7d-4e6f-a1b2-c3d4e5f60718";

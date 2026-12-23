@@ -3,9 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   CATEGORIAS_COMERCIO,
-  COMERCIO_ASIGNACION_EXTRAORDINARIA_TOTAL,
+  COMERCIO_ACUERDOS,
   COMERCIO_FUENTES,
+  COMERCIO_PROXIMA_PARITARIA,
   MESES_COMERCIO,
+  acuerdoComercioDe,
+  respaldoComercioDe,
+  type AcuerdoComercio,
 } from "@/data/convenios/comercio";
 import { formatARS } from "@/lib/formato";
 import { PlanillaComercioCTA } from "@/components/PlanillaComercioCTA";
@@ -16,6 +20,8 @@ import { calcularComercio } from "@/lib/convenios";
 import {
   breadcrumbSchema,
   compararConIpc,
+  mesLejano,
+  modificadoDelMes,
   pctConSigno,
   puntosConSigno,
   periodoISO,
@@ -27,6 +33,12 @@ export const dynamicParams = false;
 
 export function generateStaticParams() {
   return MESES_COMERCIO.map((m) => ({ mes: m.id }));
+}
+
+/** "octubre y noviembre de 2026" */
+function mesesDelBono(a: AcuerdoComercio) {
+  const [primero, segundo] = a.bono.meses.map((id) => MESES_COMERCIO.find((m) => m.id === id)!);
+  return `${primero.etiqueta.toLowerCase().split(" ")[0]} y ${segundo.etiqueta.toLowerCase().replace(" ", " de ")}`;
 }
 
 /** Total de bolsillo (básico + no remunerativo) de una categoría en un mes: la referencia de variación. */
@@ -55,6 +67,7 @@ export async function generateMetadata({
         ? `Cuánto cobra un empleado de comercio en ${nombre}, categoría por categoría: escala del CCT 130/75 con ${formatARS(mes.noRemunerativo, 0)} no remunerativos y la variación contra el mes anterior. Verificada contra la circular de FAECYS.`
         : `Cuánto cobra un empleado de comercio en ${nombre}, categoría por categoría: escala del CCT 130/75 con los no remunerativos ya en el básico y la variación mensual. Verificada contra la circular de FAECYS.`,
     alternates: { canonical: `/convenios/comercio/${mes.id}` },
+    robots: mesLejano(mes) ? { index: false, follow: true } : undefined,
     openGraph: {
       images: [
         {
@@ -93,7 +106,10 @@ export default async function ComercioMesPage({
   const cambioComposicion =
     noRemAnterior !== null && noRemAnterior !== mes.noRemunerativo && baseTotalAnterior !== null &&
     Math.abs(baseTotal - baseTotalAnterior) < 1;
-  const modificadoISO = `${mes.anio}-${String(mes.mes).padStart(2, "0")}-01`;
+  const modificadoISO = modificadoDelMes(mes);
+  const acuerdo = acuerdoComercioDe(mes.id);
+  const respaldo = respaldoComercioDe(mes.id);
+  const revisable = `${periodo}-01` >= COMERCIO_PROXIMA_PARITARIA.desdeISO;
 
   // "Qué significa para vos": Maestranza A recién ingresado vs. con 5 años de antigüedad —
   // muestra el efecto real de la antigüedad + presentismo con el mismo motor de la calculadora.
@@ -122,8 +138,8 @@ export default async function ComercioMesPage({
           descripcion: `Básicos por categoría del CCT 130/75 (empleados de comercio) vigentes en ${nombre}${mes.noRemunerativo > 0 ? `, con ${formatARS(mes.noRemunerativo, 0)} de sumas no remunerativas` : ""}. Verificada contra la circular oficial de FAECYS.`,
           url: `/convenios/comercio/${mes.id}`,
           modificado: modificadoISO,
-          fuenteNombre: COMERCIO_FUENTES.escalas.nombre,
-          fuenteUrl: COMERCIO_FUENTES.escalas.url,
+          fuenteNombre: respaldo.fuentes[0].nombre,
+          fuenteUrl: respaldo.fuentes[0].url,
         }),
         temporalCoverage: periodo,
       },
@@ -157,6 +173,12 @@ export default async function ComercioMesPage({
         {mes.advertencia && (
           <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">{mes.advertencia}</p>
         )}
+        {revisable && (
+          <p className="text-sm text-zinc-600">
+            Es la escala ya firmada. Las partes se reúnen en {COMERCIO_PROXIMA_PARITARIA.cuando} para
+            revisarla: si acuerdan un aumento, estos valores suben y los cargamos acá.
+          </p>
+        )}
       </header>
 
       <RespuestaPrimero actualizado={COMERCIO_FUENTES.consultadoEl}>
@@ -176,11 +198,9 @@ export default async function ComercioMesPage({
           antigüedad (1% por año) y el presentismo (8,33%)
           {mes.asignacionExtraordinaria ? (
             <>
-              . Este mes se paga además una{" "}
-              <strong>
-                asignación extraordinaria de {formatARS(mes.asignacionExtraordinaria, 0)}
-              </strong>{" "}
-              por única vez, que no suma antigüedad ni presentismo
+              . Este mes se paga además una cuota de{" "}
+              <strong>{formatARS(mes.asignacionExtraordinaria, 0)}</strong> del bono por única vez, que
+              no suma antigüedad ni presentismo
             </>
           ) : null}
           . Abajo tenés la escala completa por categoría. Tu neto lo sacás en la{" "}
@@ -361,18 +381,19 @@ export default async function ComercioMesPage({
             </p>
           </div>
           <div>
-            <h3 className="font-semibold text-zinc-900">¿Hay asignación extraordinaria en {nombre}?</h3>
+            <h3 className="font-semibold text-zinc-900">¿Hay bono por única vez en {nombre}?</h3>
             <p className="mt-1 text-zinc-600">
-              {mes.asignacionExtraordinaria ? (
+              {mes.asignacionExtraordinaria && acuerdo ? (
                 <>
-                  Sí: {formatARS(mes.asignacionExtraordinaria, 0)} por única vez. Es parte del bono de{" "}
-                  {formatARS(COMERCIO_ASIGNACION_EXTRAORDINARIA_TOTAL, 0)} del acuerdo del 22/7/2026, que se
-                  paga en julio y agosto de 2026. No suma antigüedad, presentismo ni aguinaldo.
+                  Sí: {formatARS(mes.asignacionExtraordinaria, 0)}. Es una de las dos cuotas del bono de{" "}
+                  {formatARS(acuerdo.bono.total, 0)} del acuerdo del {acuerdo.firmado}, que se paga en{" "}
+                  {mesesDelBono(acuerdo)}. No suma antigüedad, presentismo ni aguinaldo.
                 </>
               ) : (
                 <>
-                  No. La asignación extraordinaria de {formatARS(COMERCIO_ASIGNACION_EXTRAORDINARIA_TOTAL, 0)}{" "}
-                  del acuerdo del 22/7/2026 se pagó solo en julio y agosto de 2026, por única vez.
+                  No. Este año hubo dos bonos de {formatARS(COMERCIO_ACUERDOS[0].bono.total, 0)}, en dos
+                  cuotas cada uno:{" "}
+                  {COMERCIO_ACUERDOS.map((a) => `${mesesDelBono(a)} (acuerdo del ${a.firmado})`).join(" y ")}.
                 </>
               )}
             </p>
@@ -392,7 +413,7 @@ export default async function ComercioMesPage({
               ) : (
                 <>
                   Sí: pasaron de {formatARS(noRemAnterior, 0)} a {formatARS(mes.noRemunerativo, 0)}. Es el pase
-                  gradual al básico que fijó el acuerdo del 22/7/2026: de a $20.000 por mes, hasta llegar a
+                  gradual al básico que fijan los acuerdos de 2026: de a $20.000 por mes, hasta llegar a
                   cero en mayo de 2027.
                 </>
               )}
@@ -429,7 +450,7 @@ export default async function ComercioMesPage({
       <section className="space-y-3 rounded-xl bg-white p-5 shadow-sm">
         <h2 className="text-base font-semibold text-zinc-900">Fuentes oficiales</h2>
         <ul className="space-y-1.5 text-sm text-zinc-600">
-          {[COMERCIO_FUENTES.escalas, COMERCIO_FUENTES.acuerdo].map((f) => (
+          {respaldo.fuentes.map((f) => (
             <li key={f.url}>
               •{" "}
               <a
@@ -444,7 +465,7 @@ export default async function ComercioMesPage({
           ))}
         </ul>
         <p className="text-xs text-zinc-400">
-          Última verificación: {COMERCIO_FUENTES.consultadoEl}. Mirá también{" "}
+          {respaldo.homologacion}. Última verificación: {COMERCIO_FUENTES.consultadoEl}. Mirá también{" "}
           <Link
             href="/blog/como-calcular-aguinaldo-empleado-de-comercio"
             className="text-emerald-700 underline"

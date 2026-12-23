@@ -29,7 +29,11 @@ import {
   COMERCIO_APORTES_REMUNERATIVO,
   COMERCIO_APORTES_NO_REM,
   COMERCIO_FUENTES,
+  COMERCIO_PROXIMA_PARITARIA,
 } from "../src/data/convenios/comercio";
+import { ejemploAguinaldoComercio } from "../src/lib/ejemplo-comercio";
+import { diasInclusivos } from "../src/lib/aguinaldo";
+import { periodoDeMes, vigenteEn } from "../src/lib/hoy";
 
 // ─── Datos oficiales: DERIVADOS de calcular-ar, no copiados ─────────────────────────────
 // Antes esta escala estaba duplicada a mano acá con una guarda anti-drift que avisaba cuando
@@ -203,7 +207,7 @@ function buildLiquidacion(wb: ExcelJS.Workbook) {
 
   // Valores por defecto
   ws.getCell("B5").value = "Vendedor B";
-  ws.getCell("B6").value = MESES.at(-1)!.etiqueta;
+  ws.getCell("B6").value = vigenteEn(MESES_COMERCIO, periodoDeMes).etiqueta;
   ws.getCell("B7").value = 0;
   ws.getCell("B7").numFmt = "0";
   ws.getCell("B7").dataValidation = {
@@ -225,7 +229,7 @@ function buildLiquidacion(wb: ExcelJS.Workbook) {
   ws.getCell("D7").value = {
     formula: `INDEX('${ESC}'!$${ESC_COL_INI}$${ESC_FILA_NOREM}:$${ESC_COL_FIN}$${ESC_FILA_NOREM},1,D6)*D5`,
   };
-  // D8: asignación extraordinaria por única vez del mes (acuerdo 07/2026), por jornada.
+  // D8: asignación extraordinaria del mes (los bonos en cuotas de cada acuerdo), por jornada.
   ws.getCell("D8").value = {
     formula: `INDEX('${ESC}'!$${ESC_COL_INI}$${ESC_FILA_ASIG}:$${ESC_COL_FIN}$${ESC_FILA_ASIG},1,D6)*D5`,
   };
@@ -261,8 +265,7 @@ function buildLiquidacion(wb: ExcelJS.Workbook) {
     [13, "Sumas no remunerativas",       "=D7"],
     [14, "Adicional por antigüedad",     `=(B12+B13)*B7*${COMERCIO_ANTIGUEDAD_POR_ANIO}`],
     [15, "Presentismo (8,33%)",          '=IF(B9="Sí",(B12+B13+B14)/12,0)'],
-    // Asignación extraordinaria por única vez (acuerdo 07/2026, julio y agosto de 2026):
-    // va suelta, la circular la excluye de la antigüedad y del presentismo.
+    // El bono de cada acuerdo va suelto: la circular lo excluye de la antigüedad y del presentismo.
     [16, "Asignación extraordinaria",     "=D8"],
     [17, "TOTAL BRUTO",                  "=B12+B13+B14+B15+B16"],
     // Aportes: 17% sobre lo remunerativo (= bruto − no rem) + 3% sobre lo NO remunerativo (E7).
@@ -492,8 +495,8 @@ function buildEscala(wb: ExcelJS.Workbook) {
   ws.mergeCells(`A${noteRow}:${ultimaCol}${noteRow}`);
   ws.getCell(`A${noteRow}`).value =
     `Fuente: ${COMERCIO_FUENTES.escalas.nombre} + ${COMERCIO_FUENTES.acuerdo.nombre}. ` +
-    `Verificado el ${COMERCIO_FUENTES.consultadoEl}. La asignación extraordinaria es por única vez ` +
-    "(julio y agosto de 2026) y no suma antigüedad, presentismo ni aguinaldo.";
+    `Verificado el ${COMERCIO_FUENTES.consultadoEl}. La asignación extraordinaria es el bono de cada acuerdo ` +
+    `(${MESES_COMERCIO.filter((m) => m.asignacionExtraordinaria).map((m) => m.etiqueta.toLowerCase()).join(", ")}) y no suma antigüedad, presentismo ni aguinaldo.`;
   ws.getCell(`A${noteRow}`).font = { italic: true, size: 9, color: { argb: "FF555555" } };
   ws.mergeCells(`A${noteRow + 1}:${ultimaCol}${noteRow + 1}`);
   ws.getCell(`A${noteRow + 1}`).value =
@@ -523,10 +526,12 @@ function buildSac(wb: ExcelJS.Workbook) {
   h2.font = { bold: true, color: { argb: "FFFFFFFF" } };
   h2.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF7B1FA2" } };
 
+  const { semestre, r: mejorMes } = ejemploAguinaldoComercio();
+  const diasSemestre = diasInclusivos(semestre.inicioISO, semestre.finISO);
   const inputsSac: [number, string, number | string][] = [
-    [4, "Mejor sueldo bruto del semestre ($)", 1_273_746],
-    [5, "Días trabajados en el semestre", 180],
-    [6, "Días del semestre (180 o 184)", 180],
+    [4, "Mejor sueldo bruto del semestre ($)", Math.round(mejorMes.bruto)],
+    [5, "Días trabajados en el semestre", diasSemestre],
+    [6, "Días del semestre (181 el primero, 184 el segundo)", diasSemestre],
   ];
   inputsSac.forEach(([r, label, defaultVal]) => {
     const lc = ws.getCell(`A${r}`);
@@ -625,8 +630,13 @@ function buildChangelog(wb: ExcelJS.Workbook) {
       "calcular.ar",
     ],
     [
-      "(próxima actualización)",
-      "Se actualizará cuando FAECYS publique la paritaria del último trimestre de 2026.",
+      "23/12/2026",
+      "Corrección de octubre, noviembre y diciembre de 2026: el acuerdo del 27/10/2026 reemplazó la escala que tenía esta planilla. Son +1,9% por mes sobre septiembre (+1,9% octubre, +3,8% noviembre, +5,7% diciembre, no acumulativos) y un bono de $50.000 en dos cuotas de $25.000 (octubre y noviembre). Si liquidaste alguno de esos meses con una versión anterior, volvé a hacer la cuenta. Se agregan los meses de enero a mayo de 2027.",
+      "Circulares FAECYS «Acuerdo 27 de octubre de 2026» y «Escalas acuerdo octubre 2026, CCT 130/75» (PDF oficiales leídos completos).",
+    ],
+    [
+      "(próxima)",
+      `Los firmantes acordaron volver a reunirse en ${COMERCIO_PROXIMA_PARITARIA.cuando}. Cuando se firme la escala nueva, el mismo enlace de descarga trae la planilla actualizada.`,
       "faecys.org.ar",
     ],
   ];
@@ -641,7 +651,7 @@ function buildChangelog(wb: ExcelJS.Workbook) {
       cell.border = BORDER_THIN;
       cell.alignment = { wrapText: true, vertical: "top" };
     });
-    ws.getRow(r).height = 40;
+    ws.getRow(r).height = Math.max(40, 15 * Math.max(Math.ceil(cambio.length / 50), Math.ceil(fuente.length / 60)));
   });
 
   ws.views = [{ state: "frozen", ySplit: 2 }];
@@ -653,7 +663,7 @@ export async function generarPlanillaComercio(): Promise<string> {
   const wb = new ExcelJS.Workbook();
   wb.creator = "CalculAR (calcular.ar)";
   wb.created = new Date("2026-06-12");
-  wb.modified = new Date("2026-11-03");
+  wb.modified = new Date("2026-12-23");
   wb.title = "Planilla de sueldos Empleados de Comercio 2026 — CCT 130/75";
   wb.subject = "Liquidación de sueldos según la circular oficial de FAECYS";
   wb.keywords = "comercio, sueldo, cct 130/75, faecys, planilla, liquidación";

@@ -16,7 +16,7 @@ import { textoProximaParitaria } from "@/lib/convenios";
 import { comprobadoEnFuente } from "@/lib/datos-vivos/comprobado";
 import { PRODUCTOS } from "@/lib/mp";
 import { openGraphDe } from "@/lib/seo";
-import { hoyAR } from "@/lib/hoy";
+import { hoyAR, periodoDeMes, vigenteEn } from "@/lib/hoy";
 
 export const metadata: Metadata = {
   title: "Planilla de sueldos UOCRA 2026 en Excel (CCT 76/75 y 577/10)",
@@ -34,22 +34,22 @@ export const metadata: Metadata = {
 // completo, con asistencia perfecta. Sale del mismo armado que la oferta de la calculadora (motor
 // de /convenios/uocra): la previa no puede mostrar un número que la planilla no dé. Quien viene de
 // la calculadora ve su propio caso en lugar de éste.
-const MES = MESES_UOCRA.at(-1)!;
 const MESES_ARCHIVO = [...MESES_UOCRA_HISTORICO, ...MESES_UOCRA];
 const DESDE = MESES_ARCHIVO[0].etiqueta.toLowerCase();
 const DESDE_577 = MESES_UOCRA_577[0].etiqueta.toLowerCase();
 const CATEGORIA = CATEGORIAS_UOCRA.find((c) => c.id === "oficial")!;
 const ZONA = ZONAS_UOCRA.find((z) => z.id === "a")!;
-const EJEMPLO = hojaUocra(datosOferta("planilla-uocra").archivo, {
-  mesId: MES.id,
-  categoriaId: CATEGORIA.id,
-  zonaId: ZONA.id,
-  horas: UOCRA_HORAS_MES_PROMEDIO,
-  asistencia: true,
-  aporteSolidario: true,
-})!;
 
 export default async function PlanillaUocraPage() {
+  const mes = vigenteEn(MESES_UOCRA, periodoDeMes);
+  const ejemplo = hojaUocra(datosOferta("planilla-uocra").archivo, {
+    mesId: mes.id,
+    categoriaId: CATEGORIA.id,
+    zonaId: ZONA.id,
+    horas: UOCRA_HORAS_MES_PROMEDIO,
+    asistencia: true,
+    aporteSolidario: true,
+  })!;
   const comprobadoEl = await comprobadoEnFuente("convenio-uocra", UOCRA_PROXIMA_PARITARIA.comprobadoEl);
   return (
     <PlanillaLanding
@@ -91,9 +91,9 @@ export default async function PlanillaUocraPage() {
           tiene.
         </p>
       }
-      previewTitulo={`${CATEGORIA.nombre} · ${ZONA.nombre} · ${MES.etiqueta} · mes completo`}
+      previewTitulo={`${CATEGORIA.nombre} · ${ZONA.nombre} · ${mes.etiqueta} · mes completo`}
       previewSubtitulo="Cambiás la categoría, la zona, el mes o las horas y todo lo demás se recalcula solo."
-      hoja={EJEMPLO.hoja}
+      hoja={ejemplo.hoja}
       calculadoraGratis={{
         href: "/convenios/uocra",
         texto: "Probar la calculadora gratis de UOCRA",
@@ -128,10 +128,10 @@ export default async function PlanillaUocraPage() {
         },
       ]}
       fuente={{
-        nombre: UOCRA_FUENTES.acuerdoTramo3.nombre,
-        url: UOCRA_FUENTES.acuerdoTramo3.url,
+        nombre: UOCRA_FUENTES.acuerdoTramo4.nombre,
+        url: UOCRA_FUENTES.acuerdoTramo4.url,
         verificadoEl: UOCRA_FUENTES.consultadoEl,
-        cobertura: `Escala oficial cargada hasta ${MES.etiqueta.toLowerCase()}`,
+        cobertura: `Escala oficial cargada hasta ${MESES_UOCRA.at(-1)!.etiqueta.toLowerCase()}`,
       }}
       actualizacion={`En la construcción las escalas se renegocian por tramos, así que la tabla cambia varias veces al año. ${textoProximaParitaria(UOCRA_PROXIMA_PARITARIA, hoyAR(), comprobadoEl)} Cuando se firme y se publique el anexo con las tablas, las cargamos, regeneramos la planilla y te llega la versión nueva por mail, sin costo.`}
       faqs={[

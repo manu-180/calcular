@@ -3,7 +3,10 @@
 // borde de navegación. Correr con: npx tsx scripts/check_archivo_mensual.ts
 
 import "./sin-server-only";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import {
+  mesLejano,
   MESES_INDEXADOS,
   acumuladoDesdeInicio,
   breadcrumbSchema,
@@ -216,14 +219,13 @@ check(
       aprox(variacionPct(serie[i], serie[i - 1])!, manual, 1e-9),
     );
   }
-  // Diciembre 2026: la circular dice textual que el TOTAL no cambia (solo se recompone básico
-  // vs. no remunerativo). Si esto alguna vez deja de dar 0, la página no puede seguir diciendo
-  // "no cambió el total" — por eso queda comprobado acá, no solo afirmado en el texto.
-  const idxNov = MESES_COMERCIO.findIndex((m) => m.id === "noviembre-2026");
-  const idxDic = MESES_COMERCIO.findIndex((m) => m.id === "diciembre-2026");
+  // De enero a mayo de 2027 el TOTAL no cambia: sólo pasan $20.000 por mes al básico. Si alguna vez deja
+  // de dar 0, la página de esos meses no puede seguir diciendo «no cambió el total».
+  const dic = MESES_COMERCIO.findIndex((m) => m.id === "diciembre-2026");
   check(
-    "comercio: el total de diciembre 2026 es igual al de noviembre (cambia la composición, no el monto)",
-    aprox(serie[idxDic], serie[idxNov], 0.01),
+    "comercio: de enero a mayo de 2027 el total es el de diciembre (cambia la composición, no el monto)",
+    serie.slice(dic + 1).length === 5 && serie.slice(dic + 1).every((v) => aprox(v, serie[dic], 0.01)),
+    serie.slice(dic),
   );
 }
 
@@ -337,6 +339,27 @@ for (const [nombre, periodos, ruta, slug] of [
     `${nombre}: NINGÚN período noindex está en el sitemap`,
     periodos.filter((p) => !esPeriodoIndexable(p, periodos)).every((p) => !enSitemap(p)),
     periodos.filter((p) => !esPeriodoIndexable(p, periodos)).filter(enSitemap),
+  );
+}
+
+// Un mes de convenio que falta para más de dos meses tiene página (la paritaria se firma antes), pero no se le
+// ofrece a Google: ni en el sitemap ni sin noindex.
+for (const [ruta, meses] of [
+  ["comercio", MESES_COMERCIO],
+  ["uocra", MESES_UOCRA],
+  ["camioneros", MESES_CAMIONEROS],
+] as const) {
+  const enSitemap = (id: string) => urlsSitemap.has(`https://calcular.ar/convenios/${ruta}/${id}`);
+  const mal = meses.filter((m) => enSitemap(m.id) === mesLejano(m)).map((m) => m.id);
+  check(`${ruta}: el sitemap lista los meses empezados o próximos y ninguno lejano`, mal.length === 0, mal);
+  const fuente = readFileSync(join(process.cwd(), "src/app/(ar)/convenios", ruta, "[mes]/page.tsx"), "utf8");
+  check(`${ruta}: la página del mes usa el mismo criterio para el noindex`, /robots:\s*mesLejano\(mes\)/.test(fuente));
+}
+{
+  const enero = { mes: 1, anio: 2027 };
+  check(
+    "mesLejano cruza el año: enero de 2027 es lejano en octubre de 2026 y próximo en noviembre",
+    mesLejano(enero, "2026-10-31") && !mesLejano(enero, "2026-11-01") && !mesLejano(enero, "2027-05-01"),
   );
 }
 

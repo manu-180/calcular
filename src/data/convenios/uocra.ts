@@ -1,4 +1,4 @@
-// Datos del convenio de la construcción — UOCRA (CCT 76/75) — escalas abril a NOVIEMBRE 2026.
+// Datos del convenio de la construcción — UOCRA (CCT 76/75) — escalas abril 2026 a FEBRERO 2027.
 // Fuentes: acuerdos paritarios firmados del 31/3/2026 (marzo-mayo, homologado por
 // DI-2026-468-APN-DNRYRT#MCH) y del 19/5/2026 (junio-agosto, homologado por
 // DI-2026-712-APN-DNRYRT#MCH), publicados por las DOS partes firmantes (CAMARCO y UOCRA,
@@ -19,6 +19,10 @@
 // que ningún dígito se tomó sin control: los 60 valores reproducen la derivación del propio acuerdo
 // (agosto × 1,019 → × 1,018 → × 1,017, acumulativos) con diferencia ≤ $2 por redondeo de la tabla.
 // La SNR sigue en cero: este tramo no la trae.
+//
+// DICIEMBRE 2026 A FEBRERO 2027 (cargado el 23/12/2026): Anexo I del acuerdo del 15/12/2026 (cuarto
+// tramo, circular CAMARCO 091/26). Scan leído como imagen y contra su OCR: los 60 valores reproducen
+// noviembre × 1,02 → × 1,018 → × 1,018 con diferencia menor a $1. Sin SNR.
 
 export const UOCRA_FUENTES = {
   acuerdoTramo1: {
@@ -33,6 +37,11 @@ export const UOCRA_FUENTES = {
     nombre:
       "Acuerdo UOCRA-CAMARCO-FAEC 21/9/2026 (septiembre-noviembre): PDF firmado con el Anexo I de tablas, CAMARCO",
     url: "https://www.camarco.org.ar/wp-content/uploads/2026/09/CI-067-ADJ-Ac-Sal-UOCRA-sep-nov26.pdf",
+  },
+  acuerdoTramo4: {
+    nombre:
+      "Acuerdo UOCRA-CAMARCO-FAEC 15/12/2026 (diciembre-febrero): PDF firmado con el Anexo I de tablas, CAMARCO",
+    url: "https://www.camarco.org.ar/wp-content/uploads/2026/12/CI-091-26-ADJ-Ac-Sal-UOCRA-dic26-feb27-1.pdf",
   },
   anexoTramo2: {
     nombre:
@@ -51,14 +60,29 @@ export const UOCRA_FUENTES = {
     nombre: "Ley 22.250: régimen de la construcción (IERIC)",
     url: "https://www.ieric.org.ar/wp-content/uploads/2020/01/Ley22.250.pdf",
   },
-  consultadoEl: "28 de septiembre de 2026",
+  consultadoEl: "23 de diciembre de 2026",
 };
 
 export const UOCRA_HOMOLOGACIONES = {
   tramo1: "Disp. 468/2026 (DI-2026-468-APN-DNRYRT#MCH, 7/4/2026): abril y mayo",
   tramo2: "Disp. 712/2026 (DI-2026-712-APN-DNRYRT#MCH): junio a agosto",
-  tramo3: "Acuerdo firmado el 21/9/2026, con homologación solicitada: septiembre a noviembre",
+  tramo3: "Disp. 1248/2026 (DI-2026-1248-APN-DNRYRT#MCH, 29/9/2026): septiembre a noviembre",
+  tramo4: "Acuerdo firmado el 15/12/2026, con homologación solicitada: diciembre a febrero",
 };
+
+/** Con qué documentos se respalda la escala de un mes. Va por período y no por número de mes: enero de
+ *  2027 es del cuarto tramo, no del primero. */
+export function respaldoUocraDe({ anio, mes }: { anio: number; mes: number }): {
+  fuentes: { nombre: string; url: string }[];
+  homologacion: string;
+} {
+  const periodo = anio * 100 + mes;
+  if (periodo <= 202605) return { fuentes: [UOCRA_FUENTES.acuerdoTramo1], homologacion: UOCRA_HOMOLOGACIONES.tramo1 };
+  if (periodo <= 202608)
+    return { fuentes: [UOCRA_FUENTES.anexoTramo2, UOCRA_FUENTES.acuerdoTramo2], homologacion: UOCRA_HOMOLOGACIONES.tramo2 };
+  if (periodo <= 202611) return { fuentes: [UOCRA_FUENTES.acuerdoTramo3], homologacion: UOCRA_HOMOLOGACIONES.tramo3 };
+  return { fuentes: [UOCRA_FUENTES.acuerdoTramo4], homologacion: UOCRA_HOMOLOGACIONES.tramo4 };
+}
 
 export type ZonaUocraId = "a" | "b" | "c" | "c-austral";
 
@@ -109,6 +133,8 @@ export type MesUocra = {
   etiqueta: string;
   mes: number;
   anio: number;
+  /** Día en que se cargó o se corrigió la escala, si fue después de publicada la página o antes de que empiece el mes. */
+  cargadoISO?: string;
   // Jornal horario por categoría y zona (valor "Total" de la tabla oficial: el adicional
   // de zona ya está adentro). En ARS.
   jornales: Record<Exclude<CategoriaUocraId, "sereno">, PorZona>;
@@ -282,7 +308,7 @@ export const MESES_UOCRA: MesUocra[] = [
     mes: 11,
     anio: 2026,
     cambios:
-      "+1,7% acumulativo sobre los básicos de octubre, último mes del acuerdo del 21/9/2026. Sin suma no remunerativa. La Comisión Especial se reúne el 20/10/2026 para definir diciembre en adelante.",
+      "+1,7% acumulativo sobre los básicos de octubre, último mes del acuerdo del 21/9/2026. Sin suma no remunerativa.",
     jornales: {
       "oficial-especializado": { a: 7_828, b: 8_689, c: 12_018, "c-austral": 15_657 },
       oficial: { a: 6_697, b: 7_437, c: 11_267, "c-austral": 13_393 },
@@ -290,6 +316,75 @@ export const MESES_UOCRA: MesUocra[] = [
       ayudante: { a: 5_696, b: 6_351, c: 10_557, "c-austral": 11_392 },
     },
     serenoMensual: { a: 1_034_783, b: 1_152_793, c: 1_729_932, "c-austral": 2_069_565 },
+    snr: {
+      "oficial-especializado": { a: 0, b: 0, c: 0, "c-austral": 0 },
+      oficial: { a: 0, b: 0, c: 0, "c-austral": 0 },
+      "medio-oficial": { a: 0, b: 0, c: 0, "c-austral": 0 },
+      ayudante: { a: 0, b: 0, c: 0, "c-austral": 0 },
+      sereno: { a: 0, b: 0, c: 0, "c-austral": 0 },
+    },
+  },
+  {
+    id: "diciembre-2026",
+    etiqueta: "Diciembre 2026",
+    mes: 12,
+    anio: 2026,
+    cargadoISO: "2026-12-23",
+    cambios:
+      "+2% sobre los básicos de noviembre: primer mes del acuerdo del 15/12/2026, el cuarto tramo de la paritaria. Sin suma no remunerativa: el aumento va entero al básico.",
+    jornales: {
+      "oficial-especializado": { a: 7_985, b: 8_863, c: 12_258, "c-austral": 15_970 },
+      oficial: { a: 6_831, b: 7_586, c: 11_493, "c-austral": 13_661 },
+      "medio-oficial": { a: 6_312, b: 6_997, c: 11_090, "c-austral": 12_624 },
+      ayudante: { a: 5_810, b: 6_478, c: 10_768, "c-austral": 11_620 },
+    },
+    serenoMensual: { a: 1_055_478, b: 1_175_849, c: 1_764_531, "c-austral": 2_110_957 },
+    snr: {
+      "oficial-especializado": { a: 0, b: 0, c: 0, "c-austral": 0 },
+      oficial: { a: 0, b: 0, c: 0, "c-austral": 0 },
+      "medio-oficial": { a: 0, b: 0, c: 0, "c-austral": 0 },
+      ayudante: { a: 0, b: 0, c: 0, "c-austral": 0 },
+      sereno: { a: 0, b: 0, c: 0, "c-austral": 0 },
+    },
+  },
+  {
+    id: "enero-2027",
+    etiqueta: "Enero 2027",
+    mes: 1,
+    anio: 2027,
+    cargadoISO: "2026-12-23",
+    cambios:
+      "+1,8% acumulativo sobre los básicos de diciembre, segundo mes del acuerdo del 15/12/2026. Sin suma no remunerativa.",
+    jornales: {
+      "oficial-especializado": { a: 8_128, b: 9_023, c: 12_479, "c-austral": 16_257 },
+      oficial: { a: 6_954, b: 7_722, c: 11_700, "c-austral": 13_907 },
+      "medio-oficial": { a: 6_426, b: 7_123, c: 11_290, "c-austral": 12_852 },
+      ayudante: { a: 5_914, b: 6_595, c: 10_962, "c-austral": 11_829 },
+    },
+    serenoMensual: { a: 1_074_477, b: 1_197_014, c: 1_796_292, "c-austral": 2_148_954 },
+    snr: {
+      "oficial-especializado": { a: 0, b: 0, c: 0, "c-austral": 0 },
+      oficial: { a: 0, b: 0, c: 0, "c-austral": 0 },
+      "medio-oficial": { a: 0, b: 0, c: 0, "c-austral": 0 },
+      ayudante: { a: 0, b: 0, c: 0, "c-austral": 0 },
+      sereno: { a: 0, b: 0, c: 0, "c-austral": 0 },
+    },
+  },
+  {
+    id: "febrero-2027",
+    etiqueta: "Febrero 2027",
+    mes: 2,
+    anio: 2027,
+    cargadoISO: "2026-12-23",
+    cambios:
+      "+1,8% acumulativo sobre los básicos de enero, último mes del acuerdo del 15/12/2026. Sin suma no remunerativa. La Comisión Especial se reúne el 22/2/2027 para definir marzo en adelante.",
+    jornales: {
+      "oficial-especializado": { a: 8_275, b: 9_185, c: 12_703, "c-austral": 16_550 },
+      oficial: { a: 7_079, b: 7_861, c: 11_910, "c-austral": 14_157 },
+      "medio-oficial": { a: 6_541, b: 7_251, c: 11_493, "c-austral": 13_083 },
+      ayudante: { a: 6_021, b: 6_714, c: 11_160, "c-austral": 12_042 },
+    },
+    serenoMensual: { a: 1_093_818, b: 1_218_561, c: 1_828_626, "c-austral": 2_187_635 },
     snr: {
       "oficial-especializado": { a: 0, b: 0, c: 0, "c-austral": 0 },
       oficial: { a: 0, b: 0, c: 0, "c-austral": 0 },
@@ -316,17 +411,17 @@ export const UOCRA_APORTES_REMUNERATIVO = 0.17;
 export const UOCRA_APORTES_SNR = 0.03;
 export const UOCRA_APORTE_SOLIDARIO = 0.02;
 
-// La Comisión Especial se reúne el 20/10/2026 para definir diciembre+. Una fecha futura
+// La Comisión Especial se reúne el 22/2/2027 para definir marzo en adelante. Una fecha futura
 // escrita a mano envejece sola y nadie la mira; por eso check_planilla_uocra.ts la vigila.
 export const UOCRA_PROXIMA_PARITARIA = {
   /** Fecha de la reunión de la Comisión Especial que define el tramo siguiente. */
-  fechaISO: "2026-10-20",
+  fechaISO: "2027-02-22",
   /** Qué tramo define esa reunión. */
-  define: "diciembre de 2026 en adelante",
+  define: "marzo de 2027 en adelante",
   /** Primer mes del tramo, con el mismo formato que los id de MESES_UOCRA. */
-  primerMesQueDefine: "diciembre-2026",
+  primerMesQueDefine: "marzo-2027",
   /** ¿Ya se publicó el acuerdo con las tablas? Mientras sea false, la escala cargada es la última vigente. */
   publicada: false,
   /** Última vez que se COMPROBÓ contra la fuente que el acuerdo sigue sin publicarse. */
-  comprobadoEl: "2026-12-14",
+  comprobadoEl: "2026-12-23",
 } as const;

@@ -21,14 +21,18 @@ function datosDelMes() {
 
 type DatosDelMes = ReturnType<typeof datosDelMes>;
 
-const crearFaqs = ({  }: DatosDelMes) => [
+const $ = (n: number) => formatARS(n, 0);
+
+const crearFaqs = ({ MES, MES_TXT }: DatosDelMes) => [
   {
     q: "¿Por qué el neto de comercio no es el 83% del bruto?",
-    a: "Porque en 2026 el CCT 130/75 tiene $120.000 de sumas no remunerativas que solo descuentan el 3% de obra social, no el 17% del sueldo básico. Así, el neto real es mayor que el que da la fórmula del 83%. Esa ventaja se va achicando entre diciembre de 2026 y mayo de 2027, cuando los $120.000 pasen al básico de a $20.000 por mes.",
+    a: MES.noRemunerativo > 0
+      ? `Porque el CCT 130/75 tiene sumas no remunerativas (${$(MES.noRemunerativo)} en ${MES_TXT}) que solo descuentan el 3% de obra social, no el 17% del sueldo básico. Así, el neto real es mayor que el que da la fórmula del 83%. Esa ventaja se achica mes a mes hasta mayo de 2027, porque cada mes pasan $20.000 al básico.`
+      : "Hasta abril de 2027 el CCT 130/75 tuvo sumas no remunerativas que solo descontaban el 3% de obra social, y por eso el neto era mayor. Desde mayo de 2027 ya están todas en el básico: el neto vuelve a ser el 83% del bruto, antes de la cuota sindical y Ganancias.",
   },
   {
     q: "¿Qué descuentos incluye el neto estimado?",
-    a: "Incluye los aportes obligatorios: 11% de jubilación (SIPA), 3% de PAMI y 3% de obra social sobre el básico, la antigüedad y el presentismo, y además 3% de obra social sobre los $120.000 no remunerativos. No incluye la cuota sindical (FAECYS, cerca del 1%), Ganancias de 4ta categoría ni otras retenciones voluntarias.",
+    a: "Incluye los aportes obligatorios: 11% de jubilación (SIPA), 3% de PAMI y 3% de obra social sobre el básico, la antigüedad y el presentismo, y además 3% de obra social sobre las sumas no remunerativas. No incluye la cuota sindical (FAECYS, cerca del 1%), Ganancias de 4ta categoría ni otras retenciones voluntarias.",
   },
   {
     q: "¿El presentismo siempre está incluido en la tabla de referencia?",
@@ -36,11 +40,11 @@ const crearFaqs = ({  }: DatosDelMes) => [
   },
   {
     q: "¿Cuánto cambia el neto con la antigüedad?",
-    a: "La antigüedad suma 1% del sueldo por cada año trabajado (art. 24 CCT 130/75), y se aplica tanto sobre el básico como sobre los $120.000 no remunerativos. Con 10 años de antigüedad el bruto sube un 10% y el neto sube en la misma proporción.",
+    a: "La antigüedad suma 1% del sueldo por cada año trabajado (art. 24 CCT 130/75), y se aplica tanto sobre el básico como sobre las sumas no remunerativas. Con 10 años de antigüedad el bruto sube un 10% y el neto sube en la misma proporción.",
   },
   {
     q: "¿Qué pasa con el neto cuando se incorporen los $120.000 al básico?",
-    a: "El acuerdo del 22/7/2026 los pasa al básico de a $20.000 por mes entre diciembre de 2026 y mayo de 2027 (no de golpe en julio, como decía el acuerdo anterior). Cada tramo que pasa al básico descuenta 17% en vez de 3%, así que el neto se va acercando al 83% del bruto, y en mayo de 2027, con el no remunerativo en cero, llega. A cambio sube la base para tu jubilación, indemnización y vacaciones.",
+    a: "Los acuerdos de julio y octubre de 2026 los pasan al básico de a $20.000 por mes entre diciembre de 2026 y mayo de 2027. Cada tramo que pasa al básico descuenta 17% en vez de 3%, así que el neto se va acercando al 83% del bruto, y en mayo de 2027, con el no remunerativo en cero, llega. A cambio sube la base para tu jubilación, indemnización y vacaciones.",
   },
   {
     q: "¿Dónde figura mi categoría en el recibo?",
@@ -48,12 +52,14 @@ const crearFaqs = ({  }: DatosDelMes) => [
   },
 ];
 
-export const metadata: Metadata = {
-  title: "Sueldo neto de Comercio 2026: cuánto queda en mano",
-  description:
-    "Neto por categoría del CCT 130/75. Los no remunerativos solo pagan obra social, así que el neto real es mayor que el bruto por 0,83. Calculadora y tabla.",
-  alternates: { canonical: "/sueldo-neto/comercio" },
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Sueldo neto de Comercio ${datosDelMes().MES_TXT}: cuánto queda en mano`,
+    description:
+      "Neto por categoría del CCT 130/75. Los no remunerativos solo pagan obra social, así que el neto real es mayor que el bruto por 0,83. Calculadora y tabla.",
+    alternates: { canonical: "/sueldo-neto/comercio" },
+  };
+}
 
 export default function SueldoNetoComercioPage() {
   const datos = datosDelMes();
@@ -80,18 +86,18 @@ export default function SueldoNetoComercioPage() {
     "@graph": [
       ORGANIZACION,
       articleSchema({
-        titulo: "Sueldo Neto Empleados de Comercio 2026",
+        titulo: `Sueldo neto de empleados de comercio en ${MES_TXT}`,
         descripcion:
-          "Cuánto queda en mano según la escala del CCT 130/75 por categoría. Con la cuenta correcta de los $120.000 no remunerativos (3% de obra social, no 17%).",
+          "Cuánto queda en mano según la escala del CCT 130/75 por categoría. Con la cuenta correcta de las sumas no remunerativas (3% de obra social, no 17%).",
         url: "/sueldo-neto/comercio",
-        modificado: "2026-06-15",
+        modificado: "2026-12-23",
       }),
       datasetSchema({
-        nombre: "Tabla neto por categoría: Empleados de Comercio CCT 130/75 agosto 2026",
+        nombre: `Tabla neto por categoría: Empleados de Comercio CCT 130/75 ${MES_TXT}`,
         descripcion:
           "Bruto, descuentos y neto estimado para las 21 categorías del CCT 130/75. Sin antigüedad, con presentismo, jornada completa.",
         url: "/sueldo-neto/comercio",
-        modificado: "2026-06-15",
+        modificado: "2026-12-23",
         fuenteNombre: COMERCIO_FUENTES.escalas.nombre,
         fuenteUrl: COMERCIO_FUENTES.escalas.url,
       }),
@@ -121,11 +127,11 @@ export default function SueldoNetoComercioPage() {
           </Link>
         </nav>
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
-          Sueldo Neto Empleados de Comercio 2026
+          Sueldo neto de empleados de comercio en {MES_TXT}
         </h1>
         <p className="text-zinc-600">
           Cuánto te queda en mano según la escala oficial del <strong>CCT 130/75</strong>. Con la
-          cuenta correcta de los <strong>$120.000 no remunerativos</strong>: solo pagan el 3% de obra
+          cuenta correcta de las <strong>sumas no remunerativas</strong>: solo pagan el 3% de obra
           social, no el 17%.
         </p>
       </header>
@@ -141,15 +147,19 @@ export default function SueldoNetoComercioPage() {
               minimumFractionDigits: 1,
               maximumFractionDigits: 1,
             })}
-            % del bruto). <strong>Es más que el 83% de siempre</strong> porque los{" "}
-            {formatARS(MES.noRemunerativo, 0)} no remunerativos
-            {MES.asignacionExtraordinaria
-              ? ` y la asignación extraordinaria de ${formatARS(MES.asignacionExtraordinaria, 0)}`
-              : ""}{" "}
-            solo descuentan el{" "}
-            <strong>3% de obra social</strong>. Esa ventaja se achica cuando los $120.000 pasen
-            al básico, entre diciembre de 2026 y mayo de 2027. Si liquidás sueldos, la cuenta
-            completa paso a paso está en{" "}
+            % del bruto).{" "}
+            {MES.noRemunerativo > 0 ? (
+              <>
+                <strong>Es más que el 83% de siempre</strong> porque los{" "}
+                {formatARS(MES.noRemunerativo, 0)} no remunerativos
+                {MES.asignacionExtraordinaria
+                  ? ` y los ${formatARS(MES.asignacionExtraordinaria, 0)} del bono por única vez`
+                  : ""}{" "}
+                solo descuentan el <strong>3% de obra social</strong>. Esa ventaja se achica mes a mes
+                hasta mayo de 2027, porque pasan $20.000 por mes al básico.{" "}
+              </>
+            ) : null}
+            Si liquidás sueldos, la cuenta completa paso a paso está en{" "}
             <Link
               href="/blog/como-liquidar-sueldo-empleado-de-comercio"
               className="text-emerald-700 hover:underline"
@@ -222,17 +232,19 @@ export default function SueldoNetoComercioPage() {
         })}
 
         <p className="text-xs text-zinc-400">
-          Descuentos: 17% de aportes sobre el remunerativo y 3% de obra social sobre los $120.000
-          no remunerativos. No incluye cuota sindical ni Ganancias 4ta categoría.
+          Descuentos: 17% de aportes sobre el remunerativo y 3% de obra social sobre lo no
+          remunerativo. No incluye cuota sindical ni Ganancias 4ta categoría.
         </p>
       </section>
 
+      {MES.noRemunerativo > 0 && (
       <section className="space-y-3 rounded-xl border border-amber-200 bg-amber-50 p-5">
         <h2 className="font-bold text-amber-900">¿Por qué el neto no es bruto × 0,83?</h2>
         <p className="text-sm text-amber-800">
-          La fórmula del 83% supone que todo el bruto descuenta el 17% de aportes. Pero en 2026 el
-          CCT 130/75 tiene <strong>$120.000 de sumas no remunerativas</strong> que, por el mismo
-          acuerdo, solo aportan a la obra social (<strong>3%</strong>).
+          La fórmula del 83% supone que todo el bruto descuenta el 17% de aportes. Pero en {MES_TXT} el
+          CCT 130/75 tiene{" "}
+          <strong>{formatARS(MES.noRemunerativo, 0)} de sumas no remunerativas</strong> que, por el
+          mismo acuerdo, solo aportan a la obra social (<strong>3%</strong>).
         </p>
         {vb && (
           <p className="text-sm text-amber-800">
@@ -246,11 +258,12 @@ export default function SueldoNetoComercioPage() {
           </p>
         )}
         <p className="text-sm text-amber-800">
-          <strong>Desde diciembre de 2026</strong>, los $120.000 empiezan a pasar al básico de a
-          $20.000 por mes. Cada tramo pasa a descontar 17% en vez de 3%, y en mayo de 2027 el neto
-          vuelve al 83% del bruto.
+          <strong>Desde diciembre de 2026</strong>, los $120.000 de siempre pasan al básico de a
+          $20.000 por mes. Cada tramo descuenta 17% en vez de 3%, y en mayo de 2027 el neto vuelve al
+          83% del bruto.
         </p>
       </section>
+      )}
 
       <section className="space-y-4">
         <h2 className="text-xl font-bold text-zinc-900">Preguntas frecuentes</h2>
