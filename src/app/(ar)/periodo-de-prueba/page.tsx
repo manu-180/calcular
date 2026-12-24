@@ -14,6 +14,7 @@ import {
   PREAVISO_ANTERIOR_DIAS,
   VIGENCIA_REFORMA,
 } from "@/data/periodo-prueba";
+import { anioAR } from "@/lib/hoy";
 
 export const metadata: Metadata = {
   title: "Despido en período de prueba: qué te tienen que pagar",
@@ -45,7 +46,7 @@ const faqs = [
     a: `Sí. El propio artículo dice que rige «a partir de su publicación en el Boletín Oficial»: la reforma no va para atrás. Si te despidieron hasta el 5 de marzo de 2026, vale el texto de la Ley 25.877, con sus ${PREAVISO_ANTERIOR_DIAS} días de preaviso y la indemnización del artículo 232 si no te lo dieron. La calculadora usa el texto que corresponde según la fecha que pongas.`,
   },
   {
-    q: "¿Cuánto dura el período de prueba en 2026?",
+    q: `¿Cuánto dura el período de prueba en ${anioAR()}?`,
     a: `${PERIODO_PRUEBA.mesesBase} meses. Lo fijó la Ley 27.742 en julio de 2024 al cambiar el artículo 92 bis, y la reforma de 2026 no lo tocó: cambió el preaviso, no la duración. Los convenios colectivos lo pueden alargar hasta 8 meses en empresas de 6 a 100 trabajadores, y hasta 1 año en empresas de hasta 5. Es algo que puede hacer el convenio: si el tuyo no dice nada, son ${PERIODO_PRUEBA.mesesBase} meses.`,
   },
   {

@@ -14,24 +14,27 @@ import {
   ESCALA_GANANCIAS,
   GANANCIAS_FUENTES,
   GANANCIAS_VIGENCIA,
+  GANANCIAS_ANIO,
+  GANANCIAS_SEMESTRE,
 } from "@/data/ganancias";
 import { formatARS } from "@/lib/formato";
 import { datosOferta } from "@/lib/oferta";
 import { OtrosPaises } from "@/components/OtrosPaises";
+import { anioAR } from "@/lib/hoy";
 
 const ACTUALIZADO_EL = GANANCIAS_FUENTES.consultadoEl;
 
 // Función y no constante: el clúster hreflang se evalúa con la fecha del día (check_mes_en_render).
 export function generateMetadata(): Metadata {
   return {
-    title: "Calculadora de sueldo neto 2026: de bruto a en mano",
+    title: `Calculadora de sueldo neto ${anioAR()}: de bruto a en mano`,
     description:
       "Calculá tu sueldo en mano con jubilación 11%, PAMI 3% y obra social 3%, tope SIPA, cuota sindical y Ganancias. También de neto a bruto.",
     alternates: { canonical: "/sueldo-neto", languages: hreflangHeadAR("/sueldo-neto") },
     openGraph: {
       images: [
         {
-          url: `/og?t=${encodeURIComponent("Calculadora de Sueldo Neto 2026")}&s=${encodeURIComponent("De bruto a en mano y al revés. Aportes, tope SIPA y Ganancias.")}`,
+          url: `/og?t=${encodeURIComponent(`Calculadora de Sueldo Neto ${anioAR()}`)}&s=${encodeURIComponent("De bruto a en mano y al revés. Aportes, tope SIPA y Ganancias.")}`,
           width: 1200,
           height: 630,
         },
@@ -53,8 +56,8 @@ const crearFaqs = (pisoGanancias: string) => [
     a: `Los obligatorios son tres: jubilación 11%, PAMI/INSSJP 3% y obra social 3% (17% en total). Son aportes a la seguridad social, no impuestos. Después, según tu caso, pueden aparecer la cuota sindical de tu convenio (1% a 3%) y la retención de Ganancias de 4ta categoría, que recién empieza desde unos ${pisoGanancias} de sueldo bruto si sos soltero y sin hijos.`,
   },
   {
-    q: "¿Desde cuánto se paga Ganancias en 2026?",
-    a: `Con las deducciones del segundo semestre 2026, un trabajador soltero y sin hijos empieza a pagar Ganancias desde unos ${pisoGanancias} de sueldo bruto por mes. El piso sube si tenés cónyuge o hijos a cargo, o deducciones como prepaga o alquiler. El mínimo no imponible vigente es de ${formatARS(DEDUCCIONES.mni, 0)} anuales y la deducción especial para empleados es de ${formatARS(DEDUCCIONES.deduccionEspecialDependencia, 0)} anuales.`,
+    q: `¿Desde cuánto se paga Ganancias en ${GANANCIAS_ANIO}?`,
+    a: `Con las deducciones del ${GANANCIAS_SEMESTRE}, un trabajador soltero y sin hijos empieza a pagar Ganancias desde unos ${pisoGanancias} de sueldo bruto por mes. El piso sube si tenés cónyuge o hijos a cargo, o deducciones como prepaga o alquiler. El mínimo no imponible vigente es de ${formatARS(DEDUCCIONES.mni, 0)} anuales y la deducción especial para empleados es de ${formatARS(DEDUCCIONES.deduccionEspecialDependencia, 0)} anuales.`,
   },
   {
     q: "Gano mucho y me descuentan proporcionalmente menos de aportes, ¿por qué?",
@@ -83,7 +86,7 @@ export default function SueldoNetoPage() {
       ORGANIZACION,
       {
         "@type": "WebApplication",
-        name: "Calculadora de Sueldo Neto 2026",
+        name: `Calculadora de Sueldo Neto ${anioAR()}`,
         url: "https://calcular.ar/sueldo-neto",
         applicationCategory: "FinanceApplication",
         operatingSystem: "Web",
@@ -92,16 +95,16 @@ export default function SueldoNetoPage() {
         inLanguage: "es-AR",
       },
       articleSchema({
-        titulo: "Calculadora de Sueldo Neto 2026: de bruto a en mano",
+        titulo: `Calculadora de Sueldo Neto ${anioAR()}: de bruto a en mano`,
         descripcion:
           "Cómo se calcula el sueldo neto en Argentina: aportes de ley (17%), tope SIPA, cuota sindical y el impuesto a las Ganancias de 4ta categoría.",
         url: "/sueldo-neto",
         modificado: "2026-06-13",
       }),
       datasetSchema({
-        nombre: "Escala del impuesto a las Ganancias 4ta categoría, art. 94 LIG (1er sem 2026)",
+        nombre: `Escala del impuesto a las Ganancias 4ta categoría, art. 94 LIG (${GANANCIAS_SEMESTRE})`,
         descripcion:
-          "Tramos y alícuotas (5% a 35%) de la escala del art. 94 de la Ley de Impuesto a las Ganancias, vigentes para el primer semestre de 2026, y deducciones personales del art. 30.",
+          `Tramos y alícuotas (5% a 35%) de la escala del art. 94 de la Ley de Impuesto a las Ganancias, vigentes para el ${GANANCIAS_SEMESTRE}, y deducciones personales del art. 30.`,
         url: "/sueldo-neto",
         modificado: "2026-06-13",
         fuenteNombre: GANANCIAS_FUENTES.escala.nombre,
@@ -124,7 +127,7 @@ export default function SueldoNetoPage() {
 
       <header className="space-y-3">
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
-          Calculadora de Sueldo Neto 2026
+          Calculadora de Sueldo Neto {anioAR()}
         </h1>
         <p className="text-zinc-600">
           Pasá tu sueldo <strong>de bruto a en mano</strong> con los aportes de ley, la cuota

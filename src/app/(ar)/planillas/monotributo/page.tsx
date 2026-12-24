@@ -5,21 +5,24 @@ import { categoriaPorParametros, cuotaMensual } from "@/lib/monotributo";
 import { formatARS } from "@/lib/formato";
 import { PRODUCTOS } from "@/lib/mp";
 import { openGraphDe } from "@/lib/seo";
+import { anioAR } from "@/lib/hoy";
 
 const PRODUCTO = PRODUCTOS["planilla-monotributo"];
 const PRECIO = PRODUCTO.precio.toLocaleString("es-AR");
 
-export const metadata: Metadata = {
-  title: "Planilla de monotributo 2026 en Excel: facturación",
-  description:
-    "Cargá lo que facturás mes a mes y la planilla te dice tu categoría, cuánto margen te queda y la cuota que vas a pagar, con la tabla de ARCA. Pago único.",
-  alternates: { canonical: "/planillas/monotributo" },
-  openGraph: openGraphDe({
-    ruta: "/planillas/monotributo",
-    titulo: "Planilla de Monotributo 2026",
-    bajada: "Categoría, margen y cuota · tabla oficial de ARCA",
-  }),
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Planilla de monotributo ${anioAR()} en Excel: facturación`,
+    description:
+      "Cargá lo que facturás mes a mes y la planilla te dice tu categoría, cuánto margen te queda y la cuota que vas a pagar, con la tabla de ARCA. Pago único.",
+    alternates: { canonical: "/planillas/monotributo" },
+    openGraph: openGraphDe({
+      ruta: "/planillas/monotributo",
+      titulo: "Planilla de Monotributo",
+      bajada: "Categoría, margen y cuota · tabla oficial de ARCA",
+    }),
+  };
+}
 
 function datosDelMes() {
   // Caso de la vista previa: servicios, hoy en C, con una facturación que ya la pasó. Es la
@@ -136,7 +139,7 @@ export default function PlanillaMonotributoPage() {
       relacionadas={[
         { href: "/monotributo", texto: "Calculadora de monotributo" },
         { href: "/monotributo/recategorizacion", texto: "Recategorización" },
-        { href: "/monotributo/categorias", texto: "Categorías 2026" },
+        { href: "/monotributo/categorias", texto: `Categorías ${anioAR()}` },
         { href: "/obra-social-monotributo", texto: "Obra social del monotributo" },
       ]}
     />

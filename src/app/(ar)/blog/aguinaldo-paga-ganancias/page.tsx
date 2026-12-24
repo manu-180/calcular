@@ -4,23 +4,27 @@ import { JsonLd } from "@/components/JsonLd";
 import { FirmaAutor } from "@/components/FirmaAutor";
 import { RespuestaPrimero } from "@/components/RespuestaPrimero";
 import { ORGANIZACION, articleSchema } from "@/lib/schema";
+import { anioAR } from "@/lib/hoy";
+import { GANANCIAS_ANIO } from "@/data/ganancias";
 
-export const metadata: Metadata = {
-  title: "¿El aguinaldo paga Ganancias en 2026?",
-  description:
-    "Solo si tu sueldo es alto, y no se retiene todo junto: el SAC se prorratea mes a mes. Desde qué sueldo te alcanza y cómo verlo en tu recibo.",
-  alternates: { canonical: "/blog/aguinaldo-paga-ganancias" },
-  openGraph: {
-    type: "article",
-    images: [
-      {
-        url: `/og?t=${encodeURIComponent("¿El aguinaldo paga Ganancias?")}&s=${encodeURIComponent("Solo en sueldos altos, y prorrateado mes a mes. La explicación con fuentes.")}`,
-        width: 1200,
-        height: 630,
-      },
-    ],
-  },
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `¿El aguinaldo paga Ganancias en ${anioAR()}?`,
+    description:
+      "Solo si tu sueldo es alto, y no se retiene todo junto: el SAC se prorratea mes a mes. Desde qué sueldo te alcanza y cómo verlo en tu recibo.",
+    alternates: { canonical: "/blog/aguinaldo-paga-ganancias" },
+    openGraph: {
+      type: "article",
+      images: [
+        {
+          url: `/og?t=${encodeURIComponent("¿El aguinaldo paga Ganancias?")}&s=${encodeURIComponent("Solo en sueldos altos, y prorrateado mes a mes. La explicación con fuentes.")}`,
+          width: 1200,
+          height: 630,
+        },
+      ],
+    },
+  };
+}
 
 const PUBLICADO = "12 de junio de 2026";
 
@@ -30,7 +34,7 @@ const faqs = [
     a: "No todo junto. El régimen de retención reparte una doceava parte del aguinaldo en cada mes del año, así que su efecto ya viene distribuido en tus recibos. En junio o diciembre podés ver una retención un poco más alta, pero no el impuesto de toda la cuota de una vez.",
   },
   {
-    q: "¿Desde qué sueldo se paga Ganancias en 2026?",
+    q: `¿Desde qué sueldo se paga Ganancias en ${GANANCIAS_ANIO}?`,
     a: "Con las deducciones de julio a diciembre 2026 que publicó ARCA, un empleado soltero sin deducciones extra empieza a tener retenciones con sueldos brutos de alrededor de $3.000.000 por mes. Con cónyuge e hijos a cargo, el piso es más alto. El número exacto depende de las deducciones que cargaste en el SIRADIG.",
   },
   {
@@ -49,7 +53,7 @@ export default function Post() {
     "@graph": [
       ORGANIZACION,
       articleSchema({
-        titulo: "¿El aguinaldo paga Ganancias en 2026?",
+        titulo: `¿El aguinaldo paga Ganancias en ${anioAR()}?`,
         descripcion:
           "El aguinaldo es ganancia gravada, pero solo lo pagan los sueldos altos y no se retiene todo junto: el SAC se reparte mes a mes durante el año.",
         url: "/blog/aguinaldo-paga-ganancias",
@@ -68,7 +72,7 @@ export default function Post() {
           Guías · <FirmaAutor prefijo="por" /> · {PUBLICADO} · datos verificados al {PUBLICADO}
         </p>
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
-          ¿El aguinaldo paga impuesto a las Ganancias en 2026?
+          ¿El aguinaldo paga impuesto a las Ganancias en {anioAR()}?
         </h1>
         <p className="text-zinc-600">
           En corto: <strong>el aguinaldo es ganancia gravada, pero solo lo pagan los sueldos

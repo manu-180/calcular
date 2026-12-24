@@ -16,19 +16,21 @@ import { textoProximaParitaria } from "@/lib/convenios";
 import { comprobadoEnFuente } from "@/lib/datos-vivos/comprobado";
 import { PRODUCTOS } from "@/lib/mp";
 import { openGraphDe } from "@/lib/seo";
-import { hoyAR, periodoDeMes, vigenteEn } from "@/lib/hoy";
+import { anioAR, hoyAR, periodoDeMes, vigenteEn } from "@/lib/hoy";
 
-export const metadata: Metadata = {
-  title: "Planilla de sueldos UOCRA 2026 en Excel (CCT 76/75 y 577/10)",
-  description:
-    "Excel y Google Sheets para la construcción: jornales de UOCRA por categoría y zona del CCT 76/75 (desde junio 2024) y del CCT 577/10 de obras de redes, liquidación del mes y diferencias salariales. Pago único.",
-  alternates: { canonical: "/planillas/uocra" },
-  openGraph: openGraphDe({
-    ruta: "/planillas/uocra",
-    titulo: "Planilla de sueldos UOCRA 2026",
-    bajada: "CCT 76/75 y 577/10 · jornales por categoría y zona",
-  }),
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Planilla de sueldos UOCRA ${anioAR()} en Excel (CCT 76/75 y 577/10)`,
+    description:
+      "Excel y Google Sheets para la construcción: jornales de UOCRA por categoría y zona del CCT 76/75 (desde junio 2024) y del CCT 577/10 de obras de redes, liquidación del mes y diferencias salariales. Pago único.",
+    alternates: { canonical: "/planillas/uocra" },
+    openGraph: openGraphDe({
+      ruta: "/planillas/uocra",
+      titulo: "Planilla de sueldos UOCRA",
+      bajada: "CCT 76/75 y 577/10 · jornales por categoría y zona",
+    }),
+  };
+}
 
 // Caso de la vista previa: Oficial en Zona A (la categoría y la zona más frecuentes), mes
 // completo, con asistencia perfecta. Sale del mismo armado que la oferta de la calculadora (motor
@@ -76,7 +78,7 @@ export default async function PlanillaUocraPage() {
           hoja que calcula las <strong>diferencias salariales</strong> de quien está mal registrado:
           sueldo, no remunerativo, aguinaldo y fondo de cese, mes por mes. Verificamos los valores el{" "}
           {UOCRA_FUENTES.consultadoEl} contra los acuerdos paritarios firmados por UOCRA y CAMARCO.
-          Pago único de <strong>$14.900</strong>, con las actualizaciones del año incluidas y 7 días
+          Pago único de <strong>$14.900</strong>, con 12 meses de actualizaciones y 7 días
           para pedir la devolución si no te sirve.
         </p>
       }

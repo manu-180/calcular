@@ -9,6 +9,7 @@ import { RespuestaPrimero } from "@/components/RespuestaPrimero";
 import { articleSchema, ORGANIZACION } from "@/lib/schema";
 import { datosOferta } from "@/lib/oferta";
 import { OtrosPaises } from "@/components/OtrosPaises";
+import { anioAR } from "@/lib/hoy";
 
 // RECATEGORIZACION.proximaVentana se deriva de la fecha (data/monotributo.ts): revalidar cada
 // hora evita que la FAQ quede hablando de una ventana ya cerrada entre deploys.
@@ -17,9 +18,9 @@ export const revalidate = 86400;
 // Función y no constante: el clúster hreflang se evalúa con la fecha del día (check_mes_en_render).
 export function generateMetadata(): Metadata {
   return {
-    title: "Calculadora de monotributo 2026: categoría y cuota",
+    title: `Calculadora de monotributo ${anioAR()}: categoría y cuota`,
     description:
-      "Calculá tu categoría de monotributo y cuánto pagás por mes en 2026, con los valores oficiales de ARCA y el desglose de impuesto, jubilación y obra social.",
+      `Calculá tu categoría de monotributo y cuánto pagás por mes en ${anioAR()}, con los valores oficiales de ARCA y el desglose de impuesto, jubilación y obra social.`,
     alternates: { canonical: "/monotributo", languages: hreflangHeadAR("/monotributo") },
   };
 }
@@ -30,7 +31,7 @@ const faqs = [
     a: `Sobre todo, por lo que facturaste en los últimos 12 meses. Te toca la primera categoría cuyo tope no pasaste. Por ejemplo, con los valores vigentes desde el ${VIGENCIA.desde}, si facturaste hasta ${formatARS(CATEGORIAS[0].ingresosBrutosMax, 0)} sos categoría A. Si tu actividad lo requiere, también cuentan la superficie del local, la luz que consumís y el alquiler que pagás.`,
   },
   {
-    q: "¿Cuánto paga un monotributista en 2026?",
+    q: `¿Cuánto paga un monotributista en ${anioAR()}?`,
     a: `Depende de la categoría y de la actividad. Con los valores vigentes, la cuota total va de ${formatARS(CATEGORIAS[0].totalServicios, 0)} por mes en la categoría A a ${formatARS(CATEGORIAS[CATEGORIAS.length - 1].totalServicios, 0)} en la categoría K de servicios. La cuota tiene tres partes: el impuesto integrado, el aporte jubilatorio (SIPA) y la obra social.`,
   },
   {
@@ -62,7 +63,7 @@ export default function MonotributoPage() {
       ORGANIZACION,
       {
         "@type": "WebApplication",
-        name: "Calculadora de Monotributo 2026",
+        name: `Calculadora de Monotributo ${anioAR()}`,
         url: "https://calcular.ar/monotributo",
         applicationCategory: "FinanceApplication",
         operatingSystem: "Web",
@@ -71,9 +72,9 @@ export default function MonotributoPage() {
         inLanguage: "es-AR",
       },
       articleSchema({
-        titulo: "Calculadora de monotributo 2026: categoría y cuota",
+        titulo: `Calculadora de monotributo ${anioAR()}: categoría y cuota`,
         descripcion:
-          "Qué categoría de monotributo te toca según lo que facturás y cuánto pagás por mes en 2026, con los valores oficiales de ARCA.",
+          `Qué categoría de monotributo te toca según lo que facturás y cuánto pagás por mes en ${anioAR()}, con los valores oficiales de ARCA.`,
         url: "/monotributo",
         modificado: "2026-06-13",
       }),
@@ -94,7 +95,7 @@ export default function MonotributoPage() {
 
       <header className="space-y-3">
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
-          Calculadora de Monotributo 2026
+          Calculadora de Monotributo {anioAR()}
         </h1>
         <p className="text-zinc-600">
           Poné lo que facturás y mirá en el momento <strong>qué categoría te toca</strong> y{" "}
@@ -120,7 +121,7 @@ export default function MonotributoPage() {
 
       <section className="space-y-3">
         <h2 className="text-xl font-bold text-zinc-900">
-          Categorías del monotributo 2026: tabla resumida
+          Categorías del monotributo {anioAR()}: tabla resumida
         </h2>
         <p className="text-sm text-zinc-600">
           Tope de facturación anual y cuota mensual total de cada categoría (valores vigentes desde
@@ -160,7 +161,7 @@ export default function MonotributoPage() {
         <p className="text-sm text-zinc-600">
           Si querés ver todo (superficie, energía, alquileres y el desglose de cada cuota), mirá la{" "}
           <Link href="/monotributo/categorias" className="text-emerald-700 underline">
-            tabla completa de categorías 2026
+            tabla completa de categorías {anioAR()}
           </Link>
           .
         </p>

@@ -11,26 +11,29 @@ import {
   VENTA_INMUEBLES_FUENTES,
   VENTA_INMUEBLES_TEXTOS,
 } from "@/data/venta-inmuebles";
+import { anioAR } from "@/lib/hoy";
 
-export const metadata: Metadata = {
-  title: "Impuesto a la venta de inmuebles 2026: ¿se paga?",
-  description:
-    "El cedular del 15% quedó exento para ventas desde el 1/1/2026 (Ley 27.802) y el ITI está derogado. Calculá la ganancia con el costo actualizado por IPC.",
-  alternates: { canonical: "/venta-de-inmuebles" },
-  openGraph: {
-    title: "Vender una casa hoy no paga impuesto nacional (y hacen falta tres leyes para verlo)",
+export function generateMetadata(): Metadata {
+  return {
+    title: `Impuesto a la venta de inmuebles ${anioAR()}: ¿se paga?`,
     description:
-      "Comprado antes de 2018: nunca entró al cedular y el ITI está derogado desde el 8/7/2024. Comprado desde 2018: el cedular del 15% quedó exento para las ventas desde el 1/1/2026.",
-    url: "https://calcular.ar/venta-de-inmuebles",
-    images: [
-      {
-        url: "/og?t=Venta%20de%20inmuebles&s=El%20cedular%20del%2015%25%20quedo%20exento%20desde%202026",
-        width: 1200,
-        height: 630,
-      },
-    ],
-  },
-};
+      "El cedular del 15% quedó exento para ventas desde el 1/1/2026 (Ley 27.802) y el ITI está derogado. Calculá la ganancia con el costo actualizado por IPC.",
+    alternates: { canonical: "/venta-de-inmuebles" },
+    openGraph: {
+      title: "Vender una casa hoy no paga impuesto nacional (y hacen falta tres leyes para verlo)",
+      description:
+        "Comprado antes de 2018: nunca entró al cedular y el ITI está derogado desde el 8/7/2024. Comprado desde 2018: el cedular del 15% quedó exento para las ventas desde el 1/1/2026.",
+      url: "https://calcular.ar/venta-de-inmuebles",
+      images: [
+        {
+          url: "/og?t=Venta%20de%20inmuebles&s=El%20cedular%20del%2015%25%20quedo%20exento%20desde%202026",
+          width: 1200,
+          height: 630,
+        },
+      ],
+    },
+  };
+}
 
 const faqs = [
   {

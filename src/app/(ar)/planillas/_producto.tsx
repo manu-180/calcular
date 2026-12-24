@@ -229,7 +229,7 @@ export function PlanillaLanding(c: ConfigLanding) {
 
         <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-zinc-600">
           <li className="flex items-start gap-1.5">
-            <Check /> Actualizaciones del año incluidas
+            <Check /> 12 meses de actualizaciones incluidos
           </li>
           <li className="flex items-start gap-1.5">
             <Check /> Devolución dentro de los 7 días
@@ -355,15 +355,6 @@ export function PlanillaLanding(c: ConfigLanding) {
               El enlace de descarga que te llega por mail no vence: siempre te baja la última versión.
               No hay que pedir nada ni pagar de nuevo.
             </p>
-            {suscripcion ? (
-              <OfertaSuscripcion
-                producto={producto.slug}
-                nombre={suscripcion.nombre}
-                mensual={suscripcion.mensual}
-                anual={suscripcion.anual}
-                escalas={ultimasEscalas(producto.slug, 3)}
-              />
-            ) : null}
           </section>
 
           {/* ── 5. Objeción principal: ¿y si no me sirve? ── */}
@@ -375,6 +366,16 @@ export function PlanillaLanding(c: ConfigLanding) {
               formularios, sin llamadas, sin letra chica.
             </p>
           </section>
+
+          {suscripcion ? (
+            <OfertaSuscripcion
+              producto={producto.slug}
+              nombre={suscripcion.nombre}
+              mensual={suscripcion.mensual}
+              precioUnico={producto.precio}
+              escalas={ultimasEscalas(producto.slug, 3)}
+            />
+          ) : null}
 
           {/* ── 6. FAQ ── */}
           <section>
@@ -414,7 +415,7 @@ export function PlanillaLanding(c: ConfigLanding) {
               {c.producto.tituloCorto}: {precio}, pago único
             </p>
             <p className="mx-auto mt-1 max-w-md text-sm text-zinc-600">
-              Con las actualizaciones del año y 7 días para arrepentirte.
+              Con 12 meses de actualizaciones y 7 días para arrepentirte.
             </p>
             <div id="compra-cierre" className="mx-auto mt-4 max-w-xs">
               <Comprar producto={producto} id="cta-cierre" />
@@ -427,7 +428,7 @@ export function PlanillaLanding(c: ConfigLanding) {
           <div data-oferta={producto.slug} className="sticky top-6 rounded-xl border border-zinc-200 bg-white p-6 shadow-sm">
             <p className="text-sm font-medium text-zinc-900">{producto.tituloCorto}</p>
             <p className="mt-2 text-4xl font-bold text-zinc-900">{precio}</p>
-            <p className="mt-0.5 text-sm text-zinc-500">pago único · actualizaciones del año incluidas</p>
+            <p className="mt-0.5 text-sm text-zinc-500">pago único · incluye 12 meses de actualizaciones</p>
 
             <div className="mt-5">
               <Comprar producto={producto} id="cta-sidebar" />

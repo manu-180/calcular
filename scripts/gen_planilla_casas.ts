@@ -59,7 +59,7 @@ export const HOJAS = {
   liquidador: "Liquidador",
   anual: "Pagos del año",
   recibo: "Recibo",
-  escala: "Escala 2026",
+  escala: "Escala por mes",
   aportes: "Aportes ARCA",
 } as const;
 
@@ -154,7 +154,7 @@ function buildInstrucciones(wb: ExcelJS.Workbook) {
     ["2", "Las celdas verdes se calculan solas: el sueldo del mes, el aguinaldo que va generando y lo que tenés que pagarle a ARCA. No escribas encima de ellas."],
     ["3", "En «Pagos del año» anotá lo que pagaste cada mes. Te calcula el aguinaldo de junio y de diciembre con la regla de la ley (50% del mejor sueldo del semestre) y los días de vacaciones."],
     ["4", "La hoja «Recibo» se completa sola con el mes que liquidaste. Cargá los nombres una vez, imprimila por duplicado y que cada parte se quede con una copia firmada."],
-    ["5", "«Escala 2026» y «Aportes ARCA» son las tablas oficiales de donde salen los números. «Fuentes» tiene el link a cada documento y la fecha en que se verificó."],
+    ["5", "«Escala por mes» y «Aportes ARCA» son las tablas oficiales de donde salen los números. «Fuentes» tiene el link a cada documento y la fecha en que se verificó."],
   ];
   pasos.forEach(([n, t], i) => {
     const r = 3 + i;
@@ -200,7 +200,7 @@ function buildInstrucciones(wb: ExcelJS.Workbook) {
   ws.getRow(r).height = 44;
 }
 
-// ─── Escala 2026 ─────────────────────────────────────────────────────────────
+// ─── Escala por mes ─────────────────────────────────────────────────────────────
 
 function buildEscala(wb: ExcelJS.Workbook) {
   const ws = wb.addWorksheet(ESC, { properties: { tabColor: { argb: "FF1565C0" } } });

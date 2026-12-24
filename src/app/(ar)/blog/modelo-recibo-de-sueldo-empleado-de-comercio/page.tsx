@@ -12,23 +12,26 @@ import {
 import { ejemploComercio } from "@/lib/ejemplo-comercio";
 import { formatARS } from "@/lib/formato";
 import { DECRETO_407, RECIBO_SECCIONES, RECIBO_RUBROS_COSTO } from "@/data/recibo-sueldo";
+import { anioAR } from "@/lib/hoy";
 
-export const metadata: Metadata = {
-  title: "Modelo de recibo de sueldo de Comercio 2026",
-  description:
-    "El recibo del CCT 130/75 con el formato del Decreto 407/2026: las 4 secciones obligatorias, el costo laboral y un modelo con números reales.",
-  alternates: { canonical: "/blog/modelo-recibo-de-sueldo-empleado-de-comercio" },
-  openGraph: {
-    type: "article",
-    images: [
-      {
-        url: `/og?t=${encodeURIComponent("Modelo de recibo de sueldo de Comercio 2026")}&s=${encodeURIComponent("El nuevo formato del Decreto 407/2026, con un ejemplo real")}`,
-        width: 1200,
-        height: 630,
-      },
-    ],
-  },
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Modelo de recibo de sueldo de Comercio ${anioAR()}`,
+    description:
+      "El recibo del CCT 130/75 con el formato del Decreto 407/2026: las 4 secciones obligatorias, el costo laboral y un modelo con números reales.",
+    alternates: { canonical: "/blog/modelo-recibo-de-sueldo-empleado-de-comercio" },
+    openGraph: {
+      type: "article",
+      images: [
+        {
+          url: `/og?t=${encodeURIComponent(`Modelo de recibo de sueldo de Comercio ${anioAR()}`)}&s=${encodeURIComponent("El nuevo formato del Decreto 407/2026, con un ejemplo real")}`,
+          width: 1200,
+          height: 630,
+        },
+      ],
+    },
+  };
+}
 
 const PUBLICADO = "15 de junio de 2026";
 
@@ -82,7 +85,7 @@ export default function Post() {
     "@graph": [
       ORGANIZACION,
       articleSchema({
-        titulo: "Modelo de recibo de sueldo de Comercio 2026",
+        titulo: `Modelo de recibo de sueldo de Comercio ${anioAR()}`,
         descripcion:
           "El recibo de sueldo de Comercio (CCT 130/75) con el formato del Decreto 407/2026: las 4 secciones obligatorias, el resumen del costo laboral y un modelo con números reales según la escala oficial de FAECYS.",
         url: "/blog/modelo-recibo-de-sueldo-empleado-de-comercio",
@@ -109,7 +112,7 @@ export default function Post() {
           Guías · <FirmaAutor prefijo="por" /> · {PUBLICADO} · datos verificados al {COMERCIO_FUENTES.consultadoEl}
         </p>
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
-          Modelo de recibo de sueldo de Empleado de Comercio 2026
+          Modelo de recibo de sueldo de Empleado de Comercio {anioAR()}
         </h1>
         <p className="text-zinc-600">
           Desde junio de 2026 el recibo de sueldo cambió de formato. Acá tenés cómo queda el de un

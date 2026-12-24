@@ -6,18 +6,21 @@ import { ORGANIZACION, articleSchema, datasetSchema } from "@/lib/schema";
 import { openGraphDe } from "@/lib/seo";
 import { AGUINALDO_FUENTES, APORTES_PERSONALES } from "@/data/aguinaldo";
 import { formatARS } from "@/lib/formato";
+import { anioAR } from "@/lib/hoy";
 
-export const metadata: Metadata = {
-  title: "Aguinaldo neto 2026: cuánto queda en mano",
-  description:
-    "El aguinaldo se cobra neto: 50% del mejor sueldo bruto menos 17% de aportes. En mano queda cerca del 41,5% del mejor sueldo. Tabla por sueldo.",
-  alternates: { canonical: "/aguinaldo/neto" },
-  openGraph: openGraphDe({
-    ruta: "/aguinaldo/neto",
-    titulo: "Aguinaldo: ¿bruto o neto?",
-    bajada: "En mano queda cerca del 41,5% de tu mejor sueldo. Tabla por sueldo.",
-  }),
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Aguinaldo neto ${anioAR()}: cuánto queda en mano`,
+    description:
+      "El aguinaldo se cobra neto: 50% del mejor sueldo bruto menos 17% de aportes. En mano queda cerca del 41,5% del mejor sueldo. Tabla por sueldo.",
+    alternates: { canonical: "/aguinaldo/neto" },
+    openGraph: openGraphDe({
+      ruta: "/aguinaldo/neto",
+      titulo: "Aguinaldo: ¿bruto o neto?",
+      bajada: "En mano queda cerca del 41,5% de tu mejor sueldo. Tabla por sueldo.",
+    }),
+  };
+}
 
 // Fecha de la última revisión del contenido de esta página (mantener al rotar datos).
 
@@ -61,14 +64,14 @@ export default function AguinaldoNetoPage() {
     "@graph": [
       ORGANIZACION,
       articleSchema({
-        titulo: "Aguinaldo neto 2026: cuánto queda en mano",
+        titulo: `Aguinaldo neto ${anioAR()}: cuánto queda en mano`,
         descripcion:
           "El aguinaldo se calcula en bruto (50% del mejor sueldo del semestre) y se cobra en neto: después del 17% de aportes, en mano queda cerca del 41,5% de tu mejor sueldo bruto.",
         url: "/aguinaldo/neto",
         modificado: "2026-06-19",
       }),
       datasetSchema({
-        nombre: "Aguinaldo bruto y neto por rango de sueldo (Argentina 2026)",
+        nombre: `Aguinaldo bruto y neto por rango de sueldo (Argentina ${anioAR()})`,
         descripcion:
           "Tabla del medio aguinaldo bruto (50% del mejor sueldo) y el monto en mano tras el 17% de aportes (jubilación, PAMI y obra social), por rango de mejor sueldo bruto del semestre.",
         url: "/aguinaldo/neto",

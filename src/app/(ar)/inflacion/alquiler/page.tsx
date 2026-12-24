@@ -7,19 +7,21 @@ import { RespuestaPrimero } from "@/components/RespuestaPrimero";
 import { ORGANIZACION, articleSchema } from "@/lib/schema";
 import { INFLACION_FUENTES, IPC_DIA_PUBLICACION } from "@/data/inflacion";
 import { IPC_DESCARGADO_EL } from "@/data/ipc-serie";
-import { fechaLarga } from "@/lib/hoy";
+import { anioAR, fechaLarga } from "@/lib/hoy";
 import { nombrePeriodo, ULTIMO_PERIODO, variacionMensual } from "@/lib/inflacion";
 import { formatPct } from "@/lib/formato";
 import { PRODUCTOS } from "@/lib/mp";
 
 const PLANILLA = PRODUCTOS["planilla-alquileres"];
 
-export const metadata: Metadata = {
-  title: "Ajuste de alquiler por IPC 2026: calculadora",
-  description:
-    "Calculá el aumento de tu alquiler con el IPC del INDEC: cronograma de ajustes cada 3, 4, 6 o 12 meses y estimación del próximo aumento.",
-  alternates: { canonical: "/inflacion/alquiler" },
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Ajuste de alquiler por IPC ${anioAR()}: calculadora`,
+    description:
+      "Calculá el aumento de tu alquiler con el IPC del INDEC: cronograma de ajustes cada 3, 4, 6 o 12 meses y estimación del próximo aumento.",
+    alternates: { canonical: "/inflacion/alquiler" },
+  };
+}
 
 const faqs = [
   {

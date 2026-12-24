@@ -17,11 +17,12 @@ import {
   VIGENCIA_REFORMA,
 } from "@/data/horas-extras";
 import { OtrosPaises } from "@/components/OtrosPaises";
+import { anioAR } from "@/lib/hoy";
 
 // Función y no constante: el clúster hreflang se evalúa con la fecha del día (check_mes_en_render).
 export function generateMetadata(): Metadata {
   return {
-    title: "Horas extras 2026: cuánto se pagan al 50% y al 100%",
+    title: `Horas extras ${anioAR()}: cuánto se pagan al 50% y al 100%`,
     description: `Calculá tus horas extra con recargo del 50% y del 100%, el tope de ${TOPES_DECRETO_484.mensual} horas por mes y los francos del banco de horas de la Ley 27.802.`,
     alternates: { canonical: "/horas-extras", languages: hreflangHeadAR("/horas-extras") },
     openGraph: {
@@ -42,7 +43,7 @@ export function generateMetadata(): Metadata {
 
 const faqs = [
   {
-    q: "¿Cuánto se paga la hora extra en 2026?",
+    q: `¿Cuánto se paga la hora extra en ${anioAR()}?`,
     a: "Con un recargo del 50% sobre tu sueldo habitual en días comunes, y del 100% los sábados después de las 13, los domingos y los feriados. Lo dice el artículo 201 de la Ley de Contrato de Trabajo, y la reforma de 2026 no lo tocó: el recargo es el mismo desde 1974. Lo que sí cambió es que ahora esas horas se pueden compensar con francos en vez de pagarse, si hay un acuerdo escrito.",
   },
   {

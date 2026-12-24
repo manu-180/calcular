@@ -16,7 +16,7 @@ import {
 import { calcularUocra } from "@/lib/convenios";
 import { formatARS } from "@/lib/formato";
 import { ORGANIZACION, articleSchema, datasetSchema } from "@/lib/schema";
-import { periodoDeMes, vigenteEn } from "@/lib/hoy";
+import { anioAR, periodoDeMes, vigenteEn } from "@/lib/hoy";
 
 function datosDelMes() {
   const ACTUALIZADO_EL = UOCRA_FUENTES.consultadoEl;
@@ -41,7 +41,7 @@ type DatosDelMes = ReturnType<typeof datosDelMes>;
 
 const crearFaqs = ({ MES_TXT, HORAS_REF, OFICIAL_REF, redondeo }: DatosDelMes) => [
   {
-    q: "¿Cuánto cobra un obrero de la construcción en mano en 2026?",
+    q: `¿Cuánto cobra un obrero de la construcción en mano en ${anioAR()}?`,
     a: `Depende de la categoría, la zona y las horas trabajadas. Un Oficial de Zona A, con jornada completa (≈${HORAS_REF} horas/mes) y asistencia perfecta, tiene en ${MES_TXT} un bruto cercano a ${formatARS(redondeo(OFICIAL_REF.bruto), 0)} y le quedan en mano alrededor de ${formatARS(redondeo(OFICIAL_REF.neto), 0)}. El jornal es por hora, así que el sueldo final cambia según las horas que trabajaste en el mes.`,
   },
   {
@@ -62,12 +62,14 @@ const crearFaqs = ({ MES_TXT, HORAS_REF, OFICIAL_REF, redondeo }: DatosDelMes) =
   },
 ];
 
-export const metadata: Metadata = {
-  title: "Sueldo neto UOCRA 2026: cuánto cobra en mano",
-  description:
-    "Cuánto cobra en mano un obrero de la construcción según el CCT 76/75 por categoría y zona: oficial, medio oficial, ayudante y sereno.",
-  alternates: { canonical: "/sueldo-neto/construccion" },
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Sueldo neto UOCRA ${anioAR()}: cuánto cobra en mano`,
+    description:
+      "Cuánto cobra en mano un obrero de la construcción según el CCT 76/75 por categoría y zona: oficial, medio oficial, ayudante y sereno.",
+    alternates: { canonical: "/sueldo-neto/construccion" },
+  };
+}
 
 export default function SueldoNetoConstruccionPage() {
   const datos = datosDelMes();
@@ -98,7 +100,7 @@ export default function SueldoNetoConstruccionPage() {
     "@graph": [
       ORGANIZACION,
       articleSchema({
-        titulo: "Sueldo Neto Construcción (UOCRA) 2026",
+        titulo: `Sueldo Neto Construcción (UOCRA) ${anioAR()}`,
         descripcion:
           `Cuánto queda en mano según la escala CCT 76/75 por categoría y zona. Bruto, aportes y neto estimado, ${MES_TXT}.`,
         url: "/sueldo-neto/construccion",
@@ -139,7 +141,7 @@ export default function SueldoNetoConstruccionPage() {
           </Link>
         </nav>
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
-          Sueldo Neto Construcción (UOCRA) 2026
+          Sueldo Neto Construcción (UOCRA) {anioAR()}
         </h1>
         <p className="text-zinc-600">
           Cuánto te queda en mano según la escala oficial del{" "}

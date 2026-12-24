@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { ORGANIZACION } from "@/lib/schema";
+import { anioAR } from "@/lib/hoy";
 
 export const metadata: Metadata = {
   title: "Guías de sueldo, impuestos y ANSES con datos oficiales",
@@ -31,7 +32,7 @@ const POSTS = [
   },
   {
     slug: "cuanto-cuesta-criar-un-hijo-argentina",
-    titulo: "Cuánto cuesta criar un hijo en Argentina 2026: el dato oficial del INDEC",
+    titulo: `Cuánto cuesta criar un hijo en Argentina ${anioAR()}: el dato oficial del INDEC`,
     bajada:
       "La canasta de crianza tramo por tramo: qué parte es plata que sale del bolsillo y qué parte es el valor del tiempo de cuidado. Con la serie completa desde 2020 comparada con el IPC, y por qué un chico de 4 años «cuesta» menos que uno de 2.",
     fechaISO: "2026-08-01",
@@ -47,7 +48,7 @@ const POSTS = [
   },
   {
     slug: "cuanto-se-cobra-de-vacaciones-plus-vacacional-2026",
-    titulo: "Cuánto se cobra de vacaciones en 2026: el plus vacacional explicado",
+    titulo: `Cuánto se cobra de vacaciones en ${anioAR()}: el plus vacacional explicado`,
     bajada:
       "Las vacaciones se pagan más que un mes normal porque cada día se cobra el sueldo ÷ 25, no ÷ 30. Por qué pasa, cuánto es el plus según tu antigüedad (con la escala de 14 a 35 días) y la calculadora que lo resuelve.",
     fechaISO: "2026-06-25",
@@ -55,7 +56,7 @@ const POSTS = [
   },
   {
     slug: "como-se-calcula-la-indemnizacion-por-despido-2026",
-    titulo: "Cómo se calcula la indemnización por despido en 2026 (paso a paso)",
+    titulo: `Cómo se calcula la indemnización por despido en ${anioAR()} (paso a paso)`,
     bajada:
       "Los cuatro conceptos que se suman (antigüedad, preaviso, integración del mes y liquidación final), con un ejemplo real peso por peso y la reforma de la Ley 27.802 ya incluida (el piso del 67% del fallo Vizzoti, que ahora está en la ley).",
     fechaISO: "2026-06-25",
@@ -63,7 +64,7 @@ const POSTS = [
   },
   {
     slug: "aguinaldo-monotributista",
-    titulo: "¿El monotributista cobra aguinaldo? Qué dice la ley en 2026",
+    titulo: `¿El monotributista cobra aguinaldo? Qué dice la ley en ${anioAR()}`,
     bajada:
       "No: el SAC es solo para trabajadores en relación de dependencia. La excepción del pluriempleo, por qué la ley deja afuera al monotributista y cómo armarte tu propio aguinaldo apartando una parte de lo que facturás.",
     fechaISO: "2026-06-24",
@@ -71,7 +72,7 @@ const POSTS = [
   },
   {
     slug: "aguinaldo-proporcional-como-se-calcula",
-    titulo: "Aguinaldo proporcional 2026: cómo se calcula si no trabajaste todo el semestre",
+    titulo: `Aguinaldo proporcional ${anioAR()}: cómo se calcula si no trabajaste todo el semestre`,
     bajada:
       "Si entraste o saliste del trabajo a mitad de año, el aguinaldo es proporcional a los días trabajados, no a los meses redondeados. La fórmula correcta de la LCT, ejemplos con números reales y la calculadora que hace la cuenta.",
     fechaISO: "2026-06-23",
@@ -79,7 +80,7 @@ const POSTS = [
   },
   {
     slug: "que-incluye-la-cuota-del-monotributo",
-    titulo: "Qué incluye la cuota del monotributo 2026 (con el desglose por categoría)",
+    titulo: `Qué incluye la cuota del monotributo ${anioAR()} (con el desglose por categoría)`,
     bajada:
       "No es solo un impuesto: la cuota incluye impuesto integrado (reemplaza IVA y Ganancias), aporte jubilatorio (SIPA) y obra social. Cuánto va a cada componente, categoría por categoría, con valores oficiales de ARCA.",
     fechaISO: "2026-06-22",
@@ -87,7 +88,7 @@ const POSTS = [
   },
   {
     slug: "que-pasa-si-me-paso-del-limite-de-facturacion-del-monotributo",
-    titulo: "Qué pasa si me paso del límite de facturación del monotributo (2026)",
+    titulo: `Qué pasa si me paso del límite de facturación del monotributo (${anioAR()})`,
     bajada:
       "Dos caminos: recategorizarte (si seguís bajo el máximo) o quedar excluido y pasar al Régimen General. Los topes oficiales de ARCA por categoría y cómo controlarlo para no quedar afuera.",
     fechaISO: "2026-06-22",
@@ -95,7 +96,7 @@ const POSTS = [
   },
   {
     slug: "como-calcular-aguinaldo-empleado-de-comercio",
-    titulo: "Cómo calcular el aguinaldo de un empleado de comercio 2026 (paso a paso)",
+    titulo: `Cómo calcular el aguinaldo de un empleado de comercio ${anioAR()} (paso a paso)`,
     bajada:
       "El aguinaldo es el 50% del mejor sueldo del semestre, y en Comercio ese sueldo incluye las sumas no remunerativas. Fórmula, ejemplo real, el neto correcto y los errores que te hacen cobrar de menos.",
     fechaISO: "2026-06-15",
@@ -111,7 +112,7 @@ const POSTS = [
   },
   {
     slug: "modelo-recibo-de-sueldo-empleado-de-comercio",
-    titulo: "Modelo de recibo de sueldo de Empleado de Comercio 2026 (nuevo formato)",
+    titulo: `Modelo de recibo de sueldo de Empleado de Comercio ${anioAR()} (nuevo formato)`,
     bajada:
       "Cómo queda el recibo de Comercio (CCT 130/75) con el nuevo modelo del Decreto 407/2026: las 4 secciones, el resumen del costo laboral y un recibo de ejemplo con los números del mes.",
     fechaISO: "2026-06-15",
@@ -119,7 +120,7 @@ const POSTS = [
   },
   {
     slug: "como-liquidar-sueldo-empleado-de-comercio",
-    titulo: "Cómo liquidar el sueldo de un empleado de comercio en 2026 (paso a paso)",
+    titulo: `Cómo liquidar el sueldo de un empleado de comercio en ${anioAR()} (paso a paso)`,
     bajada:
       "El método completo del CCT 130/75: básico, sumas no remunerativas, antigüedad, presentismo y descuentos, con un ejemplo real del mes y la escala oficial de FAECYS.",
     fechaISO: "2026-06-15",
@@ -127,7 +128,7 @@ const POSTS = [
   },
   {
     slug: "que-hacer-con-el-aguinaldo-2026",
-    titulo: "Qué hacer con el aguinaldo 2026: las opciones, con la cuenta a la vista",
+    titulo: "Qué hacer con el aguinaldo: las opciones, con la cuenta a la vista",
     bajada:
       "Pagar deudas, plazo fijo tradicional o UVA, dólares o consumo: qué conviene según los números, con la tasa del BCRA y el IPC de mayo a la vista.",
     fechaISO: "2026-06-12",
@@ -135,7 +136,7 @@ const POSTS = [
   },
   {
     slug: "aguinaldo-paga-ganancias",
-    titulo: "¿El aguinaldo paga impuesto a las Ganancias en 2026?",
+    titulo: `¿El aguinaldo paga impuesto a las Ganancias en ${anioAR()}?`,
     bajada:
       "Solo si tu sueldo es alto, y no se retiene todo junto. Cómo se reparte el aguinaldo mes a mes y desde qué sueldo te alcanza.",
     fechaISO: "2026-06-12",

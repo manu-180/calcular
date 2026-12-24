@@ -132,7 +132,7 @@ export function hojaFuentes(
   fuentes: { nombre: string; url: string }[],
   consultadoEl: string,
   homologaciones: string[] = [],
-  pie = "Planilla de calcular.ar. Las actualizaciones del año están incluidas en el precio: cuando se firma una paritaria nueva, la versión actualizada te llega por email al mismo enlace de descarga.",
+  pie = "Planilla de calcular.ar. El precio incluye 12 meses de actualizaciones: cuando sale una escala nueva, con el mismo enlace de tu compra bajás la planilla actualizada.",
 ): void {
   const ws = wb.addWorksheet("Fuentes", { properties: { tabColor: { argb: "FF37474F" } } });
   ws.columns = [{ width: 62 }, { width: 76 }];

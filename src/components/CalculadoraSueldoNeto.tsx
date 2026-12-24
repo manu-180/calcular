@@ -11,6 +11,7 @@ import { OfertaMiSueldo } from "@/components/mi-sueldo/OfertaMiSueldo";
 import { PLANILLA_MS, prefill } from "@/lib/prefill/mi-sueldo";
 import { olvidarDatosCompra, recordarDatosCompra } from "@/lib/prefill/cliente";
 import { periodoActualAR } from "@/lib/hoy";
+import { GANANCIAS_SEMESTRE } from "@/data/ganancias";
 import type { DatosOferta } from "@/lib/oferta";
 
 type Direccion = "brutoANeto" | "netoABruto";
@@ -344,7 +345,7 @@ export function CalculadoraSueldoNeto({ oferta }: { oferta?: DatosOferta }) {
             {r.tipo === "brutoANeto" && r.gan && r.gan.pagaGanancias && (
               <p className="text-xs text-zinc-400">
                 La retención de Ganancias es una <strong>estimación anual orientativa</strong>{" "}
-                (impuesto anual ÷ 12 con la escala y deducciones oficiales del primer semestre 2026):
+                (impuesto anual ÷ 12 con la escala y deducciones oficiales del {GANANCIAS_SEMESTRE}):
                 no reemplaza la liquidación de tu empleador, que la calcula mes a mes en forma
                 acumulada y puede contemplar deducciones adicionales (prepaga, alquiler, etc.).
               </p>

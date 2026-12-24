@@ -5,7 +5,7 @@ import { GARANTIA_DEPOSITOS, INFLACION_DEFAULT, TNA_FALLBACK, UVA } from "@/data
 import { INFLACION_FUENTES, IPC_DIA_PUBLICACION } from "@/data/inflacion";
 import { IPC_DESCARGADO_EL } from "@/data/ipc-serie";
 import { nombrePeriodo, ULTIMO_PERIODO } from "@/lib/inflacion";
-import { fechaLarga, hoyAR } from "@/lib/hoy";
+import { anioAR, fechaLarga, hoyAR } from "@/lib/hoy";
 import { formatARS } from "@/lib/formato";
 import { PLANILLA_PF } from "@/lib/prefill/plazo-fijo";
 import { PRODUCTOS } from "@/lib/mp";
@@ -16,17 +16,19 @@ const PRODUCTO = PRODUCTOS["planilla-plazo-fijo"];
 const PRECIO = PRODUCTO.precio.toLocaleString("es-AR");
 const TNA = TNA_FALLBACK.valor.toLocaleString("es-AR");
 
-export const metadata: Metadata = {
-  title: "Planilla de plazos fijos 2026 en Excel vs. inflación",
-  description:
-    "Seguí tus plazos fijos de todos los bancos: vencimientos, interés, TEA y tasa real contra el IPC del INDEC. Simulá renovar y compará con un UVA.",
-  alternates: { canonical: "/planillas/plazo-fijo" },
-  openGraph: openGraphDe({
-    ruta: "/planillas/plazo-fijo",
-    titulo: "Planilla de plazos fijos 2026",
-    bajada: "Vencimientos y tasa real contra el IPC del INDEC",
-  }),
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Planilla de plazos fijos ${anioAR()} en Excel vs. inflación`,
+    description:
+      "Seguí tus plazos fijos de todos los bancos: vencimientos, interés, TEA y tasa real contra el IPC del INDEC. Simulá renovar y compará con un UVA.",
+    alternates: { canonical: "/planillas/plazo-fijo" },
+    openGraph: openGraphDe({
+      ruta: "/planillas/plazo-fijo",
+      titulo: "Planilla de plazos fijos",
+      bajada: "Vencimientos y tasa real contra el IPC del INDEC",
+    }),
+  };
+}
 
 function datosDelMes() {
   // Caso de la vista previa: $1.000.000 a 30 días con la TNA promedio del BCRA, renovado un año, con

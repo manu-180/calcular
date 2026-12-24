@@ -53,7 +53,7 @@ const faqs = [
     a: "No necesariamente. El monotributo mira lo que facturaste en los últimos 12 meses, no un mes suelto. Si en ese período pasaste el tope de tu categoría pero seguís por debajo del tope máximo del régimen, lo que corresponde es recategorizarte en la próxima ventana, no quedar afuera.",
   },
   {
-    q: "¿Cuál es el tope máximo de facturación del monotributo en 2026?",
+    q: "¿Cuál es el tope máximo de facturación del monotributo?",
     a: `Desde ${VIGENCIA.desde}, el tope máximo es ${formatARS(TOPE_MAXIMO, 0)} de ingresos brutos en los últimos 12 meses (categoría K), tanto para servicios como para venta de cosas muebles. Si superás ese monto, quedás excluido del régimen automáticamente y tenés que pasar al Régimen General.`,
   },
   {

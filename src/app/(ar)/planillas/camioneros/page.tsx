@@ -13,7 +13,7 @@ import {
 import { formatARS } from "@/lib/formato";
 import { PRODUCTOS } from "@/lib/mp";
 import { openGraphDe } from "@/lib/seo";
-import { periodoDeMes, vigenteEn } from "@/lib/hoy";
+import { anioAR, periodoDeMes, vigenteEn } from "@/lib/hoy";
 
 const PRODUCTO = PRODUCTOS["planilla-camioneros"];
 const PRECIO = PRODUCTO.precio.toLocaleString("es-AR");
@@ -25,17 +25,19 @@ const V = VIATICOS_CAMIONEROS;
 const VIATICOS_MES = V.etiquetaMes.toLowerCase();
 const ESCALA_HASTA_AGOSTO = ULTIMO.id === "agosto-2026";
 
-export const metadata: Metadata = {
-  title: "Planilla de sueldos Camioneros 2026 en Excel",
-  description:
-    "Excel y Google Sheets para liquidar el CCT 40/89 con básicos de FADEEAC, antigüedad, kilómetros, comida, pernoctada, recibo y aguinaldo. Pago único.",
-  alternates: { canonical: "/planillas/camioneros" },
-  openGraph: openGraphDe({
-    ruta: "/planillas/camioneros",
-    titulo: "Planilla de sueldos Camioneros 2026",
-    bajada: "CCT 40/89 · básicos, kilómetros y viáticos",
-  }),
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Planilla de sueldos Camioneros ${anioAR()} en Excel`,
+    description:
+      "Excel y Google Sheets para liquidar el CCT 40/89 con básicos de FADEEAC, antigüedad, kilómetros, comida, pernoctada, recibo y aguinaldo. Pago único.",
+    alternates: { canonical: "/planillas/camioneros" },
+    openGraph: openGraphDe({
+      ruta: "/planillas/camioneros",
+      titulo: "Planilla de sueldos Camioneros",
+      bajada: "CCT 40/89 · básicos, kilómetros y viáticos",
+    }),
+  };
+}
 
 // Caso de la vista previa: Chofer de Primera (la categoría más buscada) con 5 años de antigüedad en el
 // mes que se liquida hoy. Sale del motor de /convenios/camioneros, igual que la oferta de la
@@ -74,7 +76,7 @@ export default function PlanillaCamionerosPage() {
           kilómetro, la comida, el viático especial, la pernoctada y el viático por km con los coeficientes del sur.
           Y separa lo que lleva aportes de lo que no. Trae una <strong>nómina</strong> para toda la flota, un{" "}
           <strong>recibo</strong> para imprimir y el <strong>aguinaldo</strong>. Básicos verificados el {VERIFICADO}.
-          Pago único de <strong>${PRECIO}</strong>, con las actualizaciones del año incluidas y 7 días para pedir la
+          Pago único de <strong>${PRECIO}</strong>, con 12 meses de actualizaciones y 7 días para pedir la
           devolución.
         </p>
       }
@@ -103,7 +105,7 @@ export default function PlanillaCamionerosPage() {
           descripcion: "El medio aguinaldo con el mejor mes del semestre, proporcional si trabajó menos tiempo, con sus aportes. Los viáticos no remunerativos quedan afuera, como corresponde.",
         },
         {
-          titulo: "Escala 2026",
+          titulo: "Escala por mes",
           descripcion: `Los básicos de las ${CATEGORIAS_CAMIONEROS.length} categorías, mes por mes de ${RANGO}, con lo que cambió en cada tramo (incluida la revisión de julio, +4,22%).`,
         },
         {

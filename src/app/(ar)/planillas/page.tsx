@@ -5,22 +5,24 @@ import { hojaComercio } from "@/components/oferta/hojas";
 import { datosOferta } from "@/lib/oferta";
 import { PRODUCTOS } from "@/lib/mp";
 import { openGraphDe } from "@/lib/seo";
-import { periodoDeMes, vigenteEn } from "@/lib/hoy";
+import { anioAR, periodoDeMes, vigenteEn } from "@/lib/hoy";
 
 // URL histórica del producto de Comercio. NO se convierte en hub ni se redirige: está en el
 // sitemap, tiene tráfico orgánico y es la landing de la campaña de Google Ads (la conversión
 // de compra apunta a este embudo). La planilla de UOCRA vive en /planillas/uocra.
-export const metadata: Metadata = {
-  title: "Planilla de liquidación de sueldos de Comercio 2026 en Excel",
-  description:
-    "Excel y Google Sheets para liquidar sueldos de empleados de comercio (CCT 130/75): escala de FAECYS cargada, antigüedad, presentismo, jornada parcial y recibo para imprimir. Pago único.",
-  alternates: { canonical: "/planillas" },
-  openGraph: openGraphDe({
-    ruta: "/planillas",
-    titulo: "Planilla de liquidación de sueldos Comercio 2026",
-    bajada: "CCT 130/75 · liquidación, recibo y escala de FAECYS",
-  }),
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Planilla de liquidación de sueldos de Comercio ${anioAR()} en Excel`,
+    description:
+      "Excel y Google Sheets para liquidar sueldos de empleados de comercio (CCT 130/75): escala de FAECYS cargada, antigüedad, presentismo, jornada parcial y recibo para imprimir. Pago único.",
+    alternates: { canonical: "/planillas" },
+    openGraph: openGraphDe({
+      ruta: "/planillas",
+      titulo: "Planilla de liquidación de sueldos Comercio",
+      bajada: "CCT 130/75 · liquidación, recibo y escala de FAECYS",
+    }),
+  };
+}
 
 // Caso de la vista previa: Vendedor B (la categoría más frecuente), 5 años, jornada completa,
 // con presentismo, en el mes que se liquida hoy. Sale del mismo armado que la oferta de la
@@ -57,7 +59,7 @@ export default function PlanillasPage() {
           A diferencia de las planillas gratis de internet, usa la circular oficial vigente
           (verificada el {COMERCIO_FUENTES.consultadoEl}) y se{" "}
           <strong>actualiza sin costo con cada paritaria</strong>. Pago único de{" "}
-          <strong>$14.900</strong>, con todas las actualizaciones del 2026 incluidas y 7 días para
+          <strong>$14.900</strong>, con 12 meses de actualizaciones y 7 días para
           pedir la devolución si no te sirve.
         </p>
       }
@@ -100,7 +102,7 @@ export default function PlanillasPage() {
         verificadoEl: COMERCIO_FUENTES.consultadoEl,
         cobertura: `Escala oficial cargada hasta ${MESES_COMERCIO.at(-1)!.etiqueta.toLowerCase()}`,
       }}
-      actualizacion="FAECYS publica una circular nueva cada dos o tres meses. Cada vez que sale, cargamos la escala, regeneramos la planilla y te avisamos por mail. Todas las actualizaciones de 2026 están incluidas en lo que pagás hoy: no hay suscripción ni cobro adicional."
+      actualizacion="FAECYS publica una circular nueva cada dos o tres meses. Cada vez que sale, cargamos la escala y regeneramos la planilla: con el mismo enlace de tu compra bajás la versión nueva. Los 12 meses de actualizaciones están incluidos en lo que pagás hoy: no hay suscripción ni cobro adicional."
       faqs={[
         {
           q: "¿Cómo la recibo?",

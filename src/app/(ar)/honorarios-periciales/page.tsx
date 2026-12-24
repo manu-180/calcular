@@ -17,6 +17,7 @@ import {
   VIGENCIA_REFORMA,
 } from "@/data/uma";
 import { serieContinua } from "@/lib/honorarios-periciales";
+import { anioAR } from "@/lib/hoy";
 
 const pesos = (n: number) => `$${Math.round(n).toLocaleString("es-AR")}`;
 const fechaLarga = (iso: string) =>
@@ -29,23 +30,25 @@ const fechaLarga = (iso: string) =>
 const PISO_HOY = pesos(2 * UMA_VIGENTE.valor);
 const PISO_ANTES = pesos(PISO_ANTERIOR_UMA * UMA_VIGENTE.valor);
 
-export const metadata: Metadata = {
-  title: "Honorarios de peritos 2026: mínimo de 2 UMA",
-  description: `La Ley 27.802 bajó el mínimo pericial de ${PISO_ANTERIOR_UMA} a 2 UMA y lo desvinculó del monto del juicio. Calculá el piso legal y cuánto vale hoy una regulación en UMA.`,
-  alternates: { canonical: "/honorarios-periciales" },
-  openGraph: {
-    title: "El mínimo de los honorarios periciales bajó dos tercios y casi nadie lo publicó",
-    description: `De ${PISO_ANTERIOR_UMA} UMA a 2 UMA: los arts. 95 y 96 de la Ley 27.802 reescribieron los arts. 60 y 61 de la Ley 27.423 cambiando una sola palabra. Con la UMA de ${pesos(UMA_VIGENTE.valor)}, el mínimo pasó de ${PISO_ANTES} a ${PISO_HOY}.`,
-    url: "https://calcular.ar/honorarios-periciales",
-    images: [
-      {
-        url: "/og?t=Honorarios%20de%20peritos&s=El%20piso%20bajo%20de%206%20UMA%20a%202%20UMA",
-        width: 1200,
-        height: 630,
-      },
-    ],
-  },
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Honorarios de peritos ${anioAR()}: mínimo de 2 UMA`,
+    description: `La Ley 27.802 bajó el mínimo pericial de ${PISO_ANTERIOR_UMA} a 2 UMA y lo desvinculó del monto del juicio. Calculá el piso legal y cuánto vale hoy una regulación en UMA.`,
+    alternates: { canonical: "/honorarios-periciales" },
+    openGraph: {
+      title: "El mínimo de los honorarios periciales bajó dos tercios y casi nadie lo publicó",
+      description: `De ${PISO_ANTERIOR_UMA} UMA a 2 UMA: los arts. 95 y 96 de la Ley 27.802 reescribieron los arts. 60 y 61 de la Ley 27.423 cambiando una sola palabra. Con la UMA de ${pesos(UMA_VIGENTE.valor)}, el mínimo pasó de ${PISO_ANTES} a ${PISO_HOY}.`,
+      url: "https://calcular.ar/honorarios-periciales",
+      images: [
+        {
+          url: "/og?t=Honorarios%20de%20peritos&s=El%20piso%20bajo%20de%206%20UMA%20a%202%20UMA",
+          width: 1200,
+          height: 630,
+        },
+      ],
+    },
+  };
+}
 
 const faqs = [
   {

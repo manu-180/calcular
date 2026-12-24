@@ -8,29 +8,32 @@ import { articleSchema, ORGANIZACION } from "@/lib/schema";
 import { calcularVacaciones } from "@/lib/vacaciones";
 import { DIVISOR_DIA_NORMAL, DIVISOR_VACACIONES } from "@/data/vacaciones";
 import { formatARS } from "@/lib/formato";
+import { anioAR } from "@/lib/hoy";
 
 const PUBLICADO = "25 de junio de 2026";
 const PUBLICADO_ISO = "2026-06-25";
 
-const titulo = "Cuánto se cobra de vacaciones 2026: el plus vacacional";
+const titulo = `Cuánto se cobra de vacaciones ${anioAR()}: el plus vacacional`;
 const descripcion =
   "Cada día de vacaciones se paga como sueldo dividido 25 y no 30. Por qué pasa, cuánto es el plus según tu antigüedad y la calculadora que lo resuelve.";
 
-export const metadata: Metadata = {
-  title: titulo,
-  description: descripcion,
-  alternates: { canonical: "/blog/cuanto-se-cobra-de-vacaciones-plus-vacacional-2026" },
-  openGraph: {
-    type: "article",
-    images: [
-      {
-        url: `/og?t=${encodeURIComponent("Plus vacacional 2026")}&s=${encodeURIComponent("Por qué las vacaciones se pagan más que un mes normal")}`,
-        width: 1200,
-        height: 630,
-      },
-    ],
-  },
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: titulo,
+    description: descripcion,
+    alternates: { canonical: "/blog/cuanto-se-cobra-de-vacaciones-plus-vacacional-2026" },
+    openGraph: {
+      type: "article",
+      images: [
+        {
+          url: `/og?t=${encodeURIComponent(`Plus vacacional ${anioAR()}`)}&s=${encodeURIComponent("Por qué las vacaciones se pagan más que un mes normal")}`,
+          width: 1200,
+          height: 630,
+        },
+      ],
+    },
+  };
+}
 
 // Sueldo de ejemplo para los cálculos (el lector reemplaza por el suyo en la calculadora).
 const SUELDO_EJEMPLO = 1_000_000;

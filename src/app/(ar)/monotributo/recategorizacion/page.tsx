@@ -8,6 +8,7 @@ import { RECATEGORIZACION, VIGENCIA, ventanaRecategorizacion } from "@/data/mono
 import { ORGANIZACION, articleSchema } from "@/lib/schema";
 import { openGraphDe } from "@/lib/seo";
 import { datosOferta } from "@/lib/oferta";
+import { anioAR } from "@/lib/hoy";
 
 // La ventana se deriva de la fecha (ver data/monotributo.ts). Revalidar cada hora hace que la
 // página cambie sola el día 6 de febrero/agosto (y que la cuenta regresiva sea del día correcto),
@@ -194,7 +195,7 @@ export default function RecategorizacionPage() {
             La calculadora compara tu categoría actual con la que te toca por facturación. Si tenés
             local, revisá también superficie, energía y alquileres en la{" "}
             <Link href="/monotributo/categorias" className="text-emerald-700 underline">
-              tabla completa de categorías 2026
+              tabla completa de categorías {anioAR()}
             </Link>
             .
           </p>

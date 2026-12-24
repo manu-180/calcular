@@ -64,7 +64,7 @@ export default function PlanillaVacacionesPage() {
           <strong>último día para entregar el aviso por escrito</strong> (30 días antes, art. 154 según la Ley 27.802).
           Te avisa si la fecha no cae en lunes o se pasa del 30 de abril, suma cuánto pagás en cada mes de la temporada
           y arma la <strong>notificación de vacaciones</strong> por duplicado, lista para firmar. Pago único de{" "}
-          <strong>${PRECIO}</strong>, con las actualizaciones del año y 7 días para pedir la devolución.
+          <strong>${PRECIO}</strong>, con 12 meses de actualizaciones y 7 días para pedir la devolución.
         </p>
       }
       previewTitulo={`7 años de antigüedad · $1.450.000 · desde el ${fechaConDia(EJEMPLO.resumen.cronograma.inicio)}`}

@@ -17,29 +17,32 @@ import {
   VIGENCIA_REFORMA,
 } from "@/data/despido-casas-particulares";
 import { datosOferta } from "@/lib/oferta";
+import { anioAR } from "@/lib/hoy";
 
-export const metadata: Metadata = {
-  title: "Despido de empleada doméstica: liquidación final 2026",
-  description: `Calculá preaviso, integración del mes, indemnización del art. 48, aguinaldo y vacaciones proporcionales. El período de prueba ahora es de ${PRUEBA_MESES_VIGENTE} meses.`,
-  alternates: { canonical: "/despido-empleada-domestica" },
-  openGraph: {
-    title: "Despido de empleada doméstica: el período de prueba ahora son 6 meses",
-    description:
-      "El art. 107 de la Ley 27.802 reescribió el art. 7 de la Ley 26.844: de 30 días (sin retiro) y 15 (con retiro) a un plazo único de seis meses. La liquidación final, artículo por artículo.",
-    url: "https://calcular.ar/despido-empleada-domestica",
-    images: [
-      {
-        url: "/og?t=Despido%20de%20empleada%20dom%C3%A9stica&s=El%20per%C3%ADodo%20de%20prueba%20ahora%20son%206%20meses",
-        width: 1200,
-        height: 630,
-      },
-    ],
-  },
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Despido de empleada doméstica: liquidación final ${anioAR()}`,
+    description: `Calculá preaviso, integración del mes, indemnización del art. 48, aguinaldo y vacaciones proporcionales. El período de prueba ahora es de ${PRUEBA_MESES_VIGENTE} meses.`,
+    alternates: { canonical: "/despido-empleada-domestica" },
+    openGraph: {
+      title: "Despido de empleada doméstica: el período de prueba ahora son 6 meses",
+      description:
+        "El art. 107 de la Ley 27.802 reescribió el art. 7 de la Ley 26.844: de 30 días (sin retiro) y 15 (con retiro) a un plazo único de seis meses. La liquidación final, artículo por artículo.",
+      url: "https://calcular.ar/despido-empleada-domestica",
+      images: [
+        {
+          url: "/og?t=Despido%20de%20empleada%20dom%C3%A9stica&s=El%20per%C3%ADodo%20de%20prueba%20ahora%20son%206%20meses",
+          width: 1200,
+          height: 630,
+        },
+      ],
+    },
+  };
+}
 
 const faqs = [
   {
-    q: "¿Cuánto dura el período de prueba de una empleada doméstica en 2026?",
+    q: `¿Cuánto dura el período de prueba de una empleada doméstica en ${anioAR()}?`,
     a: `Seis meses, con retiro o sin retiro. Y es un cambio reciente que casi nadie publicó. El texto original del artículo 7 de la Ley 26.844, vigente desde 2013, decía «durante los primeros treinta (30) días de su vigencia respecto del personal sin retiro; y durante los primeros quince (15) días de trabajo en tanto no supere los tres (3) meses para el personal con retiro». El artículo 107 de la Ley 27.802 lo reemplazó el ${VIGENCIA_REFORMA} por un plazo único: «durante los primeros seis (6) meses de vigencia», para las dos modalidades. Para el personal sin retiro, el período de prueba se multiplicó por seis.`,
   },
   {

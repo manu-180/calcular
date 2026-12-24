@@ -79,7 +79,7 @@ export default function PlanillaGananciasSociedadesPage() {
           <strong>{formatARS(DIFERENCIA, 0)}</strong> declarados de menos. Trae además la retención del{" "}
           <strong>{PCT_DIVIDENDOS}</strong> sobre los dividendos y una hoja que actualiza hasta seis{" "}
           <strong>quebrantos</strong> por IPC con las dos condiciones del art. 25. Pago único de{" "}
-          <strong>${PRECIO}</strong>, con las actualizaciones del año y 7 días para pedir la devolución.
+          <strong>${PRECIO}</strong>, con 12 meses de actualizaciones y 7 días para pedir la devolución.
         </p>
       }
       previewTitulo={`Cierre en junio de ${ANIO} · ${formatARS(500_000_000, 0)} de ganancia · liquida con la tabla de ${ANIO - 1}`}

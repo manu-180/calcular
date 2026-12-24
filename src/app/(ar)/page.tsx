@@ -12,6 +12,8 @@ import { formatARS, formatPct } from "@/lib/formato";
 import { nombrePeriodo, ULTIMO_PERIODO, variacionMensual } from "@/lib/inflacion";
 import { etiquetaPeriodo } from "@/lib/jubilacion";
 import { ultimoCambio } from "@/lib/novedades";
+import { anioAR } from "@/lib/hoy";
+import { ventanaRecategorizacion } from "@/data/monotributo";
 
 export const metadata: Metadata = {
   title: "CalculAR: calculadoras de sueldo, impuestos y ANSES",
@@ -30,15 +32,15 @@ const herramientas: { href: string; titulo: string; descripcion: string }[] = [
   },
   {
     href: "/monotributo/categorias",
-    titulo: "Categorías del monotributo 2026",
+    titulo: `Categorías del monotributo ${anioAR()}`,
     descripcion:
       "La tabla completa y al día: topes de facturación, cuotas, superficie, energía y alquileres de cada categoría.",
   },
   {
     href: "/monotributo/recategorizacion",
-    titulo: "Recategorización 2026",
+    titulo: `Recategorización ${ventanaRecategorizacion().anio}`,
     descripcion:
-      "Cuándo es, cómo se hace y cómo saber si te toca cambiar de categoría. Próxima ventana: hasta el 5 de agosto.",
+      `Cuándo es, cómo se hace y cómo saber si te toca cambiar de categoría. Próxima ventana: ${ventanaRecategorizacion().textoCierre}.`,
   },
   {
     href: "/sueldo-neto",
@@ -198,7 +200,7 @@ const herramientas: { href: string; titulo: string; descripcion: string }[] = [
   },
   {
     href: "/indemnizacion-periodista",
-    titulo: "Indemnización de un periodista: los seis sueldos que se terminan en 2027",
+    titulo: "Indemnización de un periodista: los seis sueldos extra y hasta cuándo rigen",
     descripcion:
       "El art. 43 del Estatuto del Periodista no cambió desde 1965 y paga tres indemnizaciones, no una: antigüedad con piso de dos meses, la que reemplaza al preaviso (dos o cuatro meses) y una especial de seis meses de sueldo que se cobra «haya o no mediado preaviso». Esa última no existe en la Ley de Contrato de Trabajo. El art. 197 de la Ley 27.802 deroga el estatuto entero el 1° de enero de 2027: la calculadora muestra las dos cuentas y la diferencia en pesos.",
   },

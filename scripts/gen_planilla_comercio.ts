@@ -49,8 +49,8 @@ const MESES = MESES_COMERCIO.map((m) => ({
   asignacion: m.asignacionExtraordinaria ?? 0,
 }));
 
-// Layout de la hoja "Escala 2026" (referenciado por las fórmulas de la Liquidación):
-const ESC = "Escala 2026";
+// Layout de la hoja "Escala por mes" (referenciado por las fórmulas de la Liquidación):
+const ESC = "Escala por mes";
 const ESC_FILA_HEADER = 2;
 const ESC_FILA_CAT_INI = 3;
 const ESC_FILA_CAT_FIN = ESC_FILA_CAT_INI + CATEGORIAS.length - 1; // 21 categorías

@@ -6,20 +6,23 @@ import { ajustesAlquiler, MESES_LARGOS, nombrePeriodo, sumarMeses, ULTIMO_PERIOD
 import { PLANILLA_ALQ } from "@/lib/prefill/alquileres";
 import { PRODUCTOS } from "@/lib/mp";
 import { openGraphDe } from "@/lib/seo";
+import { anioAR } from "@/lib/hoy";
 
 const PRODUCTO = PRODUCTOS["planilla-alquileres"];
 const PRECIO = PRODUCTO.precio.toLocaleString("es-AR");
 
-export const metadata: Metadata = {
-  title: "Planilla de alquileres 2026 en Excel: ajuste por IPC",
-  description: `Excel y Google Sheets para propietarios: hasta ${PLANILLA_ALQ.contratos} contratos con el IPC del INDEC cargado, cuándo y cuánto aumentar, recibo y aviso al inquilino.`,
-  alternates: { canonical: "/planillas/alquileres" },
-  openGraph: openGraphDe({
-    ruta: "/planillas/alquileres",
-    titulo: "Planilla de alquileres 2026",
-    bajada: "Ajuste por IPC, recibo y aviso de aumento",
-  }),
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Planilla de alquileres ${anioAR()} en Excel: ajuste por IPC`,
+    description: `Excel y Google Sheets para propietarios: hasta ${PLANILLA_ALQ.contratos} contratos con el IPC del INDEC cargado, cuándo y cuánto aumentar, recibo y aviso al inquilino.`,
+    alternates: { canonical: "/planillas/alquileres" },
+    openGraph: openGraphDe({
+      ruta: "/planillas/alquileres",
+      titulo: "Planilla de alquileres",
+      bajada: "Ajuste por IPC, recibo y aviso de aumento",
+    }),
+  };
+}
 
 const fechaLarga = (iso: string) => {
   const [a, m, d] = iso.split("-").map(Number);

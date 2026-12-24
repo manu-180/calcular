@@ -44,6 +44,11 @@ export function periodoActualAR(): string {
   return hoyAR().slice(0, 7);
 }
 
+/** El año de los títulos y encabezados. Escrito a mano, el 1 de enero todo el sitio pasa a ser «del año pasado». */
+export function anioAR(): number {
+  return Number(hoyAR().slice(0, 4));
+}
+
 /**
  * El último elemento cuyo período ya empezó. Si ninguno empezó todavía, el primero: una escala
  * cargada por adelantado nunca deja a una página sin mes para mostrar.

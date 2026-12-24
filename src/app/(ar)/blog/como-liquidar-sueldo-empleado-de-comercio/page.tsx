@@ -8,23 +8,26 @@ import { articleSchema, ORGANIZACION } from "@/lib/schema";
 import { COMERCIO_FUENTES, COMERCIO_PROXIMA_PARITARIA } from "@/data/convenios/comercio";
 import { ejemploComercio } from "@/lib/ejemplo-comercio";
 import { formatARS } from "@/lib/formato";
+import { anioAR } from "@/lib/hoy";
 
-export const metadata: Metadata = {
-  title: "Cómo liquidar un sueldo de Comercio 2026, paso a paso",
-  description:
-    "Básico por categoría, no remunerativos, antigüedad, presentismo, jornada parcial y descuentos del CCT 130/75, con un ejemplo real y la escala de FAECYS.",
-  alternates: { canonical: "/blog/como-liquidar-sueldo-empleado-de-comercio" },
-  openGraph: {
-    type: "article",
-    images: [
-      {
-        url: `/og?t=${encodeURIComponent("Cómo liquidar un sueldo de Comercio 2026")}&s=${encodeURIComponent("Paso a paso, con ejemplo real y escala oficial CCT 130/75")}`,
-        width: 1200,
-        height: 630,
-      },
-    ],
-  },
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Cómo liquidar un sueldo de Comercio ${anioAR()}, paso a paso`,
+    description:
+      "Básico por categoría, no remunerativos, antigüedad, presentismo, jornada parcial y descuentos del CCT 130/75, con un ejemplo real y la escala de FAECYS.",
+    alternates: { canonical: "/blog/como-liquidar-sueldo-empleado-de-comercio" },
+    openGraph: {
+      type: "article",
+      images: [
+        {
+          url: `/og?t=${encodeURIComponent(`Cómo liquidar un sueldo de Comercio ${anioAR()}`)}&s=${encodeURIComponent("Paso a paso, con ejemplo real y escala oficial CCT 130/75")}`,
+          width: 1200,
+          height: 630,
+        },
+      ],
+    },
+  };
+}
 
 const PUBLICADO = "15 de junio de 2026";
 
@@ -128,7 +131,7 @@ export default function Post() {
     "@graph": [
       ORGANIZACION,
       articleSchema({
-        titulo: "Cómo liquidar un sueldo de Comercio 2026, paso a paso",
+        titulo: `Cómo liquidar un sueldo de Comercio ${anioAR()}, paso a paso`,
         descripcion:
           "Guía práctica para liquidar un sueldo del CCT 130/75 con la escala oficial de FAECYS: básico, sumas no remunerativas, antigüedad, presentismo, jornada parcial y descuentos, con un ejemplo real.",
         url: "/blog/como-liquidar-sueldo-empleado-de-comercio",
@@ -155,7 +158,7 @@ export default function Post() {
           Guías · <FirmaAutor prefijo="por" /> · {PUBLICADO} · datos verificados al {COMERCIO_FUENTES.consultadoEl}
         </p>
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
-          Cómo liquidar el sueldo de un empleado de comercio en 2026, paso a paso
+          Cómo liquidar el sueldo de un empleado de comercio en {anioAR()}, paso a paso
         </h1>
         <p className="text-zinc-600">
           Liquidar un sueldo del CCT 130/75 (Empleados de Comercio) es sumar bien cinco cosas y

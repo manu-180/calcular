@@ -80,7 +80,7 @@ check(
 const mailInforme = recordatorioCompraHtml({ tituloCorto: "Informe de cuota alimentaria", precio: "$4.900", urlRetomar: "https://calcular.ar/x", informe: true });
 check("el recordatorio del informe usa «el» y no promete actualizaciones", mailInforme.includes("pendiente el Informe") && !mailInforme.includes("actualizaciones"));
 const mailPlanilla = recordatorioCompraHtml({ tituloCorto: "Planilla UOCRA 2026", precio: "$14.900", urlRetomar: "https://calcular.ar/x" });
-check("el de una planilla queda como siempre", mailPlanilla.includes("pendiente la Planilla") && mailPlanilla.includes("actualizaciones del año"));
+check("el de una planilla queda como siempre", mailPlanilla.includes("pendiente la Planilla") && mailPlanilla.includes("12 meses de actualizaciones"));
 
 // Un mail por persona, del intento más reciente.
 const doble = elegirRecordatorios(

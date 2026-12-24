@@ -7,6 +7,9 @@
 
 export const FECHAS_ACTUALIZADO_EL = "15 de diciembre de 2026";
 
+/** A qué cuota corresponden los cronogramas de ANSES y de las provincias de este archivo. */
+export const CRONOGRAMAS_DE = { anio: 2026, mes: "diciembre" } as const;
+
 // Privados: art. 122 LCT (texto Ley 27.073) + 4 días hábiles (art. 128): lun 21, mar 22, mié 23 y
 // jue 24 son hábiles.
 export const PRIVADOS_2026 = {

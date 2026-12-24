@@ -17,6 +17,7 @@ import { MESES_CUOTA, slugDeMes } from "@/lib/canasta-meses";
 import { ArchivoMensualLinks } from "@/components/ArchivoMensualLinks";
 import { formatARS } from "@/lib/formato";
 import { OtrosPaises } from "@/components/OtrosPaises";
+import { anioAR } from "@/lib/hoy";
 
 // Función y no constante: el clúster hreflang se evalúa con la fecha del día (check_mes_en_render).
 export function generateMetadata(): Metadata {
@@ -24,7 +25,7 @@ export function generateMetadata(): Metadata {
     // El título con el rango de montos (16/10) seguía en 1,1% de CTR en posición 6 (3567 impresiones,
     // 9/11-23/11). La gente pregunta «cuánto corresponde» y «qué porcentaje»: el título responde a esa
     // pregunta y la description lleva los montos y que no hay porcentaje fijo (mejora continua, 24/11).
-    title: "¿Cuánto corresponde de cuota alimentaria por hijo en 2026?",
+    title: `¿Cuánto corresponde de cuota alimentaria por hijo en ${anioAR()}?`,
     description: `Criar a un hijo cuesta de ${formatARS(CANASTA_CRIANZA_ULTIMO.valores["menor-1"].total, 0)} a ${formatARS(CANASTA_CRIANZA_ULTIMO.valores["6-a-12"].total, 0)} por mes (INDEC, ${CANASTA_CRIANZA_ULTIMO.etiqueta}). No hay porcentaje fijo: calculá cuánto le toca a cada progenitor, con 1, 2 o más hijos.`,
     alternates: { canonical: "/cuota-alimentaria", languages: hreflangHeadAR("/cuota-alimentaria") },
   };
@@ -40,7 +41,7 @@ const varAnual = Math.round((U.valores["6-a-12"].total / hace12.valores["6-a-12"
 
 const faqs = [
   {
-    q: "¿Cuánto es la cuota alimentaria en 2026?",
+    q: `¿Cuánto es la cuota alimentaria en ${anioAR()}?`,
     a: `No hay un monto único: la ley no fija una suma ni un porcentaje del sueldo. Lo que sí hay es un dato oficial de referencia, la canasta de crianza del INDEC, que mide cuánto cuesta por mes mantener y cuidar a un hijo. En ${U.etiqueta} va de ${formatARS(menor, 0)} para un bebé menor de 1 año a ${formatARS(mayor, 0)} para un chico de 6 a 12 años. Ese costo lo cubren los dos progenitores, cada uno según lo que gana. Así que la cuota de uno es una parte de ese total, no el total.`,
   },
   {
@@ -84,7 +85,7 @@ export default function CuotaAlimentariaPage() {
       ORGANIZACION,
       {
         "@type": "WebApplication",
-        name: "Calculadora de cuota alimentaria 2026",
+        name: `Calculadora de cuota alimentaria ${anioAR()}`,
         url: "https://calcular.ar/cuota-alimentaria",
         applicationCategory: "FinanceApplication",
         operatingSystem: "Web",
@@ -94,7 +95,7 @@ export default function CuotaAlimentariaPage() {
       },
       articleSchema({
         titulo:
-          "Cuota alimentaria 2026: cuánto es por hijo según la canasta de crianza del INDEC",
+          `Cuota alimentaria ${anioAR()}: cuánto es por hijo según la canasta de crianza del INDEC`,
         descripcion:
           "Monto de referencia de la cuota alimentaria a partir del costo oficial de crianza del INDEC y del reparto por capacidad económica entre progenitores (arts. 658, 659 y 660 CCyC).",
         url: "/cuota-alimentaria",
@@ -117,7 +118,7 @@ export default function CuotaAlimentariaPage() {
 
       <header className="space-y-3">
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
-          Cuota alimentaria 2026: el monto de referencia, con el dato del INDEC
+          Cuota alimentaria {anioAR()}: el monto de referencia, con el dato del INDEC
         </h1>
         <p className="text-zinc-600">
           La ley no fija un monto ni un porcentaje: fija un <strong>criterio</strong>. Acá lo

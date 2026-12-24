@@ -79,7 +79,7 @@ export default function PlanillaGananciasJubiladosPage() {
           en enero son {formatARS(EJEMPLO.primerMes, 0)}, en {EJEMPLO.mesMasAlto.nombre}{" "}
           <strong>{formatARS(EJEMPLO.mesMasAlto.monto, 0)}</strong> y en {MAS_BAJO.nombreMes}{" "}
           {formatARS(MAS_BAJO.retencionMes, 0)}. Cargás lo que te retuvieron y ves la diferencia. Pago único de{" "}
-          <strong>${PRECIO}</strong>, con las actualizaciones del año y 7 días para pedir la devolución.
+          <strong>${PRECIO}</strong>, con 12 meses de actualizaciones y 7 días para pedir la devolución.
         </p>
       }
       previewTitulo={`Haber de ${HABER} por mes · sin cargas de familia · con la deducción específica`}

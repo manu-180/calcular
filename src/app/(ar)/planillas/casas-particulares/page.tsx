@@ -10,21 +10,24 @@ import {
 } from "@/data/casas-particulares";
 import { PRODUCTOS } from "@/lib/mp";
 import { openGraphDe } from "@/lib/seo";
+import { anioAR } from "@/lib/hoy";
 
 const PRODUCTO = PRODUCTOS["planilla-casas-particulares"];
 const PRECIO = PRODUCTO.precio.toLocaleString("es-AR");
 
-export const metadata: Metadata = {
-  title: "Planilla de sueldo de empleada doméstica 2026 (Excel)",
-  description:
-    "Excel y Google Sheets para liquidar casas particulares: escala de la CNTCP, horas extras, zona, antigüedad, aguinaldo, lo que se paga a ARCA y recibo. Pago único.",
-  alternates: { canonical: "/planillas/casas-particulares" },
-  openGraph: openGraphDe({
-    ruta: "/planillas/casas-particulares",
-    titulo: "Planilla de sueldo de Casas Particulares 2026",
-    bajada: "Sueldo, aguinaldo, ARCA y recibo · Ley 26.844",
-  }),
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Planilla de sueldo de empleada doméstica ${anioAR()} (Excel)`,
+    description:
+      "Excel y Google Sheets para liquidar casas particulares: escala de la CNTCP, horas extras, zona, antigüedad, aguinaldo, lo que se paga a ARCA y recibo. Pago único.",
+    alternates: { canonical: "/planillas/casas-particulares" },
+    openGraph: openGraphDe({
+      ruta: "/planillas/casas-particulares",
+      titulo: "Planilla de sueldo de Casas Particulares",
+      bajada: "Sueldo, aguinaldo, ARCA y recibo · Ley 26.844",
+    }),
+  };
+}
 
 const fechaLarga = (iso: string) => {
   const [a, m, d] = iso.split("-").map(Number);
@@ -75,8 +78,8 @@ export default function PlanillaCasasPage() {
           si es con o sin retiro y cuántas horas trabaja por semana. Te calcula el{" "}
           <strong>sueldo del mes con horas extras, zona desfavorable y antigüedad</strong>, el aguinaldo, las vacaciones y{" "}
           <strong>lo que tenés que pagarle a ARCA</strong>. Si trabaja menos de 16 horas, también te dice cuánto
-          falta para que tenga obra social. Pago único de <strong>${PRECIO}</strong>, con las actualizaciones del
-          año incluidas y 7 días para pedir la devolución si no te sirve.
+          falta para que tenga obra social. Pago único de <strong>${PRECIO}</strong>, con 12 meses de
+          actualizaciones y 7 días para pedir la devolución si no te sirve.
         </p>
       }
       previewTitulo={`${CATEGORIA.nombre} · con retiro · ${HORAS} h por semana · ${vigenciaCasas().vigenteEn}`}

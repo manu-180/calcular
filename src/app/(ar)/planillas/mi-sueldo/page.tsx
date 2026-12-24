@@ -9,21 +9,24 @@ import { datosEjemplo, hojaMiSueldo, pct } from "@/components/mi-sueldo/modelo";
 import { formatARS } from "@/lib/formato";
 import { PRODUCTOS } from "@/lib/mp";
 import { openGraphDe } from "@/lib/seo";
+import { anioAR } from "@/lib/hoy";
 
 const PRODUCTO = PRODUCTOS["planilla-mi-sueldo"];
 const PRECIO = PRODUCTO.precio.toLocaleString("es-AR");
 
-export const metadata: Metadata = {
-  title: "Planilla Mi Sueldo 2026: controlá tu recibo en Excel",
-  description:
-    "Excel y Google Sheets para controlar los aportes de cada recibo, medir tu poder de compra con el IPC del INDEC y pedir aumento con datos. Pago único.",
-  alternates: { canonical: PRODUCTO.rutaLanding },
-  openGraph: openGraphDe({
-    ruta: PRODUCTO.rutaLanding,
-    titulo: "Planilla Mi Sueldo 2026",
-    bajada: "Tu recibo controlado y tu sueldo contra la inflación",
-  }),
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Planilla Mi Sueldo ${anioAR()}: controlá tu recibo en Excel`,
+    description:
+      "Excel y Google Sheets para controlar los aportes de cada recibo, medir tu poder de compra con el IPC del INDEC y pedir aumento con datos. Pago único.",
+    alternates: { canonical: PRODUCTO.rutaLanding },
+    openGraph: openGraphDe({
+      ruta: PRODUCTO.rutaLanding,
+      titulo: "Planilla Mi Sueldo",
+      bajada: "Tu recibo controlado y tu sueldo contra la inflación",
+    }),
+  };
+}
 
 const fechaLarga = (iso: string) => {
   const [a, m, d] = iso.split("-").map(Number);

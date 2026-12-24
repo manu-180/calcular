@@ -48,7 +48,7 @@ export const HOJAS_CAMIONEROS = {
   nomina: "Nómina",
   recibo: "Recibo",
   sac: "SAC (Aguinaldo)",
-  escala: "Escala 2026",
+  escala: "Escala por mes",
   fuentes: "Fuentes",
 } as const;
 
@@ -181,7 +181,7 @@ function buildInstrucciones(wb: ExcelJS.Workbook) {
     ["3", "«Nómina» liquida a toda la flota en una sola hoja: un trabajador por fila, con el mismo mes del Liquidador. Abajo tenés los totales del mes."],
     ["4", "«Recibo» toma lo del Liquidador y queda listo para imprimir en A4. Los datos de la empresa y del trabajador se escriben acá y no salen de tu computadora."],
     ["5", "«SAC (Aguinaldo)» calcula el medio aguinaldo con el mejor mes del semestre, proporcional si trabajó menos tiempo."],
-    ["6", "«Escala 2026» tiene los básicos firmados mes por mes y «Fuentes» el PDF oficial de cada uno. Si alguien te discute un número, ahí está el documento."],
+    ["6", "«Escala por mes» tiene los básicos firmados mes por mes y «Fuentes» el PDF oficial de cada uno. Si alguien te discute un número, ahí está el documento."],
   ];
   pasos.forEach(([n, t], i) => {
     const r = 3 + i;
@@ -232,7 +232,7 @@ function buildInstrucciones(wb: ExcelJS.Workbook) {
   ws.getRow(r).height = 30;
 }
 
-// ─── Escala 2026 ─────────────────────────────────────────────────────────────
+// ─── Escala por mes ─────────────────────────────────────────────────────────────
 
 function buildEscala(wb: ExcelJS.Workbook) {
   const ws = wb.addWorksheet(ESC, { properties: { tabColor: { argb: "FF1565C0" } } });
