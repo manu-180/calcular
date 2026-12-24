@@ -42,6 +42,24 @@ export const NOVEDADES_REGISTRADAS: Novedad[] = [
     ]
   },
   {
+    "id": "uma-2026-11",
+    "serie": "uma",
+    "organismo": "Corte Suprema",
+    "tipo": "dato",
+    "publicadoEl": "2026-12-23",
+    "cargadoEl": "2026-12-23",
+    "rigeDesde": "2026-11-01",
+    "titulo": "UMA de noviembre: $ 112.037",
+    "detalle": "La Corte Suprema fijó el valor de la unidad que se usa para regular honorarios desde noviembre de 2026 (Resolución 3576/2026).",
+    "fuente": {
+      "nombre": "Corte Suprema · Resolución 3576/2026",
+      "url": "https://www.csjn.gov.ar/documentos/descargar?ID=184554"
+    },
+    "rutas": [
+      "/honorarios-periciales"
+    ]
+  },
+  {
     "id": "canasta-basica-2026-11",
     "serie": "canasta-basica",
     "organismo": "INDEC",
