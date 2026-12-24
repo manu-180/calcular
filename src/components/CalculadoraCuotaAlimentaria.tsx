@@ -30,10 +30,7 @@ export function CalculadoraCuotaAlimentaria({
   const [tocado, setTocado] = useState(false);
 
   const ingreso = useMemo(() => parseMonto(ingresoInput), [ingresoInput]);
-  // Con el casillero del otro ingreso vacío se muestra la referencia, no un hueco: el que cargó un solo
-  // sueldo creía que la calculadora no andaba.
-  const sabeElOtro = informaOtro && otroInput.trim() !== "";
-  const otro = useMemo(() => ingresoOtroInformado(sabeElOtro, otroInput), [sabeElOtro, otroInput]);
+  const otro = useMemo(() => ingresoOtroInformado(informaOtro, otroInput), [informaOtro, otroInput]);
 
   const resultado = useMemo(
     () =>
@@ -59,9 +56,9 @@ export function CalculadoraCuotaAlimentaria({
   const datosCompra = useMemo(
     () =>
       resultado
-        ? prefill.validar(datosDeLaCalculadora({ hijos, ingreso, informaOtro: sabeElOtro, otroInput, cuidadoCompartido }))
+        ? prefill.validar(datosDeLaCalculadora({ hijos, ingreso, informaOtro, otroInput, cuidadoCompartido }))
         : null,
-    [resultado, hijos, ingreso, sabeElOtro, otroInput, cuidadoCompartido],
+    [resultado, hijos, ingreso, informaOtro, otroInput, cuidadoCompartido],
   );
   useEffect(() => {
     if (datosCompra) recordarDatosCompra(SLUG_INFORME, datosCompra);

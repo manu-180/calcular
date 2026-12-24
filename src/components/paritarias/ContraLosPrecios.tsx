@@ -19,15 +19,15 @@ export function ContraLosPrecios({ gremios, inflacion }: { gremios: ContraPrecio
         </span>
       </div>
       <ul className="space-y-4 pb-1">
-        {gremios.map((g, i) => {
+        {gremios.map((g) => {
           const d = Math.round((g.aumento - inflacion) * 10) / 10;
           return (
             <li key={g.id}>
               <div className="relative h-7">
                 <span
                   aria-hidden
-                  style={{ width: ancho(g.aumento), ["--i" as string]: i }}
-                  className="ca-par-barra absolute inset-y-1.5 left-0 rounded-r bg-emerald-600"
+                  style={{ width: ancho(g.aumento) }}
+                  className="absolute inset-y-1.5 left-0 rounded-r bg-emerald-600"
                 />
                 <span aria-hidden className="absolute -inset-y-2 w-0.5 -translate-x-full bg-zinc-900" style={{ left: ancho(inflacion) }} />
               </div>

@@ -1139,22 +1139,8 @@ html:has(dialog.ca-bloquea[open]) {
     translate: 0 8px;
   }
 }
-@supports (animation-timeline: view()) {
-  .ca-par-barra {
-    transform-origin: left;
-    animation: ca-par-barra linear both;
-    animation-timeline: view();
-    animation-range: entry 0% cover 16%;
-  }
-}
-@keyframes ca-par-barra {
-  from {
-    scale: 0 1;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  .ca-par-mes,
-  .ca-par-barra {
+  .ca-par-mes {
     animation: none;
   }
 }
