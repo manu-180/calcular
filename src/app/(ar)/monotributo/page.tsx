@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { hreflangHeadAR } from "@/lib/hreflang-ar";
 import Link from "next/link";
 import { CalculadoraMonotributo } from "@/components/CalculadoraMonotributo";
+import { AvisoAumento } from "@/components/monotributo/AvisoAumento";
 import { CATEGORIAS, RECATEGORIZACION, VIGENCIA } from "@/data/monotributo";
 import { formatARS } from "@/lib/monotributo";
+import { avisoDeAumento } from "@/lib/monotributo-aumento";
 import { JsonLd } from "@/components/JsonLd";
 import { RespuestaPrimero } from "@/components/RespuestaPrimero";
 import { articleSchema, ORGANIZACION } from "@/lib/schema";
@@ -11,8 +13,8 @@ import { datosOferta } from "@/lib/oferta";
 import { OtrosPaises } from "@/components/OtrosPaises";
 import { anioAR } from "@/lib/hoy";
 
-// RECATEGORIZACION.proximaVentana se deriva de la fecha (data/monotributo.ts): revalidar cada
-// hora evita que la FAQ quede hablando de una ventana ya cerrada entre deploys.
+// RECATEGORIZACION.proximaVentana se deriva de la fecha (data/monotributo.ts): revalidar a diario
+// evita que la FAQ quede hablando de una ventana ya cerrada entre deploys.
 export const revalidate = 86400;
 
 // Función y no constante: el clúster hreflang se evalúa con la fecha del día (check_mes_en_render).
@@ -77,7 +79,7 @@ export default function MonotributoPage() {
         descripcion:
           `Qué categoría de monotributo te toca según lo que facturás y cuánto pagás por mes en ${anioAR()}, con los valores oficiales de ARCA.`,
         url: "/monotributo",
-        modificado: "2026-06-13",
+        modificado: "2026-12-24",
       }),
       {
         "@type": "FAQPage",
@@ -117,8 +119,9 @@ export default function MonotributoPage() {
         </p>
       </RespuestaPrimero>
 
-      <CalculadoraMonotributo oferta={datosOferta("planilla-monotributo")} />
+      <CalculadoraMonotributo oferta={datosOferta("planilla-monotributo")} aumento={avisoDeAumento()} />
 
+      <AvisoAumento />
 
       <section className="space-y-3">
         <h2 className="text-xl font-bold text-zinc-900">
@@ -189,7 +192,7 @@ export default function MonotributoPage() {
             <Link href="/monotributo/recategorizacion" className="text-emerald-700 underline">
               recategorización
             </Link>
-            . La próxima ventana cierra el 5 de agosto de 2026.
+            . Para la próxima tenés tiempo {RECATEGORIZACION.proximaVentana}.
           </p>
           <p>
             ¿Facturaste más de lo que permite tu categoría? Leé{" "}

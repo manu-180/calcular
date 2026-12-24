@@ -45,7 +45,7 @@ check("el ya avisado no se repite", elegirAvisos({ ...base, compras, yaAvisados:
 check("el suscripto recibe el suyo, no éste", elegirAvisos({ ...base, compras, suscriptos: new Set(["planilla-uocra|ana@x.com"]) }).every((x) => x.slug !== "planilla-uocra"));
 
 const m = mailEscalaParaComprador({ nombre: "Comercio", detalle: "Subió <b> & más.", correccion: true, urlDescarga: "https://calcular.ar/x?payment_id=1&y=2" });
-check("la corrección lo dice en el asunto", /^Corregimos la escala de Comercio/.test(m.asunto), m.asunto);
+check("la corrección lo dice en el asunto", /^Corregimos la planilla de Comercio/.test(m.asunto), m.asunto);
 check("el mail escapa y no deja huecos", m.html.includes("&lt;b&gt;") && m.html.includes("payment_id=1&amp;y=2") && !/undefined|NaN/.test(m.html));
 
 async function main() {

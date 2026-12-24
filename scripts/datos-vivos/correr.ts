@@ -38,6 +38,17 @@ type Paso = { id: string; que: string; script: string; args?: string[]; checks: 
 
 const PASOS: Paso[] = [
   { id: "ipc", que: "Serie del IPC (INDEC vía datos.gob.ar)", script: "scripts/gen_ipc_serie.ts", checks: ["check_inflacion"] },
+  {
+    id: "monotributo",
+    que: "Escala del monotributo (tabla de ARCA)",
+    script: "scripts/gen_monotributo.ts",
+    args: ["--escribir"],
+    // check_prefill_planillas queda para la puerta: mira todas las planillas, y las de los gremios recién se
+    // regeneran ahí.
+    checks: ["check_monotributo", "check_obra_social_monotributo", "check_plataformas", "check_planilla_monotributo"],
+    dependeDe: ["ipc"],
+    despues: ["scripts/gen_planilla_monotributo.ts"],
+  },
   { id: "plazofijo", que: "TNA (BCRA) e inflación de referencia de /plazo-fijo", script: "scripts/datos-vivos/rotar_plazofijo.ts", checks: ["check_plazofijo", "check_datos-vivos"], dependeDe: ["ipc"] },
   { id: "canasta-basica", que: "Canasta básica CBA/CBT (INDEC)", script: "scripts/gen_canasta_basica.ts", checks: ["check_canasta_basica"] },
   { id: "canasta-crianza", que: "Canasta de crianza (INDEC)", script: "scripts/gen_canasta_crianza.ts", checks: ["check_canasta_crianza", "check_cuota_alimentaria"], dependeDe: ["ipc"] },

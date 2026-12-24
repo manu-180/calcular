@@ -77,10 +77,10 @@ ${boton(d.urlDescarga, "Descargar la planilla actualizada →")}
 
 export function mailEscalaParaComprador(d: { nombre: string; detalle: string; correccion: boolean; urlDescarga: string }): { asunto: string; html: string } {
   return {
-    asunto: d.correccion ? `Corregimos la escala de ${d.nombre}: bajá tu planilla de nuevo` : `Escala nueva de ${d.nombre}: tu planilla ya está actualizada`,
+    asunto: d.correccion ? `Corregimos la planilla de ${d.nombre}: bajala de nuevo` : `Escala nueva de ${d.nombre}: tu planilla ya está actualizada`,
     html: shellTransaccional(
       `
-<h2 style="margin:0 0 12px;font-size:22px;color:#111827;">${d.correccion ? `Corregimos la escala de ${esc(d.nombre)}` : `Tu planilla de ${esc(d.nombre)} ya tiene la escala nueva`}</h2>
+<h2 style="margin:0 0 12px;font-size:22px;color:#111827;">${d.correccion ? `Corregimos la planilla de ${esc(d.nombre)}` : `Tu planilla de ${esc(d.nombre)} ya tiene la escala nueva`}</h2>
 <p style="margin:0 0 20px;font-size:15px;color:#374151;line-height:1.6;">${esc(d.detalle)}</p>
 ${boton(d.urlDescarga, "Bajar la planilla actualizada →")}
 <p style="margin:0;font-size:14px;color:#6b7280;line-height:1.6;">

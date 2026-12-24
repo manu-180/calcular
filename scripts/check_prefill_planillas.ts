@@ -33,7 +33,7 @@ import { hojaCasas, hojaComercio, hojaMonotributo, hojaUocra } from "../src/comp
 import * as monotributo from "../src/lib/prefill/monotributo";
 import { ACTIVIDADES as ACTIVIDADES_MONO, ARCHIVO_MONOTRIBUTO, CELDAS_MONO, HOJAS_MONO } from "./gen_planilla_monotributo";
 import { categoriaPorParametros, cuotaMensual } from "../src/lib/monotributo";
-import { CATEGORIAS as CATEGORIAS_MONO } from "../src/data/monotributo";
+import { CATEGORIAS_DEL_TRAMITE as CATEGORIAS_MONO } from "../src/data/monotributo";
 import type { HojaPrevia } from "../src/components/HojaCalculo";
 
 let fallas = 0;
@@ -352,7 +352,7 @@ async function checkMonotributo() {
   const refs = [M.actividad, M.categoriaActual, M.dependencia, ...Array.from({ length: 12 }, (_, i) => `B${M.primeraFilaMes + i}`)];
   for (const d of casos) {
     const { libro, malas } = await aplicarYEvaluar(ARCHIVO_MONOTRIBUTO, monotributo.prefill, d, monotributo.HOJA, refs);
-    const r = categoriaPorParametros({ ingresos: d.facturacion });
+    const r = categoriaPorParametros({ ingresos: d.facturacion }, CATEGORIAS_MONO);
     if (r.tipo !== "ok") throw new Error(`caso fuera del régimen: ${d.facturacion}`);
     const cuota = cuotaMensual(r.categoria, d.actividad, d.dependencia).total;
     const etiqueta = `${d.actividad} · hoy ${d.categoriaActual} · ${d.facturacion}${d.dependencia ? " · dependencia" : ""}`;

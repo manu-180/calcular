@@ -12,8 +12,7 @@
 //   🔴 vencido o vence en ≤7 días   🟡 vence en ≤30 días   🟢 hay margen
 //
 // Datos vigilados:
-//   - monotributo.ts → escalas semestrales (la fecha sale de VIGENCIA.proximaActualizacion;
-//                      hoy vigentes desde 1/8/2026, próxima actualización ARCA febrero 2027)
+//   - monotributo-escala.ts → escalas semestrales (las carga gen_monotributo.ts; se importan)
 //   - plazofijo.ts   → TNA_FALLBACK (refrescar en cada redeploy) e INFLACION_DEFAULT
 //                      (el IPC nuevo sale ~día 10-15 de cada mes)
 //   - aguinaldo-fechas.ts → calendario de ANSES y provincias (junio y diciembre)
@@ -35,7 +34,8 @@ import path from "node:path";
 // Única excepción a la regla de "leer como texto": la ventana de recategorización ya no es un
 // string hardcodeado sino una función derivada de la fecha, así que el semáforo la importa
 // (importarla es justamente lo que garantiza que no haya dos copias de la regla).
-import { ventanaRecategorizacion } from "../../src/data/monotributo";
+import { VIGENCIA, siguienteActualizacion, ventanaRecategorizacion } from "../../src/data/monotributo";
+import { ESCALA_PROXIMA, ESCALA_VIGENTE } from "../../src/data/monotributo-escala";
 import {
   bonoVigente,
   mesPrevisionalSinBono,
@@ -282,47 +282,33 @@ for (const gremio of ["comercio", "uocra", "camioneros"] as const) {
   }
 }
 
-// --- monotributo.ts: escalas semestrales --------------------------------
+// --- monotributo: escala y ventana de recategorización -------------------
+// La tabla la carga sola scripts/gen_monotributo.ts (paso «monotributo» de datos-vivos) cuando ARCA la
+// publica, a mediados de enero y de julio. Con la próxima ya cargada, lo que vence es esa.
 {
-  const texto = leerArchivo("calcular-ar/src/data/monotributo.ts");
-  if (!texto) {
-    problemas.push("No encontré calcular-ar/src/data/monotributo.ts");
-  } else {
-    const prox = texto.match(/proximaActualizacion:\s*"([^"]+)"/)?.[1];
-    const desde = texto.match(/desde:\s*"([^"]+)"/)?.[1] ?? "?";
-    const mesProx = prox ? parseMesAnio(prox) : null;
-    // Las escalas vigentes vencen el día anterior al inicio del mes de la
-    // próxima actualización (ej.: actualización "agosto 2026" → vencen 31/7/2026).
-    const vence = mesProx ? new Date(mesProx.getTime() - 86_400_000) : null;
-    if (vence) {
-      filas.push({
-        vence,
-        campo: "Escalas monotributo",
-        valorActual: `vigentes desde ${desde}`,
-        venceTexto: fmtFecha(vence),
-        accion: "Actualizar desde ARCA (afip.gob.ar/monotributo/categorias.asp) — NUNCA blogs",
-      });
-    } else {
-      problemas.push("monotributo.ts: no pude parsear proximaActualizacion");
-    }
+  const siguiente = siguienteActualizacion((ESCALA_PROXIMA ?? ESCALA_VIGENTE).desde);
+  const vence = new Date(Date.parse(`${siguiente}T00:00:00Z`) - 86_400_000);
+  filas.push({
+    vence,
+    campo: "Escalas monotributo",
+    valorActual: `vigentes desde ${VIGENCIA.desde}${ESCALA_PROXIMA ? `; ya está cargada la del ${ESCALA_PROXIMA.desde}` : ""}`,
+    venceTexto: fmtFecha(vence),
+    accion: "Nada a mano: la carga gen_monotributo.ts. Si está por vencer, mirar por qué no la publicó el paso «monotributo» de datos-vivos",
+  });
 
-    // Desde el 5/8/2026 la ventana de recategorización NO se escribe a mano: la deriva
-    // `ventanaRecategorizacion()` (regla permanente de ARCA: febrero y agosto, hasta el día 5)
-    // y las páginas que la muestran revalidan cada hora. Queda en el semáforo como testigo,
-    // con vencimiento en la ventana SIGUIENTE a la próxima: si alguna vez aparece en rojo es
-    // porque la derivación se rompió, no porque haya un texto que rotar.
-    const v = ventanaRecategorizacion();
-    const venceV = new Date(
-      Date.UTC(v.mes === 8 ? v.anio + 1 : v.anio, v.mes === 8 ? 1 : 7, 5),
-    );
-    filas.push({
-      vence: venceV,
-      campo: "Ventana de recategorización",
-      valorActual: `${v.textoCierre}${v.abierta ? " (abierta)" : ""} — derivada, no se escribe a mano`,
-      venceTexto: fmtFecha(venceV),
-      accion: "Nada a mano: la deriva ventanaRecategorizacion() y check_monotributo.ts la ancla",
-    });
-  }
+  // La ventana la deriva ventanaRecategorizacion(). Queda como testigo, con vencimiento en la ventana
+  // SIGUIENTE a la próxima: si alguna vez aparece en rojo es porque la derivación se rompió.
+  const v = ventanaRecategorizacion();
+  const venceV = new Date(
+    Date.UTC(v.mes === 8 ? v.anio + 1 : v.anio, v.mes === 8 ? 1 : 7, 5),
+  );
+  filas.push({
+    vence: venceV,
+    campo: "Ventana de recategorización",
+    valorActual: `${v.textoCierre}${v.abierta ? " (abierta)" : ""} — derivada, no se escribe a mano`,
+    venceTexto: fmtFecha(venceV),
+    accion: "Nada a mano: la deriva ventanaRecategorizacion() y check_monotributo.ts la ancla",
+  });
 }
 
 // --- desempleo.ts: escala del SMVM (de ahí cuelgan piso y techo de la prestación) ---

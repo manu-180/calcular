@@ -10,9 +10,10 @@ que rotan (IPC, tasa de plazo fijo, escalas) se actualizan en cada publicación 
 
 ## Calculadoras
 
-- [Monotributo 2026](https://calcular.ar/monotributo): qué categoría te corresponde y cuánto pagás por mes, con las escalas de ARCA vigentes desde el 1/2/2026.
+- [Monotributo](https://calcular.ar/monotributo): qué categoría te corresponde y cuánto pagás por mes, con la tabla vigente de ARCA.
+- [Aumento del monotributo](https://calcular.ar/monotributo/aumento): cuánto suben la cuota y el tope de cada categoría en la próxima actualización (febrero o agosto), con el IPC del INDEC hasta que ARCA publica la tabla.
 - [Categorías del monotributo](https://calcular.ar/monotributo/categorias): tabla completa de límites de facturación y cuotas por categoría.
-- [Recategorización del monotributo](https://calcular.ar/monotributo/recategorizacion): si subís, bajás o seguís igual; ventana de julio: del 1/7 al 5/8/2026.
+- [Recategorización del monotributo](https://calcular.ar/monotributo/recategorizacion): si subís, bajás o seguís igual con los topes nuevos. El trámite cierra el 5 de febrero y el 5 de agosto.
 - [Aguinaldo (SAC) 2026](https://calcular.ar/aguinaldo): 50% del mejor sueldo del semestre, proporcional por días; vence 30/6 y 18/12 (Ley 27.073).
 - [Aguinaldo bruto vs. neto](https://calcular.ar/aguinaldo/neto): en mano queda ~41,5% del mejor sueldo bruto (17% de aportes); tabla por rangos de sueldo.
 - [Cuándo se paga el aguinaldo](https://calcular.ar/aguinaldo/fechas): fechas 2026 para privados, estatales, jubilados de ANSES y por provincia.

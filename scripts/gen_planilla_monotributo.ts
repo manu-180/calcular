@@ -13,7 +13,12 @@
 import ExcelJS from "exceljs";
 import path from "node:path";
 import { existsSync, mkdirSync } from "node:fs";
-import { CATEGORIAS, RECATEGORIZACION, VIGENCIA, ventanaRecategorizacion } from "../src/data/monotributo";
+import {
+  CATEGORIAS_DEL_TRAMITE as CATEGORIAS,
+  RECATEGORIZACION,
+  VIGENCIA_DEL_TRAMITE as VIGENCIA,
+  ventanaRecategorizacion,
+} from "../src/data/monotributo";
 import {
   BORDE,
   S,
@@ -33,7 +38,7 @@ export const ARCHIVO_MONOTRIBUTO = "planilla-monotributo-2026.xlsx";
 export const HOJAS_MONO = {
   instrucciones: "Instrucciones",
   control: "Mi monotributo",
-  categorias: "Categorías 2026",
+  categorias: "Categorías",
 } as const;
 
 export const ACTIVIDADES = { servicios: "Servicios", venta: "Venta de cosas muebles" } as const;
@@ -90,7 +95,7 @@ const MESES_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio"
 /** Los 12 meses que evalúa la próxima recategorización, según la misma función que usa el sitio. */
 export function mesesEvaluados(hoy = new Date()): string[] {
   const v = ventanaRecategorizacion(hoy);
-  const inicio = v.mes - 1; // 0-based: la ventana de agosto arranca en agosto del año anterior
+  const inicio = v.mes - 2; // 0-based: enero para la de febrero, julio para la de agosto (semestres calendario)
   return Array.from({ length: 12 }, (_, i) => {
     const m = (inicio + i) % 12;
     const anio = v.anio - 1 + Math.floor((inicio + i) / 12);
@@ -110,7 +115,7 @@ function buildInstrucciones(wb: ExcelJS.Workbook) {
     ["2", `Cargá lo que facturaste cada mes en la tabla amarilla. Viene armada con los 12 meses que se evalúan en la próxima recategorización (${v.textoMes}); si querés mirar otro período, cambiá los nombres de los meses.`],
     ["3", "Si tenés local, completá superficie, energía y alquileres. No son opcionales para ARCA: la categoría la define el MAYOR de los parámetros, no solo la facturación."],
     ["4", "Las celdas verdes te dicen qué categoría te corresponde, qué parámetro la define, cuánto margen te queda antes de saltar a la siguiente y cuánto vas a pagar por mes."],
-    ["5", "La hoja «Categorías 2026» es la tabla oficial de ARCA. «Fuentes» tiene los links y la fecha en que se verificó."],
+    ["5", "La hoja «Categorías» es la tabla oficial de ARCA. «Fuentes» tiene los links y la fecha en que se verificó."],
   ];
   pasos.forEach(([n, t], i) => {
     const r = 3 + i;
@@ -129,17 +134,18 @@ function buildInstrucciones(wb: ExcelJS.Workbook) {
   bandaSeccion(ws, `A${r}:B${r}`, "LO QUE TENÉS QUE SABER");
   r++;
   const claves = [
-    "La recategorización es dos veces por año, en febrero y en agosto, y el trámite se puede hacer hasta el día 5. En cada una se evalúan los últimos 12 meses de actividad.",
-    "Ley 24.977, Anexo, art. 9: estás bien categorizado cuando te encuadrás en la categoría que corresponde al MAYOR valor de tus parámetros —ingresos brutos, superficie, energía o alquileres—. Por eso la planilla calcula la categoría por cada uno y se queda con la más alta.",
+    "La recategorización es dos veces por año, en febrero y en agosto, y el trámite se puede hacer hasta el día 5. Para la de febrero se suma lo que facturaste de enero a diciembre, y para la de agosto, de julio a junio.",
+    `ARCA publica la tabla nueva a mediados de enero y de julio, y la recategorización se hace con esos topes. Esta planilla tiene la que rige desde el ${VIGENCIA.desde}. Cuando salga la siguiente, volvé a bajarla con el enlace del mail: viene con los valores nuevos.`,
+    "Ley 24.977, Anexo, art. 9: estás bien categorizado cuando te encuadrás en la categoría que corresponde al MAYOR valor de tus parámetros (ingresos brutos, superficie, energía o alquileres). Por eso la planilla calcula la categoría por cada uno y se queda con la más alta.",
     `Si cualquiera de los parámetros supera el máximo de la categoría ${CATEGORIAS[N - 1].cat}, quedás excluido del régimen. En venta de cosas muebles, también si el precio unitario de venta supera el máximo que fija ARCA.`,
     "Si además trabajás en relación de dependencia, tu empleo ya aporta jubilación y obra social: pagás solo el impuesto integrado.",
-    `Las categorías se actualizan dos veces por año por inflación. Esta planilla tiene la tabla vigente desde el ${VIGENCIA.desde}; la próxima actualización es en ${VIGENCIA.proximaActualizacion} y te llega por mail sin costo.`,
+    `Los topes y las cuotas suben dos veces por año con la inflación. El próximo aumento es en ${VIGENCIA.proximaActualizacion}.`,
   ];
   for (const t of claves) {
     const c = ws.getCell(r, 2);
     c.value = `•  ${t}`;
     c.alignment = { wrapText: true, vertical: "top", indent: 1 };
-    ws.getRow(r).height = 36;
+    ws.getRow(r).height = 15 * Math.ceil((t.length + 3) / 98) + 6;
     r++;
   }
   r++;
@@ -152,7 +158,7 @@ function buildInstrucciones(wb: ExcelJS.Workbook) {
 function buildCategorias(wb: ExcelJS.Workbook) {
   const ws = wb.addWorksheet(CAT, { properties: { tabColor: { argb: "FF1565C0" } } });
   ws.columns = [{ width: 8 }, ...Array.from({ length: 11 }, () => ({ width: 17 }))];
-  titulo(ws, "A1:L1", `Categorías del Monotributo — vigentes desde el ${VIGENCIA.desde} (ARCA)`, "FF1565C0");
+  titulo(ws, "A1:L1", `Categorías del monotributo, vigentes desde el ${VIGENCIA.desde} (ARCA)`, "FF1565C0");
   const headers = [
     "Cat.", "Ingresos brutos anuales", "Superficie (m²)", "Energía anual (kW)", "Alquileres anuales",
     "Precio unitario máx.", "Impuesto · servicios", "Impuesto · venta", "Jubilación (SIPA)",
@@ -197,7 +203,7 @@ function buildCategorias(wb: ExcelJS.Workbook) {
 function buildControl(wb: ExcelJS.Workbook) {
   const ws = wb.addWorksheet(HOJAS_MONO.control, { properties: { tabColor: { argb: "FF1B5E20" } } });
   ws.columns = [{ width: 50 }, { width: 34 }, { width: 4 }, { width: 12 }, { width: 12 }];
-  titulo(ws, "A1:B1", "Mi monotributo — facturación, categoría y cuota", "FF1B5E20");
+  titulo(ws, "A1:B1", "Mi monotributo: facturación, categoría y cuota", "FF1B5E20");
   ws.mergeCells("A2:B2");
   const sub = ws.getCell("A2");
   sub.value = `Tabla de ARCA vigente desde el ${VIGENCIA.desde} · Regla del art. 9 del Anexo de la Ley 24.977`;
@@ -280,7 +286,7 @@ function buildControl(wb: ExcelJS.Workbook) {
   celdaResultado(ws, 40, "Margen para seguir facturando sin cambiar de categoría", `IF(D37>${N},0,ROUND(${C.tope}-${C.facturacion12},2))`, { formato: '"$"#,##0.00' });
   celdaResultado(ws, 41, "CUOTA MENSUAL QUE TE CORRESPONDE", `IF(D37>${N},0,ROUND(${cuota("D37")},2))`, { total: true, formato: '"$"#,##0.00' });
   celdaResultado(ws, 42, "Cuota de tu categoría actual", `IFERROR(ROUND(${cuota("D42")},2),0)`, { formato: '"$"#,##0.00' });
-  celdaResultado(ws, 43, "¿Qué pasa en la recategorización?", `IF(D37>${N},"Quedás excluido: tenés que pasar al régimen general",IF(D37>D42,"Subís de categoría",IF(D37<D42,"Bajás de categoría","Te mantenés en la misma")))`, { formato: "@" });
+  celdaResultado(ws, 43, "Si la recategorización fuera hoy", `IF(D37>${N},"Quedás excluido: tenés que pasar al régimen general",IF(D37>D42,"Subís de categoría",IF(D37<D42,"Bajás de categoría","Te mantenés en la misma")))`, { formato: "@" });
   celdaResultado(ws, 44, "Diferencia de cuota por mes", `IF(D37>${N},0,ROUND(${C.cuota}-${C.cuotaActual},2))`, { formato: '"$"#,##0.00' });
   celdaResultado(
     ws,
@@ -302,7 +308,7 @@ function buildControl(wb: ExcelJS.Workbook) {
 export async function generarPlanillaMonotributo(): Promise<string> {
   const wb = new ExcelJS.Workbook();
   wb.creator = "CalculAR (calcular.ar)";
-  wb.title = "Planilla de control de Monotributo 2026";
+  wb.title = "Planilla de control de monotributo";
   wb.subject = "Facturación de 12 meses, categoría, margen y cuota del Monotributo";
   wb.keywords = "monotributo, recategorización, categoría, facturación, ARCA, planilla";
 
@@ -312,10 +318,10 @@ export async function generarPlanillaMonotributo(): Promise<string> {
   hojaFuentes(
     wb,
     [
-      { nombre: "ARCA — Categorías del Monotributo (montos y parámetros vigentes)", url: VIGENCIA.fuenteUrl },
-      { nombre: "ARCA — Recategorización", url: RECATEGORIZACION.fuenteUrl },
+      { nombre: "ARCA: categorías del monotributo (montos y parámetros vigentes)", url: VIGENCIA.fuenteUrl },
+      { nombre: "ARCA: recategorización", url: RECATEGORIZACION.fuenteUrl },
       {
-        nombre: "Ley 24.977 — Régimen Simplificado (texto actualizado, art. 9 del Anexo: la categoría la define el mayor de los parámetros)",
+        nombre: "Ley 24.977, Régimen Simplificado (texto actualizado, art. 9 del Anexo: la categoría la define el mayor de los parámetros)",
         url: "https://servicios.infoleg.gob.ar/infolegInternet/anexos/50000-54999/51609/texact.htm",
       },
     ],

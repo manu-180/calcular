@@ -16,6 +16,7 @@ const SERIE: Partial<Record<ProductoSlug, string>> = {
   "planilla-uocra": "uocra",
   "planilla-camioneros": "camioneros",
   "planilla-casas-particulares": "casas-particulares",
+  "planilla-monotributo": "monotributo",
 };
 export const PRODUCTOS_CON_AVISO = Object.keys(SERIE) as ProductoSlug[];
 
@@ -60,7 +61,7 @@ export function elegirAvisos(e: {
     vistos.add(clave);
     const novedad = novedadReciente(slug, e.hoy, e.novedades);
     if (!novedad) continue;
-    const pago = diaAR(new Date(c.pagado_at));
+    const pago = diaAR(Date.parse(c.pagado_at));
     if (pago < limite || pago >= fechaEnElSitio(novedad)) continue;
     if (e.suscriptos.has(clave) || e.yaAvisados.has(claveDe(novedad.id, c.email))) continue;
     avisos.push({ email: c.email.trim(), slug, paymentId: c.mp_payment_id, novedad });
@@ -112,7 +113,7 @@ export async function avisarCompradores({ simular = false } = {}): Promise<Resul
     if (error) throw new Error(`email_sends no deja anotar el aviso: ${error.message}`);
     const producto = PRODUCTOS[a.slug];
     const m = mailEscalaParaComprador({
-      nombre: ofertaDe(a.slug)?.nombre ?? producto.titulo,
+      nombre: ofertaDe(a.slug)?.nombre ?? "monotributo",
       detalle: a.novedad.detalle,
       correccion: a.novedad.tipo === "correccion",
       urlDescarga: `${SITIO}${rutaEntrega(producto, a.paymentId)}`,

@@ -64,6 +64,7 @@ export const RUTAS_QUE_VENDEN_EXACTAS = [
   "/vacaciones",
   "/aguinaldo",
   "/monotributo",
+  "/monotributo/aumento",
   "/monotributo/recategorizacion",
   "/monotributo/categorias",
   "/obra-social-monotributo",

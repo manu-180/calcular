@@ -7,6 +7,23 @@ import type { Novedad } from "@/lib/novedades";
 
 export const NOVEDADES_REGISTRADAS: Novedad[] = [
   {
+    "id": "monotributo-correccion-2026-12-24",
+    "serie": "monotributo",
+    "organismo": "ARCA",
+    "tipo": "correccion",
+    "cargadoEl": "2026-12-24",
+    "titulo": "Monotributo: corregimos qué meses cuentan al recategorizarte",
+    "detalle": "Decíamos que para el trámite de febrero se suma de febrero a enero. Son los doce meses del semestre que terminó: de enero a diciembre (y de julio a junio para el de agosto). La planilla de monotributo traía esos mismos meses y también cambió. Además, la calculadora ahora compara con los topes nuevos, como hace ARCA.",
+    "fuente": {
+      "nombre": "Ley 24.977, Anexo, art. 9 · Infoleg",
+      "url": "https://servicios.infoleg.gob.ar/infolegInternet/anexos/50000-54999/51609/texact.htm"
+    },
+    "rutas": [
+      "/monotributo/recategorizacion",
+      "/planillas/monotributo"
+    ]
+  },
+  {
     "id": "canasta-crianza-2026-11",
     "serie": "canasta-crianza",
     "organismo": "INDEC",
@@ -712,6 +729,26 @@ export const NOVEDADES_REGISTRADAS: Novedad[] = [
     },
     "rutas": [
       "/honorarios-periciales"
+    ]
+  },
+  {
+    "id": "monotributo-2026-08",
+    "serie": "monotributo",
+    "organismo": "ARCA",
+    "tipo": "dato",
+    "cargadoEl": "2026-07-29",
+    "rigeDesde": "2026-08-01",
+    "titulo": "Monotributo de agosto: sube 16,85%",
+    "detalle": "ARCA publicó las cuotas y los topes que rigen desde agosto de 2026. En servicios, la categoría A paga $ 49.527 por mes y puede facturar hasta $ 12.009.410 en doce meses.",
+    "fuente": {
+      "nombre": "ARCA · Categorías del monotributo",
+      "url": "https://www.afip.gob.ar/monotributo/categorias.asp"
+    },
+    "rutas": [
+      "/monotributo/aumento",
+      "/monotributo",
+      "/monotributo/categorias",
+      "/monotributo/recategorizacion"
     ]
   },
   {

@@ -7,7 +7,7 @@
 
 import path from "node:path";
 import { existsSync } from "node:fs";
-import { CATEGORIAS } from "../src/data/monotributo";
+import { CATEGORIAS_DEL_TRAMITE as CATEGORIAS, ventanaRecategorizacion } from "../src/data/monotributo";
 import { categoriaPorParametros, cuotaMensual, type Actividad } from "../src/lib/monotributo";
 import { ACTIVIDADES, ARCHIVO_MONOTRIBUTO, CELDAS_MONO as C, HOJAS_MONO, mesesEvaluados } from "./gen_planilla_monotributo";
 import { abrirLibro } from "./evaluar_xlsx";
@@ -52,6 +52,17 @@ async function main() {
     meses.every((m, i) => libro.crudo(H, `A${C.primeraFilaMes + i}`) === m),
   );
 
+  for (const hoy of ["2026-07-20", "2026-12-24", "2027-02-05", "2027-02-06"]) {
+    const dia = new Date(`${hoy}T15:00:00Z`);
+    const [primero, ultimo] = [mesesEvaluados(dia)[0], mesesEvaluados(dia)[11]];
+    const texto = ventanaRecategorizacion(dia).dozeMeses;
+    check(
+      `${hoy}: la planilla rotula los mismos doce meses que dice la página (${primero} a ${ultimo})`,
+      texto.startsWith(primero.split(" ")[0]) && texto.endsWith(ultimo.replace(" ", " de ")),
+      texto,
+    );
+  }
+
   // 3. MATRIZ contra el motor.
   const topes = CATEGORIAS.map((c) => c.ingresosBrutosMax);
   const facturaciones = [0, 1, ...topes, ...topes.map((t) => t + 1), topes[3] * 0.5];
@@ -85,7 +96,7 @@ async function main() {
             libro.cargar(H, carga);
 
             const suma = libro.numero(H, C.facturacion12);
-            const r = categoriaPorParametros({ ingresos: suma, superficieM2: sup, energiaKw: kw, alquileres: alq });
+            const r = categoriaPorParametros({ ingresos: suma, superficieM2: sup, energiaKw: kw, alquileres: alq }, CATEGORIAS);
             const pares: [string, unknown, unknown][] = [["facturación 12 meses", suma, ingresos]];
             if (r.tipo === "excedido") {
               pares.push(["categoría", libro.valor(H, C.categoria), "Excluido del régimen"]);

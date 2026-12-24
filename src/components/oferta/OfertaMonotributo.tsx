@@ -2,7 +2,7 @@
 
 import { OfertaPlanilla, type PuntoOferta } from "@/components/OfertaPlanilla";
 import { hojaMonotributo } from "@/components/oferta/hojas";
-import { CATEGORIAS } from "@/data/monotributo";
+import { CATEGORIAS_DEL_TRAMITE, VIGENCIA_DEL_TRAMITE } from "@/data/monotributo";
 import { formatARS } from "@/lib/formato";
 import type { Datos } from "@/lib/prefill/monotributo";
 import type { DatosOferta } from "@/lib/oferta";
@@ -26,7 +26,7 @@ const INCLUYE: PuntoOferta[] = [
   },
 ];
 
-const C = CATEGORIAS.find((c) => c.cat === "C")!;
+const C = CATEGORIAS_DEL_TRAMITE.find((c) => c.cat === "C")!;
 const EJEMPLO: Datos = {
   actividad: "servicios",
   categoriaActual: "C",
@@ -58,8 +58,8 @@ export function OfertaMonotributo({
       bajada={
         datos ? (
           <>
-            Con lo que facturaste te corresponde la categoría {resumen.categoria}. Te quedan {margen} para facturar antes
-            de {destino}. La planilla suma lo que facturás cada mes y te muestra cuánto te falta para el tope.
+            Con los topes que rigen desde el {VIGENCIA_DEL_TRAMITE.desde} te corresponde la categoría {resumen.categoria}.
+            Te quedan {margen} para facturar antes de {destino}. La planilla suma lo que facturás cada mes y te muestra cuánto te falta para el tope.
           </>
         ) : (
           <>

@@ -151,9 +151,17 @@ const DEFS: Record<GrupoId, Def[]> = {
       claves: ["monotributista", "categoria", "cuota mensual", "arca", "afip", "facturacion", "regimen simplificado"],
     },
     {
+      href: "/monotributo/aumento",
+      titulo: "Aumento del monotributo",
+      corto: "Aumento",
+      descripcion: "Cuánto sube la cuota de cada categoría",
+      vende: MONO,
+      claves: ["cuanto aumenta", "suba", "nueva cuota", "cuanto voy a pagar", "actualizacion", "febrero", "agosto"],
+    },
+    {
       href: "/monotributo/categorias",
       titulo: "Categorías del monotributo",
-      corto: "Categorías 2026",
+      corto: "Categorías",
       descripcion: "La tabla oficial completa de ARCA",
       vende: MONO,
       claves: ["tabla", "escala", "topes", "valores", "limite de facturacion"],

@@ -4,13 +4,15 @@ import { CalculadoraRecategorizacion } from "@/components/CalculadoraRecategoriz
 import { EmailCapture } from "@/components/EmailCapture";
 import { JsonLd } from "@/components/JsonLd";
 import { RespuestaPrimero } from "@/components/RespuestaPrimero";
+import { AvisoAumento } from "@/components/monotributo/AvisoAumento";
 import { RECATEGORIZACION, VIGENCIA, ventanaRecategorizacion } from "@/data/monotributo";
+import { datosDelTramite } from "@/lib/monotributo-aumento";
 import { ORGANIZACION, articleSchema } from "@/lib/schema";
 import { openGraphDe } from "@/lib/seo";
 import { datosOferta } from "@/lib/oferta";
 import { anioAR } from "@/lib/hoy";
 
-// La ventana se deriva de la fecha (ver data/monotributo.ts). Revalidar cada hora hace que la
+// La ventana se deriva de la fecha (ver data/monotributo.ts). Revalidar a diario hace que la
 // página cambie sola el día 6 de febrero/agosto (y que la cuenta regresiva sea del día correcto),
 // sin depender de que haya un deploy.
 export const revalidate = 86400;
@@ -31,6 +33,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const faqsFijas = [
+  {
+    q: "¿Y si empecé hace menos de un año?",
+    a: "Con menos de seis meses de actividad no te recategorizás en esta ventana. Con más de seis meses y menos de un año, llevá lo que facturaste a doce meses con una regla de tres. El ejemplo de ARCA: si facturaste $5.000.000 en 8 meses, son $7.500.000 al año, y ese número es el que comparás con los topes.",
+  },
   {
     q: "¿Qué es la recategorización de oficio?",
     a: "Si te tocaba subir de categoría y no hiciste el trámite, ARCA te puede recategorizar por su cuenta con la información que ya tiene: tu facturación electrónica, lo que entra a tus cuentas y billeteras, tus consumos y otros datos. Eso viene con la cuota nueva hacia atrás y con sanciones. Por eso siempre conviene adelantarse y hacerlo vos.",
@@ -54,7 +60,11 @@ function faqsDeLaVentana(v: ReturnType<typeof ventanaRecategorizacion>) {
   return [
     {
       q: "¿Cuándo es la próxima recategorización del monotributo?",
-      a: `Se hace dos veces por año, en febrero y en agosto, y el trámite se puede hacer hasta el día 5 de esos meses. La próxima es ${v.textoCierre}. Se miran los últimos 12 meses de actividad (entre ${v.dozeMeses}), y la categoría que declares rige desde el período ${v.rigeDesde} hasta ${v.rigeHasta} inclusive.`,
+      a: `Se hace dos veces por año, en febrero y en agosto, y el trámite se puede hacer hasta el día 5 de esos meses. La próxima es ${v.textoCierre}. Se suma lo que facturaste entre ${v.dozeMeses}, y la categoría que declares rige desde el período ${v.rigeDesde} hasta ${v.rigeHasta} inclusive.`,
+    },
+    {
+      q: "¿Con qué topes me comparo, los de ahora o los nuevos?",
+      a: `Con los nuevos. ARCA publica la tabla a mediados de ${v.mes === 8 ? "julio" : "enero"} y desde ese día el trámite de ${v.textoMes} se hace con esos topes. Si te pasaste por poco del tope de hoy, puede que no te toque subir.`,
     },
     {
       q: `¿Puedo recategorizarme después del 5 de ${v.textoMes.split(" de ")[0]}?`,
@@ -65,8 +75,8 @@ function faqsDeLaVentana(v: ReturnType<typeof ventanaRecategorizacion>) {
 
 function pasosDelTramite(v: ReturnType<typeof ventanaRecategorizacion>) {
   return [
-    "Sumá lo que facturaste en los últimos 12 meses (todas las facturas, sin restar gastos).",
-    "Compará ese total con los topes de cada categoría. Si tenés local, mirá también superficie, energía y alquileres.",
+    `Sumá lo que facturaste entre ${v.dozeMeses} (todas las facturas, sin restar gastos).`,
+    `Compará ese total con los topes de ${v.textoMes}, no con los anteriores. Si tenés local, mirá también superficie, energía y alquileres.`,
     "Entrá al Portal Monotributo de ARCA (monotributo.afip.gob.ar) con tu CUIT y clave fiscal.",
     "Elegí “Recategorizarme”, revisá la categoría que te sugiere el sistema y confirmá la que te toca.",
     `Guardá la constancia: la categoría que declaraste rige desde el período ${v.rigeDesde}.`,
@@ -94,7 +104,7 @@ export default function RecategorizacionPage() {
         titulo: `Recategorización del monotributo ${v.anio}: cuándo, cómo y si te toca subir o bajar`,
         descripcion: `La recategorización del monotributo se hace ${v.textoCierre}. Cómo saber si te toca cambiar de categoría, cuánto cambia la cuota y cómo hacer el trámite en ARCA.`,
         url: "/monotributo/recategorizacion",
-        modificado: "2026-08-05",
+        modificado: "2026-12-24",
       }),
       {
         "@type": "FAQPage",
@@ -116,7 +126,7 @@ export default function RecategorizacionPage() {
           Recategorización del monotributo {v.anio}: ¿te toca subir o bajar de categoría?
         </h1>
         <p className="text-zinc-600">
-          Elegí tu categoría actual, poné lo que facturaste en los últimos 12 meses y mirá en el
+          Elegí tu categoría actual, poné lo que facturaste entre {v.dozeMeses} y mirá en el
           momento <strong>si te toca recategorizarte</strong> y{" "}
           <strong>cuánto cambia tu cuota</strong>. Más abajo están las fechas, el trámite paso a paso
           y qué pasa si no lo hacés.
@@ -139,10 +149,11 @@ export default function RecategorizacionPage() {
               La recategorización del monotributo se hace{" "}
               <strong>dos veces por año, en febrero y en agosto</strong>, y el trámite se puede hacer
               hasta el día 5 de esos meses. La próxima ventana es{" "}
-              <strong>{v.textoCierre}</strong>.
+              <strong>{v.textoCierre}</strong>, y abre a mediados de {v.mes === 8 ? "julio" : "enero"}, cuando
+              ARCA publica los topes nuevos.
             </>
           )}{" "}
-          Se miran {RECATEGORIZACION.periodoEvaluado} (entre {v.dozeMeses}).{" "}
+          Se suma lo que facturaste entre {v.dozeMeses}, y se compara con los topes de {v.textoMes}.{" "}
           <strong>Te toca subir</strong> si lo que facturaste o los datos de tu local pasaron el tope
           de tu categoría, y <strong>bajar</strong> si quedaron por debajo. Si nada cambió de escala,
           no hacés ningún trámite: tu categoría se mantiene sola.
@@ -156,8 +167,9 @@ export default function RecategorizacionPage() {
         </p>
       </RespuestaPrimero>
 
-      <CalculadoraRecategorizacion oferta={datosOferta("planilla-monotributo")} />
+      <CalculadoraRecategorizacion oferta={datosOferta("planilla-monotributo")} tramite={datosDelTramite()} />
 
+      <AvisoAumento />
 
       <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
         <h2 className="font-semibold text-emerald-900">
@@ -171,7 +183,7 @@ export default function RecategorizacionPage() {
         </p>
         <p className="mt-2 text-sm text-emerald-900">
           Se hace dos veces por año, en febrero y en agosto. Se confirma en el portal de ARCA hasta
-          el día 5 inclusive y se miran {RECATEGORIZACION.periodoEvaluado}. La categoría que
+          el día 5 inclusive y se suma {RECATEGORIZACION.periodoEvaluado}. La categoría que
           declares rige desde el período {v.rigeDesde} hasta {v.rigeHasta} inclusive.
         </p>
       </section>

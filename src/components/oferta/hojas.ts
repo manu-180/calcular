@@ -17,11 +17,11 @@ import { ESCALAS_POR_MES, HORAS_EXTRAS, escalaDe } from "@/data/casas-particular
 import { formatARS } from "@/lib/formato";
 import * as monotributo from "@/lib/prefill/monotributo";
 import { categoriaPorParametros, cuotaMensual } from "@/lib/monotributo";
-import { CATEGORIAS as CATEGORIAS_MONO } from "@/data/monotributo";
+import { CATEGORIAS_DEL_TRAMITE as CATEGORIAS_MONO } from "@/data/monotributo";
 
 // Orden real de las pestañas de cada libro (check_prefill_planillas.ts lo compara con el archivo).
 export const PESTANAS = {
-  "planilla-monotributo": ["Instrucciones", "Mi monotributo", "Categorías 2026", "Fuentes"],
+  "planilla-monotributo": ["Instrucciones", "Mi monotributo", "Categorías", "Fuentes"],
   "planilla-comercio": ["Liquidación", "Recibo", "Escala por mes", "SAC (Aguinaldo)", "Changelog"],
   "planilla-uocra": ["Instrucciones", "Escalas", "Liquidador", "Diferencias", "Liquidador 577-10", "Escalas 577-10", "Fuentes"],
   "planilla-casas-particulares": [
@@ -201,7 +201,7 @@ export function hojaMonotributo(
   archivo: string,
   d: monotributo.Datos,
 ): { hoja: HojaPrevia; resumen: ResumenMonotributo } | null {
-  const r = categoriaPorParametros({ ingresos: d.facturacion });
+  const r = categoriaPorParametros({ ingresos: d.facturacion }, CATEGORIAS_MONO);
   const actual = CATEGORIAS_MONO.find((c) => c.cat === d.categoriaActual);
   if (r.tipo !== "ok" || !actual) return null;
   const cat = r.categoria;
@@ -225,7 +225,7 @@ export function hojaMonotributo(
     { fila: 40, etiqueta: "Margen para seguir facturando", valor: margen },
     { fila: 41, etiqueta: "CUOTA MENSUAL", valor: cuota, tono: "total" },
     { fila: 42, etiqueta: `Cuota de tu categoría actual (${actual.cat})`, valor: cuotaActual },
-    { fila: 43, etiqueta: "¿Qué pasa en la recategorización?", valor: movimiento },
+    { fila: 43, etiqueta: "Si la recategorización fuera hoy", valor: movimiento },
   ];
   return {
     hoja: { archivo, pestanas: [...PESTANAS["planilla-monotributo"]], hoja: monotributo.HOJA, filas },
