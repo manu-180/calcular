@@ -75,7 +75,7 @@ export function paritarias(hoyISO: string = hoyAR()): Paritaria[] {
         hoyISO < COMERCIO_PROXIMA_PARITARIA.desdeISO
           ? `Se vuelven a reunir en ${COMERCIO_PROXIMA_PARITARIA.cuando}. Desde ese mes no hay aumento firmado, solo el pase de $20.000 no remunerativos al básico.`
           : `El acuerdo dice que se reúnen en ${COMERCIO_PROXIMA_PARITARIA.cuando} y todavía no se publicó uno nuevo. Mientras tanto, cada mes pasan $20.000 no remunerativos al básico.`,
-      sueldo: `Un Vendedor B de jornada completa cobra ${formatARS(comercio.basicos["vendedor-b"] + comercio.noRemunerativo, 0)} brutos en ${comercio.etiqueta.toLowerCase()}.`,
+      sueldo: `Un Vendedor B de jornada completa cobra ${formatARS(comercio.basicos["vendedor-b"] + comercio.noRemunerativo, 0)} brutos en ${nombrePeriodo(periodoDeMes(comercio))}, sin contar antigüedad ni presentismo.`,
       calculadora: "/convenios/comercio",
       planilla: "planilla-comercio",
     },
@@ -87,7 +87,7 @@ export function paritarias(hoyISO: string = hoyAR()): Paritaria[] {
       fuente: respaldoUocraDe(MESES_UOCRA.at(-1)!).fuentes[0],
       aumentos: aumentosDe(MESES_UOCRA),
       proxima: textoProximaParitaria(UOCRA_PROXIMA_PARITARIA, hoyISO),
-      sueldo: `Un Oficial de la zona A cobra ${formatARS(uocra.jornales.oficial.a, 0)} la hora en ${uocra.etiqueta.toLowerCase()}.`,
+      sueldo: `Un Oficial de la zona A cobra ${formatARS(uocra.jornales.oficial.a, 0)} la hora en ${nombrePeriodo(periodoDeMes(uocra))}.`,
       calculadora: "/convenios/uocra",
       planilla: "planilla-uocra",
     },
@@ -102,7 +102,7 @@ export function paritarias(hoyISO: string = hoyAR()): Paritaria[] {
         hoyISO <= CAMIONEROS_PROXIMA_PARITARIA.hastaISO
           ? `Tienen una revisión pactada para ${CAMIONEROS_PROXIMA_PARITARIA.cuando}.`
           : `Tenían una revisión pactada para ${CAMIONEROS_PROXIMA_PARITARIA.cuando} y todavía no se publicó una escala nueva.`,
-      sueldo: `Un Chofer de Primera tiene un básico de ${formatARS(basicoCamioneros(camioneros.id, "chofer-primera")!, 0)} en ${camioneros.etiqueta.toLowerCase()}.`,
+      sueldo: `Un Chofer de Primera tiene un básico de ${formatARS(basicoCamioneros(camioneros.id, "chofer-primera")!, 0)} en ${nombrePeriodo(periodoDeMes(camioneros))}.`,
       calculadora: "/convenios/camioneros",
       planilla: "planilla-camioneros",
     },

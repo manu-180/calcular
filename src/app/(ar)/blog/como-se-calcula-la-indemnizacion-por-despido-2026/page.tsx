@@ -12,13 +12,13 @@ import { anioAR } from "@/lib/hoy";
 const PUBLICADO = "25 de junio de 2026";
 const PUBLICADO_ISO = "2026-06-25";
 
-const titulo = `Cómo se calcula la indemnización por despido ${anioAR()}`;
+const titulo = () => `Cómo se calcula la indemnización por despido ${anioAR()}`;
 const descripcion =
   "El art. 245 de la LCT con la reforma de la Ley 27.802: antigüedad, preaviso, integración y liquidación final, con un ejemplo real peso por peso.";
 
 export function generateMetadata(): Metadata {
   return {
-    title: titulo,
+    title: titulo(),
     description: descripcion,
     alternates: { canonical: "/blog/como-se-calcula-la-indemnizacion-por-despido-2026" },
     openGraph: {
@@ -79,7 +79,7 @@ export default function Post() {
     "@graph": [
       ORGANIZACION,
       articleSchema({
-        titulo,
+        titulo: titulo(),
         descripcion,
         url: "/blog/como-se-calcula-la-indemnizacion-por-despido-2026",
         modificado: PUBLICADO_ISO,

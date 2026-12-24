@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   },
 };
 
-const faqs = [
+const armarFaqs = () => [
   {
     q: "¿Me tienen que preavisar 15 días si me despiden en el período de prueba?",
     a: `Ya no, y es el dato que casi toda la web sigue publicando mal. Hasta el 5 de marzo de 2026, el inciso b) del artículo 231 de la LCT decía «por el empleador, de QUINCE (15) días cuando el trabajador se encontrare en período de prueba». El artículo ${ARTICULO_SUSTITUTIVO_231} de la Ley 27.802 reescribió ese inciso. Sacó el período de prueba de la escala y le agregó al final una oración que dice justo lo contrario: «Para el supuesto en que el trabajador se encuentre en período de prueba no se requerirá la obligación de preaviso». Desde el ${VIGENCIA_REFORMA}, son cero días y no hay indemnización por falta de preaviso.`,
@@ -76,6 +76,7 @@ const faqs = [
 ];
 
 export default function PeriodoDePruebaPage() {
+  const faqs = armarFaqs();
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [

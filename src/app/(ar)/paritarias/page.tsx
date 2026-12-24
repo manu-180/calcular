@@ -53,11 +53,11 @@ function crearFaqs(filas: Paritaria[], hoy: Periodo) {
     { q: "¿Cuándo aumentan las empleadas domésticas?", a: `${de("casas").proxima} ${de("casas").sueldo}` },
     {
       q: "¿Qué se paga si el acuerdo se termina y no hay uno nuevo?",
-      a: "La última escala firmada sigue vigente hasta que haya otra. Cuando el acuerdo nuevo sale tarde y arranca en un mes que ya se pagó, el empleador liquida la diferencia aparte.",
+      a: "La última escala firmada se sigue pagando hasta que haya otra. Cuando el acuerdo nuevo sale tarde y arranca en un mes que ya se pagó, el empleador liquida la diferencia aparte.",
     },
     {
       q: "¿El aumento es sobre el básico o sobre todo el sueldo?",
-      a: "Sobre el básico del convenio, y de ahí se mueve lo que se calcula con él: antigüedad, presentismo, horas extras y aguinaldo. Si ya cobrás por encima de la escala, el acuerdo no obliga a subirte más allá del nuevo mínimo, salvo que lo diga.",
+      a: "Sobre la escala del convenio. Al subir el básico sube también lo que se calcula con él: antigüedad, presentismo, horas extras y aguinaldo. En Comercio el porcentaje se cuenta sobre el básico más la suma no remunerativa del mes que fija el acuerdo. Si ya cobrás por encima de la escala, el acuerdo no obliga a subirte más allá del nuevo mínimo, salvo que lo diga.",
     },
   ];
 }

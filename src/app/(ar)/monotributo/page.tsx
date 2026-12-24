@@ -25,7 +25,7 @@ export function generateMetadata(): Metadata {
   };
 }
 
-const faqs = [
+const armarFaqs = () => [
   {
     q: "¿Cómo sé qué categoría de monotributo me corresponde?",
     a: `Sobre todo, por lo que facturaste en los últimos 12 meses. Te toca la primera categoría cuyo tope no pasaste. Por ejemplo, con los valores vigentes desde el ${VIGENCIA.desde}, si facturaste hasta ${formatARS(CATEGORIAS[0].ingresosBrutosMax, 0)} sos categoría A. Si tu actividad lo requiere, también cuentan la superficie del local, la luz que consumís y el alquiler que pagás.`,
@@ -57,6 +57,7 @@ const faqs = [
 ];
 
 export default function MonotributoPage() {
+  const faqs = armarFaqs();
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [

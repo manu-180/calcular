@@ -5,12 +5,13 @@ const pct = (n: number) => `${n.toLocaleString("es-AR", { minimumFractionDigits:
 export function ContraLosPrecios({ gremios, inflacion }: { gremios: ContraPrecios[]; inflacion: number }) {
   const tope = Math.max(inflacion, ...gremios.map((g) => g.aumento)) * 1.04;
   const ancho = (n: number) => `${Math.max(0, (n / tope) * 100)}%`;
+  const aLaIzquierda = inflacion / tope > 0.6;
   return (
     <div className="ca-par-precios rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6">
       <div aria-hidden className="relative h-9">
         <span
-          className="absolute bottom-0 border-l-2 border-zinc-900 pb-1 pl-2 text-xs font-medium leading-tight text-zinc-900"
-          style={{ left: ancho(inflacion), translate: inflacion / tope > 0.6 ? "calc(-100% + 2px) 0" : undefined, borderLeftWidth: inflacion / tope > 0.6 ? 0 : undefined, borderRight: inflacion / tope > 0.6 ? "2px solid" : undefined, paddingRight: inflacion / tope > 0.6 ? 8 : undefined }}
+          className={`absolute bottom-0 border-zinc-900 pb-1 text-xs font-medium leading-tight text-zinc-900 ${aLaIzquierda ? "-translate-x-full border-r-2 pr-2 text-right" : "border-l-2 pl-2"}`}
+          style={{ left: ancho(inflacion) }}
         >
           Los precios
           <br />

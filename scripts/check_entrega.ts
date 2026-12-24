@@ -124,7 +124,7 @@ async function main() {
     check("un pago de Comercio entrega la planilla de Comercio", res.status === 200, res.status);
     check(
       "y el archivo que nombra es el de Comercio, no el de UOCRA",
-      res.headers.get("content-disposition") === `attachment; filename="${COMERCIO.archivo}"`,
+      res.headers.get("content-disposition") === 'attachment; filename="planilla-comercio.xlsx"',
       res.headers.get("content-disposition"),
     );
   }

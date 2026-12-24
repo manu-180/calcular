@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 // Índice de guías. Cada entrada nueva se suma acá y al sitemap.
-const POSTS = [
+const posts = () => [
   {
     slug: "estatutos-laborales-derogados-2027",
     titulo: "Los estatutos laborales que se derogan el 1 de enero de 2027",
@@ -146,7 +146,7 @@ const POSTS = [
 
 const SITIO = "https://calcular.ar";
 
-const jsonLd = {
+const jsonLd = () => ({
   "@context": "https://schema.org",
   "@graph": [
     ORGANIZACION,
@@ -159,7 +159,7 @@ const jsonLd = {
         "Guías sobre aguinaldo, indemnización, monotributo, Ganancias y asignaciones, con la cuenta paso a paso y la fuente oficial de cada dato.",
       inLanguage: "es-AR",
       publisher: { "@id": `${SITIO}/#org` },
-      hasPart: POSTS.map((p) => ({
+      hasPart: posts().map((p) => ({
         "@type": "BlogPosting",
         headline: p.titulo,
         url: `${SITIO}/blog/${p.slug}`,
@@ -178,12 +178,12 @@ const jsonLd = {
       ],
     },
   ],
-};
+});
 
 export default function BlogIndexPage() {
   return (
     <article className="space-y-8">
-      <JsonLd data={jsonLd} />
+      <JsonLd data={jsonLd()} />
       <header className="space-y-3">
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900">Guías</h1>
         <p className="text-zinc-600">
@@ -193,7 +193,7 @@ export default function BlogIndexPage() {
       </header>
 
       <div className="space-y-4">
-        {POSTS.map((p) => (
+        {posts().map((p) => (
           <Link
             key={p.slug}
             href={`/blog/${p.slug}`}

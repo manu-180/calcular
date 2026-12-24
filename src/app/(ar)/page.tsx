@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 
 // Texto que rankea: cada descripción es contenido indexado de la home. Se puede reordenar
 // y presentar distinto, pero no recortar.
-const herramientas: { href: string; titulo: string; descripcion: string }[] = [
+const armarHerramientas = (): { href: string; titulo: string; descripcion: string }[] => [
   {
     href: "/monotributo",
     titulo: "Calculadora de monotributo",
@@ -500,6 +500,7 @@ function Fila({ h }: { h: Item }) {
 }
 
 export default function Home() {
+  const herramientas = armarHerramientas();
   const { ULTIMO_CAMBIO, CIFRAS } = datosDelMes();
   const textos = new Map(herramientas.map((h) => [h.href, h]));
   const posicion = new Map(ORDEN.map((h, i) => [h, i]));

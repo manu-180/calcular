@@ -40,7 +40,7 @@ export function generateMetadata(): Metadata {
   };
 }
 
-const faqs = [
+const armarFaqs = () => [
   {
     q: `¿Cuánto dura el período de prueba de una empleada doméstica en ${anioAR()}?`,
     a: `Seis meses, con retiro o sin retiro. Y es un cambio reciente que casi nadie publicó. El texto original del artículo 7 de la Ley 26.844, vigente desde 2013, decía «durante los primeros treinta (30) días de su vigencia respecto del personal sin retiro; y durante los primeros quince (15) días de trabajo en tanto no supere los tres (3) meses para el personal con retiro». El artículo 107 de la Ley 27.802 lo reemplazó el ${VIGENCIA_REFORMA} por un plazo único: «durante los primeros seis (6) meses de vigencia», para las dos modalidades. Para el personal sin retiro, el período de prueba se multiplicó por seis.`,
@@ -80,6 +80,7 @@ const faqs = [
 ];
 
 export default function DespidoEmpleadaDomesticaPage() {
+  const faqs = armarFaqs();
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [

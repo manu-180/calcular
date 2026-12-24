@@ -39,7 +39,7 @@ const mayor = U.valores["6-a-12"].total;
 const hace12 = CANASTA_CRIANZA[CANASTA_CRIANZA.length - 13];
 const varAnual = Math.round((U.valores["6-a-12"].total / hace12.valores["6-a-12"].total - 1) * 1000) / 10;
 
-const faqs = [
+const armarFaqs = () => [
   {
     q: `¿Cuánto es la cuota alimentaria en ${anioAR()}?`,
     a: `No hay un monto único: la ley no fija una suma ni un porcentaje del sueldo. Lo que sí hay es un dato oficial de referencia, la canasta de crianza del INDEC, que mide cuánto cuesta por mes mantener y cuidar a un hijo. En ${U.etiqueta} va de ${formatARS(menor, 0)} para un bebé menor de 1 año a ${formatARS(mayor, 0)} para un chico de 6 a 12 años. Ese costo lo cubren los dos progenitores, cada uno según lo que gana. Así que la cuota de uno es una parte de ese total, no el total.`,
@@ -79,6 +79,7 @@ const faqs = [
 ];
 
 export default function CuotaAlimentariaPage() {
+  const faqs = armarFaqs();
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [

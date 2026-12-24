@@ -41,7 +41,7 @@ export function generateMetadata(): Metadata {
   };
 }
 
-const faqs = [
+const armarFaqs = () => [
   {
     q: `¿Cuánto se paga la hora extra en ${anioAR()}?`,
     a: "Con un recargo del 50% sobre tu sueldo habitual en días comunes, y del 100% los sábados después de las 13, los domingos y los feriados. Lo dice el artículo 201 de la Ley de Contrato de Trabajo, y la reforma de 2026 no lo tocó: el recargo es el mismo desde 1974. Lo que sí cambió es que ahora esas horas se pueden compensar con francos en vez de pagarse, si hay un acuerdo escrito.",
@@ -89,6 +89,7 @@ const faqs = [
 ];
 
 export default function HorasExtrasPage() {
+  const faqs = armarFaqs();
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [

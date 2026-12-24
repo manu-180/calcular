@@ -13,13 +13,13 @@ import { anioAR } from "@/lib/hoy";
 const PUBLICADO = "25 de junio de 2026";
 const PUBLICADO_ISO = "2026-06-25";
 
-const titulo = `Cuánto se cobra de vacaciones ${anioAR()}: el plus vacacional`;
+const titulo = () => `Cuánto se cobra de vacaciones ${anioAR()}: el plus vacacional`;
 const descripcion =
   "Cada día de vacaciones se paga como sueldo dividido 25 y no 30. Por qué pasa, cuánto es el plus según tu antigüedad y la calculadora que lo resuelve.";
 
 export function generateMetadata(): Metadata {
   return {
-    title: titulo,
+    title: titulo(),
     description: descripcion,
     alternates: { canonical: "/blog/cuanto-se-cobra-de-vacaciones-plus-vacacional-2026" },
     openGraph: {
@@ -82,7 +82,7 @@ export default function Post() {
     "@graph": [
       ORGANIZACION,
       articleSchema({
-        titulo,
+        titulo: titulo(),
         descripcion,
         url: "/blog/cuanto-se-cobra-de-vacaciones-plus-vacacional-2026",
         modificado: PUBLICADO_ISO,
