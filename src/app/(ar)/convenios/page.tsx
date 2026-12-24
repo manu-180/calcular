@@ -11,23 +11,25 @@ import {
 } from "@/data/convenios/camioneros";
 import { MESES_UOCRA, respaldoUocraDe } from "@/data/convenios/uocra";
 import { formatARS } from "@/lib/formato";
-import { periodoDeMes, vigenteEn } from "@/lib/hoy";
+import { anioAR, periodoDeMes, vigenteEn } from "@/lib/hoy";
 
-export const metadata: Metadata = {
-  title: "Escalas salariales 2026 por convenio colectivo",
-  description:
-    "Cuánto se cobra en 2026 por convenio: Comercio, UOCRA y Camioneros, con calculadora, la escala del mes y la paritaria verificada contra la fuente oficial.",
-  alternates: { canonical: "/convenios" },
-  openGraph: {
-    images: [
-      {
-        url: `/og?t=${encodeURIComponent("Convenios colectivos 2026")}&s=${encodeURIComponent("Escalas salariales verificadas contra la circular oficial")}`,
-        width: 1200,
-        height: 630,
-      },
-    ],
-  },
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Escalas salariales ${anioAR()} por convenio colectivo`,
+    description:
+      `Cuánto se cobra en ${anioAR()} por convenio: Comercio, UOCRA y Camioneros, con calculadora, la escala del mes y la paritaria verificada contra la fuente oficial.`,
+    alternates: { canonical: "/convenios" },
+    openGraph: {
+      images: [
+        {
+          url: `/og?t=${encodeURIComponent(`Convenios colectivos ${anioAR()}`)}&s=${encodeURIComponent("Escalas salariales verificadas contra la circular oficial")}`,
+          width: 1200,
+          height: 630,
+        },
+      ],
+    },
+  };
+}
 
 const faqs = [
   {
@@ -79,7 +81,7 @@ export default function ConveniosPage() {
     "@graph": [
       {
         "@type": "CollectionPage",
-        name: "Convenios colectivos 2026: escalas salariales por gremio",
+        name: `Convenios colectivos ${anioAR()}: escalas salariales por gremio`,
         url: "https://calcular.ar/convenios",
         inLanguage: "es-AR",
         hasPart: [
@@ -105,7 +107,7 @@ export default function ConveniosPage() {
 
       <header className="space-y-3">
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
-          Convenios colectivos 2026: cuánto se cobra por gremio
+          Convenios colectivos {anioAR()}: cuánto se cobra por gremio
         </h1>
         <p className="text-zinc-600">
           Las escalas de cada gremio, <strong>chequeadas contra la circular oficial</strong>.
@@ -130,6 +132,18 @@ export default function ConveniosPage() {
           de cada mes.
         </p>
       </RespuestaPrimero>
+
+      <Link
+        href="/paritarias"
+        className="group block rounded-xl border border-zinc-200 bg-white px-5 py-4 transition-colors duration-150 hover:border-emerald-400"
+      >
+        <span className="block font-semibold text-zinc-900 group-hover:text-emerald-700">
+          Paritarias: qué aumento tiene cada gremio
+        </span>
+        <span className="mt-0.5 block text-sm text-zinc-600">
+          Mes por mes, y cuándo se vuelven a reunir.
+        </span>
+      </Link>
 
       <section className="grid gap-4 sm:grid-cols-2">
         <Link

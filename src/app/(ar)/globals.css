@@ -989,12 +989,6 @@ html:has(dialog.ca-bloquea[open]) {
 }
 
 /* Oferta de suscripción a la planilla (components/oferta/OfertaSuscripcion.tsx). */
-.ca-sus-plan-fondo {
-  transition: translate 0.32s var(--ease-sereno);
-}
-.ca-sus-plan[data-plan="anual"] .ca-sus-plan-fondo {
-  translate: calc(100% + 0px) 0;
-}
 .ca-sus-chip {
   animation: ca-sus-chip 0.42s var(--ease-sereno) calc(0.06s + var(--i, 0) * 0.07s) backwards;
 }
@@ -1026,9 +1020,6 @@ html:has(dialog.ca-bloquea[open]) {
   .ca-sus-chip,
   .ca-sus-pulso::after {
     animation: none;
-  }
-  .ca-sus-plan-fondo {
-    transition: none;
   }
 }
 
@@ -1133,4 +1124,37 @@ html:has(dialog.ca-bloquea[open]) {
 .ca-retomar-punto { animation: ca-retomar-punto 1.8s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   .ca-retomar, .ca-retomar-paso, .ca-retomar-punto { animation: none; }
+}
+
+/* Tira de aumentos y barras de /paritarias (components/paritarias). */
+.ca-par-sin {
+  background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgba(24, 24, 27, 0.06) 5px 6px);
+}
+.ca-par-mes {
+  animation: ca-par-mes 0.45s var(--ease-fluid) calc(var(--i, 0) * 0.035s) backwards;
+}
+@keyframes ca-par-mes {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@supports (animation-timeline: view()) {
+  .ca-par-barra {
+    transform-origin: left;
+    animation: ca-par-barra linear both;
+    animation-timeline: view();
+    animation-range: entry 10% cover 30%;
+  }
+}
+@keyframes ca-par-barra {
+  from {
+    scale: 0 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ca-par-mes,
+  .ca-par-barra {
+    animation: none;
+  }
 }

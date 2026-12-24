@@ -144,6 +144,7 @@ const PAGINAS: readonly (readonly [string, string])[] = [
   [`${BASE}/convenios/comercio`, '2026-12-23'],
   [`${BASE}/convenios/uocra`, '2026-12-23'],
   [`${BASE}/convenios/camioneros`, '2026-06-13'],
+  [`${BASE}/paritarias`, '2026-12-24'],
   [`${BASE}/sobre`, '2026-09-30'],
   [`${BASE}/abogados`, '2026-12-01'],
 ]

@@ -20,7 +20,7 @@ import { RespuestaPrimero } from "@/components/RespuestaPrimero";
 import { SelloVerificado } from "@/components/SelloVerificado";
 import { EmailCapture } from "@/components/EmailCapture";
 import { calcularUocra } from "@/lib/convenios";
-import { hoyAR, periodoDeMes, vigenteEn } from "@/lib/hoy";
+import { anioAR, hoyAR, periodoDeMes, vigenteEn } from "@/lib/hoy";
 
 // El mes que se muestra es el que se liquida hoy (o el último cargado si la escala no llegó): así
 // la página no se queda anclada en un mes viejo cuando entra una escala nueva.
@@ -43,21 +43,23 @@ function datosDelMes() {
 
 type DatosDelMes = ReturnType<typeof datosDelMes>;
 
-export const metadata: Metadata = {
-  title: "Sueldos UOCRA 2026: jornales por categoría y zona",
-  description:
-    "Jornales oficiales de UOCRA (CCT 76/75) por categoría y zona, de jornal a sueldo mensual con asistencia perfecta y suma no remunerativa.",
-  alternates: { canonical: "/convenios/uocra" },
-  openGraph: {
-    images: [
-      {
-        url: `/og?t=${encodeURIComponent("Sueldos UOCRA 2026")}&s=${encodeURIComponent("Jornales por zona y categoría (CCT 76/75)")}`,
-        width: 1200,
-        height: 630,
-      },
-    ],
-  },
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Sueldos UOCRA ${anioAR()}: jornales por categoría y zona`,
+    description:
+      "Jornales oficiales de UOCRA (CCT 76/75) por categoría y zona, de jornal a sueldo mensual con asistencia perfecta y suma no remunerativa.",
+    alternates: { canonical: "/convenios/uocra" },
+    openGraph: {
+      images: [
+        {
+          url: `/og?t=${encodeURIComponent(`Sueldos UOCRA ${anioAR()}`)}&s=${encodeURIComponent("Jornales por zona y categoría (CCT 76/75)")}`,
+          width: 1200,
+          height: 630,
+        },
+      ],
+    },
+  };
+}
 
 const crearFaqs = ({ MES, MES_TXT, ULTIMO, OFICIAL_A, SNR_OFICIAL_A, TIENE_SNR }: DatosDelMes, comprobadoEl: string) => [
   {
@@ -128,7 +130,7 @@ export default async function UocraPage() {
     "@graph": [
       ORGANIZACION,
       datasetSchema({
-        nombre: "Escala salarial UOCRA 2026 (CCT 76/75)",
+        nombre: `Escala salarial UOCRA ${anioAR()} (CCT 76/75)`,
         descripcion:
           `Jornales por categoría y zona del CCT 76/75 (construcción), de ${MESES_UOCRA[0].etiqueta.toLowerCase()} a ${ULTIMO.etiqueta.toLowerCase()}, con asistencia perfecta y suma no remunerativa, verificados contra los acuerdos firmados UOCRA-CAMARCO.`,
         url: "/convenios/uocra",
@@ -138,7 +140,7 @@ export default async function UocraPage() {
       }),
       {
         "@type": "WebApplication",
-        name: "Calculadora de sueldo UOCRA 2026",
+        name: `Calculadora de sueldo UOCRA ${anioAR()}`,
         url: "https://calcular.ar/convenios/uocra",
         applicationCategory: "FinanceApplication",
         operatingSystem: "Web",
@@ -169,7 +171,7 @@ export default async function UocraPage() {
           · UOCRA
         </p>
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
-          Sueldos de UOCRA 2026: jornales por categoría y zona (CCT 76/75)
+          Sueldos de UOCRA {anioAR()}: jornales por categoría y zona (CCT 76/75)
         </h1>
         <p className="text-zinc-600">
           Elegí tu categoría y tu zona y pasá del <strong>jornal por hora</strong> al{" "}
@@ -338,8 +340,16 @@ export default async function UocraPage() {
       <EmailCapture
         source="convenio-uocra"
         headline="Avisame cuando UOCRA firme la próxima paritaria"
-        subtext="Los jornales cambian varias veces por año. Esta página se actualiza el mismo día que sale el acuerdo con CAMARCO y te mandamos un mail, así no liquidás con la escala vieja. Sin spam."
+        subtext="Los jornales cambian varias veces por año. Cuando sale una escala nueva, te llega en el resumen de los lunes, así no liquidás con la vieja. Sin spam."
       />
+
+      <p className="text-sm text-zinc-600">
+        ¿Y los otros gremios? Mirá{" "}
+        <Link href="/paritarias" className="font-medium text-emerald-700 underline underline-offset-2">
+          qué aumento tiene cada uno, mes por mes
+        </Link>
+        .
+      </p>
 
       <section className="space-y-4">
         <h2 className="text-xl font-bold text-zinc-900">Preguntas frecuentes</h2>

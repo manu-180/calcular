@@ -290,6 +290,12 @@ const DEFS: Record<GrupoId, Def[]> = {
       claves: ["convenio colectivo", "cct", "paritarias", "escala salarial", "gremio", "sindicato"],
     },
     {
+      href: "/paritarias",
+      titulo: "Paritarias",
+      descripcion: "Qué aumento tiene cada gremio, mes por mes",
+      claves: ["paritaria", "aumento", "acuerdo salarial", "proxima paritaria", "aumento de sueldo"],
+    },
+    {
       href: "/convenios/comercio",
       titulo: "Empleados de Comercio",
       descripcion: "Tu sueldo por categoría con la escala de FAECYS",

@@ -18,7 +18,7 @@ import { datasetSchema, ORGANIZACION } from "@/lib/schema";
 import { RespuestaPrimero } from "@/components/RespuestaPrimero";
 import { SelloVerificado } from "@/components/SelloVerificado";
 import { calcularComercio } from "@/lib/convenios";
-import { periodoDeMes, vigenteEn } from "@/lib/hoy";
+import { anioAR, periodoDeMes, vigenteEn } from "@/lib/hoy";
 
 // Title con la cifra de 8 horas del mes vigente: en Search Console la página sale para «cuánto
 // cobra un empleado de comercio por 8 / 4 horas» y casi nadie la elegía (bitácora 2026-10-24).
@@ -31,7 +31,7 @@ export function generateMetadata(): Metadata {
     openGraph: {
       images: [
         {
-          url: `/og?t=${encodeURIComponent("Empleados de Comercio 2026")}&s=${encodeURIComponent("Calculadora y escala oficial CCT 130/75")}`,
+          url: `/og?t=${encodeURIComponent(`Empleados de Comercio ${anioAR()}`)}&s=${encodeURIComponent("Calculadora y escala oficial CCT 130/75")}`,
           width: 1200,
           height: 630,
         },
@@ -71,8 +71,8 @@ const crearFaqs = ({ MES, MES_TXT, VENDEDOR_B, BASICO_MIN, BASICO_MAX, $ }: Dato
     a: "Las tres cifras existen, y por eso hay tanta confusión. Los $120.000 son la suma no remunerativa de todos los meses: $100.000 que vienen de los acuerdos de 2025 ($40.000 + $60.000) más los $20.000 del acuerdo del 26/3/2026. Desde diciembre bajan de a $20.000 por mes, porque pasan al básico. Los $50.000 son otra cosa: un bono por única vez, en dos cuotas de $25.000. Hubo dos: el del acuerdo de julio (se pagó en julio y agosto de 2026) y el del acuerdo del 27/10/2026 (octubre y noviembre). Ninguno suma antigüedad ni presentismo.",
   },
   {
-    q: "¿Qué aumento tiene comercio en 2026?",
-    a: "Hubo tres acuerdos, todos en tramos que no se acumulan. El del 26/3/2026 dio un 5% entre abril y junio (+2%, +1,5% y +1,5%). El del 22/7/2026 dio un 5,7% entre julio y septiembre, sobre el total de junio. Y el del 27/10/2026 dio otro 5,7% entre octubre y diciembre, sobre el total de septiembre (básico + $120.000): +1,9% en octubre, +3,8% en noviembre y +5,7% en diciembre. Los dos últimos sumaron además un bono de $50.000 cada uno, en dos cuotas.",
+    q: "¿Qué aumento tiene Comercio?",
+    a: "El último acuerdo, del 27/10/2026, dio un 5,7% entre octubre y diciembre de 2026, sobre el total de septiembre (básico + $120.000): +1,9% en octubre, +3,8% en noviembre y +5,7% en diciembre. El anterior, del 22/7/2026, había dado otro 5,7% entre julio y septiembre, sobre el total de junio. Y el del 26/3/2026, un 5% entre abril y junio (+2%, +1,5% y +1,5%). En los tres, los tramos no se acumulan. Los dos últimos sumaron además un bono de $50.000 cada uno, en dos cuotas.",
   },
   {
     q: "¿Cómo se calcula la antigüedad en comercio?",
@@ -131,7 +131,7 @@ export default function ComercioPage() {
     "@graph": [
       ORGANIZACION,
       datasetSchema({
-        nombre: "Escala salarial Empleados de Comercio 2026 (CCT 130/75)",
+        nombre: `Escala salarial Empleados de Comercio ${anioAR()} (CCT 130/75)`,
         descripcion:
           "Básicos por categoría del CCT 130/75 (FAECYS), de abril de 2026 a mayo de 2027, con las sumas no remunerativas, los bonos por única vez y los adicionales, verificados contra la circular oficial.",
         url: "/convenios/comercio",
@@ -139,7 +139,7 @@ export default function ComercioPage() {
       }),
       {
         "@type": "WebApplication",
-        name: "Calculadora de sueldo de Empleados de Comercio 2026",
+        name: `Calculadora de sueldo de Empleados de Comercio ${anioAR()}`,
         url: "https://calcular.ar/convenios/comercio",
         applicationCategory: "FinanceApplication",
         operatingSystem: "Web",
@@ -170,7 +170,7 @@ export default function ComercioPage() {
           · Empleados de Comercio
         </p>
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
-          Sueldo de Empleados de Comercio 2026 (CCT 130/75)
+          Sueldo de Empleados de Comercio {anioAR()} (CCT 130/75)
         </h1>
         <p className="text-zinc-600">
           Elegí tu categoría y mirá <strong>tu sueldo de convenio</strong> con antigüedad,

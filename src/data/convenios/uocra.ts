@@ -133,6 +133,8 @@ export type MesUocra = {
   etiqueta: string;
   mes: number;
   anio: number;
+  /** Aumento que fija el acuerdo para ese mes, sobre el básico del mes anterior (/paritarias). */
+  aumentoPct?: number;
   /** Día en que se cargó o se corrigió la escala, si fue después de publicada la página o antes de que empiece el mes. */
   cargadoISO?: string;
   // Jornal horario por categoría y zona (valor "Total" de la tabla oficial: el adicional
@@ -263,6 +265,7 @@ export const MESES_UOCRA: MesUocra[] = [
     etiqueta: "Septiembre 2026",
     mes: 9,
     anio: 2026,
+    aumentoPct: 1.9,
     cambios:
       "Arranca el tercer tramo de la paritaria abril 2026-marzo 2027 (acuerdo del 21/9/2026): +1,9% sobre los básicos vigentes al 31 de agosto. Sin suma no remunerativa. Sigue el aporte solidario del 2% para no afiliados.",
     jornales: {
@@ -285,6 +288,7 @@ export const MESES_UOCRA: MesUocra[] = [
     etiqueta: "Octubre 2026",
     mes: 10,
     anio: 2026,
+    aumentoPct: 1.8,
     cambios:
       "+1,8% acumulativo sobre los básicos de septiembre (acuerdo del 21/9/2026). Sin suma no remunerativa.",
     jornales: {
@@ -307,6 +311,7 @@ export const MESES_UOCRA: MesUocra[] = [
     etiqueta: "Noviembre 2026",
     mes: 11,
     anio: 2026,
+    aumentoPct: 1.7,
     cambios:
       "+1,7% acumulativo sobre los básicos de octubre, último mes del acuerdo del 21/9/2026. Sin suma no remunerativa.",
     jornales: {
@@ -329,6 +334,7 @@ export const MESES_UOCRA: MesUocra[] = [
     etiqueta: "Diciembre 2026",
     mes: 12,
     anio: 2026,
+    aumentoPct: 2,
     cargadoISO: "2026-12-23",
     cambios:
       "+2% sobre los básicos de noviembre: primer mes del acuerdo del 15/12/2026, el cuarto tramo de la paritaria. Sin suma no remunerativa: el aumento va entero al básico.",
@@ -352,6 +358,7 @@ export const MESES_UOCRA: MesUocra[] = [
     etiqueta: "Enero 2027",
     mes: 1,
     anio: 2027,
+    aumentoPct: 1.8,
     cargadoISO: "2026-12-23",
     cambios:
       "+1,8% acumulativo sobre los básicos de diciembre, segundo mes del acuerdo del 15/12/2026. Sin suma no remunerativa.",
@@ -375,6 +382,7 @@ export const MESES_UOCRA: MesUocra[] = [
     etiqueta: "Febrero 2027",
     mes: 2,
     anio: 2027,
+    aumentoPct: 1.8,
     cargadoISO: "2026-12-23",
     cambios:
       "+1,8% acumulativo sobre los básicos de enero, último mes del acuerdo del 15/12/2026. Sin suma no remunerativa. La Comisión Especial se reúne el 22/2/2027 para definir marzo en adelante.",
