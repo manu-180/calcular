@@ -61,7 +61,7 @@ export function OfertaPlanilla({
             </svg>
             Excel y Google Sheets
           </p>
-          <h3 id={idTitulo} className="mt-3 text-[1.375rem] font-bold leading-tight tracking-tight text-zinc-900 sm:text-2xl">
+          <h3 id={idTitulo} className="mt-3 scroll-mt-16 text-[1.375rem] font-bold leading-tight tracking-tight text-zinc-900 sm:text-2xl">
             {titulo}
           </h3>
           <p className="mt-2 text-[15px] leading-relaxed text-zinc-600">{bajada}</p>

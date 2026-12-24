@@ -67,7 +67,7 @@ export default function PlanillaGananciasJubiladosPage() {
           <span className="text-emerald-600">mes por mes, contra tu recibo</span>
         </>
       }
-      bajada="La planilla de Excel y Google Sheets para jubilados y pensionados a los que les retienen Ganancias. Cargás los doce haberes del año y lo que dice cada recibo, y te muestra cuánto correspondía en cada mes y cuánto de más o de menos te retuvieron."
+      bajada="Cargás tus haberes del año y lo que dice cada recibo, y te muestra cuánto correspondía retener en cada mes y cuánto te retuvieron de más o de menos."
       respuestaPrimero={
         <p>
           Es un archivo de <strong>Excel y Google Sheets</strong> que hace la cuenta que de verdad hace tu caja: el{" "}

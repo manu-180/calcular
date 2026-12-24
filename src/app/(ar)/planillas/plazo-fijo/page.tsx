@@ -65,7 +65,7 @@ export default function PlanillaPlazoFijoPage() {
           <span className="text-emerald-600">Sabelo con el dato oficial</span>
         </>
       }
-      bajada="La planilla de Excel y Google Sheets para el que tiene plata en plazos fijos, en uno o en varios bancos. Cargás cada uno una vez y te dice cuándo vence, cuánto cobrás y si le ganó al IPC del INDEC. Además, simula renovar un año, compararlo con un UVA y escalonar vencimientos."
+      bajada="Cargás cada plazo fijo una vez y te dice cuándo vence, cuánto cobrás y si le ganó a la inflación. También compara renovar un año, un UVA o escalonar vencimientos."
       respuestaPrimero={
         <p>
           La planilla de plazos fijos es un archivo de <strong>Excel y Google Sheets</strong> para

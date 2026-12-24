@@ -85,7 +85,7 @@ export default function PlanillaAlquileresPage() {
           <span className="text-emerald-600">con el IPC oficial ya cargado</span>
         </>
       }
-      bajada="La planilla de Excel y Google Sheets para el que alquila una o varias propiedades. Cargás cada contrato una vez y te dice cuánto cobrar este mes y cuándo toca el próximo aumento. Además, te arma el recibo y el mensaje para tu inquilino con la cuenta."
+      bajada="Cargás cada contrato una vez y te dice cuánto cobrar este mes y cuándo toca el próximo aumento. También te arma el recibo y el mensaje para tu inquilino."
       respuestaPrimero={
         <p>
           La planilla de alquileres es un archivo de <strong>Excel y Google Sheets</strong> para

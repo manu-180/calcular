@@ -67,7 +67,7 @@ export default function PlanillaCamionerosPage() {
           <span className="text-emerald-600">y los kilómetros, comidas y pernoctadas ya cargados</span>
         </>
       }
-      bajada="La planilla de Excel y Google Sheets para transportistas y estudios. Elegís categoría, mes y antigüedad, sumás los viajes del mes y te da el bruto, los aportes, los viáticos aparte y lo que cobra el chofer. Trae nómina de la flota, recibo para imprimir y aguinaldo."
+      bajada="Elegís categoría, mes y antigüedad, sumás los viajes y te da el bruto, los aportes, los viáticos aparte y lo que cobra el chofer. Trae nómina, recibo y aguinaldo."
       respuestaPrimero={
         <p>
           La planilla de sueldos de Camioneros (CCT 40/89) es una hoja de <strong>Excel y Google Sheets</strong> con

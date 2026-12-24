@@ -64,7 +64,7 @@ export default async function PlanillaUocraPage() {
           <span className="text-emerald-600">de las cuatro zonas, ya cargados</span>
         </>
       }
-      bajada={`La planilla de Excel y Google Sheets para la construcción. Elegís categoría, zona, mes y horas, y te da el básico, la asistencia perfecta del 20%, la suma no remunerativa y el neto. Y si a alguien lo registraron en una categoría más baja, calcula lo que le deben desde ${DESDE}. Los jornales salen de los acuerdos firmados por UOCRA y CAMARCO, no de un resumen.`}
+      bajada="Elegís categoría, zona, mes y horas, y te da el básico, la asistencia perfecta, la suma no remunerativa y el neto. También calcula lo que se debe si alguien está mal categorizado."
       respuestaPrimero={
         <p>
           La planilla de sueldos de UOCRA (CCT 76/75) es una hoja de{" "}

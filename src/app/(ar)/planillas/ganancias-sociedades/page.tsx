@@ -67,7 +67,7 @@ export default function PlanillaGananciasSociedadesPage() {
           <span className="text-emerald-600">con la tabla que de verdad le toca</span>
         </>
       }
-      bajada="La planilla de Excel y Google Sheets para liquidar Ganancias de una SA, SAS o SRL. Cargás el cierre del ejercicio y la ganancia neta imponible: sale el tramo, el impuesto determinado, la alícuota efectiva, el 7% de los dividendos y los quebrantos de años anteriores ya actualizados por IPC."
+      bajada="Para SA, SAS y SRL. Cargás el cierre y la ganancia neta, y te da el impuesto, la alícuota efectiva, los dividendos y los quebrantos anteriores ya actualizados por IPC."
       respuestaPrimero={
         <p>
           Es un archivo de <strong>Excel y Google Sheets</strong> con la{" "}

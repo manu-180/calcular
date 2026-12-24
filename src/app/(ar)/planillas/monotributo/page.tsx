@@ -65,7 +65,7 @@ export default function PlanillaMonotributoPage() {
           <span className="text-emerald-600">antes de saltar de categoría</span>
         </>
       }
-      bajada="La planilla de Excel y Google Sheets para monotributistas. Cargás lo que facturaste cada mes y te dice qué categoría te toca, qué la define, cuánto margen te queda y cuánto vas a pagar por mes."
+      bajada="Cargás lo que facturaste cada mes y te dice qué categoría te toca, cuánto margen te queda y cuánto vas a pagar por mes."
       respuestaPrimero={
         <p>
           La planilla de monotributo es una hoja de <strong>Excel y Google Sheets</strong> con la{" "}

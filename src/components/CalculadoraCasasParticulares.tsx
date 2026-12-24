@@ -12,6 +12,7 @@ import {
 import { calcularCasasParticulares, categoriaPorId, type Modalidad } from "@/lib/casas-particulares";
 import { formatARS, primerError, errorCantidad, parseDecimal } from "@/lib/formato";
 import { ErrorCalculo } from "@/components/ErrorCalculo";
+import { AtajoOferta } from "@/components/oferta/AtajoOferta";
 import { OfertaPlanilla } from "@/components/OfertaPlanilla";
 import { LiquidadorCTA } from "@/components/liquidador/LiquidadorCTA";
 import { hojaCasas } from "@/components/oferta/hojas";
@@ -266,6 +267,12 @@ export function CalculadoraCasasParticulares({ oferta }: { oferta?: DatosOferta 
               {res.categoria.nombre} · {res.modalidad === "con-retiro" ? "con retiro" : "sin retiro"} ·{" "}
               {horasSemanales} h por semana
             </p>
+
+            {oferta && previa && (
+              <div className="mt-4">
+                <AtajoOferta slug="planilla-casas-particulares" pregunta="¿Le pagás todos los meses?" respuesta="La planilla hace la cuenta, el aguinaldo y el recibo para firmar." />
+              </div>
+            )}
 
             <dl className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
               <div className="flex justify-between border-b border-zinc-200 pb-1.5">

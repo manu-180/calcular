@@ -54,7 +54,7 @@ export default function PlanillaVacacionesPage() {
           <span className="text-emerald-600">con el aviso y la nota listos</span>
         </>
       }
-      bajada="Cargás a cada persona una vez. La planilla te dice cuántos días le tocan, qué fecha de inicio vale, hasta cuándo tenés para avisarle, cuánto pagarle al empezar, y te arma la nota para firmar."
+      bajada="Cargás a cada persona una vez y te dice cuántos días le tocan, hasta cuándo avisarle y cuánto pagarle. También te arma la nota para firmar."
       respuestaPrimero={
         <p>
           La planilla de vacaciones {ANIO_VACACIONES} es un archivo de <strong>Excel y Google Sheets</strong> para quien

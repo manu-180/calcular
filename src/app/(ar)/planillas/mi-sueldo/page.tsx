@@ -57,7 +57,7 @@ export default function PlanillaMiSueldoPage() {
           <span className="text-emerald-600">le gana a la inflación</span>
         </>
       }
-      bajada="La planilla de Excel y Google Sheets para el que cobra en relación de dependencia. Cargás tus recibos y te marca si los descuentos están bien. Te muestra cuánto vale tu sueldo con el IPC oficial y te arma una hoja con el aumento que necesitás para recuperarlo."
+      bajada="Cargás tus recibos y te marca si los descuentos están bien. Te muestra cuánto vale tu sueldo contra la inflación y qué aumento necesitás para recuperarlo."
       respuestaPrimero={
         <p>
           La Planilla Mi Sueldo es un archivo de <strong>Excel y Google Sheets</strong> para empleados en relación

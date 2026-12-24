@@ -12,6 +12,7 @@ import { calcularComercio } from "@/lib/convenios";
 import { formatARS, parseDecimal } from "@/lib/formato";
 import { CompartirWhatsApp } from "@/components/CompartirWhatsApp";
 import Link from "next/link";
+import { AtajoOferta } from "@/components/oferta/AtajoOferta";
 import { OfertaPlanilla } from "@/components/OfertaPlanilla";
 import { hojaComercio } from "@/components/oferta/hojas";
 import { prefill } from "@/lib/prefill/comercio";
@@ -232,6 +233,10 @@ Escala oficial CCT 130/75: https://calcular.ar/convenios/comercio`);
                   </p>
                 </div>
               </div>
+
+              {oferta && previa && datosCompra && categoria && (
+                <AtajoOferta slug="planilla-comercio" pregunta="¿Pagás vos este sueldo?" respuesta="La planilla lo liquida todos los meses, con la escala ya cargada." />
+              )}
 
               <dl className="space-y-1.5 rounded-lg bg-zinc-50 p-4 text-sm">
                 <div className="flex justify-between">

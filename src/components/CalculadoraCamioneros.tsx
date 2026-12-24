@@ -6,6 +6,7 @@ import { CATEGORIAS_CAMIONEROS, MESES_CAMIONEROS } from "@/data/convenios/camion
 import { calcularCamioneros } from "@/lib/convenios";
 import { formatARS } from "@/lib/formato";
 import { CompartirWhatsApp } from "@/components/CompartirWhatsApp";
+import { AtajoOferta } from "@/components/oferta/AtajoOferta";
 import { OfertaPlanilla } from "@/components/OfertaPlanilla";
 import { hojaCamioneros } from "@/components/camioneros/hoja";
 import { VIATICOS_CAMIONEROS } from "@/components/camioneros/viaticos";
@@ -168,6 +169,10 @@ Escala oficial CCT 40/89: https://calcular.ar/convenios/camioneros`);
                   </p>
                 </div>
               </div>
+
+              {oferta && previa && datosCompra && categoria && mes && (
+                <AtajoOferta slug="planilla-camioneros" pregunta="¿Pagás vos este sueldo?" respuesta="La planilla lo liquida todos los meses, con viáticos y kilómetros." />
+              )}
 
               <dl className="space-y-1.5 rounded-lg bg-zinc-50 p-4 text-sm">
                 <div className="flex justify-between">
