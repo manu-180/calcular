@@ -104,7 +104,7 @@ async function main() {
     );
     check(
       "Content-Disposition attachment con el nombre del archivo del producto",
-      res.headers.get("content-disposition") === `attachment; filename="${UOCRA.archivo}"`,
+      res.headers.get("content-disposition") === `attachment; filename="planilla-uocra.xlsx"`,
       res.headers.get("content-disposition"),
     );
     check(
@@ -245,7 +245,7 @@ async function personalizada() {
       check("con datos válidos → 200 con un .xlsx", res.status === 200 && esXlsx(cuerpo), res.status);
       check("el archivo trae lo que cargó la persona", (await celdaZ99(cuerpo)) === "Ana");
       check("Content-Length del archivo personalizado", res.headers.get("content-length") === String(cuerpo.length));
-      check("mismo nombre de archivo", res.headers.get("content-disposition") === `attachment; filename="${UOCRA.archivo}"`);
+      check("mismo nombre de archivo", res.headers.get("content-disposition") === `attachment; filename="planilla-uocra.xlsx"`);
     }
 
     pagos = { "902902": conDatos({ nombre: "Beto" }) };

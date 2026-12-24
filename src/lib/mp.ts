@@ -76,8 +76,8 @@ export const PRODUCTOS: Record<ProductoSlug, Producto> = {
   "planilla-comercio": {
     slug: "planilla-comercio",
     slugLegado: "planilla-comercio-2026",
-    titulo: "Planilla de sueldos Empleados de Comercio 2026",
-    tituloCorto: "Planilla Comercio 2026",
+    titulo: "Planilla de sueldos Empleados de Comercio",
+    tituloCorto: "Planilla Comercio",
     convenio: "CCT 130/75, Empleados de Comercio",
     paraQuien: "Para liquidar sueldos de comercio con la escala de FAECYS ya cargada",
     disparadorActualizacion: "cada vez que FAECYS publica una circular con escala nueva",
@@ -90,8 +90,8 @@ export const PRODUCTOS: Record<ProductoSlug, Producto> = {
   },
   "planilla-uocra": {
     slug: "planilla-uocra",
-    titulo: "Planilla de sueldos UOCRA 2026",
-    tituloCorto: "Planilla UOCRA 2026",
+    titulo: "Planilla de sueldos UOCRA",
+    tituloCorto: "Planilla UOCRA",
     convenio: "CCT 76/75 y 577/10, Construcción (UOCRA)",
     paraQuien: "Para liquidar jornales de la construcción en las cuatro zonas",
     disparadorActualizacion: "cada vez que UOCRA y CAMARCO firman un tramo nuevo",
@@ -107,8 +107,8 @@ export const PRODUCTOS: Record<ProductoSlug, Producto> = {
   // éstas las paga una familia o un monotributista de su bolsillo.
   "planilla-casas-particulares": {
     slug: "planilla-casas-particulares",
-    titulo: "Planilla de sueldo de Casas Particulares 2026",
-    tituloCorto: "Planilla Casas Particulares 2026",
+    titulo: "Planilla de sueldo de Casas Particulares",
+    tituloCorto: "Planilla Casas Particulares",
     convenio: "Ley 26.844, Personal de Casas Particulares",
     paraQuien: "Para la familia que le paga el sueldo a una empleada doméstica",
     disparadorActualizacion: "cada vez que la Comisión Nacional de Trabajo en Casas Particulares fija una escala nueva",
@@ -121,8 +121,8 @@ export const PRODUCTOS: Record<ProductoSlug, Producto> = {
   },
   "planilla-monotributo": {
     slug: "planilla-monotributo",
-    titulo: "Planilla de control de Monotributo 2026",
-    tituloCorto: "Planilla Monotributo 2026",
+    titulo: "Planilla de control de Monotributo",
+    tituloCorto: "Planilla Monotributo",
     convenio: "Régimen Simplificado (Monotributo) de ARCA",
     paraQuien: "Para el monotributista que quiere saber cuánto más puede facturar sin saltar de categoría",
     disparadorActualizacion: "cada vez que ARCA actualiza las categorías (febrero y agosto)",
@@ -135,8 +135,8 @@ export const PRODUCTOS: Record<ProductoSlug, Producto> = {
   },
   "planilla-alquileres": {
     slug: "planilla-alquileres",
-    titulo: "Planilla de alquileres 2026",
-    tituloCorto: "Planilla de alquileres 2026",
+    titulo: "Planilla de alquileres",
+    tituloCorto: "Planilla de alquileres",
     convenio: "Contratos de alquiler con ajuste por IPC",
     paraQuien: "Para el dueño que alquila una o varias propiedades: ajustes, recibos y la carta de aumento",
     disparadorActualizacion: "cada mes, cuando el INDEC publica el IPC nuevo,",
@@ -163,8 +163,8 @@ export const PRODUCTOS: Record<ProductoSlug, Producto> = {
   },
   "planilla-mi-sueldo": {
     slug: "planilla-mi-sueldo",
-    titulo: "Planilla Mi Sueldo 2026",
-    tituloCorto: "Planilla Mi Sueldo 2026",
+    titulo: "Planilla Mi Sueldo",
+    tituloCorto: "Planilla Mi Sueldo",
     convenio: "Control de recibos de sueldo, LCT y aportes de ley",
     paraQuien: "Para el empleado que quiere controlar cada recibo y saber cuánto le comió la inflación",
     disparadorActualizacion: "cada mes, cuando el INDEC publica el IPC nuevo,",
@@ -177,8 +177,8 @@ export const PRODUCTOS: Record<ProductoSlug, Producto> = {
   },
   "planilla-camioneros": {
     slug: "planilla-camioneros",
-    titulo: "Planilla de sueldos Camioneros 2026",
-    tituloCorto: "Planilla Camioneros 2026",
+    titulo: "Planilla de sueldos Camioneros",
+    tituloCorto: "Planilla Camioneros",
     convenio: "CCT 40/89, Camioneros (FADEEAC)",
     paraQuien: "Para liquidar sueldos de choferes y personal de transporte con la escala firmada cargada",
     disparadorActualizacion: "cada vez que Camioneros y FADEEAC firman una escala nueva",
@@ -191,8 +191,8 @@ export const PRODUCTOS: Record<ProductoSlug, Producto> = {
   },
   "planilla-vacaciones": {
     slug: "planilla-vacaciones",
-    titulo: "Planilla de vacaciones 2026",
-    tituloCorto: "Planilla de vacaciones 2026",
+    titulo: "Planilla de vacaciones",
+    tituloCorto: "Planilla de vacaciones",
     convenio: "LCT arts. 150 a 157, vacaciones anuales",
     paraQuien: "Para el empleador que organiza, avisa y paga las vacaciones de su equipo sin errores",
     disparadorActualizacion: "cada vez que cambia una norma o un feriado que afecta las vacaciones",
@@ -205,8 +205,8 @@ export const PRODUCTOS: Record<ProductoSlug, Producto> = {
   },
   "planilla-plazo-fijo": {
     slug: "planilla-plazo-fijo",
-    titulo: "Planilla de plazos fijos 2026",
-    tituloCorto: "Planilla de plazos fijos 2026",
+    titulo: "Planilla de plazos fijos",
+    tituloCorto: "Planilla de plazos fijos",
     convenio: "Plazo fijo tradicional y UVA, con tasas del BCRA e IPC del INDEC",
     paraQuien: "Para el ahorrista que quiere seguir sus plazos fijos y saber si le ganan a la inflación",
     disparadorActualizacion: "cada mes, cuando el INDEC publica el IPC nuevo,",
@@ -222,8 +222,8 @@ export const PRODUCTOS: Record<ProductoSlug, Producto> = {
   // porque es gasto del negocio, no del bolsillo de una familia.
   "planilla-ganancias-sociedades": {
     slug: "planilla-ganancias-sociedades",
-    titulo: "Planilla de Ganancias de sociedades 2026",
-    tituloCorto: "Planilla Ganancias de sociedades 2026",
+    titulo: "Planilla de Ganancias de sociedades",
+    tituloCorto: "Planilla Ganancias de sociedades",
     convenio: "Impuesto a las Ganancias, art. 73 (sociedades)",
     paraQuien: "Para la SA, SAS o SRL (o su contador) que liquida Ganancias y arrastra quebrantos",
     disparadorActualizacion:
@@ -240,8 +240,8 @@ export const PRODUCTOS: Record<ProductoSlug, Producto> = {
   // la paga un jubilado de su bolsillo.
   "planilla-ganancias-jubilados": {
     slug: "planilla-ganancias-jubilados",
-    titulo: "Planilla de Ganancias para jubilados 2026",
-    tituloCorto: "Planilla Ganancias jubilados 2026",
+    titulo: "Planilla de Ganancias para jubilados",
+    tituloCorto: "Planilla Ganancias jubilados",
     convenio: "Impuesto a las Ganancias, art. 30 (deducción específica de jubilados y pensionados)",
     paraQuien: "Para el jubilado o pensionado al que le retienen Ganancias y quiere controlar mes a mes si le retienen bien",
     disparadorActualizacion: "cada vez que ANSES publica el haber mínimo de un mes nuevo o ARCA actualiza la escala y las deducciones",
@@ -546,7 +546,23 @@ export function metadataPreferencia(
   return JSON.stringify(con).length <= METADATA_MAX ? con : base;
 }
 
+// MP contesta en 1 a 3 s, pero cada tanto una llamada se cuelga (15 s medidos el 23/12/2026) y el
+// comprador se va mirando «Te llevamos a MercadoPago…». Repetirla no cuesta nada: la preferencia que
+// quede huérfana no cobra, y las dos llevan la misma external_reference.
+const ESPERA_PREFERENCIA_MS = [6_000, 12_000];
+
 async function postPreferencia(p: CrearPreferenciaParams, metadata: Record<string, string>): Promise<Response> {
+  try {
+    const res = await enviarPreferencia(p, metadata, ESPERA_PREFERENCIA_MS[0]);
+    if (res.status < 500) return res;
+    console.warn(`[mp] preferencia ${res.status}, reintento:`, p.producto.slug);
+  } catch (e) {
+    console.warn("[mp] preferencia sin respuesta, reintento:", p.producto.slug, e instanceof Error ? e.name : e);
+  }
+  return enviarPreferencia(p, metadata, ESPERA_PREFERENCIA_MS[1]);
+}
+
+async function enviarPreferencia(p: CrearPreferenciaParams, metadata: Record<string, string>, esperaMs: number): Promise<Response> {
   return fetch(`${MP_API}/checkout/preferences`, {
     method: "POST",
     headers: {
@@ -574,6 +590,7 @@ async function postPreferencia(p: CrearPreferenciaParams, metadata: Record<strin
       ...(p.notificationUrl ? { notification_url: p.notificationUrl } : {}),
     }),
     cache: "no-store",
+    signal: AbortSignal.timeout(esperaMs),
   });
 }
 

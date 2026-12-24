@@ -93,16 +93,3 @@ ${boton(d.urlTarjeta, "Actualizar el medio de pago →")}
     ),
   };
 }
-
-export function bloqueSuscripcionEntrega(o: { nombre: string; mensual: number; url: string }): string {
-  return `<table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;border:1px solid #e5e7eb;border-radius:8px;">
-  <tr><td style="padding:16px 20px;">
-    <p style="margin:0 0 6px;font-size:15px;font-weight:600;color:#111827;">¿Querés que la escala nueva te llegue sola?</p>
-    <p style="margin:0 0 12px;font-size:14px;color:#374151;line-height:1.6;">
-      Con la suscripción, cada vez que se firma una escala de ${esc(o.nombre)} te mandamos la planilla actualizada,
-      también la del año que viene. ${pesos(o.mensual)} por mes y te das de baja cuando quieras.
-    </p>
-    <a href="${esc(o.url)}" style="color:${VERDE};font-size:14px;font-weight:600;">Pasarme a la que se actualiza sola →</a>
-  </td></tr>
-</table>`;
-}
