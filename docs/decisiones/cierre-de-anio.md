@@ -67,3 +67,20 @@ cae sola después del 24/12.
 
 Piso de Ganancias: los textos decían $2.800.000 de bruto y el motor da $3.000.000. Ahora sale de
 `pisoBrutoGanancias()`, nunca escrito a mano.
+
+## Estado al 25/12/2026, para retomar
+
+Hecho: el PR #456 tiene todo el trabajo y está al día con `main` (`3a1fb0853`). Su CI y los ensayos con fecha
+15/2, 5/3 y 10/5/2027 dieron verde; el del 10/1/2027 dio verde sobre `542ebc8aa`.
+
+Falta:
+
+1. **Build completo y vista previa: nunca se corrieron.** Las ramas `claude/**` no construyen por push
+   (`vercel.json`), así que hay que crear una sola a mano y mirar en celular y escritorio las páginas nuevas
+   (`/paritarias`, `/feriado-trabajado`, `/monotributo/aumento`) y las de venta.
+2. **Mergear antes del 1/1/2027**, de noche y antes de las 20:50. Lo decide Manuel. Al mergear, los crons
+   `suscripciones` y `contadores` avisan solos de las escalas nuevas.
+3. 28/12: evaluar la tarjeta de compra. Hasta entonces no tocar su estructura.
+4. Sin investigar: algunas visitas que la base rechaza por `ca_vistas_sitio_mercado_check`.
+5. Decide Manuel: prender `AVISO_COMPRADORES=1` y avisar o no a quienes compraron la planilla de Comercio desde
+   el 28/10.
