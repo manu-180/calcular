@@ -322,6 +322,13 @@ export default function HorasExtrasPage() {
           ))}
         </div>
         <p className="text-sm text-zinc-500">
+          ¿Trabajaste un feriado dentro de tu horario? Eso no es hora extra:{" "}
+          <Link href="/feriado-trabajado" className="font-medium text-emerald-700 hover:underline">
+            mirá cuánto se paga un feriado trabajado
+          </Link>
+          .
+        </p>
+        <p className="text-sm text-zinc-500">
           Otras páginas de la misma reforma:{" "}
           <Link href="/tiempo-parcial" className="font-medium text-emerald-700 hover:underline">
             el contrato a tiempo parcial

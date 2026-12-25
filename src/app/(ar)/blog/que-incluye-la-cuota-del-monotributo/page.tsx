@@ -7,18 +7,19 @@ import { RespuestaPrimero } from "@/components/RespuestaPrimero";
 import { articleSchema, ORGANIZACION } from "@/lib/schema";
 import { CATEGORIAS, VIGENCIA } from "@/data/monotributo";
 import { formatARS } from "@/lib/formato";
+import { anioAR } from "@/lib/hoy";
 
 const PUBLICADO = "22 de junio de 2026";
 const PUBLICADO_ISO = "2026-06-22";
 
 const catA = CATEGORIAS[0];
 
-const titulo = "Qué incluye la cuota del monotributo 2026, por categoría";
+const titulo = () => `Qué incluye la cuota del monotributo ${anioAR()}, por categoría`;
 const descripcion =
-  "La cuota suma impuesto integrado, aporte jubilatorio y obra social. Cuánto va a cada parte en 2026, categoría por categoría, con valores de ARCA.";
+  "La cuota suma impuesto integrado, aporte jubilatorio y obra social. Cuánto va a cada parte, categoría por categoría, con valores de ARCA.";
 
-export const metadata: Metadata = {
-  title: titulo,
+export const generateMetadata = (): Metadata => ({
+  title: titulo(),
   description: descripcion,
   alternates: { canonical: "/blog/que-incluye-la-cuota-del-monotributo" },
   openGraph: {
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
       },
     ],
   },
-};
+});
 
 const faqs = [
   {
@@ -62,7 +63,7 @@ export default function Post() {
     "@graph": [
       ORGANIZACION,
       articleSchema({
-        titulo,
+        titulo: titulo(),
         descripcion,
         url: "/blog/que-incluye-la-cuota-del-monotributo",
         modificado: PUBLICADO_ISO,
@@ -142,7 +143,7 @@ export default function Post() {
           Ejemplo: cómo se arma la cuota de la categoría A
         </h2>
         <p className="text-zinc-600">
-          La categoría más baja (A), para prestación de servicios, se compone así en 2026:
+          La categoría más baja (A), para prestación de servicios, se compone así:
         </p>
         <div className="overflow-hidden rounded-xl border border-zinc-200">
           <table className="w-full text-sm">

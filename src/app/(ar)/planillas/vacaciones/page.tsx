@@ -106,7 +106,7 @@ export default function PlanillaVacacionesPage() {
       fuente={{
         nombre: VACACIONES_FUENTES.lct.nombre,
         url: VACACIONES_FUENTES.lct.url,
-        verificadoEl: "6 de octubre de 2026",
+        verificadoEl: VACACIONES_FUENTES.consultadoEl,
       }}
       beneficioDatos="Ley 27.802 y feriados ya cargados"
       tituloActualizacion="Qué pasa si cambia la ley o el calendario"

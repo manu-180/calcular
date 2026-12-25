@@ -10,9 +10,9 @@ import {
   TOPE_MAXIMO,
   VIGENCIA,
   RECATEGORIZACION,
-  ventanaRecategorizacion,
 } from "@/data/monotributo";
 import { formatARS } from "@/lib/formato";
+import { anioAR } from "@/lib/hoy";
 
 // La ventana de recategorización se deriva de la fecha (data/monotributo.ts): revalidar cada
 // hora hace que el bloque de "próxima ventana" no se quede viejo entre deploys.
@@ -25,12 +25,12 @@ const catA = CATEGORIAS[0];
 const catK = CATEGORIAS[CATEGORIAS.length - 1];
 const precioUnitarioMax = catK.precioUnitarioMax;
 
-const titulo = "Me pasé del límite del monotributo: qué pasa (2026)";
+const titulo = () => `Me pasé del límite del monotributo: qué pasa (${anioAR()})`;
 const descripcion =
   "Si superás el tope de tu categoría podés recategorizarte o quedar excluido y pasar al Régimen General. Cómo funciona y los topes oficiales de ARCA.";
 
-export const metadata: Metadata = {
-  title: titulo,
+export const generateMetadata = (): Metadata => ({
+  title: titulo(),
   description: descripcion,
   alternates: {
     canonical: "/blog/que-pasa-si-me-paso-del-limite-de-facturacion-del-monotributo",
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
       },
     ],
   },
-};
+});
 
 const faqs = [
   {
@@ -80,7 +80,7 @@ export default function Post() {
     "@graph": [
       ORGANIZACION,
       articleSchema({
-        titulo,
+        titulo: titulo(),
         descripcion,
         url: "/blog/que-pasa-si-me-paso-del-limite-de-facturacion-del-monotributo",
         modificado: PUBLICADO_ISO,

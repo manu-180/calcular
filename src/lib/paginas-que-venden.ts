@@ -62,6 +62,7 @@ export const RUTAS_QUE_VENDEN_EXACTAS = [
   "/plazo-fijo",
   "/actualizacion-creditos-laborales",
   "/vacaciones",
+  "/feriado-trabajado",
   "/aguinaldo",
   "/monotributo",
   "/monotributo/aumento",

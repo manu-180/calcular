@@ -22,7 +22,7 @@ import { CATEGORIAS_DEL_TRAMITE as CATEGORIAS_MONO } from "@/data/monotributo";
 // Orden real de las pestañas de cada libro (check_prefill_planillas.ts lo compara con el archivo).
 export const PESTANAS = {
   "planilla-monotributo": ["Instrucciones", "Mi monotributo", "Categorías", "Fuentes"],
-  "planilla-comercio": ["Liquidación", "Recibo", "Escala por mes", "SAC (Aguinaldo)", "Changelog"],
+  "planilla-comercio": ["Liquidación", "Novedades", "Recibo", "Escala por mes", "SAC (Aguinaldo)", "Changelog"],
   "planilla-uocra": ["Instrucciones", "Escalas", "Liquidador", "Diferencias", "Liquidador 577-10", "Escalas 577-10", "Fuentes"],
   "planilla-casas-particulares": [
     "Instrucciones",

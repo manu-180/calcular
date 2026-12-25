@@ -195,6 +195,13 @@ export default function Page() {
           La condición del artículo 168 es la que decide los casos reales, y la que menos se
           publica: <em>{LCT_FERIADOS.art168}</em>
         </p>
+        <p className="text-sm text-zinc-600">
+          ¿Cuánto es en plata?{" "}
+          <Link href="/feriado-trabajado" className="font-medium text-emerald-700 underline underline-offset-2">
+            Calculá tu feriado trabajado
+          </Link>
+          .
+        </p>
       </section>
 
       <section className="space-y-3">

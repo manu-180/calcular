@@ -68,7 +68,7 @@ export async function GET(req: NextRequest) {
       if (!suyos.length) continue;
       const lineas = suyos.map((n) => {
         const f = CONVENIOS.find((c) => c.id === n.id)!;
-        return { texto: `${f.nombre} (${f.cct}): escala de ${n.mes} cargada`, url: `https://calcular.ar${f.pagina}` };
+        return { texto: `${f.nombre} (${f.cct}): escala cargada hasta ${n.mes}`, url: `https://calcular.ar${f.pagina}` };
       });
       mails.push({
         from: FROM,

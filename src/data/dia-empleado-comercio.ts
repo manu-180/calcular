@@ -55,9 +55,11 @@ export const TRASLADOS_POR_ANIO: Record<number, TrasladoDiaComercio> = {
 /** Las reglas de pago salen de la LCT porque el art. 2 de la Ley 26.541 asimila el día a feriado. */
 export const LCT_FERIADOS = {
   url: "https://servicios.infoleg.gob.ar/infolegInternet/anexos/25000-29999/25552/texact.htm",
-  consultadoEl: "2026-09-20",
+  consultadoEl: "2026-12-24",
   art166:
     "En los días feriados nacionales rigen las normas legales sobre el descanso dominical. En dichos días los trabajadores que no gozaren de la remuneración respectiva percibirán el salario correspondiente a los mismos, aún cuando coincidan en domingo. En caso que presten servicios en tales días, cobrarán la remuneración normal de los días laborables más una cantidad igual.",
+  art167:
+    "En los días no laborables, el trabajo será optativo para el empleador, salvo en bancos, seguros y actividades afines, conforme lo determine la reglamentación. En dichos días, los trabajadores que presten servicio, percibirán el salario simple. En caso de optar el empleador como día no laborable, el jornal será igualmente abonado al trabajador.",
   art168:
     "Los trabajadores tendrán derecho a percibir la remuneración indicada en el artículo 166, párrafo primero, siempre que hubiesen trabajado a las órdenes de un mismo empleador cuarenta y ocho (48) horas o seis (6) jornadas dentro del término de diez (10) días hábiles anteriores al feriado. Igual derecho tendrán los que hubiesen trabajado la víspera hábil del día feriado y continuaran trabajando en cualquiera de los cinco (5) días hábiles subsiguientes.",
   art169:

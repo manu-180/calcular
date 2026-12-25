@@ -332,14 +332,27 @@ export default async function CamionerosMesPage({
             <p className="mt-1 text-zinc-600">
               La{" "}
               <a
+                href={
+                  [CAMIONEROS_FUENTES.homologacion, CAMIONEROS_FUENTES.homologacion2].find((h) =>
+                    h.nombre.startsWith(mes.homologacion),
+                  )?.url ?? CAMIONEROS_FUENTES.circular.url
+                }
+                rel="nofollow noopener"
+                target="_blank"
+                className="font-medium text-emerald-700 hover:underline"
+              >
+                {mes.homologacion}
+              </a>
+              . Vale para todo el país, con los importes de las{" "}
+              <a
                 href={CAMIONEROS_FUENTES.circular.url}
                 rel="nofollow noopener"
                 target="_blank"
                 className="font-medium text-emerald-700 hover:underline"
               >
-                {CAMIONEROS_FUENTES.circular.nombre}
+                planillas salariales de FADEEAC
               </a>
-              . Fija los aumentos de cada mes, de marzo a agosto de 2026, para toda la escala nacional.
+              .
             </p>
           </div>
           <div>

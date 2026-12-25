@@ -14,7 +14,7 @@ export function generateMetadata(): Metadata {
   return {
     title: `Planilla de liquidación de sueldos de Comercio ${anioAR()} en Excel`,
     description:
-      "Excel y Google Sheets para liquidar sueldos de empleados de comercio (CCT 130/75): escala de FAECYS cargada, antigüedad, presentismo, jornada parcial y recibo para imprimir. Pago único.",
+      "Liquidá sueldos de comercio en Excel o Google Sheets: escala de FAECYS cargada, presentismo, horas extras, feriados y recibo para imprimir. Pago único.",
     alternates: { canonical: "/planillas" },
     openGraph: openGraphDe({
       ruta: "/planillas",
@@ -50,7 +50,7 @@ export default function PlanillasPage() {
           <span className="text-emerald-600">y sin quedarte con la escala vieja</span>
         </>
       }
-      bajada="La planilla de Excel y Google Sheets con la escala oficial de FAECYS ya cargada. Elegís categoría, mes, antigüedad y jornada, y te da el bruto desglosado y el neto. Cuando sale una paritaria nueva, la actualizamos y te llega sin costo."
+      bajada="La planilla de Excel y Google Sheets con la escala oficial de FAECYS ya cargada. Elegís categoría, mes y antigüedad, sumás horas extras, feriados o adelantos, y tenés el recibo listo para imprimir. Cuando sale una paritaria nueva, la actualizamos y te llega sin costo."
       respuestaPrimero={
         <p>
           La planilla de sueldos de Empleados de Comercio (CCT 130/75) es una hoja de{" "}
@@ -77,9 +77,14 @@ export default function PlanillasPage() {
             "El liquidador: elegís categoría, mes, antigüedad y jornada, y te desglosa básico, sumas no remunerativas, antigüedad, presentismo, aportes y neto.",
         },
         {
+          titulo: "Novedades",
+          descripcion:
+            "Lo que cambia todos los meses: horas extras al 50 % y al 100 %, feriados trabajados, faltas, adelantos y otros descuentos. Cargás la cantidad, y el bruto, los aportes y el neto se recalculan.",
+        },
+        {
           titulo: "Recibo",
           descripcion:
-            "El recibo de sueldo del mes para imprimir por duplicado: toma la liquidación de la hoja principal y vos completás una sola vez empleador, trabajador, CUIL y legajo.",
+            "El recibo de sueldo del mes para imprimir por duplicado: toma la liquidación con sus novedades y vos completás una sola vez empleador, trabajador, CUIL y legajo.",
         },
         {
           titulo: `Escala ${MESES_COMERCIO.length} meses`,
@@ -110,7 +115,11 @@ export default function PlanillasPage() {
         },
         {
           q: "¿Qué tiene la planilla que no tenga la calculadora gratis?",
-          a: "La calculadora resuelve un caso por vez y no guarda nada. La planilla queda en tu computadora: la abrís cada mes, cambiás el mes o la categoría y tenés la liquidación desglosada, el recibo para imprimir y la hoja de aguinaldo, sin depender de internet. Y cuando FAECYS publica una escala nueva, te llega actualizada sin pagar de nuevo.",
+          a: "La calculadora resuelve el sueldo del mes y no guarda nada. La planilla suma lo que cambia todos los meses (horas extras, feriados trabajados, faltas, adelantos), arma el recibo para imprimir y trae la hoja de aguinaldo. Queda en tu computadora y funciona sin internet. Y cuando FAECYS publica una escala nueva, te llega actualizada sin pagar de nuevo.",
+        },
+        {
+          q: "¿Liquida horas extras y feriados trabajados?",
+          a: "Sí, en la hoja «Novedades». Ponés cuántas horas extras al 50 % y al 100 % hubo, los feriados trabajados, las faltas y los adelantos, y el recibo sale con todo sumado y restado. Las cuentas siguen la Ley de Contrato de Trabajo y el convenio: el presentismo, por ejemplo, también se calcula sobre las extras y los feriados.",
         },
         {
           q: "¿Viene con mis datos o la tengo que completar?",

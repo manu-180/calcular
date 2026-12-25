@@ -237,7 +237,13 @@ const DEFS: Record<GrupoId, Def[]> = {
       href: "/horas-extras",
       titulo: "Horas extras",
       descripcion: "Al 50 %, al 100 % y el banco de horas",
-      claves: ["horas suplementarias", "50", "100", "banco de horas", "francos", "feriado trabajado"],
+      claves: ["horas suplementarias", "50", "100", "banco de horas", "francos"],
+    },
+    {
+      href: "/feriado-trabajado",
+      titulo: "Feriado trabajado",
+      descripcion: "Cuánto te suman y qué días van dobles",
+      claves: ["feriado", "feriado doble", "pago doble", "navidad", "año nuevo", "carnaval", "dia no laborable", "feriados", "puente"],
     },
     {
       href: "/salario-minimo",
@@ -321,7 +327,7 @@ const DEFS: Record<GrupoId, Def[]> = {
     {
       href: "/dia-del-empleado-de-comercio",
       titulo: "Día del Empleado de Comercio",
-      descripcion: "En 2026 se pasó al lunes 28 de septiembre",
+      descripcion: "Cuándo cae y por qué se paga como feriado",
       vende: COMERCIO,
       claves: ["26 de septiembre", "feriado de comercio", "dia del empleado"],
     },

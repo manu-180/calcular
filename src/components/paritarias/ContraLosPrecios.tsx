@@ -29,7 +29,7 @@ export function ContraLosPrecios({ gremios, inflacion }: { gremios: ContraPrecio
                   style={{ width: ancho(g.aumento) }}
                   className="absolute inset-y-1.5 left-0 rounded-r bg-emerald-600"
                 />
-                <span aria-hidden className="absolute -inset-y-2 w-0.5 -translate-x-full bg-zinc-900" style={{ left: ancho(inflacion) }} />
+                <span aria-hidden className="absolute inset-y-0 w-0.5 -translate-x-full bg-zinc-900" style={{ left: ancho(inflacion) }} />
               </div>
               <p className="mt-1 flex flex-wrap items-baseline justify-between gap-x-4 text-sm">
                 <span className="font-medium text-zinc-900">

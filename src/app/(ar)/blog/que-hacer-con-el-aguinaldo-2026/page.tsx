@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     type: "article",
     images: [
       {
-        url: `/og?t=${encodeURIComponent("Qué hacer con el aguinaldo 2026")}&s=${encodeURIComponent("Las opciones con la cuenta a la vista: tasa BCRA e IPC sobre la mesa")}`,
+        url: `/og?t=${encodeURIComponent("Qué hacer con el aguinaldo")}&s=${encodeURIComponent("Las opciones con la cuenta a la vista: tasa BCRA e IPC sobre la mesa")}`,
         width: 1200,
         height: 630,
       },

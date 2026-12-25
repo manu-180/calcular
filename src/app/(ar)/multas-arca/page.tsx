@@ -15,6 +15,7 @@ import {
 } from "@/data/multas-arca";
 import { calcularMulta, infraccionPorId, rangoMultiplicadores } from "@/lib/multas-arca";
 import { formatARS } from "@/lib/formato";
+import { anioAR } from "@/lib/hoy";
 
 const DDJJ = infraccionPorId("ddjj-omitida");
 const DDJJ_PERSONA = DDJJ.fijo!.persona;
@@ -30,8 +31,10 @@ const AGRAVADO = infraccionPorId("deber-formal-agravado");
 const NO_REGISTRADO = infraccionPorId("empleo-no-registrado");
 const FACTORES = rangoMultiplicadores();
 
-export const metadata: Metadata = {
-  title: "Multas de ARCA 2026: montos desde la Ley 27.799",
+// Los montos no se ajustan solos: el texto actualizado de la Ley 11.683 no trae ninguna cláusula de
+// actualización (releído el 24/12/2026), así que el año del título puede seguir al calendario.
+export const generateMetadata = (): Metadata => ({
+  title: `Multas de ARCA ${anioAR()}: montos desde la Ley 27.799`,
   description: `La multa por no presentar una DDJJ en término pasó de $200 a ${formatARS(DDJJ_PERSONA, 0)} y baja a la mitad si pagás y presentás. Calculá cada multa con el monto vigente.`,
   alternates: { canonical: "/multas-arca" },
   openGraph: {
@@ -43,7 +46,7 @@ export const metadata: Metadata = {
     title: "Multas de ARCA: los montos que cambiaron en enero de 2026",
     description: `No presentar una DDJJ ya no cuesta $200: cuesta ${formatARS(DDJJ_PERSONA, 0)}. Toda la escala de la Ley 11.683, con lo que valía antes al lado.`,
   },
-};
+});
 
 const faqs = [
   {
@@ -107,7 +110,7 @@ export default function Page() {
         fuenteUrl: MULTAS_FUENTES.principal.url,
       }),
       articleSchema({
-        titulo: "Multas de ARCA 2026: montos desde la Ley 27.799",
+        titulo: `Multas de ARCA ${anioAR()}: montos desde la Ley 27.799`,
         descripcion:
           "La Ley 27.799 reescribió los montos de las multas formales de la Ley 11.683, congelados desde 2003. Cuánto es cada multa hoy, cuánto era antes, cuándo baja a la mitad, cuándo baja al mínimo legal y desde qué monto se habilita la clausura.",
         url: "/multas-arca",

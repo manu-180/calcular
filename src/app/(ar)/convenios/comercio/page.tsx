@@ -391,11 +391,15 @@ export default function ComercioPage() {
           )}
         </ul>
         <p className="text-xs text-zinc-400">
-          Este año el{" "}
+          ¿Trabajaste un feriado?{" "}
+          <Link href="/feriado-trabajado" className="text-emerald-700 underline">
+            Se paga doble y acá sale la cuenta
+          </Link>
+          . El 26 de septiembre también cuenta:{" "}
           <Link href="/dia-del-empleado-de-comercio" className="text-emerald-700 underline">
-            Día del Empleado de Comercio se pasó al lunes 28 de septiembre
-          </Link>{" "}
-          y se paga como feriado.
+            Día del Empleado de Comercio
+          </Link>
+          .
         </p>
         <p className="text-xs text-zinc-400">
           Última verificación: {COMERCIO_FUENTES.consultadoEl}. Para saber cuánto te queda en

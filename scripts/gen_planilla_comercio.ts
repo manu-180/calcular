@@ -34,6 +34,8 @@ import {
 import { ejemploAguinaldoComercio } from "../src/lib/ejemplo-comercio";
 import { diasInclusivos } from "../src/lib/aguinaldo";
 import { periodoDeMes, vigenteEn } from "../src/lib/hoy";
+import { DIVISOR_USUAL_48, RECARGOS, TOPES_DECRETO_484 } from "../src/data/horas-extras";
+import { DIVISOR_FERIADO } from "../src/lib/feriado-trabajado";
 
 // ─── Datos oficiales: DERIVADOS de calcular-ar, no copiados ─────────────────────────────
 // Antes esta escala estaba duplicada a mano acá con una guarda anti-drift que avisaba cuando
@@ -83,8 +85,34 @@ export const HOJA_RECIBO_COMERCIO = "Recibo";
 export const CELDAS_RECIBO_COMERCIO = {
   periodo: "B11",
   categoria: "B12",
-  bruto: "B20",
-  neto: "B22",
+  bruto: "B24",
+  neto: "B27",
+} as const;
+export const HOJA_NOVEDADES_COMERCIO = "Novedades";
+export const CELDAS_NOVEDADES_COMERCIO = {
+  extras50: "B5",
+  extras100: "B6",
+  feriados: "B7",
+  faltas: "B8",
+  adelantos: "B9",
+  otrosDescuentos: "B10",
+  horasDelMes: "B13",
+  diasFeriado: "B14",
+  diasFalta: "B15",
+  base: "B18",
+  valorHora: "B19",
+  valorDia: "B20",
+  montoExtras50: "B21",
+  montoExtras100: "B22",
+  montoFeriados: "B23",
+  montoFaltas: "B24",
+  presentismo: "B25",
+  haberes: "B26",
+  aportes: "B27",
+  bruto: "B28",
+  neto: "B29",
+  avisoExtras: "A31",
+  avisoFaltas: "A32",
 } as const;
 // Las opciones del desplegable de jornada, por id de JORNADAS_COMERCIO.
 export const JORNADAS_PLANILLA_COMERCIO = {
@@ -140,7 +168,7 @@ function buildLiquidacion(wb: ExcelJS.Workbook) {
   // ── Título ──
   ws.mergeCells("A1:B1");
   const t = ws.getCell("A1");
-  t.value = "Liquidación de sueldos — Empleados de Comercio";
+  t.value = "Liquidación de sueldos: Empleados de Comercio";
   t.font = { bold: true, size: 14, color: { argb: "FFFFFFFF" } };
   t.fill = S.header;
   t.alignment = { horizontal: "center", vertical: "middle" };
@@ -297,21 +325,158 @@ function buildLiquidacion(wb: ExcelJS.Workbook) {
   ws.getRow(20).height = 6;
   ws.mergeCells("A21:B21");
   ws.getCell("A21").value =
-    "* Aportes = 17% jubilación+PAMI+obra social sobre lo remunerativo + 3% obra social sobre sumas no remunerativas (art. 40 CCT y acuerdo 26/3/2026).";
+    "* Aportes: 17 % sobre lo remunerativo (jubilación, PAMI y obra social) y 3 % de obra social sobre las sumas no remunerativas.";
   ws.getCell("A21").font = { italic: true, size: 9, color: { argb: "FF777777" } };
 
   ws.mergeCells("A22:B22");
   ws.getCell("A22").value =
-    "* El neto es estimado: no incluye cuota sindical (FAECYS ~1%), Ganancias (si aplica) ni descuentos por deuda.";
+    "* ¿Hubo horas extras, feriados trabajados, faltas, adelantos o cuota sindical? Van en la hoja «Novedades» y el recibo los toma solos.";
   ws.getCell("A22").font = { italic: true, size: 9, color: { argb: "FF777777" } };
 
   ws.mergeCells("A23:B23");
   ws.getCell("A23").value =
-    "* Fuente: circular FAECYS 7/4/2026 + acuerdo paritario 26/3/2026. Verificado el 12/06/2026 contra los PDFs oficiales.";
+    `* Fuente: ${COMERCIO_FUENTES.escalas.nombre}. Verificado el ${COMERCIO_FUENTES.consultadoEl} contra los PDF oficiales.`;
   ws.getCell("A23").font = { italic: true, size: 9, color: { argb: "FF777777" } };
 
   // Freeze header + inputs
   ws.views = [{ state: "frozen", ySplit: 4 }];
+}
+
+// ─── Hoja: NOVEDADES ───
+// Lo que cambia todos los meses y la Liquidación no tenía. Va en su propia hoja para no mover las
+// celdas de la Liquidación, que leen el relleno con los datos de la compra y los checks. Con todo en
+// cero, el recibo da lo mismo que la Liquidación.
+
+function buildNovedades(wb: ExcelJS.Workbook) {
+  const ws = wb.addWorksheet(HOJA_NOVEDADES_COMERCIO, { properties: { tabColor: { argb: "FF00695C" } } });
+  ws.columns = [{ width: 46 }, { width: 20 }, { width: 66 }];
+  const L = `'${HOJA_LIQUIDACION_COMERCIO}'!`;
+  const N = CELDAS_NOVEDADES_COMERCIO;
+  const verde: ExcelJS.Fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF00695C" } };
+  const CANTIDAD = "0.##";
+  const PESOS = 1_000_000_000;
+
+  ws.mergeCells("A1:C1");
+  const t = ws.getCell("A1");
+  t.value = "Novedades del mes: horas extras, feriados, faltas y adelantos";
+  t.font = { bold: true, size: 14, color: { argb: "FFFFFFFF" } };
+  t.fill = verde;
+  t.alignment = { horizontal: "center", vertical: "middle" };
+  ws.getRow(1).height = 30;
+  ws.mergeCells("A2:C2");
+  ws.getCell("A2").value =
+    "Cargá solo lo que pasó este mes, en las celdas amarillas. Con todo en cero, el recibo sale igual que la hoja «Liquidación».";
+  ws.getCell("A2").font = { italic: true, size: 10, color: { argb: "FF555555" } };
+  ws.getCell("A2").fill = S.label;
+  ws.getCell("A2").alignment = { horizontal: "center" };
+
+  const seccion = (r: number, texto: string) => {
+    ws.mergeCells(`A${r}:C${r}`);
+    const c = ws.getCell(`A${r}`);
+    c.value = texto;
+    c.font = { bold: true, size: 11, color: { argb: "FFFFFFFF" } };
+    c.fill = verde;
+    c.alignment = { horizontal: "left", indent: 1 };
+  };
+  const fila = (ref: string, etiqueta: string, nota: string, tono: "input" | "resultado" | "total") => {
+    const r = Number(ref.slice(1));
+    const a = ws.getCell(`A${r}`);
+    a.value = etiqueta;
+    a.fill = tono === "total" ? S.total : tono === "input" ? S.label : S.output;
+    a.border = BORDER_THIN;
+    a.alignment = { horizontal: "left", indent: 1 };
+    a.font = { bold: tono === "total" };
+    const b = ws.getCell(ref);
+    b.fill = tono === "total" ? S.total : tono === "input" ? S.input : S.output;
+    b.border = BORDER_THIN;
+    b.alignment = { horizontal: "right" };
+    b.font = { bold: tono !== "resultado" };
+    const c = ws.getCell(`C${r}`);
+    c.value = nota;
+    c.font = { italic: true, size: 9, color: { argb: "FF777777" } };
+    c.alignment = { vertical: "middle", wrapText: true, indent: 1 };
+    return b;
+  };
+  const entrada = (ref: string, etiqueta: string, nota: string, valor: number, desde: number, hasta: number) => {
+    const b = fila(ref, etiqueta, nota, "input");
+    b.value = valor;
+    b.numFmt = hasta === PESOS ? ARS_FMT : CANTIDAD;
+    b.dataValidation = {
+      type: "decimal",
+      operator: "between",
+      allowBlank: true,
+      showErrorMessage: true,
+      formulae: [desde, hasta],
+      error: hasta === PESOS ? "Poné el importe en pesos, sin signos." : `Poné un número entre ${desde} y ${hasta}.`,
+    };
+  };
+  const cuenta = (ref: string, etiqueta: string, nota: string, formula: string, total = false) => {
+    const b = fila(ref, etiqueta, nota, total ? "total" : "resultado");
+    b.value = { formula };
+    b.numFmt = ARS_FMT;
+  };
+
+  seccion(4, "LO QUE PASÓ ESTE MES");
+  entrada(N.extras50, "Horas extras al 50 % (cantidad)", "En días comunes, de lunes a sábado hasta las 13 (LCT, art. 201).", 0, 0, 300);
+  entrada(N.extras100, "Horas extras al 100 % (cantidad)", "Sábado después de las 13, domingo o feriado (LCT, art. 201).", 0, 0, 300);
+  entrada(N.feriados, "Feriados trabajados (días)", "El feriado ya está en el sueldo: por trabajarlo se suma otro día igual (LCT, art. 166).", 0, 0, 15);
+  entrada(N.faltas, "Faltas a descontar (días)", "Las que no se pagan. Las licencias pagas no van acá.", 0, 0, 31);
+  entrada(N.adelantos, "Adelantos ya pagados ($)", "Se restan del neto.", 0, 0, PESOS);
+  entrada(N.otrosDescuentos, "Otros descuentos ($)", "Cuota sindical, Ganancias, embargo. Se restan del neto.", 0, 0, PESOS);
+
+  seccion(12, "CON QUÉ NÚMEROS SE CALCULA");
+  entrada(N.horasDelMes, "Horas del mes, para el valor de la hora", "8 horas por 25 días. Ninguna norma lo fija: si usás otro, cambialo. Con jornada reducida se achica solo.", DIVISOR_USUAL_48, 1, 250);
+  entrada(N.diasFeriado, "Días del mes, para el valor de un feriado", "25, por ley (LCT, arts. 155 y 169).", DIVISOR_FERIADO, 1, 31);
+  entrada(N.diasFalta, "Días del mes, para descontar una falta", "El convenio no lo fija: si usás otro, cambialo.", 30, 1, 31);
+
+  seccion(17, "RESULTADO");
+  cuenta(N.base, "Sueldo base (básico, no remunerativo y antigüedad)", "Sale de la hoja «Liquidación», ya con la jornada elegida.", `${L}B12+${L}B13+${L}B14`);
+  cuenta(N.valorHora, "Valor de una hora", "Sueldo base dividido las horas del mes.", `${N.base}/(${N.horasDelMes}*${L}D5)`);
+  cuenta(N.valorDia, "Valor de un día de feriado", "Sueldo base dividido 25.", `${N.base}/${N.diasFeriado}`);
+  cuenta(N.montoExtras50, "Horas extras al 50 %", "Horas por el valor de una hora y media.", `${N.extras50}*${N.valorHora}*${1 + RECARGOS.comun}`);
+  cuenta(N.montoExtras100, "Horas extras al 100 %", "Horas por el valor de dos horas.", `${N.extras100}*${N.valorHora}*${1 + RECARGOS.agravado}`);
+  cuenta(N.montoFeriados, "Feriados trabajados", "Un día más por cada feriado.", `${N.feriados}*${N.valorDia}`);
+  cuenta(N.montoFaltas, "Descuento por faltas", "Un día menos por cada falta.", `-${N.faltas}*${N.base}/${N.diasFalta}`);
+  cuenta(
+    N.presentismo,
+    "Presentismo sobre las novedades",
+    "Es la doceava parte de todo lo que se cobra en el mes, con extras y feriados adentro (CCT 130/75, art. 40).",
+    `IF(${L}${CELDAS_COMERCIO.presentismo}="Sí",SUM(${N.montoExtras50}:${N.montoFaltas})/12,0)`,
+  );
+  cuenta(N.haberes, "Lo que cambia el bruto", "La suma de lo anterior.", `SUM(${N.montoExtras50}:${N.presentismo})`);
+  cuenta(
+    N.aportes,
+    "Aportes sobre las novedades",
+    "17 % sobre la parte remunerativa y 3 % sobre la que sale de sumas no remunerativas.",
+    `-${N.haberes}*(${COMERCIO_APORTES_REMUNERATIVO}-(${COMERCIO_APORTES_REMUNERATIVO}-${COMERCIO_APORTES_NO_REM})*(${L}B13+${L}E5)/${N.base})`,
+  );
+  cuenta(N.bruto, "BRUTO DEL MES", "El de la hoja «Liquidación» más las novedades.", `${L}${CELDAS_COMERCIO.bruto}+${N.haberes}`, true);
+  cuenta(
+    N.neto,
+    "NETO A PAGAR",
+    "Ya sin los adelantos ni los otros descuentos.",
+    `${L}${CELDAS_COMERCIO.neto}+${N.haberes}+${N.aportes}-${N.adelantos}-${N.otrosDescuentos}`,
+    true,
+  );
+
+  const aviso = (ref: string, formula: string) => {
+    const r = Number(ref.slice(1));
+    ws.mergeCells(`A${r}:C${r}`);
+    ws.getCell(ref).value = { formula };
+    ws.getCell(ref).font = { bold: true, color: { argb: "FFB45309" } };
+    ws.getCell(ref).alignment = { wrapText: true, vertical: "middle" };
+    ws.getRow(r).height = 20;
+  };
+  aviso(
+    N.avisoExtras,
+    `IF(${N.extras50}+${N.extras100}>${TOPES_DECRETO_484.mensual},"Ojo: son más de las ${TOPES_DECRETO_484.mensual} horas extras por mes que permite el ${TOPES_DECRETO_484.norma}.","")`,
+  );
+  aviso(
+    N.avisoFaltas,
+    `IF(AND(${N.faltas}>1,${L}${CELDAS_COMERCIO.presentismo}="Sí"),"Ojo: con más de una falta sin justificar se pierde el presentismo (CCT 130/75, art. 40). Si es el caso, poné No en la hoja «Liquidación».","")`,
+  );
+
+  ws.views = [{ state: "frozen", ySplit: 2 }];
 }
 
 // ─── Hoja: RECIBO ────────────────────────────────────────────────────────────
@@ -326,10 +491,13 @@ function buildRecibo(wb: ExcelJS.Workbook) {
   });
   ws.columns = [{ width: 44 }, { width: 40 }];
   const L = `'${HOJA_LIQUIDACION_COMERCIO}'!`;
+  const V = `'${HOJA_NOVEDADES_COMERCIO}'!`;
+  const N = CELDAS_NOVEDADES_COMERCIO;
+  const ARS_O_GUION = `${ARS_FMT};-${ARS_FMT};"-"`;
 
   ws.mergeCells("A1:B1");
   const t = ws.getCell("A1");
-  t.value = "Recibo de sueldo — Empleados de Comercio (CCT 130/75)";
+  t.value = "Recibo de sueldo: Empleados de Comercio (CCT 130/75)";
   t.font = { bold: true, size: 14, color: { argb: "FFFFFFFF" } };
   t.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF455A64" } };
   t.alignment = { horizontal: "center", vertical: "middle" };
@@ -337,7 +505,7 @@ function buildRecibo(wb: ExcelJS.Workbook) {
 
   ws.mergeCells("A2:B2");
   ws.getCell("A2").value =
-    "Modelo para imprimir por duplicado: una copia firmada queda para cada parte. Las celdas amarillas se completan una sola vez; los importes salen de la hoja «Liquidación».";
+    "Modelo para imprimir por duplicado: una copia firmada queda para cada parte. Las celdas amarillas se completan una sola vez; los importes salen de las hojas «Liquidación» y «Novedades».";
   ws.getCell("A2").font = { italic: true, size: 9, color: { argb: "FF555555" } };
   ws.getCell("A2").alignment = { wrapText: true, vertical: "top" };
   ws.getRow(2).height = 30;
@@ -357,12 +525,17 @@ function buildRecibo(wb: ExcelJS.Workbook) {
     ["Antigüedad (años)", { formula: `${L}${CELDAS_COMERCIO.antiguedad}`, formato: "0" }],
     ["Básico convencional", { formula: `${L}B12`, formato: ARS_FMT }],
     ["Adicional por antigüedad", { formula: `${L}B14`, formato: ARS_FMT }],
-    ["Presentismo (8,33%)", { formula: `${L}B15`, formato: ARS_FMT }],
-    ["Sumas no remunerativas", { formula: `${L}B13`, formato: ARS_FMT }],
-    ["Asignación extraordinaria", { formula: `${L}B16`, formato: ARS_FMT }],
-    ["TOTAL BRUTO", { formula: `${L}${CELDAS_COMERCIO.bruto}`, formato: ARS_FMT, total: true }],
-    ["Aportes del trabajador (jubilación, PAMI y obra social)", { formula: `${L}B18`, formato: ARS_FMT }],
-    ["NETO A COBRAR", { formula: `${L}${CELDAS_COMERCIO.neto}`, formato: ARS_FMT, total: true }],
+    ["Horas extras al 50 %", { formula: `${V}${N.montoExtras50}`, formato: ARS_O_GUION }],
+    ["Horas extras al 100 %", { formula: `${V}${N.montoExtras100}`, formato: ARS_O_GUION }],
+    ["Feriados trabajados", { formula: `${V}${N.montoFeriados}`, formato: ARS_O_GUION }],
+    ["Descuento por faltas", { formula: `${V}${N.montoFaltas}`, formato: ARS_O_GUION }],
+    ["Presentismo (8,33%)", { formula: `${L}B15+${V}${N.presentismo}`, formato: ARS_O_GUION }],
+    ["Sumas no remunerativas", { formula: `${L}B13`, formato: ARS_O_GUION }],
+    ["Asignación extraordinaria", { formula: `${L}B16`, formato: ARS_O_GUION }],
+    ["TOTAL BRUTO", { formula: `${V}${N.bruto}`, formato: ARS_FMT, total: true }],
+    ["Aportes del trabajador (jubilación, PAMI y obra social)", { formula: `${L}B18+${V}${N.aportes}`, formato: ARS_FMT }],
+    ["Adelantos y otros descuentos", { formula: `-(${V}${N.adelantos}+${V}${N.otrosDescuentos})`, formato: ARS_O_GUION }],
+    ["NETO A COBRAR", { formula: `${V}${N.neto}`, formato: ARS_FMT, total: true }],
     ["Fecha de pago", { input: "" }],
   ];
   // CELDAS_RECIBO_COMERCIO sigue este orden: fila 4 + índice. La guarda de abajo lo verifica.
@@ -407,7 +580,7 @@ function buildRecibo(wb: ExcelJS.Workbook) {
   }
   ws.mergeCells(`A${r + 5}:B${r + 5}`);
   ws.getCell(`A${r + 5}`).value =
-    "* El neto es estimado: no incluye cuota sindical, Ganancias ni descuentos por deuda. Completá esos conceptos si corresponden antes de imprimir.";
+    "* La cuota sindical, Ganancias o un embargo se cargan en «Otros descuentos», en la hoja «Novedades», antes de imprimir.";
   ws.getCell(`A${r + 5}`).font = { italic: true, size: 9, color: { argb: "FF777777" } };
 }
 
@@ -426,7 +599,7 @@ function buildEscala(wb: ExcelJS.Workbook) {
   // Título
   ws.mergeCells(`A1:${ultimaCol}1`);
   const t = ws.getCell("A1");
-  t.value = "Escala de básicos — CCT 130/75 Empleados de Comercio 2026";
+  t.value = "Escala de básicos por mes: CCT 130/75, Empleados de Comercio";
   t.font = { bold: true, size: 13, color: { argb: "FFFFFFFF" } };
   t.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1565C0" } };
   t.alignment = { horizontal: "center", vertical: "middle" };
@@ -500,7 +673,7 @@ function buildEscala(wb: ExcelJS.Workbook) {
   ws.getCell(`A${noteRow}`).font = { italic: true, size: 9, color: { argb: "FF555555" } };
   ws.mergeCells(`A${noteRow + 1}:${ultimaCol}${noteRow + 1}`);
   ws.getCell(`A${noteRow + 1}`).value =
-    "Datos verificados contra los PDFs oficiales de FAECYS. calcular.ar · Operado por Hornero.";
+    "Datos verificados contra los PDF oficiales de FAECYS. calcular.ar";
   ws.getCell(`A${noteRow + 1}`).font = { italic: true, size: 9, color: { argb: "FF888888" } };
 
   ws.views = [{ state: "frozen", ySplit: ESC_FILA_HEADER }];
@@ -514,7 +687,7 @@ function buildSac(wb: ExcelJS.Workbook) {
 
   ws.mergeCells("A1:B1");
   const t = ws.getCell("A1");
-  t.value = "Calculadora de SAC (Aguinaldo) — Ley 23.041";
+  t.value = "Calculadora de SAC (aguinaldo): Ley 23.041";
   t.font = { bold: true, size: 13, color: { argb: "FFFFFFFF" } };
   t.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF6A1B9A" } };
   t.alignment = { horizontal: "center", vertical: "middle" };
@@ -582,7 +755,7 @@ function buildSac(wb: ExcelJS.Workbook) {
   ws.getCell("A13").value = "* SAC = mejor sueldo del semestre ÷ 2 × (días trabajados ÷ días del semestre). Fuente: Ley 23.041.";
   ws.getCell("A13").font = { italic: true, size: 9, color: { argb: "FF777777" } };
   ws.mergeCells("A14:B14");
-  ws.getCell("A14").value = "* Los aportes sobre el SAC son idénticos a los del sueldo mensual (11%+3%+3%). El SAC está exento de Ganancias.";
+  ws.getCell("A14").value = "* Los aportes sobre el SAC son los mismos que los del sueldo (11 %, 3 % y 3 %). Si el sueldo paga Ganancias, el aguinaldo también cuenta.";
   ws.getCell("A14").font = { italic: true, size: 9, color: { argb: "FF777777" } };
 }
 
@@ -635,6 +808,11 @@ function buildChangelog(wb: ExcelJS.Workbook) {
       "Circulares FAECYS «Acuerdo 27 de octubre de 2026» y «Escalas acuerdo octubre 2026, CCT 130/75» (PDF oficiales leídos completos).",
     ],
     [
+      "24/12/2026",
+      "Nueva hoja «Novedades»: horas extras al 50 % y al 100 %, feriados trabajados, faltas, adelantos y otros descuentos. El recibo ahora sale con todo eso; con las novedades en cero da lo mismo que antes. Se corrigió la nota de la hoja de aguinaldo que lo daba por exento de Ganancias.",
+      "LCT, arts. 155, 166, 169 y 201 (texto actualizado de InfoLEG), y CCT 130/75, art. 40.",
+    ],
+    [
       "(próxima)",
       `Los firmantes acordaron volver a reunirse en ${COMERCIO_PROXIMA_PARITARIA.cuando}. Cuando se firme la escala nueva, el mismo enlace de descarga trae la planilla actualizada.`,
       "faecys.org.ar",
@@ -663,12 +841,13 @@ export async function generarPlanillaComercio(): Promise<string> {
   const wb = new ExcelJS.Workbook();
   wb.creator = "CalculAR (calcular.ar)";
   wb.created = new Date("2026-06-12");
-  wb.modified = new Date("2026-12-23");
-  wb.title = "Planilla de sueldos Empleados de Comercio 2026 — CCT 130/75";
+  wb.modified = new Date("2026-12-24");
+  wb.title = "Planilla de sueldos Empleados de Comercio, CCT 130/75";
   wb.subject = "Liquidación de sueldos según la circular oficial de FAECYS";
   wb.keywords = "comercio, sueldo, cct 130/75, faecys, planilla, liquidación";
 
   buildLiquidacion(wb);
+  buildNovedades(wb);
   buildRecibo(wb);
   buildEscala(wb);
   buildSac(wb);
@@ -687,7 +866,7 @@ if (process.argv[1] && /gen_planilla_comercio\.ts$/.test(process.argv[1])) {
   generarPlanillaComercio()
     .then((salida) => {
       console.log(`Planilla Comercio generada: ${salida}`);
-      console.log(`   Hojas: Liquidación | Recibo | ${ESC} | SAC (Aguinaldo) | Changelog`);
+      console.log(`   Hojas: Liquidación | Novedades | Recibo | ${ESC} | SAC (Aguinaldo) | Changelog`);
       console.log(`   ${MESES.length} meses: ${MESES.map((m) => m.etiqueta).join(" · ")}`);
       console.log(`   Fuente: ${COMERCIO_FUENTES.escalas.nombre}`);
     })

@@ -372,8 +372,8 @@ Escala oficial CCT 130/75: https://calcular.ar/convenios/comercio`);
                 texto: `Las ${CATEGORIAS_COMERCIO.length} categorías de ${MESES_COMERCIO[0].etiqueta.toLowerCase()} a ${MESES_COMERCIO.at(-1)!.etiqueta.toLowerCase()}, con las sumas no remunerativas de cada mes.`,
               },
               {
-                titulo: "Recibo, aguinaldo y actualizaciones",
-                texto: "Una hoja de recibo para imprimir con la liquidación del mes, otra para el aguinaldo, y cuando FAECYS publica una escala nueva te llega la planilla al día, sin pagar de nuevo.",
+                titulo: "Horas extras, feriados y recibo",
+                texto: "Cargás lo que pasó en el mes y sale el recibo para imprimir. Trae la hoja de aguinaldo, y cuando FAECYS publica una escala nueva te llega la planilla al día, sin pagar de nuevo.",
               },
             ]}
           />

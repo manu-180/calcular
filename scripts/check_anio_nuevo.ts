@@ -41,6 +41,7 @@ const FECHADO =
   /\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)( de)? 20\d\d|(cambi[oó]|eliminados)[^.]*\ben 20\d\d|\b(antes de|desde) 20\d\d/gi;
 const escritoAMano = (t: string) => ANIO.test(t.replace(FECHADO, "")) && !NORMA.test(t);
 const CLAVE = /^\s*(title|titulo|headline|name|nombre|q)\s*:\s*["`]([^"`]*)["`]/;
+const CONSTANTE = /^\s*(?:export )?const \w*(?:titulo|title)\w* *= *["`]([^"`]*)["`]/i;
 const NORMA = /\b(Ley|Decreto|Resoluci[oó]n|Disposici[oó]n|RG|Circular|Acuerdo|acuerdo|B\.O\.|paritaria|reforma|Reforma|DNU|Bolet[ií]n)\b/;
 
 async function main() {
@@ -51,8 +52,8 @@ async function main() {
     miradas++;
     const t = readFileSync(p, "utf8");
     t.split(/\r?\n/).forEach((l, i) => {
-      const m = CLAVE.exec(l);
-      if (m && escritoAMano(m[2])) check(`/${ruta}:${i + 1} con el año escrito a mano`, false, m[2]);
+      const texto = CLAVE.exec(l)?.[2] ?? CONSTANTE.exec(l)?.[1];
+      if (texto && escritoAMano(texto)) check(`/${ruta}:${i + 1} con el año escrito a mano`, false, texto);
     });
     for (const h of t.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g))
       if (escritoAMano(h[1])) check(`/${ruta} con el año escrito a mano en el H1`, false, h[1].trim());
