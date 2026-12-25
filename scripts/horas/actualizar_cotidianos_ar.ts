@@ -1,11 +1,14 @@
 // Refresca src/lib/horas/cotidianos-ar.json: los precios oficiales de «¿Cuántas horas de trabajo te
 // cuesta?» en calcular.ar.
-//   npx tsx scripts/horas/actualizar_cotidianos_ar.ts
+//   npx tsx scripts/horas/actualizar_cotidianos_ar.ts             lee todo (la ronda mensual)
+//   npx tsx scripts/horas/actualizar_cotidianos_ar.ts --si-toca   lee solo lo que puede tener un dato nuevo y
+//                                                                 escribe solo si lo tiene (datos-vivos, cada día).
+//                                                                 Sale 2 si una fuente falla y algo vence en 10 días.
 //
 // - INDEC: la planilla de precios promedio (hoja GBA), una fila por ítem. Hasta nov 2026 se leía la API de
 //   series de datos.gob.ar, que empezó a devolver estas series con las fechas corridas (sep 2026 como 2020-07).
 // - Nafta: el CSV de precios vigentes de la Secretaría de Energía; mediana de las estaciones de la Ciudad
-//   que informaron precio en los últimos DIAS_SURTIDOR días.
+//   que informaron precio en los últimos 30 días, o en 60 si no llegan a MINIMO_ESTACIONES.
 // - Un pedido que falla conserva el precio anterior con su fecha vieja: el vencimiento lo saca solo.
 // - Un salto de más del 35 % contra el valor anterior aborta ese ítem (casi siempre es la fuente que
 //   cambió de significado, no un precio real).
@@ -15,10 +18,12 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as XLSX from "xlsx";
+import { hoyAR } from "../../src/lib/hoy";
 import {
+  CATALOGO_SURTIDOR,
+  DIAS_RELECTURA_NAFTA,
+  DIAS_VIGENCIA_NAFTA,
   HOJA_INDEC,
-  CSV_SURTIDOR,
-  DIAS_SURTIDOR,
   finDeVigenciaPeriodo,
   ITEMS_COTIDIANOS,
   MINIMO_ESTACIONES,
@@ -26,6 +31,7 @@ import {
   PRODUCTO_SURTIDOR,
   PROVINCIA_SURTIDOR,
   sumarDias,
+  VENTANAS_SURTIDOR,
   type ArchivoCotidianos,
   type PrecioIndec,
   type PrecioNafta,
@@ -33,7 +39,16 @@ import {
 
 const ARCHIVO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../src/lib/horas/cotidianos-ar.json");
 const SALTO_MAX = 0.35;
-const hoy = new Date().toISOString().slice(0, 10);
+const hoy = hoyAR();
+const SI_TOCA = process.argv.includes("--si-toca");
+const DIAS_AVISO = 10;
+
+// El INDEC publica los precios del mes M con el IPC, a mediados de M + 1.
+function periodoEsperado(): string {
+  const [a, m, d] = hoy.split("-").map(Number);
+  return new Date(Date.UTC(a, m - 1 - (d >= 12 ? 1 : 2), 1)).toISOString().slice(0, 7);
+}
+const periodoMasViejo = (indec: Readonly<Record<string, PrecioIndec>>) => Object.values(indec).map((p) => p.periodo).sort()[0] ?? "0000-00";
 
 // Varios .gob.ar sirven la cadena de certificados incompleta: se reintenta sin verificar TLS, como
 // src/lib/datos-vivos.ts. El contenido igual se valida con bandas.
@@ -161,42 +176,57 @@ function mediana(v: number[]): number {
   return o.length % 2 ? o[m] : (o[m - 1] + o[m]) / 2;
 }
 
+async function urlSurtidor(): Promise<string> {
+  const catalogo = JSON.parse((await bajarConReintento(CATALOGO_SURTIDOR)).toString("utf8")) as {
+    result?: { resources?: { format?: string; name?: string; url?: string }[] };
+  };
+  const csv = (catalogo.result?.resources ?? []).find((r) => /csv/i.test(r.format ?? "") && !/hist[oó]ric/i.test(r.name ?? ""));
+  if (!csv?.url?.startsWith("https://datos.energia.gob.ar/")) throw new Error("el catálogo de Energía no lista el CSV de precios vigentes");
+  return csv.url;
+}
+
 async function leerNafta(): Promise<PrecioNafta> {
-  const [cabeza, ...resto] = filasCsv((await bajarConReintento(CSV_SURTIDOR)).toString("utf8").replace(/^﻿/, ""));
+  const [cabeza, ...resto] = filasCsv((await bajarConReintento(await urlSurtidor())).toString("utf8").replace(/^﻿/, ""));
   const col = (n: string) => {
     const i = cabeza.indexOf(n);
     if (i < 0) throw new Error(`el CSV de surtidores no trae la columna ${n}`);
     return i;
   };
   const [cProv, cProd, cHorario, cPrecio, cFecha] = ["provincia", "producto", "tipohorario", "precio", "fecha_vigencia"].map(col);
-  const desde = sumarDias(hoy, -DIAS_SURTIDOR);
-  const precios: number[] = [];
-  let masVieja = hoy;
+  const informadas: { fecha: string; precio: number }[] = [];
   for (const f of resto) {
     if (f[cProv] !== PROVINCIA_SURTIDOR || f[cProd] !== PRODUCTO_SURTIDOR || f[cHorario] !== "Diurno") continue;
     const fecha = (f[cFecha] ?? "").slice(0, 10);
-    const p = Number(f[cPrecio]);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || fecha < desde || fecha > hoy || !(p > 0)) continue;
-    precios.push(p);
-    if (fecha < masVieja) masVieja = fecha;
+    const precio = Number(f[cPrecio]);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(fecha) && fecha <= hoy && precio > 0) informadas.push({ fecha, precio });
   }
-  if (precios.length < MINIMO_ESTACIONES) throw new Error(`solo ${precios.length} estaciones de la Ciudad informaron en ${DIAS_SURTIDOR} días`);
-  const monto = Math.round(mediana(precios) * 100) / 100;
+  const porVentana = VENTANAS_SURTIDOR.map((dias) => informadas.filter((i) => i.fecha >= sumarDias(hoy, -dias)));
+  const usadas = porVentana.find((v) => v.length >= MINIMO_ESTACIONES);
+  if (!usadas) throw new Error(`solo ${porVentana.at(-1)!.length} estaciones de la Ciudad informaron en ${VENTANAS_SURTIDOR.at(-1)} días`);
+  const monto = Math.round(mediana(usadas.map((i) => i.precio)) * 100) / 100;
   if (monto < 300 || monto > 30_000) throw new Error(`la mediana dio ${monto} por litro, fuera de banda`);
-  return { monto, consultadoEl: hoy, estaciones: precios.length, desde: masVieja };
+  return { monto, consultadoEl: hoy, estaciones: usadas.length, desde: usadas.map((i) => i.fecha).sort()[0] };
 }
 
 async function main() {
   const anterior = leerAnterior();
+  const tocaIndec = !SI_TOCA || periodoMasViejo(anterior.indec) < periodoEsperado();
+  const tocaNafta = !SI_TOCA || !anterior.nafta || hoy >= sumarDias(anterior.nafta.consultadoEl, DIAS_RELECTURA_NAFTA);
+  if (!tocaIndec && !tocaNafta) {
+    console.log(`OK   nada que releer: INDEC de ${periodoMasViejo(anterior.indec)} y nafta leída el ${anterior.nafta!.consultadoEl}`);
+    return;
+  }
   const indec: Record<string, PrecioIndec> = { ...anterior.indec };
   let fallas = 0;
   let planilla: Map<string, { monto: number; periodo: string }> | null = null;
-  try {
-    planilla = preciosPlanilla(await bajarConReintento(PLANILLA_INDEC));
-  } catch (err) {
-    console.log(`⚠️  planilla del INDEC: ${err instanceof Error ? err.message : String(err)}`);
+  if (tocaIndec) {
+    try {
+      planilla = preciosPlanilla(await bajarConReintento(PLANILLA_INDEC));
+    } catch (err) {
+      console.log(`⚠️  planilla del INDEC: ${err instanceof Error ? err.message : String(err)}`);
+    }
   }
-  for (const item of ITEMS_COTIDIANOS) {
+  for (const item of tocaIndec ? ITEMS_COTIDIANOS : []) {
     if (item.fuente !== "indec" || !item.serie || !item.variedad) continue;
     try {
       if (!planilla) throw new Error("no se pudo leer la planilla");
@@ -218,14 +248,25 @@ async function main() {
     }
   }
   let nafta = anterior.nafta;
-  try {
-    const n = await leerNafta();
-    if (saltoRaro(n.monto, anterior.nafta?.monto)) throw new Error(`salto de ${anterior.nafta?.monto} a ${n.monto}`);
-    nafta = n;
-    console.log(`OK   nafta: $${n.monto} por litro, mediana de ${n.estaciones} estaciones (desde ${n.desde})`);
-  } catch (err) {
-    fallas++;
-    console.log(`⚠️  nafta: ${err instanceof Error ? err.message : String(err)}; queda el anterior`);
+  if (tocaNafta) {
+    try {
+      const n = await leerNafta();
+      if (saltoRaro(n.monto, anterior.nafta?.monto)) throw new Error(`salto de ${anterior.nafta?.monto} a ${n.monto}`);
+      nafta = n;
+      console.log(`OK   nafta: $${n.monto} por litro, mediana de ${n.estaciones} estaciones (desde ${n.desde})`);
+    } catch (err) {
+      fallas++;
+      console.log(`⚠️  nafta: ${err instanceof Error ? err.message : String(err)}; queda el anterior`);
+    }
+  }
+  const vence = [finDeVigenciaPeriodo(periodoMasViejo(indec)), nafta ? sumarDias(nafta.consultadoEl, DIAS_VIGENCIA_NAFTA) : hoy].sort()[0];
+  if (SI_TOCA && fallas && vence <= sumarDias(hoy, DIAS_AVISO)) process.exitCode = 2;
+  const nuevo =
+    nafta?.consultadoEl !== anterior.nafta?.consultadoEl ||
+    Object.entries(indec).some(([id, p]) => p.periodo !== anterior.indec[id]?.periodo || p.monto !== anterior.indec[id]?.monto);
+  if (SI_TOCA && !nuevo) {
+    console.log("⏳ las fuentes todavía no tienen nada más nuevo: no se escribe");
+    return;
   }
   const salida: ArchivoCotidianos = { version: 1, actualizadoEl: hoy, indec, nafta };
   writeFileSync(ARCHIVO, `${JSON.stringify(salida, null, 2)}\n`);

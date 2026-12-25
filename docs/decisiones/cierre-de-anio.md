@@ -36,6 +36,21 @@ En marzo de 2027 les pasa lo mismo a **UOCRA y Camioneros**, con escalas hasta f
 22/2 y Camioneros revisa en la primera quincena de marzo. Si para el 1/3 no hay acuerdo cargado, aplicar
 el mismo criterio en `convenios/uocra.ts` y `convenios/camioneros.ts`. Comercio tiene valores hasta mayo.
 
+## Ensayo del calendario: qué encontró la primera vez (25/12/2026)
+
+`ci.yml` corre cada lunes como si ya fuera dentro de dos semanas; a mano se le puede dar otra fecha (`hoy`).
+Con el 10/1, el 5/3 y el 10/5 de 2027 aparecieron:
+
+- `check_horas_ar` y `check_hreflang` rojos en marzo por datos que vencen con el tiempo: habrían frenado la
+  publicación de los datos de los dos sitios. Lo que vence va al semáforo; el check mira el día de la lectura.
+- `check_planillas_intl` rojo por un peso en Chile: 90 × la UF da …,4999999995 y HyperFormula no redondea como
+  Excel. Lo corrige `redondearComoExcel` (`scripts/evaluar_xlsx.ts`), solo en los checks de calcularya.
+- La nafta estaba vencida desde el 16/12 y nadie había avisado: Energía cambió la dirección del archivo. Ahora
+  se busca en su catálogo, la relee datos-vivos y figura en el semáforo, igual que los precios del INDEC y el
+  Día del Empleado de Comercio de 2027 (cae domingo: falta la circular).
+- Tres páginas con el año en una constante (Día del Empleado de Comercio, licencias especiales e informe de
+  Ganancias). Sale de la fecha o de la escala cargada, y `check_anio_nuevo` no deja sumar otra.
+
 # Ventas AR: segunda tanda del 15/12/2026
 
 | Cambio | Cómo se mide |

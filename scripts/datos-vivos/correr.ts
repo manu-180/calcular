@@ -52,6 +52,7 @@ const PASOS: Paso[] = [
   { id: "plazofijo", que: "TNA (BCRA) e inflación de referencia de /plazo-fijo", script: "scripts/datos-vivos/rotar_plazofijo.ts", checks: ["check_plazofijo", "check_datos-vivos"], dependeDe: ["ipc"] },
   { id: "canasta-basica", que: "Canasta básica CBA/CBT (INDEC)", script: "scripts/gen_canasta_basica.ts", checks: ["check_canasta_basica"] },
   { id: "canasta-crianza", que: "Canasta de crianza (INDEC)", script: "scripts/gen_canasta_crianza.ts", checks: ["check_canasta_crianza", "check_cuota_alimentaria"], dependeDe: ["ipc"] },
+  { id: "cotidianos", que: "Precios del INDEC y de la nafta para «¿Cuántas horas de trabajo te cuesta?»", script: "scripts/horas/actualizar_cotidianos_ar.ts", args: ["--si-toca"], checks: ["check_horas_ar"], timeoutS: 900 },
   {
     id: "anses",
     que: "Resoluciones de ANSES y decreto del bono (Boletín Oficial)",

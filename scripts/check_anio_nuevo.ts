@@ -12,8 +12,6 @@ const AR = path.join(RAIZ, "src/app/(ar)");
 const DEL_TEMA = [
   /^blog\/(aumento-comercio-agosto-2026|nuevo-recibo-de-sueldo-2026|que-hacer-con-el-aguinaldo-2026|estatutos-laborales-derogados-2027)$/,
   /^indemnizacion-(por-clientela|periodista)$/,
-  /^informes\/ganancias/,
-  /^(dia-del-empleado-de-comercio|licencias-especiales)$/,
 ];
 
 let mal = 0;
@@ -57,6 +55,8 @@ async function main() {
     });
     for (const h of t.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g))
       if (escritoAMano(h[1])) check(`/${ruta} con el año escrito a mano en el H1`, false, h[1].trim());
+    const fijo = /^(?:export )?const \w*anio\w* *(?:: *number *)?= *20\d\d/im.exec(t);
+    if (fijo) check(`/${ruta} con el año en una constante`, false, fijo[0]);
   }
   check("se miraron todas las páginas", miradas > 100, String(miradas));
 

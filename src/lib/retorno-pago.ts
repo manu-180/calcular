@@ -27,7 +27,7 @@ export const PRODUCTOS_RETORNO: Readonly<Record<string, readonly [nombre: string
   "planilla-ganancias-sociedades": ["Planilla Ganancias de sociedades", "/planillas/ganancias-sociedades"],
   "planilla-ganancias-jubilados": ["Planilla Ganancias jubilados", "/planillas/ganancias-jubilados"],
   "informe-indemnizacion": ["Informe de liquidación por despido", "/informes/indemnizacion"],
-  "informe-ganancias": ["Informe de Ganancias 2026", "/informes/ganancias"],
+  "informe-ganancias": ["Informe de Ganancias", "/informes/ganancias"],
   "informe-inflacion": ["Informe de actualización por IPC", "/informes/inflacion"],
   "informe-credito-laboral": ["Informe de crédito laboral", "/informes/credito-laboral"],
 };

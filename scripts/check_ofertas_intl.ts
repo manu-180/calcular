@@ -45,7 +45,7 @@ import { crudosDeEntrada } from "../src/lib/prefill/intl-cliente";
 import { DATOS_INTL_MAX, parsearDatosIntl } from "../src/lib/prefill/intl";
 import { textosPlanillas } from "../src/app/(intl)/intl/[mercado]/planillas/_textos";
 import { textosInforme, textosVer } from "../src/app/(intl)/intl/[mercado]/informes/_textos";
-import { abrirLibro } from "./evaluar_xlsx";
+import { abrirLibro, redondearComoExcel } from "./evaluar_xlsx";
 import { archivosBajo, DIR_PAISES, importar } from "./paises_comun";
 import { PLANILLAS_INTL, construirPlanilla } from "./planillas-intl";
 
@@ -59,6 +59,7 @@ const check = (nombre: string, cond: boolean) => {
   else fallo(nombre);
 };
 
+redondearComoExcel();
 const filtro = process.argv[2];
 
 // Un índice de casos por mercado, armado una vez: buscar archivo por archivo en cada calculadora eran

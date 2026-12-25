@@ -43,6 +43,8 @@ import {
   resolucionProxima,
 } from "../../src/data/prestaciones";
 import { asignacionesProximas, asignacionesVigentes } from "../../src/data/asignaciones";
+import { diaEfectivo } from "../../src/data/dia-empleado-comercio";
+import { DIAS_VIGENCIA_NAFTA, finDeVigenciaPeriodo, sumarDias, type ArchivoCotidianos } from "../../src/lib/horas-ar/catalogo";
 // Para verificar contra la fuente oficial antes de declarar vencido el IPC (ver más abajo).
 import { httpGetJsonTolerante } from "./datos-oficiales";
 // Para preguntarle al rastreador si el gremio publicó, sin parsear su salida de consola.
@@ -575,6 +577,41 @@ for (const gremio of ["comercio", "uocra", "camioneros"] as const) {
       });
     } else {
       problemas.push("feriados.ts: no encontré ningún año en TURISTICOS_POR_ANIO");
+    }
+  }
+}
+
+// --- dia-empleado-comercio.ts: a qué día pasa el 26 de septiembre -----------
+// Cuando cae fin de semana la fecha sale de una circular de FAECYS y las cámaras (la de 2026 se firmó el 7/9).
+{
+  let anio = new Date().getFullYear();
+  while (diaEfectivo(anio)) anio++;
+  const vence = new Date(Date.UTC(anio, 8, 1));
+  filas.push({
+    vence,
+    campo: "Día del Empleado de Comercio",
+    valorActual: `fecha confirmada hasta ${anio - 1}`,
+    venceTexto: `${fmtFecha(vence)} (el 26/9/${anio} cae fin de semana)`,
+    accion: `Buscar en faecys.org.ar la circular del traslado de ${anio}, agregarla a TRASLADOS_POR_ANIO en src/data/dia-empleado-comercio.ts y correr check_dia_empleado_comercio.ts. Sin circular no se supone el lunes siguiente`,
+  });
+}
+
+// --- cotidianos-ar.json: los precios de «¿Cuántas horas de trabajo te cuesta?» ---
+{
+  const texto = leerArchivo("calcular-ar/src/lib/horas/cotidianos-ar.json");
+  if (!texto) {
+    problemas.push("No encontré src/lib/horas/cotidianos-ar.json");
+  } else {
+    const c = JSON.parse(texto) as ArchivoCotidianos;
+    const accion = "Nada a mano: los relee el paso «cotidianos» de datos-vivos (scripts/horas/actualizar_cotidianos_ar.ts --si-toca). Si está por vencer, mirar por qué falla ese paso";
+    const periodo = Object.values(c.indec).map((p) => p.periodo).sort()[0];
+    if (periodo) {
+      const vence = finDeVigenciaPeriodo(periodo);
+      filas.push({ vence: new Date(`${vence}T00:00:00Z`), campo: "Precios promedio del INDEC", valorActual: `precios de ${periodo}`, venceTexto: vence, accion });
+    }
+    if (c.nafta) {
+      const vence = sumarDias(c.nafta.consultadoEl, DIAS_VIGENCIA_NAFTA);
+      filas.push({ vence: new Date(`${vence}T00:00:00Z`), campo: "Precio de la nafta", valorActual: `$${c.nafta.monto} el litro, leído el ${c.nafta.consultadoEl}`, venceTexto: vence, accion });
     }
   }
 }

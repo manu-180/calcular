@@ -1,4 +1,4 @@
-// Verificación del Informe de Ganancias 2026 (producto pago).
+// Verificación del Informe de Ganancias (producto pago).
 // Correr con: npx tsx scripts/check_informe_ganancias.ts
 //
 // Tres promesas:

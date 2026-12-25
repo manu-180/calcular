@@ -75,4 +75,4 @@ jobs:
           if ! grep -qE '^(src/paises|src/motor|scripts/datos-paises)/' <<< "$CAMBIOS"; then echo "PAISES_TOLERANTE=1" >> "$GITHUB_ENV"; fi
 
       - name: check-all
-        run: npx tsx scripts/check-all.ts
+        run: npx tsx scripts/check-all.ts --a-la-vez=4

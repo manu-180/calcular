@@ -108,7 +108,7 @@ export default function PlanillaGananciasSociedadesPage() {
         {
           titulo: "IPC",
           descripcion:
-            "La serie oficial del INDEC embebida, mes por mes, que es la que da el coeficiente de los quebrantos. Si el INDEC publica un mes que todavía no está, cargás su variación en la celda amarilla y todo se recalcula.",
+            "La serie oficial del INDEC ya cargada, mes por mes, que es la que da el coeficiente de los quebrantos. Si el INDEC publica un mes que todavía no está, cargás su variación en la celda amarilla y todo se recalcula.",
         },
         {
           titulo: "Instrucciones y Fuentes",
@@ -130,7 +130,7 @@ export default function PlanillaGananciasSociedadesPage() {
         },
         {
           q: "¿Qué tiene que no tenga la calculadora gratis?",
-          a: `La calculadora resuelve un caso: ganancia, año de inicio y dividendos. La planilla además deduce el año de inicio del mes de cierre, te muestra lado a lado el impuesto con la tabla correcta y con la equivocada, actualiza hasta seis quebrantos por IPC con las dos condiciones del art. 25, trae la serie del INDEC embebida y las ${ESCALAS.length} escalas con su origen. Y queda en tu máquina, para guardarla con el balance.`,
+          a: `La calculadora resuelve un caso: ganancia, año de inicio y dividendos. La planilla además deduce el año de inicio del mes de cierre, te muestra lado a lado el impuesto con la tabla correcta y con la equivocada, actualiza hasta seis quebrantos por IPC con las dos condiciones del art. 25, trae cargada la serie del INDEC y las ${ESCALAS.length} escalas con su origen. Y queda en tu máquina, para guardarla con el balance.`,
         },
         {
           q: "¿Las SRL y las SAS pagan la misma escala que las SA?",

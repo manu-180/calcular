@@ -926,7 +926,7 @@ const DEFS: Record<GrupoId, Def[]> = {
     },
     {
       href: "/informes/ganancias",
-      titulo: "Informe de Ganancias 2026",
+      titulo: "Informe de Ganancias",
       descripcion: "Cuánto pagás en el año y qué deducciones te devuelven plata",
       vende: GANANCIAS,
       tipo: "planilla",

@@ -13,14 +13,14 @@ import "./sin-server-only";
 import ExcelJS from "exceljs";
 import path from "node:path";
 import { existsSync } from "node:fs";
-import { DetailedCellError } from "hyperformula";
+import { DetailedCellError, HyperFormula } from "hyperformula";
 import { crearContexto, ErrorEntrada, type CasosCalculadora } from "../src/motor/calculo";
 import { resolverValores } from "../src/motor/registro";
 import type { Campo, DefinicionCalculadora, FechaISO, PaisDefinido, ValoresDe } from "../src/motor/tipos";
 import { diasEntre, sumarDias } from "../src/motor/vigencia";
 import { PRODUCTOS_INTL, rutaArchivoIntl } from "../src/lib/pagos/catalogo-intl";
 import { vendibleHoy } from "../src/lib/pagos/ofertas-servidor";
-import { abrirLibro, type LibroEvaluable } from "./evaluar_xlsx";
+import { abrirLibro, redondearComoExcel, type LibroEvaluable } from "./evaluar_xlsx";
 import { archivosBajo, DIR_PAISES, importar } from "./paises_comun";
 import { PLANILLAS_INTL, construirPlanilla, type PlanillaConstruida } from "./planillas-intl";
 import { HOJA_INSTRUCCIONES, HOJA_TABLAS, type Bloque } from "./planillas-intl/marco";
@@ -34,6 +34,10 @@ const fallo = (msg: string) => {
   fallas++;
   console.error(`FAIL ${msg}`);
 };
+
+redondearComoExcel();
+const redondeo = HyperFormula.buildFromArray([["=ROUND(90*41750.95,0)", "=ROUND(-2.5,0)", "=ROUND(1.005,2)"]], { licenseKey: "gpl-v3" }).getSheetValues(0)[0];
+if (JSON.stringify(redondeo) !== "[3757586,-3,1.01]") fallo(`el evaluador no redondea como Excel: ${JSON.stringify(redondeo)}`);
 
 function crudoCelda(v: ExcelJS.CellValue): string | number | null {
   if (v === null || v === undefined) return null;

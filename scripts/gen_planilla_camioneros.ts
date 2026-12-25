@@ -348,7 +348,7 @@ function buildLiquidador(wb: ExcelJS.Workbook) {
   celdaResultado(ws, 22, "Antigüedad", `(${L.basico}+${L.horasExtraKm}+${L.otrosRem})*${TASA_ANTIG}*${C.antiguedad}`, { formato: ARS_FMT_DEC });
   celdaResultado(ws, 23, "TOTAL REMUNERATIVO (bruto)", `${L.basico}+${L.horasExtraKm}+${L.otrosRem}+${L.antiguedad}`, { total: true, formato: ARS_FMT_DEC });
   celdaResultado(ws, 24, `Jubilación (${T_JUB * 100}%)`, `-${C.bruto}*${T_JUB}`, { formato: ARS_FMT_DEC });
-  celdaResultado(ws, 25, `PAMI, Ley 19.032 (${T_PAMI * 100}%)`, `-${C.bruto}*${T_PAMI}`, { formato: ARS_FMT_DEC });
+  celdaResultado(ws, 25, `PAMI (Ley 19.032, ${T_PAMI * 100}%)`, `-${C.bruto}*${T_PAMI}`, { formato: ARS_FMT_DEC });
   celdaResultado(ws, 26, `Obra social (${T_OS * 100}%)`, `-${C.bruto}*${T_OS}`, { formato: ARS_FMT_DEC });
   celdaResultado(ws, 27, "NETO DE HABERES", `${C.bruto}+${L.jubilacion}+${L.pami}+${L.obraSocial}`, { total: true, formato: ARS_FMT_DEC });
   celdaResultado(

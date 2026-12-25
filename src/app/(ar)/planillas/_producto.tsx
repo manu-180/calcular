@@ -68,7 +68,7 @@ export type ConfigLanding = {
   textoPreview?: string;
   /** Cuerpo del recuadro «Comprobalo antes de pagar» (landings sin prefill). Default: el de la escala. */
   textoComprobar?: string;
-  /** Tercer punto de la lista de la sidebar. Default: «Escala oficial embebida, no la buscás más». */
+  /** Tercer punto de la lista de la sidebar. Default: «Escala oficial ya cargada, no la buscás más». */
   beneficioDatos?: string;
   relacionadas: { href: string; texto: string }[];
   /** Vista previa con el caso de quien viene de la calculadora, para planillas que no pasan por
@@ -442,7 +442,7 @@ export function PlanillaLanding(c: ConfigLanding) {
                 <Check /> Excel (.xlsx) y Google Sheets
               </li>
               <li className="flex items-start gap-2">
-                <Check /> {c.beneficioDatos ?? "Escala oficial embebida, no la buscás más"}
+                <Check /> {c.beneficioDatos ?? "Escala oficial ya cargada, no la buscás más"}
               </li>
               <li className="flex items-start gap-2">
                 <Check /> Los mismos números que la calculadora gratis

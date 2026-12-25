@@ -13,12 +13,26 @@ import {
 } from "@/data/licencias-especiales";
 import { TURISTICOS_POR_ANIO } from "@/data/feriados";
 import { calendarioDe } from "@/lib/feriados";
+import { anioAR } from "@/lib/hoy";
 import { fechaLarga, parseFechaISO } from "@/lib/licencias";
 import { calcularLicenciaEspecial } from "@/lib/licencias-especiales";
 
-const ANIO = 2026;
-const CALENDARIO = calendarioDe(ANIO);
-const TURISTICOS = TURISTICOS_POR_ANIO[ANIO];
+const EN_LETRAS = ["ninguno", "uno", "dos", "tres", "cuatro"];
+const APODO: Record<string, string> = {
+  "06": "el de Güemes",
+  "08": "el de San Martín",
+  "10": "el de la Diversidad Cultural",
+  "11": "el de la Soberanía Nacional",
+};
+const apodo = (iso: string) => APODO[iso.slice(5, 7)] ?? "otro";
+/** "lunes 15 de junio" */
+const diaYMes = (iso: string) => fechaLarga(parseFechaISO(iso)!).replace(/ de \d{4}$/, "");
+const enLista = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} y ${xs.at(-1)}` : (xs[0] ?? ""));
+
+function feriadosDe(anio: number) {
+  const { feriados, sinResolver } = calendarioDe(anio);
+  return { feriados, sinResolver, movidos: feriados.filter((f) => f.fechaOriginal), turisticos: TURISTICOS_POR_ANIO[anio] };
+}
 
 // El caso testigo del art. 160, calculado con el mismo motor que usa la calculadora: un
 // fallecimiento de hermano el domingo 16/8/2026, cuando el lunes 17 es feriado.
@@ -40,7 +54,21 @@ export const metadata: Metadata = {
   }),
 };
 
-const faqs = [
+function respuestaFeriados(anio: number): string {
+  const { movidos, sinResolver, turisticos } = feriadosDe(anio);
+  const cambios = movidos.map((f) => `${apodo(f.fechaOriginal!)}, que cae ${diaYMes(f.fechaOriginal!)}, se toma el ${diaYMes(f.fecha)}`);
+  return [
+    "No copiamos el calendario: lo sacamos de la Ley 27.399. Los feriados inamovibles tienen fecha fija en su art. 1. El Carnaval y la Semana Santa se calculan desde el domingo de Pascua. Y los trasladables se mueven con la regla del art. 6 (si caen martes o miércoles pasan al lunes anterior; si caen jueves o viernes, al lunes siguiente).",
+    cambios.length ? `Por eso en ${anio} ${cambios.join("; ")}.` : "",
+    ...sinResolver.map((s) => `En cambio ${apodo(s.fechaOriginal)} cae ${diaYMes(s.fechaOriginal)}, y cuando cae fin de semana el día lo decide la Jefatura de Gabinete (Decreto 614/2025).`),
+    "Lo único que no se calcula son los días turísticos: los fija el Poder Ejecutivo con una norma aparte.",
+    turisticos ? `Para ${anio} son el ${enLista(turisticos.fechas.map((d) => `${diaYMes(d)}`)).replaceAll(", ", ", el ").replace(" y ", " y el ")} (${turisticos.norma}).` : `Los de ${anio} todavía no salieron.`,
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+const faqsDe = (anio: number) => [
   {
     q: "¿Cuántos días de licencia por matrimonio da la ley?",
     a: "Diez días corridos (art. 158 inc. b de la LCT). Corridos quiere decir que cuentan sábados, domingos y feriados: si te casás un sábado, los diez días terminan el lunes de la semana siguiente. Y hay un derecho que casi nadie usa. Según el último párrafo del art. 164, si lo pedís, el empleador TIENE que sumarte las vacaciones a la licencia por matrimonio, aunque no fuera la época en que te tocaban.",
@@ -66,8 +94,8 @@ const faqs = [
     a: "Dos días corridos para quien no estuvo embarazada (art. 158 inc. a), con la garantía de día hábil del art. 160. Es el piso legal y es de los más bajos de la región. Muchos convenios lo amplían. La licencia de quien dio a luz es otra cosa: son 90 días y los paga ANSES, no el empleador.",
   },
   {
-    q: `¿Qué feriados hay en ${ANIO} y de dónde salen?`,
-    a: `No copiamos el calendario: lo sacamos de la Ley 27.399. Los feriados inamovibles tienen fecha fija en su art. 1. El Carnaval y la Semana Santa se calculan desde el domingo de Pascua. Y los trasladables se mueven con la regla del art. 6 (si caen martes o miércoles pasan al lunes anterior; si caen jueves o viernes, al lunes siguiente). Por eso en ${ANIO} el feriado de Güemes, que cae miércoles 17 de junio, se toma el lunes 15. Y el de la Soberanía Nacional, que cae viernes 20 de noviembre, se toma el lunes 23. Lo único que no se calcula son los días turísticos: los fija el Poder Ejecutivo con una norma aparte. Para ${ANIO} son el lunes 23 de marzo, el viernes 10 de julio y el lunes 7 de diciembre (Resolución 164/2025).`,
+    q: `¿Qué feriados hay en ${anio} y de dónde salen?`,
+    a: respuestaFeriados(anio),
   },
   {
     q: "¿El sábado cuenta como día hábil?",
@@ -80,6 +108,9 @@ const faqs = [
 ];
 
 export default function LicenciasEspecialesPage() {
+  const anio = anioAR();
+  const { feriados, movidos, sinResolver, turisticos } = feriadosDe(anio);
+  const faqs = faqsDe(anio);
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -194,7 +225,7 @@ export default function LicenciasEspecialesPage() {
 
       <section className="space-y-3">
         <h2 className="text-xl font-bold text-zinc-900">
-          El artículo 160, con un caso de este año
+          El artículo 160, con un caso real
         </h2>
         <p className="text-zinc-600">
           Muere un hermano el domingo 16 de agosto de 2026. La ley da un día, y ese día cae domingo.
@@ -294,11 +325,15 @@ export default function LicenciasEspecialesPage() {
 
       <section className="space-y-3">
         <h2 className="text-xl font-bold text-zinc-900">
-          Los feriados de {ANIO} que usa este cálculo
+          Los feriados de {anio} que usa este cálculo
         </h2>
         <p className="text-zinc-600">
           No los copiamos de ningún lado: salen de la Ley 27.399. Los trasladables se mueven solos
-          con la regla del art. 6, y por eso dos de ellos no se toman en su fecha.
+          con la regla del art. 6
+          {movidos.length
+            ? `, y por eso ${EN_LETRAS[movidos.length]} de ellos no se ${movidos.length === 1 ? "toma" : "toman"} en su fecha`
+            : ""}
+          .
         </p>
         <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
           <div className="overflow-x-auto">
@@ -311,7 +346,7 @@ export default function LicenciasEspecialesPage() {
                 </tr>
               </thead>
               <tbody>
-                {CALENDARIO.feriados.map((f) => (
+                {feriados.map((f) => (
                   <tr key={`${f.fecha}-${f.nombre}`} className="border-t border-zinc-100">
                     <td className="whitespace-nowrap px-4 py-2 text-zinc-800">
                       {fechaLarga(parseFechaISO(f.fecha)!)}
@@ -337,7 +372,13 @@ export default function LicenciasEspecialesPage() {
           </div>
         </div>
         <p className="text-sm text-zinc-500">
-          Los tres días turísticos de {ANIO} los fijó la {TURISTICOS.norma} ({TURISTICOS.normaBO}).
+          {turisticos
+            ? `Los ${EN_LETRAS[turisticos.fechas.length]} días turísticos de ${anio} los fijó la ${turisticos.norma} (${turisticos.normaBO}).`
+            : `Los días turísticos de ${anio} todavía no salieron: los fija la Jefatura de Gabinete y los sumamos apenas se publiquen.`}{" "}
+          {sinResolver.map(
+            (s) =>
+              `Falta ${apodo(s.fechaOriginal)}: cae ${diaYMes(s.fechaOriginal)} y el día en que se toma lo decide la Jefatura de Gabinete. `,
+          )}
           No están los feriados provinciales ni municipales, ni los días no laborables por religión
           de los artículos 2 y 3 de la Ley 27.399, que tienen calendarios propios.
         </p>

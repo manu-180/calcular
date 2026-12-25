@@ -10,6 +10,7 @@
 
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { GANANCIAS_ANIO } from "../data/ganancias";
 import { limpiarRuta } from "./rastreo";
 
 const MP_API = "https://api.mercadopago.com";
@@ -268,8 +269,8 @@ export const PRODUCTOS: Record<ProductoSlug, Producto> = {
   },
   "informe-ganancias": {
     slug: "informe-ganancias",
-    titulo: "Informe de Ganancias 2026",
-    tituloCorto: "Informe de Ganancias 2026",
+    titulo: `Informe de Ganancias ${GANANCIAS_ANIO}`,
+    tituloCorto: "Informe de Ganancias",
     convenio: "Impuesto a las Ganancias, 4.ª categoría",
     paraQuien: "Para el empleado al que le retienen Ganancias y quiere saber cuánto paga en el año y cómo pagar menos",
     disparadorActualizacion: "cada vez que ARCA actualiza las deducciones y la escala,",
