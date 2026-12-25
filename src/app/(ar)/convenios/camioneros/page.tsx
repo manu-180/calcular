@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CalculadoraCamioneros } from "@/components/CalculadoraCamioneros";
@@ -225,7 +226,7 @@ export default function CamionerosPage() {
               </thead>
               <tbody>
                 {grupos.map((grupo) => (
-                  <>
+                  <Fragment key={grupo}>
                     <tr key={`head-${grupo}`} className="border-t border-zinc-100">
                       <td
                         colSpan={2}
@@ -245,7 +246,7 @@ export default function CamionerosPage() {
                         </td>
                       </tr>
                     ))}
-                  </>
+                  </Fragment>
                 ))}
               </tbody>
             </table>

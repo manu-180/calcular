@@ -13,7 +13,7 @@ import { calcularCasasParticulares } from "@/lib/casas-particulares";
 import { calcularAportes } from "@/lib/aportes-casas-particulares";
 import { CATEGORIAS_COMERCIO, JORNADAS_COMERCIO, MESES_COMERCIO } from "@/data/convenios/comercio";
 import { CATEGORIAS_UOCRA, MESES_UOCRA, ZONAS_UOCRA } from "@/data/convenios/uocra";
-import { ESCALAS_POR_MES, HORAS_EXTRAS, escalaDe } from "@/data/casas-particulares";
+import { HORAS_EXTRAS, escalaDe, etiquetaMesCasas } from "@/data/casas-particulares";
 import { formatARS } from "@/lib/formato";
 import * as monotributo from "@/lib/prefill/monotributo";
 import { categoriaPorParametros, cuotaMensual } from "@/lib/monotributo";
@@ -135,7 +135,7 @@ export function hojaCasas(archivo: string, d: casas.Datos): { hoja: HojaPrevia; 
   const a = calcularAportes({ horasSemanales: d.horasSemanales, condicion: "activo-mayor-18", cantidadTrabajadores: 1 });
   const costo = Math.round((r.total + a.totalPorTrabajador) * 100) / 100;
   const categoria = escalaDe(d.mesId).find((c) => c.id === d.categoriaId)!;
-  const mes = ESCALAS_POR_MES.find((m) => m.id === d.mesId)!;
+  const mes = { etiqueta: etiquetaMesCasas(d.mesId) };
   const filas: FilaHoja[] = [
     { fila: 4, etiqueta: "DATOS DEL MES", tono: "seccion" },
     { fila: 5, etiqueta: "Mes a liquidar", valor: mes.etiqueta, tono: "input" },

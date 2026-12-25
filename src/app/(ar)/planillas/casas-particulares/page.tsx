@@ -43,7 +43,7 @@ function datosDelMes() {
   const CATEGORIA = escalaVigente().find((c) => c.id === "tareas-generales")!;
   const HORAS = 20;
   const EJEMPLO = hojaCasas(datosOferta("planilla-casas-particulares").archivo, {
-    mesId: vigenciaCasas().mesId,
+    mesId: vigenciaCasas().periodo,
     categoriaId: CATEGORIA.id,
     modalidad: "con-retiro",
     horasSemanales: HORAS,
@@ -111,10 +111,12 @@ export default function PlanillaCasasPage() {
         nombre: CASAS_PARTICULARES_FUENTES.lista[0].nombre,
         url: CASAS_PARTICULARES_FUENTES.lista[0].url,
         verificadoEl: fechaLarga(CASAS_PARTICULARES_FUENTES.consultadoEl),
-        cobertura: `Escala oficial cargada hasta ${vigenciaCasas().ultimoMesPublicado}`,
+        cobertura: vigenciaCasas().sinEscalaNueva
+          ? `Con la escala que rige en ${vigenciaCasas().vigenteEn}`
+          : `Escala oficial cargada hasta ${vigenciaCasas().ultimoMesPublicado}`,
       }}
       tituloActualizacion="Qué pasa cuando cambia la escala"
-      actualizacion={`La escala de casas particulares la fija la Comisión Nacional de Trabajo en Casas Particulares, y la vigente llega hasta ${vigenciaCasas().ultimoMesPublicado}. Cuando sale la resolución siguiente (y cada mes, cuando ARCA publica la tabla de aportes), la cargamos, regeneramos la planilla y te llega la versión nueva por mail, sin costo.`}
+      actualizacion={`La escala de casas particulares la fija la Comisión Nacional de Trabajo en Casas Particulares, y la última publicada es la de ${vigenciaCasas().ultimoMesPublicado}. Rige hasta que salga otra, así que la planilla te deja liquidar los meses siguientes con esos valores. Cuando sale la resolución nueva (y cada mes, cuando ARCA publica la tabla de aportes), la cargamos, regeneramos la planilla y te llega la versión nueva por mail, sin costo.`}
       faqs={[
         {
           q: "¿Cómo la recibo?",

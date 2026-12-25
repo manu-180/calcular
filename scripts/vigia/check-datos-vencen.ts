@@ -533,6 +533,25 @@ for (const gremio of ["comercio", "uocra", "camioneros"] as const) {
   }
 }
 
+// --- vacaciones.ts: el año de la temporada ---------------------------------
+// La licencia de un año se da desde el 1/10 hasta el 30/4 siguiente (art. 154 LCT): recién ahí cambia.
+{
+  const m = leerArchivo("calcular-ar/src/data/vacaciones.ts")?.match(/ANIO_VACACIONES = (\d{4})/);
+  if (!m) {
+    problemas.push("vacaciones.ts: no pude leer ANIO_VACACIONES");
+  } else {
+    const anio = Number(m[1]);
+    const vence = new Date(Date.UTC(anio + 1, 3, 30));
+    filas.push({
+      vence,
+      campo: "Temporada de vacaciones (art. 154 LCT)",
+      valorActual: `vacaciones ${anio}`,
+      venceTexto: fmtFecha(vence),
+      accion: `Pasar ANIO_VACACIONES a ${anio + 1} en src/data/vacaciones.ts, releer los arts. 150 a 155 y correr check_vacaciones.ts y check_planilla_vacaciones.ts`,
+    });
+  }
+}
+
 // --- feriados.ts: los días turísticos del año que viene -------------------
 // El art. 7 de la Ley 27.399 obliga al Poder Ejecutivo a fijarlos con 50 días de anticipación al
 // fin del año calendario, o sea ~11 de noviembre. Todo el resto del calendario se deriva de la ley

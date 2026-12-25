@@ -24,6 +24,18 @@ Se simuló el 2/1/2027 (`CALCULAR_HOY=2027-01-02`) sobre todo check-all.
 
 Los valores 2027 los carga el agente de `ediciones.yml` a medida que cada organismo los publica.
 
+## Cuando se termina una escala (25/12/2026)
+
+La escala de casas particulares llega hasta diciembre de 2026 y la de enero sale por resolución, casi
+siempre con el mes empezado. Hasta que salga se paga la última, y el sitio lo dice en vez de quedar
+clavado en «diciembre»: `vigenciaCasas()` separa el mes que se liquida (`vigenteEn`, `periodo`) del mes
+desde el que rige la escala (`desde`), y la planilla deja elegir hasta el mes que viene
+(`mesesLiquidables`), con un aviso en «Chequeo».
+
+En marzo de 2027 les pasa lo mismo a **UOCRA y Camioneros**, con escalas hasta febrero. UOCRA se reúne el
+22/2 y Camioneros revisa en la primera quincena de marzo. Si para el 1/3 no hay acuerdo cargado, aplicar
+el mismo criterio en `convenios/uocra.ts` y `convenios/camioneros.ts`. Comercio tiene valores hasta mayo.
+
 # Ventas AR: segunda tanda del 15/12/2026
 
 | Cambio | Cómo se mide |

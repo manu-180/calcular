@@ -29,6 +29,7 @@ import { calcularAportes } from "../src/lib/aportes-casas-particulares";
 import { JORNADAS_COMERCIO, MESES_COMERCIO } from "../src/data/convenios/comercio";
 import { MESES_UOCRA, UOCRA_HORAS_MES_PROMEDIO } from "../src/data/convenios/uocra";
 import { ESCALAS_POR_MES } from "../src/data/casas-particulares";
+import { mesSiguiente, periodoActualAR } from "../src/lib/hoy";
 import { hojaCasas, hojaComercio, hojaMonotributo, hojaUocra } from "../src/components/oferta/hojas";
 import * as monotributo from "../src/lib/prefill/monotributo";
 import { ACTIVIDADES as ACTIVIDADES_MONO, ARCHIVO_MONOTRIBUTO, CELDAS_MONO, HOJAS_MONO } from "./gen_planilla_monotributo";
@@ -292,6 +293,8 @@ async function checkCasas() {
     { mesId: ultimo, categoriaId: "caseros", modalidad: "sin-retiro", horasSemanales: 48, zonaDesfavorable: false, extrasComunes: 0, extrasFinDeSemana: 0, aniosAntiguedad: 9 },
     { mesId: ESCALAS_POR_MES[0].id, categoriaId: "supervisor", modalidad: "con-retiro", horasSemanales: 10, zonaDesfavorable: false, extrasComunes: 1.5, extrasFinDeSemana: 0, aniosAntiguedad: 2 },
     { mesId: "2026-09", categoriaId: "tareas-especificas", modalidad: "con-retiro", horasSemanales: 14, zonaDesfavorable: true, extrasComunes: 0, extrasFinDeSemana: 3, aniosAntiguedad: 1 },
+    // El mes que viene se puede liquidar aunque no tenga escala publicada: es el recibo de enero.
+    { mesId: mesSiguiente(periodoActualAR()), categoriaId: "tareas-generales", modalidad: "con-retiro", horasSemanales: 20, zonaDesfavorable: false, extrasComunes: 0, extrasFinDeSemana: 0, aniosAntiguedad: 3 },
   ];
   const C = casas.CELDAS;
   for (const d of casos) {

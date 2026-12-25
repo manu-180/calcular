@@ -204,7 +204,7 @@ function buildInstrucciones(wb: ExcelJS.Workbook) {
   nota(
     ws,
     `A${r}:B${r}`,
-    "Esta planilla da exactamente los mismos números que la calculadora gratuita de calcular.ar/convenios/uocra — es la misma escala verificada, la misma fórmula. Si alguna vez difieren, escribinos y lo corregimos.",
+    "Esta planilla da exactamente los mismos números que la calculadora gratuita de calcular.ar/convenios/uocra: es la misma escala verificada y la misma fórmula. Si alguna vez difieren, escribinos y lo corregimos.",
   );
 }
 
@@ -223,7 +223,7 @@ function buildEscala(wb: ExcelJS.Workbook) {
     ...MESES.map(() => ({ width: 15 })),
   ];
 
-  titulo(ws, `A1:${L_MES_FIN}1`, `Escala oficial UOCRA ${MESES[0].etiqueta} a ${MESES.at(-1)!.etiqueta} — CCT 76/75 (jornales y sumas no remunerativas)`, "FF1565C0");
+  titulo(ws, `A1:${L_MES_FIN}1`, `Escala oficial UOCRA ${MESES[0].etiqueta} a ${MESES.at(-1)!.etiqueta}, CCT 76/75 (jornales y sumas no remunerativas)`, "FF1565C0");
 
   const headers = ["Clave", "Categoría", "Zona", ...MESES.map((m) => m.etiqueta)];
   headers.forEach((h, i) => {
@@ -320,7 +320,7 @@ function buildLiquidador(wb: ExcelJS.Workbook) {
   const ws = wb.addWorksheet("Liquidador", { properties: { tabColor: { argb: "FF1B5E20" } } });
   ws.columns = [{ width: 36 }, { width: 26 }, { width: 4 }, { width: 18 }, { width: 18 }];
 
-  titulo(ws, "A1:B1", "Liquidación de sueldos — UOCRA (construcción)", "FF1B5E20");
+  titulo(ws, "A1:B1", "Liquidación de sueldos: UOCRA (construcción)", "FF1B5E20");
 
   ws.mergeCells("A2:B2");
   const sub = ws.getCell("A2");
@@ -386,8 +386,8 @@ function buildLiquidador(wb: ExcelJS.Workbook) {
   ws.getRow(11).height = 6;
   bandaSeccion(ws, "A12:B12", "LIQUIDACIÓN DEL MES");
 
-  celdaResultado(ws, 13, "Jornal por hora", '=IF(D10=1,"—",D7)');
-  celdaResultado(ws, 14, "Horas del mes", '=IF(D10=1,"—",B8)', { formato: "0.00" });
+  celdaResultado(ws, 13, "Jornal por hora", '=IF(D10=1,"-",D7)');
+  celdaResultado(ws, 14, "Horas del mes", '=IF(D10=1,"-",B8)', { formato: "0.00" });
   celdaResultado(ws, 15, "Básico del mes", "=IF(D10=1,D7,D7*B8)");
   celdaResultado(ws, 16, `Asistencia perfecta (${UOCRA_ASISTENCIA_PERFECTA * 100}%)`, `=IF(B9="Sí",B15*${UOCRA_ASISTENCIA_PERFECTA},0)`);
   celdaResultado(ws, 17, "Total remunerativo", "=B15+B16");
@@ -466,7 +466,7 @@ function buildDiferencias(wb: ExcelJS.Workbook) {
     { width: 16 }, { width: 14 }, { width: 16 }, { width: 18 }, { width: 14 }, { width: 9 },
   ];
 
-  titulo(ws, "A1:K1", "Diferencias salariales — UOCRA (CCT 76/75)", "FFB71C1C");
+  titulo(ws, "A1:K1", "Diferencias salariales: UOCRA (CCT 76/75)", "FFB71C1C");
   ws.mergeCells("A2:K2");
   const sub = ws.getCell("A2");
   sub.value = `Lo que le correspondía cobrar contra lo que cobró, mes por mes, con las escalas oficiales de ${MESES[0].etiqueta} a ${MESES.at(-1)!.etiqueta}. Completá las celdas amarillas.`;
@@ -557,7 +557,7 @@ function buildDiferencias(wb: ExcelJS.Workbook) {
       H: `IF(Q${r}=1,D${r}-F${r},0)`,
       I: `IF(Q${r}=1,E${r}-G${r},0)`,
       J: `H${r}*IF(${abs(antiguedad)}+O${r}-$P$5<12,0.12,0.08)`,
-      K: `IF(Q${r}=1,"Sí","—")`,
+      K: `IF(Q${r}=1,"Sí","-")`,
       M: `IF(Q${r}=1,D${r},0)`,
       N: `IF(Q${r}=1,F${r},0)`,
       Q: `IF(AND(O${r}>=$P$5,O${r}<=$P$6),1,0)`,
@@ -699,7 +699,7 @@ function buildEscalas577(wb: ExcelJS.Workbook) {
   titulo(
     ws,
     `A1:${L577_MES_FIN}1`,
-    `CCT 577/10 (obras de redes) — jornales oficiales ${MESES_UOCRA_577[0].etiqueta} a ${MESES_UOCRA_577.at(-1)!.etiqueta}`,
+    `CCT 577/10 (obras de redes): jornales oficiales ${MESES_UOCRA_577[0].etiqueta} a ${MESES_UOCRA_577.at(-1)!.etiqueta}`,
     "FF00838F",
   );
 
@@ -786,7 +786,7 @@ function buildLiquidador577(wb: ExcelJS.Workbook) {
   const ws = wb.addWorksheet(HOJA_LIQUIDADOR_577, { properties: { tabColor: { argb: "FF006064" } } });
   ws.columns = [{ width: 40 }, { width: 26 }, { width: 4 }, { width: 18 }, { width: 18 }];
 
-  titulo(ws, "A1:B1", "Liquidación de sueldos — CCT 577/10 (obras de redes)", "FF006064");
+  titulo(ws, "A1:B1", "Liquidación de sueldos: CCT 577/10 (obras de redes)", "FF006064");
   ws.mergeCells("A2:B2");
   const sub = ws.getCell("A2");
   sub.value = `Canalización, líneas e instalación y empalme · Escalas oficiales UOCRA-CAMARCO-FAEC · Verificadas el ${UOCRA_577_FUENTES.consultadoEl}`;
@@ -894,7 +894,7 @@ function buildLiquidador577(wb: ExcelJS.Workbook) {
 export async function generarPlanillaUocra(): Promise<string> {
   const wb = new ExcelJS.Workbook();
   wb.creator = "CalculAR (calcular.ar)";
-  wb.title = "Planilla de sueldos UOCRA 2026 — CCT 76/75 y CCT 577/10";
+  wb.title = "Planilla de sueldos UOCRA, CCT 76/75 y CCT 577/10";
   wb.subject = "Liquidación de sueldos de la construcción según los acuerdos paritarios oficiales";
   wb.keywords = "uocra, construcción, sueldo, cct 76/75, cct 577/10, redes, jornal, planilla, liquidación";
 

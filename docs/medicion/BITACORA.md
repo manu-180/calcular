@@ -26,7 +26,7 @@ Formato:
   |---|---|
   | Comercio y UOCRA corregidos, vigilante diario, corrida en rojo si hay una circular sin cargar | pagos de las cuatro planillas de convenio por visita a su landing |
   | Planilla de Comercio con la hoja «Novedades» (extras, feriados, faltas, adelantos) | pagos de `planilla-comercio` por visita a `/planillas` |
-  | Atajo a la planilla pegado al resultado en Comercio, UOCRA, Camioneros y casas | llegada a la oferta (`oferta_vista`) sobre `calculo_ok` |
+  | Atajo a la planilla pegado al resultado en Comercio, UOCRA, Camioneros y casas | llegada a la oferta (`vista_oferta`) sobre los que ven un resultado |
   | `/feriado-trabajado`, `/paritarias` y `/monotributo/aumento` | impresiones, clics y paso a una landing |
   | Suscripción mensual presentada como entrada barata, fuera del mail de entrega | altas; que no bajen los pagos únicos |
   | «12 meses de actualizaciones» en vez de «las del año», y planillas sin año en el nombre | pagos por visita en enero contra diciembre |

@@ -10,7 +10,7 @@ import {
   ANTIGUEDAD,
   escalaVigente,
   maxAniosAntiguedad,
-  mesVigente,
+  vigenciaCasas,
   escalaDe,
   HORAS_EXTRAS,
   JORNADA,
@@ -130,7 +130,7 @@ export function calcularCasasParticulares(
       (1 + HORAS_EXTRAS.finDeSemanaYFeriados / 100),
   );
 
-  const tope = maxAniosAntiguedad(e.mesId ?? mesVigente().id);
+  const tope = maxAniosAntiguedad(e.mesId ?? vigenciaCasas().periodo);
   const aniosCargados = Number.isFinite(e.aniosAntiguedad) ? Math.max(0, Math.floor(e.aniosAntiguedad!)) : 0;
   const aniosAntiguedad = Math.min(aniosCargados, tope);
   const adicionalAntiguedad = redondear((basico * aniosAntiguedad * ANTIGUEDAD.porcentajePorAnio) / 100);

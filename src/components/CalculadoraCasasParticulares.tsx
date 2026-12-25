@@ -58,7 +58,7 @@ export function CalculadoraCasasParticulares({ oferta }: { oferta?: DatosOferta 
     "Años de antigüedad": errorCantidad(anios, 60),
   });
   const aniosAntiguedad = Math.floor(parseDecimal(anios));
-  const topeAnios = maxAniosAntiguedad(vigenciaCasas().mesId);
+  const topeAnios = maxAniosAntiguedad(vigenciaCasas().periodo);
 
   const res = useMemo(
     () =>
@@ -80,7 +80,7 @@ export function CalculadoraCasasParticulares({ oferta }: { oferta?: DatosOferta 
     () =>
       res
         ? prefill.validar({
-            mesId: vigenciaCasas().mesId,
+            mesId: vigenciaCasas().periodo,
             categoriaId,
             modalidad: modalidadEfectiva,
             horasSemanales,
@@ -335,7 +335,11 @@ export function CalculadoraCasasParticulares({ oferta }: { oferta?: DatosOferta 
 
             <p className="mt-4 text-xs text-zinc-500">
               Escala oficial de la {vigenciaCasas().resolucion} ({vigenciaCasas().boletinOficial}), vigente desde{" "}
-              {vigenciaCasas().desde}. Las horas mensuales salen de multiplicar las semanales por 52/12, el
+              {vigenciaCasas().desde}.
+              {vigenciaCasas().sinEscalaNueva
+                ? ` Todavía no salió la de ${vigenciaCasas().vigenteEn}: se paga ésta hasta que haya otra.`
+                : ""}{" "}
+              Las horas mensuales salen de multiplicar las semanales por 52/12, el
               promedio real de semanas por mes.
             </p>
           </div>

@@ -22,6 +22,7 @@ import {
 } from "@/data/casas-particulares";
 import { escalaDe } from "@/data/casas-particulares";
 import { formatARS } from "@/lib/formato";
+import { mesEnPalabras, mesSiguiente, periodoActualAR } from "@/lib/hoy";
 import { OtrosPaises } from "@/components/OtrosPaises";
 
 function datosDelMes() {
@@ -52,11 +53,26 @@ export function generateMetadata(): Metadata {
   return metadataDelMes(datosDelMes());
 }
 
-const crearFaqs = ({ NOVIEMBRE, GENERALES }: DatosDelMes) => [
+// El mes que sigue al último anexo es lo que se busca apenas arranca, haya salido o no la resolución.
+function faqMesSinEscala({ GENERALES }: DatosDelMes) {
+  const ultimo = ESCALAS_POR_MES.at(-1)!.id;
+  const hoy = periodoActualAR();
+  if (hoy < ultimo) return [];
+  const mes = mesEnPalabras(hoy > ultimo ? hoy : mesSiguiente(ultimo));
+  return [
+    {
+      q: `¿Hay aumento para las empleadas domésticas en ${mes}?`,
+      a: `Por ahora no está confirmado. La última escala oficial que encontramos es la de la ${vigenciaCasas().resolucion}, que llega hasta ${vigenciaCasas().ultimoMesPublicado}, y mientras no salga otra se sigue pagando ésa: ${formatARS(GENERALES.horaConRetiro!, 2)} por hora o ${formatARS(GENERALES.mesConRetiro!, 0)} por mes en tareas generales con retiro. Cuando salga la nueva en el Boletín Oficial la cargamos acá.`,
+    },
+  ];
+}
+
+const crearFaqs = ({ NOVIEMBRE, GENERALES, MES_CORTO }: DatosDelMes) => [
   {
     q: `¿Cuánto cobra por hora una empleada doméstica en ${vigenciaCasas().vigenteEn}?`,
     a: `En la categoría más común (personal para tareas generales), el mínimo es de ${formatARS(GENERALES.horaConRetiro!, 2)} por hora con retiro y ${formatARS(GENERALES.horaSinRetiro, 2)} sin retiro, según el anexo de la ${vigenciaCasas().resolucion} (${vigenciaCasas().boletinOficial}), vigente desde ${vigenciaCasas().desde}. Pero hay cinco categorías y cada una tiene su valor: supervisor/a, tareas específicas, caseros, asistencia y cuidado de personas, y tareas generales. La categoría la define la tarea principal que se hace todos los días, no el nombre que le pongan al puesto.`,
   },
+  ...faqMesSinEscala({ NOVIEMBRE, GENERALES, MES_CORTO }),
   {
     q: "¿Cuál es el sueldo mensual mínimo?",
     a: `Para tareas generales, ${formatARS(GENERALES.mesConRetiro!, 0)} con retiro y ${formatARS(GENERALES.mesSinRetiro, 0)} sin retiro, por la jornada completa de ${JORNADA.horasSemanales} horas semanales. Ese mínimo mensual y el valor hora son dos pisos distintos que conviven. Con jornada reducida se paga por hora. Con jornada completa no se puede pagar menos que el mínimo mensual, aunque horas por valor hora diera menos.`,
@@ -153,7 +169,8 @@ export default function EmpleadaDomesticaPage() {
 
       <header className="space-y-3">
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
-          Empleada doméstica: la escala oficial de {vigenciaCasas().vigenteEn}, con las cinco categorías
+          Empleada doméstica: la escala {vigenciaCasas().sinEscalaNueva ? "que rige en" : "oficial de"}{" "}
+          {vigenciaCasas().vigenteEn}, con las cinco categorías
         </h1>
         <p className="text-zinc-600">
           Casi todas las notas publican una sola fila de la tabla (tareas generales) y se olvidan de
@@ -169,7 +186,11 @@ export default function EmpleadaDomesticaPage() {
           de <strong>{formatARS(GENERALES.horaConRetiro!, 2)} por hora</strong> y{" "}
           <strong>{formatARS(GENERALES.mesConRetiro!, 0)} por mes</strong> con retiro, y de{" "}
           {formatARS(GENERALES.horaSinRetiro, 2)} por hora y {formatARS(GENERALES.mesSinRetiro, 0)}{" "}
-          por mes sin retiro. Son los valores del {vigenciaCasas().anexo} de la {vigenciaCasas().resolucion} (
+          por mes sin retiro.{" "}
+          {vigenciaCasas().sinEscalaNueva
+            ? `Todavía no salió una escala nueva: se sigue pagando la de ${vigenciaCasas().desde}, que rige hasta que la Comisión publique otra. `
+            : ""}
+          Son los valores del {vigenciaCasas().anexo} de la {vigenciaCasas().resolucion} (
           {vigenciaCasas().boletinOficial}), que publicó <strong>una escala por mes hasta{" "}
           {vigenciaCasas().ultimoMesPublicado}</strong>, y las cinco están acá abajo. Ojo con la cuenta: el
           aumento de septiembre <strong>no es solo el 1,8%</strong>, porque antes se suman al básico
@@ -237,7 +258,7 @@ export default function EmpleadaDomesticaPage() {
           La {vigenciaCasas().resolucion} no fijó un aumento: fijó cinco, cada uno con su anexo. Esta tabla
           muestra el mínimo mensual con retiro de la categoría más común (personal para tareas
           generales) en cada mes publicado, así ves la escalera completa sin abrir cinco PDF. El mes
-          resaltado es el que se está liquidando.
+          resaltado es la escala que rige hoy.
         </p>
         <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
           <div className="overflow-x-auto">

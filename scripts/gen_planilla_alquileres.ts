@@ -140,7 +140,7 @@ function buildIpc(wb: ExcelJS.Workbook) {
   const ws = wb.addWorksheet(H.ipc, { properties: { tabColor: { argb: AZUL } } });
   ws.columns = [{ width: 24 }, { width: 6 }, { width: 6 }, { width: 18 }, { width: 16 }, { width: 22 }, { width: 18 }, { width: 2 }, { width: 2 }, { width: 14 }];
 
-  titulo(ws, "A1:G1", "IPC Nacional del INDEC — nivel general (base diciembre 2016 = 100)", AZUL);
+  titulo(ws, "A1:G1", "IPC Nacional del INDEC, nivel general (base diciembre 2016 = 100)", AZUL);
   ws.mergeCells("A2:G2");
   const sub = ws.getCell("A2");
   sub.value = `Serie oficial descargada el ${IPC_DESCARGADO_EL} de la API de series de tiempo del Estado (datos.gob.ar). Último dato: ${nombrePeriodo(ULTIMO_PERIODO)}. Si ya salió un mes que acá no está, cargá su % en la columna amarilla.`;
@@ -846,7 +846,7 @@ export const ARCHIVO_ALQUILERES = PLANILLA_ALQ.archivo;
 export async function generarPlanillaAlquileres(): Promise<string> {
   const wb = new ExcelJS.Workbook();
   wb.creator = "CalculAR (calcular.ar)";
-  wb.title = "Planilla de alquileres 2026";
+  wb.title = "Planilla de alquileres";
   wb.subject = "Contratos de alquiler con ajuste por IPC del INDEC: cronograma, recibo y aviso de aumento";
   wb.keywords = "alquiler, ajuste, ipc, indec, recibo, contrato, planilla, propietario";
 

@@ -64,6 +64,17 @@ export function periodoDeMes(m: { mes: number; anio: number }): string {
   return `${m.anio}-${String(m.mes).padStart(2, "0")}`;
 }
 
+/** "2026-12" → "2027-01" */
+export function mesSiguiente(periodo: string): string {
+  const [a, m] = periodo.split("-").map(Number);
+  return m === 12 ? `${a + 1}-01` : `${a}-${String(m + 1).padStart(2, "0")}`;
+}
+
+/** "2027-01" → "enero de 2027" */
+export function mesEnPalabras(periodo: string): string {
+  return fechaLarga(`${periodo}-01`).replace(/^\d+ de /, "");
+}
+
 /** "2026-09-20" → "20 de septiembre de 2026" */
 export function fechaLarga(iso: string): string {
   return new Date(`${iso}T12:00:00Z`).toLocaleDateString("es-AR", {
