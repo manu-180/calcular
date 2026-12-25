@@ -8,8 +8,9 @@ param([int]$TimeoutMin = 90, [string]$Verificar = "")
 # El 02/12/2026 node_modules del worktree quedo vacio (la carpeta seguia ahi) y el lock no habia
 # cambiado: el chequeo viejo (Test-Path node_modules + hash) no reinstalaba y la tarea fallo 36 h
 # seguidas con "Cannot find module '@supabase/supabase-js'". Se mira lo que soporte.ts necesita.
+# El 23/12/2026 quedo sin .bin (npx no encontraba tsx, que si estaba) y fallo 38 h: por eso va el .cmd.
 function Dependencias-Rotas($dir) {
-    foreach ($f in @("node_modules\.package-lock.json", "node_modules\@supabase\supabase-js\package.json", "node_modules\tsx\package.json")) {
+    foreach ($f in @("node_modules\.package-lock.json", "node_modules\@supabase\supabase-js\package.json", "node_modules\tsx\package.json", "node_modules\.bin\tsx.cmd")) {
         if (-not (Test-Path (Join-Path $dir $f))) { return "falta $f" }
     }
     return $null
