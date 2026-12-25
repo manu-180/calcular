@@ -323,8 +323,8 @@ export default async function UocraPage() {
           <p>
             El cuarto, firmado el <strong>15/12/2026</strong>, da{" "}
             <strong>+2% en diciembre, +1,8% en enero y +1,8% en febrero de 2027</strong>. También es
-            acumulativo, no trae SNR y mantiene el aporte solidario del 2% para los no afiliados. La
-            homologación está pedida.
+            acumulativo, no trae SNR y mantiene el aporte solidario del 2% para los no afiliados. Ya está
+            homologado ({UOCRA_HOMOLOGACIONES.tramo4}).
           </p>
           <p className="rounded-xl bg-white p-4 font-medium text-zinc-800 shadow-sm">
             Sueldo mensual ≈ jornal × horas del mes (190,67 hs la jornada completa) + 20% de

@@ -101,7 +101,7 @@ export const NOVEDADES_REGISTRADAS: Novedad[] = [
     "cargadoEl": "2026-12-23",
     "rigeDesde": "2026-12-01",
     "titulo": "Construcción (UOCRA): aumentos de diciembre a febrero",
-    "detalle": "El acuerdo del 15 de diciembre suma 2% en diciembre, 1,8% en enero y 1,8% en febrero, sin sumas no remunerativas. Cada mes se aplica sobre el anterior.",
+    "detalle": "El acuerdo del 15 de diciembre suma 2% en diciembre, 1,8% en enero y 1,8% en febrero, sin sumas no remunerativas. Cada mes se aplica sobre el anterior. Ya está homologado (Disposición 1586/2026).",
     "fuente": {
       "nombre": "Acuerdo UOCRA, CAMARCO y FAEC del 15/12/2026 · PDF firmado",
       "url": "https://www.camarco.org.ar/wp-content/uploads/2026/12/CI-091-26-ADJ-Ac-Sal-UOCRA-dic26-feb27-1.pdf"

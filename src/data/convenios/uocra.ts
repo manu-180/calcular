@@ -22,7 +22,8 @@
 //
 // DICIEMBRE 2026 A FEBRERO 2027 (cargado el 23/12/2026): Anexo I del acuerdo del 15/12/2026 (cuarto
 // tramo, circular CAMARCO 091/26). Scan leído como imagen y contra su OCR: los 60 valores reproducen
-// noviembre × 1,02 → × 1,018 → × 1,018 con diferencia menor a $1. Sin SNR.
+// noviembre × 1,02 → × 1,018 → × 1,018 con diferencia menor a $1. Sin SNR. Homologado el 23/12/2026 por
+// DI-2026-1586-APN-DNRYRT#MCH (circular CAMARCO 096/26).
 
 export const UOCRA_FUENTES = {
   acuerdoTramo1: {
@@ -60,14 +61,14 @@ export const UOCRA_FUENTES = {
     nombre: "Ley 22.250: régimen de la construcción (IERIC)",
     url: "https://www.ieric.org.ar/wp-content/uploads/2020/01/Ley22.250.pdf",
   },
-  consultadoEl: "23 de diciembre de 2026",
+  consultadoEl: "25 de diciembre de 2026",
 };
 
 export const UOCRA_HOMOLOGACIONES = {
   tramo1: "Disp. 468/2026 (DI-2026-468-APN-DNRYRT#MCH, 7/4/2026): abril y mayo",
   tramo2: "Disp. 712/2026 (DI-2026-712-APN-DNRYRT#MCH): junio a agosto",
   tramo3: "Disp. 1248/2026 (DI-2026-1248-APN-DNRYRT#MCH, 29/9/2026): septiembre a noviembre",
-  tramo4: "Acuerdo firmado el 15/12/2026, con homologación solicitada: diciembre a febrero",
+  tramo4: "Disp. 1586/2026 (DI-2026-1586-APN-DNRYRT#MCH, 23/12/2026): diciembre a febrero",
 };
 
 /** Con qué documentos se respalda la escala de un mes. Va por período y no por número de mes: enero de

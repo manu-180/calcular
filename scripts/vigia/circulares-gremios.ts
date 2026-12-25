@@ -157,6 +157,8 @@ const YA_CARGADAS = new Set(
     "nco-092-26-adj-disp-2026-1248.pdf", // homologación del tercer tramo
     "ci-091-26-adj-ac-sal-uocra-dic26-feb27.pdf", // el mismo archivo, subido dos veces
     "ci-091-26-ac-sal-uocra-cct-76-75-y-577-10-pend-homol.pdf",
+    "ci-096-26-homol-ac.-sal-uocra-cct-76-75-y-577-10.pdf", // homologación del cuarto tramo (23/12/2026): mismos valores
+    "ci-096-26-adj-disp-2026-1586.pdf",
     "acuerdo-salarial-pagina-septiembre_octubre-2026.pdf", // historial de jornales 2004-2026
     // Línea de base de CAMARCO, tomada el 1/8/2026 (s65) al sumar la cámara como fuente.
     // Las tres se leyeron con tools/pdf-extraer.ts antes de darlas por vistas:
