@@ -407,10 +407,10 @@ const armarHerramientas = (): { href: string; titulo: string; descripcion: strin
 // Dentro de cada tema, el orden en que la gente busca: lo que se cobra todos los meses primero.
 // Lo que no figura acá va al final de su tema, así que una calculadora nueva nunca queda invisible.
 const ORDEN = [
-  "/monotributo", "/monotributo/categorias", "/monotributo/recategorizacion", "/obra-social-monotributo",
-  "/sueldo-neto", "/aguinaldo", "/vacaciones", "/horas-extras", "/salario-minimo", "/tiempo-parcial",
+  "/monotributo", "/monotributo/categorias", "/monotributo/aumento", "/monotributo/recategorizacion", "/obra-social-monotributo",
+  "/sueldo-neto", "/aguinaldo", "/vacaciones", "/horas-extras", "/feriado-trabajado", "/salario-minimo", "/tiempo-parcial",
   "/descuentos-del-sueldo", "/derivar-aportes-a-prepaga", "/hasta-cuando-tengo-obra-social", "/propinas",
-  "/convenios", "/convenios/comercio",
+  "/convenios", "/convenios/comercio", "/paritarias",
   "/ganancias", "/deduccion-empleada-domestica", "/deduccion-alquiler", "/deducciones-generales-ganancias",
   "/ganancias-jubilados", "/ganancias-autonomos", "/ganancias-sociedades",
   "/indemnizacion", "/periodo-de-prueba", "/renuncia", "/desempleo", "/certificado-de-trabajo",

@@ -14,6 +14,33 @@ Formato:
 - Evaluado: <cambio anterior> → <resultado con números> · <se queda | se revierte>
 ```
 
+## 2026-12-24 (a mano, PR #456: por qué bajaron las ventas)
+- **Lo probado: se vendían y publicaban números viejos.** El acuerdo de Comercio del 27/10 nunca se
+  cargó (Vendedor B de diciembre: $ 1.246.349 publicado contra $ 1.323.091 firmado, y faltaba el bono
+  de $ 50.000), y UOCRA estuvo 23 días vencida con el issue abierto. El vigilante sólo le preguntaba al
+  gremio con la escala vencida por calendario. El tráfico no cayó: cayó el paso de «Comprar» a pagar.
+  Que una cosa explique la otra es una inferencia, no un dato.
+- Cambios, con la fecha de llegada a producción como día cero:
+
+  | Cambio | Cómo se mide, a 30 días |
+  |---|---|
+  | Comercio y UOCRA corregidos, vigilante diario, corrida en rojo si hay una circular sin cargar | pagos de las cuatro planillas de convenio por visita a su landing |
+  | Planilla de Comercio con la hoja «Novedades» (extras, feriados, faltas, adelantos) | pagos de `planilla-comercio` por visita a `/planillas` |
+  | Atajo a la planilla pegado al resultado en Comercio, UOCRA, Camioneros y casas | llegada a la oferta (`oferta_vista`) sobre `calculo_ok` |
+  | `/feriado-trabajado`, `/paritarias` y `/monotributo/aumento` | impresiones, clics y paso a una landing |
+  | Suscripción mensual presentada como entrada barata, fuera del mail de entrega | altas; que no bajen los pagos únicos |
+  | «12 meses de actualizaciones» en vez de «las del año», y planillas sin año en el nombre | pagos por visita en enero contra diciembre |
+  | Mail de los lunes con lo que cambió en la semana; si no cambió nada, no sale | clics y bajas |
+  | Reintento a los 6 s cuando MercadoPago no contesta | checkouts sin URL de pago |
+
+- **Ya hecho, no repetir:** el «2026» fijo de `/cuota-alimentaria` y de todos los títulos (lo cuida
+  `check_anio_nuevo`), y la canasta y el IPC de noviembre.
+- La revisión de la tarjeta de compra del 28/12 sigue en pie. Su estructura no se tocó, pero cambiaron
+  los textos de la garantía, de las bajadas y de la suscripción: anotarlo al leer el número.
+- El aviso a quien ya compró una planilla está escrito y apagado (`AVISO_COMPRADORES`, ver
+  `docs/decisiones/aviso-compradores.md`): lo enciende Manuel.
+- No va a calcularya: convenios, feriados y monotributo son ley argentina.
+
 ## 2026-12-21 (corrida del agente)
 - Sin «ALARMA» en el informe. calcularya sigue afuera de Google (42 impresiones contra 58, 0 clics):
   ningún cambio allá, igual que en las corridas anteriores. No es el primer lunes del mes: no toca el
