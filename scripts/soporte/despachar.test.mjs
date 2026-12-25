@@ -22,7 +22,7 @@ function armar(archivos) {
   return dir
 }
 
-const SANO = ['package-lock.json', 'node_modules/.package-lock.json', 'node_modules/@supabase/supabase-js/package.json', 'node_modules/tsx/package.json']
+const SANO = ['package-lock.json', 'node_modules/.package-lock.json', 'node_modules/@supabase/supabase-js/package.json', 'node_modules/tsx/package.json', 'node_modules/.bin/tsx.cmd']
 
 test('node_modules vacio cuenta como roto aunque la carpeta exista', { skip: !conPowershell }, () => {
   const dir = armar(['package-lock.json'])
@@ -32,6 +32,11 @@ test('node_modules vacio cuenta como roto aunque la carpeta exista', { skip: !co
 
 test('sin supabase-js cuenta como roto', { skip: !conPowershell }, () => {
   const dir = armar(SANO.filter((f) => !f.includes('supabase')))
+  try { assert.match(verificar(dir), /^roto/) } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+test('sin el acceso directo de tsx cuenta como roto', { skip: !conPowershell }, () => {
+  const dir = armar(SANO.filter((f) => !f.includes('.bin')))
   try { assert.match(verificar(dir), /^roto/) } finally { rmSync(dir, { recursive: true, force: true }) }
 })
 
