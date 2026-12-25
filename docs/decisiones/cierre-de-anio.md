@@ -75,12 +75,14 @@ Hecho: el PR #456 tiene todo el trabajo y está al día con `main` (`3a1fb0853`)
 
 Falta:
 
-1. **Build completo y vista previa: nunca se corrieron.** Las ramas `claude/**` no construyen por push
-   (`vercel.json`), así que hay que crear una sola a mano y mirar en celular y escritorio las páginas nuevas
-   (`/paritarias`, `/feriado-trabajado`, `/monotributo/aumento`) y las de venta.
+1. **Build completo y vista previa.** El build corre en el CI de cada PR (job `build`, gratis: en esta PC no
+   termina y en Vercel se paga). Para mirar el sitio armado: `ci.yml -f sitio=true` y `scripts/ver_sitio.mjs`.
+   La vista previa de Vercel es una sola, al final y creada a mano: las ramas `claude/**` no construyen por push.
 2. **Mergear antes del 1/1/2027**, de noche y antes de las 20:50. Lo decide Manuel. Al mergear, los crons
    `suscripciones` y `contadores` avisan solos de las escalas nuevas.
 3. 28/12: evaluar la tarjeta de compra. Hasta entonces no tocar su estructura.
-4. Sin investigar: algunas visitas que la base rechaza por `ca_vistas_sitio_mercado_check`.
+4. Las visitas que la base rechaza por `ca_vistas_sitio_mercado_check` son de las ediciones con guion (`ca-fr`,
+   `us-es`): en producción falta la migración `20261014120000`. El código ya las guarda en el país; el arreglo
+   de fondo es de Manuel, pasos 1 y 2 de `docs/global/SQL-METRICAS.md`.
 5. Decide Manuel: prender `AVISO_COMPRADORES=1` y avisar o no a quienes compraron la planilla de Comercio desde
    el 28/10.

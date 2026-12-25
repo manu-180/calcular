@@ -1,10 +1,11 @@
-// Smoke en vivo contra calcular.ar después de cada deploy de producción: no alcanza con que las
+// Smoke en vivo contra calcular.ar y calcularya.com después de cada deploy de producción: no alcanza con que las
 // páginas respondan 200 — tienen que mostrar EL DATO VIGENTE. Un build viejo servido por caché, un
 // alias que no se movió o una página que quedó anclada en otro mes pasan un chequeo de status y no
 // pasan este.
 //
-// Lo corre .github/workflows/post-deploy.yml cuando Vercel avisa que terminó un deploy de producción.
-// USO: npx -y tsx scripts/datos-vivos/smoke.ts [--base https://calcular.ar]
+// Lo corre .github/workflows/post-deploy.yml cuando Vercel avisa que terminó un deploy de producción, y
+// ci.yml contra el build del PR.
+// USO: npx -y tsx scripts/datos-vivos/smoke.ts [--base http://localhost:3000]
 
 import { prestacionesVigentes, bonoVigente } from "../../src/data/prestaciones";
 import { asignacionesVigentes } from "../../src/data/asignaciones";
@@ -13,6 +14,9 @@ import { periodoDeMes, vigenteEn } from "../../src/lib/hoy";
 
 const i = process.argv.indexOf("--base");
 const BASE = (i > 0 ? process.argv[i + 1] : "https://calcular.ar").replace(/\/$/, "");
+// Un build suelto sirve los dos sitios desde el mismo servidor y los distingue por el Host.
+const INTL = "calcularya.com";
+const BASE_INTL = i > 0 ? BASE : `https://${INTL}`;
 
 const miles = (n: number) => Math.round(n).toLocaleString("es-AR");
 
@@ -79,10 +83,21 @@ const CASOS: Caso[] = [
   { ruta: "/planillas/ganancias-jubilados", debeContener: [`data-producto="${JUBILADOS}"`] },
 ];
 
-async function traer(url: string): Promise<{ status: number; html: string }> {
+// Una por forma de página: portada, país, calculadora, venta, edición en otro idioma y derecha a izquierda.
+const CASOS_INTL: Caso[] = [
+  { ruta: "/", debeContener: ["CalcularYa"] },
+  { ruta: "/mx", debeContener: ['lang="es-MX"'] },
+  { ruta: "/mx/aguinaldo", debeContener: ['lang="es-MX"', 'data-campo="sueldo"', "aria-live"] },
+  { ruta: "/mx/planillas/sueldo-y-liquidacion", debeContener: ['lang="es-MX"', "USD"] },
+  { ruta: "/ca-fr", debeContener: ['lang="fr-CA"'] },
+  { ruta: "/sa", debeContener: ['lang="ar-SA"', 'dir="rtl"'] },
+  { ruta: "/sitemap.xml", debeContener: ["<loc>"] },
+];
+
+async function traer(url: string, host?: string): Promise<{ status: number; html: string }> {
   for (let intento = 0; intento < 3; intento++) {
     try {
-      const r = await fetch(url, { headers: { "cache-control": "no-cache" }, signal: AbortSignal.timeout(30_000) });
+      const r = await fetch(url, { headers: { "cache-control": "no-cache", ...(host ? { host } : {}) }, signal: AbortSignal.timeout(30_000) });
       return { status: r.status, html: (await r.text()).replace(/<!-- -->/g, "") };
     } catch {
       await new Promise((ok) => setTimeout(ok, 3_000));
@@ -93,13 +108,16 @@ async function traer(url: string): Promise<{ status: number; html: string }> {
 
 async function main(): Promise<void> {
   const fallas: string[] = [];
-  for (const c of CASOS) {
-    const { status, html } = await traer(`${BASE}${c.ruta}`);
+  const probar = async (c: Caso, base: string, host?: string) => {
+    const { status, html } = await traer(`${base}${c.ruta}`, i > 0 ? host : undefined);
+    const nombre = `${host ?? ""}${c.ruta}`;
     const faltan = (c.debeContener ?? []).filter((t) => !html.includes(t));
-    if (status !== 200) fallas.push(`${c.ruta}: HTTP ${status}`);
-    else if (faltan.length) fallas.push(`${c.ruta}: no muestra ${faltan.map((f) => `«${f}»`).join(", ")}`);
-    console.log(`${status === 200 && !faltan.length ? "✓" : "✗"} ${c.ruta} (${status})${faltan.length ? ` falta: ${faltan.join(" · ")}` : ""}`);
-  }
+    if (status !== 200) fallas.push(`${nombre}: HTTP ${status}`);
+    else if (faltan.length) fallas.push(`${nombre}: no muestra ${faltan.map((f) => `«${f}»`).join(", ")}`);
+    console.log(`${status === 200 && !faltan.length ? "✓" : "✗"} ${nombre} (${status})${faltan.length ? ` falta: ${faltan.join(" · ")}` : ""}`);
+  };
+  for (const c of CASOS) await probar(c, BASE);
+  for (const c of CASOS_INTL) await probar(c, BASE_INTL, INTL);
   if (fallas.length) {
     console.error(`\n🔴 Smoke en vivo con ${fallas.length} falla(s):\n- ${fallas.join("\n- ")}`);
     process.exit(1);

@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { servicio } from "@/lib/supabase/servicio";
 import type { OrigenAlta } from "@/lib/auth/sitio";
+import { conPaisDeEdicion, rechazaEdicion } from "@/lib/medicion/mercados";
 
 export const PERFILES = ["empleado", "empleador", "contador", "monotributista", "estudio", "otro"] as const;
 export type TipoPerfil = (typeof PERFILES)[number];
@@ -20,7 +21,9 @@ export const faltaColumna = (e: Falla) => !!e && (e.code === "PGRST204" || e.cod
 // tocar sitio ni mercado). Sin la migración no hay nada que marcar.
 export async function marcarOrigen(tabla: "ca_calculos" | "ca_opiniones", id: string, userId: string, origen: OrigenAlta): Promise<void> {
   try {
-    const { error } = await servicio().from(tabla).update(origen).eq("id", id).eq("user_id", userId);
+    const marcar = (o: OrigenAlta) => servicio().from(tabla).update(o).eq("id", id).eq("user_id", userId);
+    let { error } = await marcar(origen);
+    if (rechazaEdicion(error)) ({ error } = await marcar(conPaisDeEdicion(origen)));
     if (error && !faltaColumna(error)) avisar(`marcarOrigen/${tabla}`, error);
   } catch (e) {
     console.error("[auth] marcarOrigen", e);
@@ -62,6 +65,7 @@ export async function asegurarPerfil(userId: string, email: string, verificar: b
     if (!data) {
       const fila = { user_id: userId, email, verificado_at: verificar ? ahora : null };
       let alta = await s.from("ca_perfiles").insert(origen ? { ...fila, ...origen } : fila);
+      if (origen && rechazaEdicion(alta.error)) alta = await s.from("ca_perfiles").insert({ ...fila, ...conPaisDeEdicion(origen) });
       if (origen && faltaColumna(alta.error)) alta = await s.from("ca_perfiles").insert(fila);
       if (alta.error && alta.error.code !== "23505") {
         avisar("asegurarPerfil/alta", alta.error);

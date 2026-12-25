@@ -63,6 +63,17 @@ export function esMercadoMedido(codigo: unknown): codigo is string {
   return typeof codigo === "string" && FORMA_MERCADO.test(codigo) && POR_CODIGO.has(codigo);
 }
 
+// Mientras la base no tenga 20261014120000 (docs/global/SQL-METRICAS.md) su CHECK no acepta el guion y tira
+// la fila entera de una edición (ca-fr). Antes que perder la visita, la compra o la cuenta, va al país (ca).
+export function rechazaEdicion(error: { code?: string; message?: string } | null | undefined): boolean {
+  return error?.code === "23514" && (error.message ?? "").includes("_sitio_mercado_check");
+}
+
+export function conPaisDeEdicion<T extends object>(fila: T): T {
+  const mercado = (fila as { mercado?: unknown }).mercado;
+  return typeof mercado === "string" && mercado.includes("-") ? { ...fila, mercado: mercado.split("-")[0] } : fila;
+}
+
 // En calcularya el primer segmento de la URL es el país; lo que no es de un país (la home, las
 // páginas globales) va a "global".
 export function mercadoDeRuta(path: string): string {

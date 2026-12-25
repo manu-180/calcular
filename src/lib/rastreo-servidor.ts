@@ -3,7 +3,7 @@ import { CUENTAS_ACTIVAS } from "@/lib/funciones";
 import { esTipoEvento, type TipoEvento } from "@/lib/rastreo";
 import { servicio } from "@/lib/supabase/servicio";
 import { esProducto, esUuid, limpiarPath, limpiarProps, type FilaEvento } from "@/app/api/e/protocolo";
-import { esMercadoIntl } from "@/lib/medicion/mercados";
+import { conPaisDeEdicion, esMercadoIntl, rechazaEdicion } from "@/lib/medicion/mercados";
 
 export type EventoServidor = {
   tipo: TipoEvento;
@@ -46,13 +46,15 @@ export async function registrarEvento(evento: EventoServidor): Promise<void> {
       console.warn("[rastreo] evento de servidor inválido:", evento.tipo);
       return;
     }
-    let { error } = await servicio().from("ca_eventos").insert(fila).abortSignal(AbortSignal.timeout(2000));
+    const guardar = (f: Partial<FilaEvento>) => servicio().from("ca_eventos").insert(f).abortSignal(AbortSignal.timeout(2000));
+    let { error } = await guardar(fila);
+    if (rechazaEdicion(error)) ({ error } = await guardar(conPaisDeEdicion(fila)));
     // Antes de la migración 20261008120000 no hay columnas sitio/mercado: el evento queda sin ellas.
     if (error && fila.sitio && (error.code === "PGRST204" || error.code === "42703")) {
       const { sitio: _s, mercado: _m, ...sinOrigen } = fila;
       void _s;
       void _m;
-      ({ error } = await servicio().from("ca_eventos").insert(sinOrigen).abortSignal(AbortSignal.timeout(2000)));
+      ({ error } = await guardar(sinOrigen));
     }
     if (error) console.error("[rastreo] ca_eventos:", error.code, error.message);
   } catch (e) {

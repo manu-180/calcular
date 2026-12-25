@@ -17,7 +17,7 @@ import { stripe } from "../src/lib/pagos/stripe";
 import { mercadopago } from "../src/lib/pagos/mercadopago";
 import { proveedorIntl, ventaIntlActiva } from "../src/lib/pagos";
 import { centavos, pagoCubre, ProveedorNoConfigurado } from "../src/lib/pagos/tipos";
-import { marcaDevolucionIntl, marcaVentaIntl, sincronizarPagoIntl } from "../src/lib/pagos/ventas-intl";
+import { filaCheckoutIntl, marcaDevolucionIntl, marcaVentaIntl, registrarCheckoutIntl, sincronizarPagoIntl } from "../src/lib/pagos/ventas-intl";
 import * as mp from "../src/lib/mp";
 import * as mpWebhook from "../src/lib/mp-webhook";
 import * as rutaCheckout from "../src/app/api/pagos/checkout/route";
@@ -466,6 +466,7 @@ check("reembolso parcial: 200 ignorado, sin fila negativa", w7.status === 200 &&
   const escrituras: { tabla: string; fila: Record<string, unknown> }[] = [];
   const filtros: string[] = [];
   let faltanColumnas = true;
+  let soloLetras = false;
   const consulta = (tabla: string) => {
     const q = {
       update: () => q,
@@ -478,6 +479,10 @@ check("reembolso parcial: 200 ignorado, sin fila negativa", w7.status === 200 &&
       upsert: (fila: Record<string, unknown>) => {
         escrituras.push({ tabla, fila });
         const sinMigracion = faltanColumnas && "proveedor" in fila;
+        if (!sinMigracion && soloLetras && !/^[a-z]{2,6}$/.test(String(fila.mercado))) {
+          const message = `new row for relation "${tabla}" violates check constraint "${tabla}_sitio_mercado_check"`;
+          return { abortSignal: async () => ({ error: { code: "23514", message } }) };
+        }
         return { abortSignal: async () => ({ error: sinMigracion ? { code: "PGRST204", message: "falta proveedor" } : null }) };
       },
       abortSignal: async () => ({ data: [{ email: "checkout@example.com", user_id: "aaaaaaaa-0000-4000-8000-000000000001" }], error: null }),
@@ -500,6 +505,26 @@ check("reembolso parcial: 200 ignorado, sin fila negativa", w7.status === 200 &&
   escrituras.length = 0;
   await sincronizarPagoIntl(db, pago!);
   check("ca_compras: con la migración entra en un solo intento", escrituras.filter((e) => e.tabla === "ca_compras").length === 1);
+
+  // Producción al 25/12/2026: el CHECK de mercado sólo acepta letras y tira la venta entera de una edición.
+  const edicion = { ...PRODUCTO, id: "ca-fr/planilla-prueba", mercado: "ca-fr" };
+  const restaurarCatalogo = usarCatalogoIntl([edicion]);
+  soloLetras = true;
+  for (const sinColumnas of [false, true]) {
+    faltanColumnas = sinColumnas;
+    escrituras.length = 0;
+    const checkoutId = "00000000-0000-4000-8000-000000000009";
+    const guardado = await registrarCheckoutIntl(db, filaCheckoutIntl({ checkoutId, producto: edicion, proveedor: "paypal" }));
+    await sincronizarPagoIntl(db, { ...pago!, referencia: referenciaIntl(edicion, checkoutId) });
+    const ultima = (tabla: string) => escrituras.filter((e) => e.tabla === tabla).at(-1)?.fila;
+    check(
+      `una venta de ca-fr no se pierde con el CHECK viejo${sinColumnas ? " y sin las columnas nuevas" : ""}: queda en ca`,
+      guardado && ultima("ca_checkouts")?.mercado === "ca" && ultima("ca_compras")?.mercado === "ca" && ultima("ca_compras")?.producto === edicion.id,
+      escrituras,
+    );
+  }
+  soloLetras = false;
+  restaurarCatalogo();
 }
 
 // ─── 7. Adaptador de Mercado Pago sin cambios ───────────────────────────────────────────────
