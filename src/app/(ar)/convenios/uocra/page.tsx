@@ -34,7 +34,8 @@ function datosDelMes() {
     zonaId: "a",
     horasMes: 190.67,
     conAsistencia: true,
-    conAporteSindical: false,
+    // Con el 2%, igual que la calculadora de esta página y la planilla: el afiliado también lo paga, dentro de su cuota.
+    conAporteSindical: true,
   })!;
   const SNR_OFICIAL_A = MES.snr.oficial.a;
   const TIENE_SNR = SNR_OFICIAL_A > 0;
@@ -190,7 +191,7 @@ export default async function UocraPage() {
 
       <RespuestaPrimero actualizado={UOCRA_FUENTES.consultadoEl}>
         <p>
-          Un <strong>Oficial</strong> de la construcción (UOCRA, CCT 76/75) en Zona A cobra en
+          Un <strong>Oficial</strong> de la construcción (UOCRA, CCT 76/75) en Zona A cobra en{" "}
           {MES_TXT} un jornal de <strong>{formatARS(MES.jornales.oficial.a, 0)}/hora</strong>.
           Con jornada completa (190,67 hs por mes) y asistencia perfecta (+20%)
           {TIENE_SNR ? ", más la suma no remunerativa del mes," : ""} son{" "}

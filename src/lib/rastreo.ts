@@ -81,6 +81,7 @@ let abierta = 0;
 let resultadoMs: number | null = null;
 let base = "";
 let pendiente = false;
+let antesDelClick = "";
 let mo: MutationObserver | undefined;
 let revisar: ReturnType<typeof setTimeout> | undefined;
 let campoUlt = "";
@@ -272,10 +273,10 @@ function alMutar() {
 }
 
 // Corre en la fase de captura de window, antes que React: el DOM todavía muestra el resultado anterior.
-function esperarResultado() {
+function esperarResultado(previa?: string) {
   if (resultadoMs !== null) return;
   if (!pendiente) {
-    base = huella();
+    base = previa ?? huella();
     pendiente = true;
   }
   if (!mo && typeof MutationObserver !== "undefined") mo = new MutationObserver(alMutar);
@@ -331,13 +332,15 @@ function alEditar(e: Event) {
   if (/^(email|search|hidden|password)$/.test(t.type)) return;
   uso = true;
   campoUlt = claveCampo(t);
-  esperarResultado();
+  // React atiende un radio o una casilla en el click, antes de «input»: acá el resultado ya cambió.
+  esperarResultado(/^(radio|checkbox)$/.test(t.type) ? antesDelClick : undefined);
   if (t !== campo) n++;
   campo = t;
   actividad();
 }
 
 function alClick(e: Event) {
+  if (!pendiente && resultadoMs === null && (e.target as Element).closest?.("main label, main input")) antesDelClick = huella();
   const el = (e.target as Element).closest?.<HTMLElement>("[data-evento]");
   const d = el?.dataset;
   if (!d || !esTipoEvento(d.evento)) return;

@@ -102,14 +102,14 @@ export default async function UocraMesPage({
   );
 
   // "Qué significa para vos": dos categorías reales del mes, con el mismo motor que la
-  // calculadora (jornada completa, asistencia perfecta, sin aporte solidario de no afiliado).
+  // calculadora y los mismos descuentos con los que arranca (jornada completa, asistencia perfecta, 2% solidario).
   const ejemploOficial = calcularUocra({
     mesId: mes.id,
     categoriaId: "oficial",
     zonaId: "a",
     horasMes: UOCRA_HORAS_MES_PROMEDIO,
     conAsistencia: true,
-    conAporteSindical: false,
+    conAporteSindical: true,
   })!;
   const ejemploAyudante = calcularUocra({
     mesId: mes.id,
@@ -117,7 +117,7 @@ export default async function UocraMesPage({
     zonaId: "a",
     horasMes: UOCRA_HORAS_MES_PROMEDIO,
     conAsistencia: true,
-    conAporteSindical: false,
+    conAporteSindical: true,
   })!;
 
   const jsonLd = {
@@ -408,8 +408,8 @@ export default async function UocraMesPage({
           </div>
         </div>
         <p className="text-sm text-zinc-500">
-          Neto estimado con 190,67 hs del mes, asistencia perfecta y sin cuota sindical. Con tu
-          zona, tus horas reales y la cuota sindical si te afiliaste, usá la{" "}
+          Neto estimado con 190,67 hs del mes, asistencia perfecta y el aporte solidario del 2%. Con
+          tu zona, tus horas reales y la cuota sindical si te afiliaste, usá la{" "}
           <Link href="/convenios/uocra" className="font-medium text-emerald-700 hover:underline">
             calculadora de sueldo UOCRA
           </Link>

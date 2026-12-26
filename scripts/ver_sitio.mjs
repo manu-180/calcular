@@ -34,8 +34,9 @@ delete env.NEXT_PUBLIC_SITIO_INTL_URL;
 const next = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(puerto)], { env, stdio: "inherit" });
 
 const calcularya = http.createServer((req, res) => {
+  // Sin reusar conexiones: Next cierra las que quedan quietas y el pedido siguiente daba 502.
   const ida = http.request(
-    { host: "127.0.0.1", port: puerto, method: req.method, path: req.url, headers: { ...req.headers, host: "calcularya.com" } },
+    { agent: false, host: "127.0.0.1", port: puerto, method: req.method, path: req.url, headers: { ...req.headers, host: "calcularya.com" } },
     (r) => {
       res.writeHead(r.statusCode ?? 502, r.headers);
       r.pipe(res);

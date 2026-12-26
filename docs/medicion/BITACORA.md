@@ -14,6 +14,48 @@ Formato:
 - Evaluado: <cambio anterior> → <resultado con números> · <se queda | se revierte>
 ```
 
+## 2026-12-25 (a mano, PR #456: las fugas del informe del 20/12)
+Todo sale con el merge del #456: ese día es el cero de cada medición.
+
+- **Rabia de los dos sitios** · 55 de los 119 casos eran la barra de desplazamiento
+  - Cambio: Chrome manda esos toques con destino `<html>` y ya no se cuentan. El campo donde se trabó la
+    persona sale por su nombre, sin el valor pegado («Horas por semana: 10») · directo, los dos sitios
+  - Antes: `/inflacion/alquiler` 3,3 %, con 22 de sus 29 casos en la barra. Baja sola: no es una mejora.
+- **/empleada-domestica** · fuga uso (23 %, n=200)
+  - Cambio: con retiro o sin retiro como opciones a la vista; las horas se escriben o se deslizan; antigüedad,
+    zona y horas extras quedan en un desplegable que dice qué tiene cargado. En un teléfono la calculadora
+    empezaba a 1.037 px y el resultado a 1.875 · directo
+  - Experimento `calculadora-arriba`: la «b» deja la respuesta en dos renglones y saca la bajada.
+  - Se evalúa: el experimento, con 200 vistas por variante o el 8/2/2027. El cambio directo, a las 4
+    semanas y sólo con la variante «a».
+- **/aportes-empleada-domestica** · fuga uso (18 %, n=79)
+  - Cambio: tres opciones con su importe en vez de un deslizante de 1 a 48 horas, porque ARCA cobra por
+    tramo · directo. Parte del poco uso es sano: la respuesta de arriba ya da los tres montos.
+- **/pension-veteranos-malvinas** · fuga uso (12 %, n=108)
+  - Cambio: primero quién cobra (el veterano o su familia), después el mes, y sin «derechohabientes» ni
+    «causante» · directo. Título aparte, el del 21/12: se evalúa por Search Console, no por uso.
+- **/inflacion/alquiler** · uso 76 % → 64 % (n=879)
+  - Cambio: antes no mostraba nada hasta cargar el monto; ahora arranca con el porcentaje del último aumento,
+    cuándo toca el próximo y la tabla para 3, 4, 6 y 12 meses · directo. La caída sigue pareciendo de quién
+    entra en diciembre: comparar con enero, no con noviembre.
+- **/** · INP 264 ms (n=99)
+  - Se reproduce: abrir el buscador deja el fondo inerte y el navegador recalcula cada elemento dibujado.
+  - Cambio: el pie no se dibuja hasta acercarse, como ya hacía calcularya. De 690 a 521 elementos y 15 % menos
+    de trabajo en el toque. En la portada de un país de calcularya, la lista también: de 889 a 396 · directo
+  - Se evalúa: INP de `/` con n ≥ 100, límite 200 ms.
+- **UOCRA**: la respuesta corta daba un neto sin el 2 % solidario ($ 1.297.257) y la calculadora y la planilla,
+  con él ($ 1.265.998). Ahora coinciden.
+- **Ojo al comparar el uso**: un `<button>` no cuenta como uso y un `input` sí. En casas, veteranos y
+  alquileres parte de la suba va a ser de la medición. Mirar también cuántos llegan a un resultado, que hasta
+  hoy no se anotaba si la persona sólo tocaba opciones o casillas (los dos sitios).
+- Sin cambio, con su porqué. El rebote de `/` (39 %, n=120): se mide contra la mediana de páginas a las que se
+  llega buscando una cuenta puntual, y la portada no tiene calculadora. En el celular la primera pantalla ya
+  trae la pregunta, el buscador y lo más buscado, y no hay un toque o un error que reproducir. Se mira de nuevo
+  si pasa de 200 entradas. `/cuota-alimentaria` se evalúa el 7/1/2027.
+- **Pie de calcularya en escritorio**: repartía los 12 grupos de cada país en 12 columnas de 63 px, ilegibles.
+  Ahora fluyen en 5 (el pie de `/mx` baja de 1.832 a 1.520 px). Se vio al revisar el sitio, no venía del informe.
+- A calcularya van la medición y el buscador. Casas, aportes, veteranos, alquileres y UOCRA son ley argentina.
+
 ## 2026-12-24 (a mano, PR #456: por qué bajaron las ventas)
 - **Lo probado: se vendían y publicaban números viejos.** El acuerdo de Comercio del 27/10 nunca se
   cargó (Vendedor B de diciembre: $ 1.246.349 publicado contra $ 1.323.091 firmado, y faltaba el bono

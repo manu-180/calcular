@@ -43,7 +43,9 @@ Con 10.308 páginas prerenderizadas, `revalidate` manda el costo del sitio, no s
   datos viajan en el commit de `datos-paises`, o se leen en runtime y se purgan con un cron. Un
   arreglo que no es urgente se mergea a la noche, antes de esa corrida, para compartir el build.
 - **Los previews son opt-in**: una rama sólo construye si el mensaje del commit lleva `[preview]`.
-  Para probar un cambio alcanza con `npm run build` local o el CI; el preview es para cuando hace
-  falta una URL.
+  Para probar un cambio alcanza con el CI, que es gratis: cada PR arma los dos sitios enteros (job
+  `build`). Para mirarlo acá, `gh workflow run ci.yml --ref <rama> -f sitio=true` y después
+  `node scripts/ver_sitio.mjs <corrida>`. El build local no termina en la PC de Manuel. El preview es
+  para cuando hace falta una URL.
 
 Historia y números: `docs/decisiones/costo-vercel.md`.

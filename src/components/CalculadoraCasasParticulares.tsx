@@ -313,7 +313,7 @@ export function CalculadoraCasasParticulares({ oferta }: { oferta?: DatosOferta 
               </div>
               <div className="flex justify-between border-b border-zinc-200 pb-1.5">
                 <dt className="text-zinc-600">Horas del mes</dt>
-                <dd className="font-medium text-zinc-900">{res.horasMensuales.toFixed(1)} h</dd>
+                <dd className="font-medium text-zinc-900">{res.horasMensuales.toLocaleString("es-AR", { maximumFractionDigits: 1 })} h</dd>
               </div>
               <div className="flex justify-between border-b border-zinc-200 pb-1.5">
                 <dt className="text-zinc-600">Por las horas trabajadas</dt>

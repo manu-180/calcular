@@ -142,12 +142,12 @@ export function CalculadoraAlquiler({ oferta }: { oferta?: OfertaAlquileres }) {
 
             <div>
               <h3 className="text-sm font-semibold text-zinc-800">
-                Si el aumento te toca en {nombrePeriodo(ULTIMO_AJUSTE)}
+                El aumento que toca en {nombrePeriodo(ULTIMO_AJUSTE)}, según cada cuánto se ajusta
               </h3>
               <dl className="mt-2 grid grid-cols-2 gap-x-6 text-sm sm:grid-cols-4">
                 {AUMENTOS_DEL_MES.map((a) => (
                   <div key={a.cada} className="flex items-baseline justify-between gap-2 border-b border-zinc-200 py-1.5 sm:block">
-                    <dt className="text-zinc-500">Cada {a.cada} meses</dt>
+                    <dt className="text-zinc-500">{a.cada} meses</dt>
                     <dd className="font-semibold tabular-nums text-zinc-900">+{formatPct(a.pct, 1)}</dd>
                   </div>
                 ))}

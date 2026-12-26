@@ -161,7 +161,8 @@ export default function SueldoNetoConstruccionPage() {
             Un <strong>Oficial</strong> de <strong>Zona A</strong> con jornada completa (≈
             {horasMes} horas) y asistencia perfecta tiene{" "}
             <strong>{formatARS(oficial.bruto, 0)}</strong> de bruto en {MES_TXT} y le quedan en
-            mano <strong>{formatARS(oficial.neto, 0)}</strong>.{" "}
+            mano <strong>{formatARS(oficial.neto, 0)}</strong>, antes del 2% de aporte solidario que
+            la calculadora también descuenta.{" "}
             {oficial.snr > 0 ? (
               <>
                 Es un poco más del 83% porque la <strong>suma no remunerativa</strong> solo
