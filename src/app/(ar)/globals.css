@@ -595,6 +595,13 @@ html:has(dialog.ca-bloquea[open]) {
   contain-intrinsic-size: auto 900px;
 }
 
+/* El pie también. Al abrir el buscador, el fondo queda inerte y el navegador recalcula cada elemento
+   dibujado: los 129 del pie eran la cuarta parte de ese trabajo, y está a 15.000 px de la vista. */
+.ca-pie {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1200px;
+}
+
 .ca-pie {
   border-top: 1px solid rgb(24 24 27 / 0.07);
   background:
