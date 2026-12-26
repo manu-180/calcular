@@ -2,8 +2,8 @@
 // libre_albedrio, que es donde Manuel y las sesiones de Claude miran los pendientes. El issue de
 // GitHub lo maneja el workflow; esto es el segundo canal.
 //
-// Idempotente: mientras haya un aviso sin leer con el mismo asunto, no se apila otro (el workflow
-// corre tres veces por día). Sin credenciales, sale 0 sin hacer nada: el canal es opcional.
+// Mientras haya un aviso sin leer de los últimos tres días no se apila otro; pasados tres días insiste.
+// Sin credenciales, sale 0 sin hacer nada: el canal es opcional.
 //
 // ENV: SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY o SUPABASE_SERVICE_KEY (el cron de Vercel nació con este nombre)
 
@@ -26,8 +26,9 @@ async function main(): Promise<void> {
     return;
   }
   const headers = { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" };
+  const desde = new Date(Date.now() - 3 * 86_400_000).toISOString();
   const ya = await fetch(
-    `${url}/rest/v1/messages?sender=eq.claude&read_at=is.null&subject=eq.${encodeURIComponent(ASUNTO)}&select=id&limit=1`,
+    `${url}/rest/v1/messages?sender=eq.claude&read_at=is.null&subject=eq.${encodeURIComponent(ASUNTO)}&ts=gte.${encodeURIComponent(desde)}&select=id&limit=1`,
     { headers },
   );
   if (ya.ok && ((await ya.json()) as unknown[]).length > 0) {

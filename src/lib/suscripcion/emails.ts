@@ -38,7 +38,7 @@ export function mailBienvenida(d: DatosMail): { asunto: string; html: string } {
       `
 <h2 style="margin:0 0 12px;font-size:22px;color:#111827;">Listo, ya estás suscripto</h2>
 <p style="margin:0 0 20px;font-size:15px;color:#374151;line-height:1.6;">
-  Acá tenés la <strong>${esc(d.titulo)}</strong> con la escala de <strong>${esc(d.ultimaEscala)}</strong>.
+  Acá tenés la <strong>${esc(d.titulo)}</strong> con la escala cargada hasta <strong>${esc(d.ultimaEscala.toLowerCase())}</strong>.
 </p>
 ${boton(d.urlDescarga, "Descargar la planilla (.xlsx) →")}
 <table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;">
@@ -57,20 +57,45 @@ ${boton(d.urlDescarga, "Descargar la planilla (.xlsx) →")}
   };
 }
 
-export function mailNuevaEscala(d: DatosMail): { asunto: string; html: string } {
+/** `correccion`: qué estaba mal, cuando lo que cambió no es un aumento sino un error nuestro. */
+export function mailNuevaEscala(d: DatosMail, correccion: string | null = null): { asunto: string; html: string } {
+  const parrafo = (html: string) => `<p style="margin:0 0 20px;font-size:15px;color:#374151;line-height:1.6;">${html}</p>`;
+  const planilla = `<strong>${esc(d.titulo)}</strong>`;
+  const hasta = `<strong>${esc(d.ultimaEscala.toLowerCase())}</strong>`;
   return {
-    asunto: `Escala de ${d.ultimaEscala}: tu planilla de ${d.nombre} ya está actualizada`,
+    asunto: correccion ? `Corregimos la planilla de ${d.nombre}: bajala de nuevo` : `Escala nueva de ${d.nombre}: tu planilla ya está actualizada`,
     html: shellTransaccional(
       `
-<h2 style="margin:0 0 12px;font-size:22px;color:#111827;">Salió la escala de ${esc(d.ultimaEscala)}</h2>
-<p style="margin:0 0 20px;font-size:15px;color:#374151;line-height:1.6;">
-  Tu <strong>${esc(d.titulo)}</strong> ya la tiene cargada. Bajala y liquidá con los números nuevos.
-</p>
+<h2 style="margin:0 0 12px;font-size:22px;color:#111827;">${correccion ? `Corregimos la planilla de ${esc(d.nombre)}` : `Hay una escala nueva de ${esc(d.nombre)}`}</h2>
+${
+  correccion
+    ? `${parrafo(esc(correccion))}
+${parrafo(`Tu ${planilla} ya está corregida y tiene la escala cargada hasta ${hasta}.`)}`
+    : parrafo(`Tu ${planilla} ya la tiene cargada hasta ${hasta}. Bajala y liquidá con los números nuevos.`)
+}
 ${boton(d.urlDescarga, "Descargar la planilla actualizada →")}
 <p style="margin:0;font-size:14px;color:#6b7280;line-height:1.6;">
   La fuente oficial y la fecha de cada escala están en la hoja «Fuentes» del archivo.
 </p>`,
       pie(d.urlBaja),
+    ),
+  };
+}
+
+export function mailEscalaParaComprador(d: { nombre: string; detalle: string; correccion: boolean; urlDescarga: string }): { asunto: string; html: string } {
+  return {
+    asunto: d.correccion ? `Corregimos la planilla de ${d.nombre}: bajala de nuevo` : `Escala nueva de ${d.nombre}: tu planilla ya está actualizada`,
+    html: shellTransaccional(
+      `
+<h2 style="margin:0 0 12px;font-size:22px;color:#111827;">${d.correccion ? `Corregimos la planilla de ${esc(d.nombre)}` : `Tu planilla de ${esc(d.nombre)} ya tiene la escala nueva`}</h2>
+<p style="margin:0 0 20px;font-size:15px;color:#374151;line-height:1.6;">${esc(d.detalle)}</p>
+${boton(d.urlDescarga, "Bajar la planilla actualizada →")}
+<p style="margin:0;font-size:14px;color:#6b7280;line-height:1.6;">
+  Está incluido en tu compra: tenés 12 meses de actualizaciones sin pagar de nuevo. Si ya habías cargado datos en el
+  archivo anterior, copialos al nuevo.
+</p>`,
+      `Recibís este mail porque compraste esta planilla en <a href="https://calcular.ar" style="color:${VERDE};">calcular.ar</a>.
+      ¿No querés más avisos? Respondé este mail y te sacamos de la lista.`,
     ),
   };
 }
@@ -92,17 +117,4 @@ ${boton(d.urlTarjeta, "Actualizar el medio de pago →")}
       pie(d.urlBaja),
     ),
   };
-}
-
-export function bloqueSuscripcionEntrega(o: { nombre: string; mensual: number; url: string }): string {
-  return `<table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;border:1px solid #e5e7eb;border-radius:8px;">
-  <tr><td style="padding:16px 20px;">
-    <p style="margin:0 0 6px;font-size:15px;font-weight:600;color:#111827;">¿Querés que la escala nueva te llegue sola?</p>
-    <p style="margin:0 0 12px;font-size:14px;color:#374151;line-height:1.6;">
-      Con la suscripción, cada vez que se firma una escala de ${esc(o.nombre)} te mandamos la planilla actualizada,
-      también la del año que viene. ${pesos(o.mensual)} por mes y te das de baja cuando quieras.
-    </p>
-    <a href="${esc(o.url)}" style="color:${VERDE};font-size:14px;font-weight:600;">Pasarme a la que se actualiza sola →</a>
-  </td></tr>
-</table>`;
 }

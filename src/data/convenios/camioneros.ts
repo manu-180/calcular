@@ -68,6 +68,14 @@ export const CAMIONEROS_FUENTES = {
 /** La homologación del último acuerdo cargado. Cada mes trae la suya en `MESES_CAMIONEROS`. */
 export const CAMIONEROS_HOMOLOGACION = "Disposición DNRyRT 1277/2026";
 
+// Cláusula de revisión del acuerdo del 18/9/2026: la de diciembre contra la inflación de septiembre a
+// noviembre, y la de la primera quincena de marzo de 2027, que ya cae fuera de la escala firmada.
+export const CAMIONEROS_PROXIMA_PARITARIA = {
+  cuando: "la primera quincena de marzo de 2027",
+  desdeISO: "2027-03-01",
+  hastaISO: "2027-03-15",
+};
+
 export const CAMIONEROS_APORTES_REMUNERATIVO = 0.17;
 export const CAMIONEROS_ANTIGUEDAD_POR_ANIO = 0.01;
 
@@ -267,6 +275,10 @@ export type MesCamioneros = {
   etiqueta: string;
   mes: number;
   anio: number;
+  /** Aumento que fija el acuerdo para ese mes, sobre el básico del mes anterior (/paritarias). */
+  aumentoPct?: number;
+  /** Día en que se cargó o se corrigió la escala, si fue después de publicada la página o antes de que empiece el mes. */
+  cargadoISO?: string;
   /** PDF firmado del que salió la tabla de ESE mes. */
   planillaOficial: string;
   /** La disposición que homologó el acuerdo de ESE mes. */
@@ -340,6 +352,8 @@ export const MESES_CAMIONEROS: MesCamioneros[] = [
     etiqueta: "Septiembre 2026",
     mes: 9,
     anio: 2026,
+    aumentoPct: 1.8,
+    cargadoISO: "2026-10-10",
     planillaOficial: "https://www.fadeeac.org.ar/wp-content/uploads/2026/10/3-Planillas-salariales-acuerdo-SEPT-2026-a-FEB-2027.pdf",
     homologacion: "Disposición DNRyRT 1277/2026",
     cambios:
@@ -350,6 +364,8 @@ export const MESES_CAMIONEROS: MesCamioneros[] = [
     etiqueta: "Octubre 2026",
     mes: 10,
     anio: 2026,
+    aumentoPct: 1.7,
+    cargadoISO: "2026-10-10",
     planillaOficial: "https://www.fadeeac.org.ar/wp-content/uploads/2026/10/3-Planillas-salariales-acuerdo-SEPT-2026-a-FEB-2027.pdf",
     homologacion: "Disposición DNRyRT 1277/2026",
     cambios:
@@ -360,6 +376,8 @@ export const MESES_CAMIONEROS: MesCamioneros[] = [
     etiqueta: "Noviembre 2026",
     mes: 11,
     anio: 2026,
+    aumentoPct: 1.7,
+    cargadoISO: "2026-10-10",
     planillaOficial: "https://www.fadeeac.org.ar/wp-content/uploads/2026/10/3-Planillas-salariales-acuerdo-SEPT-2026-a-FEB-2027.pdf",
     homologacion: "Disposición DNRyRT 1277/2026",
     cambios:
@@ -370,6 +388,8 @@ export const MESES_CAMIONEROS: MesCamioneros[] = [
     etiqueta: "Diciembre 2026",
     mes: 12,
     anio: 2026,
+    aumentoPct: 1.6,
+    cargadoISO: "2026-10-10",
     planillaOficial: "https://www.fadeeac.org.ar/wp-content/uploads/2026/10/3-Planillas-salariales-acuerdo-SEPT-2026-a-FEB-2027.pdf",
     homologacion: "Disposición DNRyRT 1277/2026",
     cambios:
@@ -380,6 +400,8 @@ export const MESES_CAMIONEROS: MesCamioneros[] = [
     etiqueta: "Enero 2027",
     mes: 1,
     anio: 2027,
+    aumentoPct: 1.6,
+    cargadoISO: "2026-10-10",
     planillaOficial: "https://www.fadeeac.org.ar/wp-content/uploads/2026/10/3-Planillas-salariales-acuerdo-SEPT-2026-a-FEB-2027.pdf",
     homologacion: "Disposición DNRyRT 1277/2026",
     cambios:
@@ -390,6 +412,8 @@ export const MESES_CAMIONEROS: MesCamioneros[] = [
     etiqueta: "Febrero 2027",
     mes: 2,
     anio: 2027,
+    aumentoPct: 1.5,
+    cargadoISO: "2026-10-10",
     planillaOficial: "https://www.fadeeac.org.ar/wp-content/uploads/2026/10/3-Planillas-salariales-acuerdo-SEPT-2026-a-FEB-2027.pdf",
     homologacion: "Disposición DNRyRT 1277/2026",
     cambios:

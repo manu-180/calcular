@@ -162,6 +162,18 @@ export function primerHabilDesde(fecha: Date, sabadoEsHabil: boolean): Date {
   return d;
 }
 
+/** Trabajar un feriado se paga doble (LCT, art. 166); un día no laborable, simple (art. 167). */
+export const sePagaDoble = (tipo: TipoFeriado) => tipo === "inamovible" || tipo === "trasladable";
+
+/** Los próximos feriados y días no laborables, incluido el de esa fecha. */
+export function proximosFeriados(desdeISO: string, cantidad: number): Feriado[] {
+  const anio = Number(desdeISO.slice(0, 4));
+  return [anio, anio + 1]
+    .flatMap((a) => calendarioCacheado(a).feriados)
+    .filter((f) => f.fecha >= desdeISO)
+    .slice(0, cantidad);
+}
+
 /** True si el año consultado tiene el calendario completo (con los días turísticos publicados). */
 export function anioCompleto(anio: number): boolean {
   return Boolean(TURISTICOS_POR_ANIO[anio]);

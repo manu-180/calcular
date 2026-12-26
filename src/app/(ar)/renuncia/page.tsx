@@ -21,26 +21,29 @@ import {
   RENUNCIA_TEXTOS,
   VIGENCIA_REFORMA,
 } from "@/data/renuncia";
+import { anioAR } from "@/lib/hoy";
 
-export const metadata: Metadata = {
-  title: "Liquidación final por renuncia 2026: calculadora",
-  description:
-    "Calculá tu liquidación final por renuncia: días del mes, aguinaldo proporcional y vacaciones no gozadas. Desde 2026 el telegrama puede ser digital.",
-  alternates: { canonical: "/renuncia" },
-  openGraph: {
-    title: "Liquidación final por renuncia 2026: calculadora",
+export function generateMetadata(): Metadata {
+  return {
+    title: `Liquidación final por renuncia ${anioAR()}: calculadora`,
     description:
-      "El art. 240 de la LCT cambió en marzo de 2026: telegrama físico o digital, sin ir en persona. Y el art. 241 fijó dos meses para el abandono recíproco. Con la liquidación final calculada.",
-    url: "https://calcular.ar/renuncia",
-    images: [
-      {
-        url: "/og?t=Renuncia%20laboral%202026&s=Qu%C3%A9%20te%20tienen%20que%20pagar%20y%20c%C3%B3mo%20se%20hace%20ahora",
-        width: 1200,
-        height: 630,
-      },
-    ],
-  },
-};
+      "Calculá tu liquidación final por renuncia: días del mes, aguinaldo proporcional y vacaciones no gozadas. Desde 2026 el telegrama puede ser digital.",
+    alternates: { canonical: "/renuncia" },
+    openGraph: {
+      title: `Liquidación final por renuncia ${anioAR()}: calculadora`,
+      description:
+        "El art. 240 de la LCT cambió en marzo de 2026: telegrama físico o digital, sin ir en persona. Y el art. 241 fijó dos meses para el abandono recíproco. Con la liquidación final calculada.",
+      url: "https://calcular.ar/renuncia",
+      images: [
+        {
+          url: `/og?t=Renuncia%20laboral%20${anioAR()}&s=Qu%C3%A9%20te%20tienen%20que%20pagar%20y%20c%C3%B3mo%20se%20hace%20ahora`,
+          width: 1200,
+          height: 630,
+        },
+      ],
+    },
+  };
+}
 
 const faqs = [
   {
@@ -104,7 +107,7 @@ export default function RenunciaPage() {
         inLanguage: "es-AR",
       },
       articleSchema({
-        titulo: "Renuncia laboral 2026: qué te tienen que pagar y cómo se hace ahora",
+        titulo: `Renuncia laboral ${anioAR()}: qué te tienen que pagar y cómo se hace ahora`,
         descripcion:
           "El art. 240 de la LCT, sustituido por el art. 49 de la Ley 27.802, admite el telegrama digital y ya no exige presencia personal. El art. 241 fijó dos meses para el abandono recíproco. Liquidación final: días del mes, aguinaldo proporcional, vacaciones no gozadas y el preaviso de 15 días del trabajador.",
         url: "/renuncia",

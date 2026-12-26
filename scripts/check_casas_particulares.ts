@@ -21,6 +21,7 @@
 //      el 1,6% del articulado al centavo. El "Anexo 4" original (1,7%) era otro documento: se
 //      ancla que ningún mensual de noviembre vuelva a salir con 1,7%.
 
+import { mesEnPalabras, mesSiguiente } from "../src/lib/hoy";
 import {
   CASAS_PARTICULARES_FUENTES,
   ESCALAS_POR_MES,
@@ -35,6 +36,7 @@ import {
   vigenciaCasas,
   ZONA_DESFAVORABLE,
   escalaDe,
+  mesesLiquidables,
   mesVigente,
   sumaNoRemunerativaPorHoras,
 } from "../src/data/casas-particulares";
@@ -148,9 +150,37 @@ check(
   "antes del primer mes de la serie no devuelve undefined",
   mesVigente(new Date("2026-01-05")).id === "2026-08",
 );
+const elDia = <T,>(iso: string, fn: () => T): T => {
+  const antes = process.env.CALCULAR_HOY;
+  process.env.CALCULAR_HOY = iso;
+  try {
+    return fn();
+  } finally {
+    if (antes === undefined) delete process.env.CALCULAR_HOY;
+    else process.env.CALCULAR_HOY = antes;
+  }
+};
+const ultimaEscala = ESCALAS_POR_MES.at(-1)!;
+const conEscala = elDia(`${ultimaEscala.id}-15`, vigenciaCasas);
 check(
-  "vigenciaCasas().vigenteEn es el mes derivado, no una constante suelta",
-  vigenciaCasas().vigenteEn === mesVigente().etiqueta && vigenciaCasas().mesId === mesVigente().id,
+  "vigenciaCasas() sale de la fecha: en un mes con anexo, se liquida ese mes",
+  conEscala.vigenteEn === ultimaEscala.etiqueta && conEscala.desde === ultimaEscala.etiqueta && conEscala.periodo === ultimaEscala.id && !conEscala.sinEscalaNueva,
+);
+const mesSinAnexo = mesSiguiente(ultimaEscala.id);
+const sinEscala = elDia(`${mesSinAnexo}-10`, vigenciaCasas);
+check(
+  `el ${mesSinAnexo} sin anexo se llama por su nombre y se paga con la escala de ${ultimaEscala.etiqueta}`,
+  sinEscala.sinEscalaNueva && sinEscala.periodo === mesSinAnexo && sinEscala.vigenteEn === mesEnPalabras(mesSinAnexo) && sinEscala.desde === ultimaEscala.etiqueta && sinEscala.mesId === ultimaEscala.id,
+  sinEscala,
+);
+check(
+  "escalaDe() de un mes sin anexo da la última publicada, no la primera de la serie",
+  JSON.stringify(escalaDe(mesSinAnexo)) === JSON.stringify(escalaDe(ultimaEscala.id)),
+);
+check(
+  "mesesLiquidables() no deja huecos y marca sólo los que no tienen anexo",
+  mesesLiquidables(mesSiguiente(mesSinAnexo)).slice(-3).map((m) => `${m.id}:${m.sinEscala}`).join() ===
+    `${ultimaEscala.id}:false,${mesSinAnexo}:true,${mesSiguiente(mesSinAnexo)}:true`,
 );
 
 // La derivación: (mes anterior + lo que se incorpora) × (1 + el % DEL ANEXO). Se prueba contra los

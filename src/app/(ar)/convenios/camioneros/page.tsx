@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CalculadoraCamioneros } from "@/components/CalculadoraCamioneros";
@@ -17,23 +18,25 @@ import { RespuestaPrimero } from "@/components/RespuestaPrimero";
 import { SelloVerificado } from "@/components/SelloVerificado";
 import { EmailCapture } from "@/components/EmailCapture";
 import { calcularCamioneros } from "@/lib/convenios";
-import { periodoDeMes, vigenteEn } from "@/lib/hoy";
+import { anioAR, periodoDeMes, vigenteEn } from "@/lib/hoy";
 
-export const metadata: Metadata = {
-  title: "Sueldo de camioneros 2026: escala CCT 40/89",
-  description:
-    "Escala salarial de Camioneros 2026 por categoría (chofer de 1ª, 2ª y 3ª, peones y taller) con antigüedad y calculadora, homologada por la DNRyRT.",
-  alternates: { canonical: "/convenios/camioneros" },
-  openGraph: {
-    images: [
-      {
-        url: `/og?t=${encodeURIComponent("Sueldo de camioneros 2026")}&s=${encodeURIComponent("Escala CCT 40/89 verificada (Disposición DNRyRT 455/2026)")}`,
-        width: 1200,
-        height: 630,
-      },
-    ],
-  },
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Sueldo de camioneros ${anioAR()}: escala CCT 40/89`,
+    description:
+      `Escala salarial de Camioneros ${anioAR()} por categoría (chofer de 1ª, 2ª y 3ª, peones y taller) con antigüedad y calculadora, homologada por la DNRyRT.`,
+    alternates: { canonical: "/convenios/camioneros" },
+    openGraph: {
+      images: [
+        {
+          url: `/og?t=${encodeURIComponent(`Sueldo de camioneros ${anioAR()}`)}&s=${encodeURIComponent("Escala CCT 40/89 de las planillas firmadas de FADEEAC")}`,
+          width: 1200,
+          height: 630,
+        },
+      ],
+    },
+  };
+}
 
 // El mes que se muestra es el que se liquida hoy, o el último con planilla firmada si la escala
 // siguiente todavía no salió (src/lib/hoy.ts). Nunca un mes fijo escrito a mano.
@@ -71,8 +74,8 @@ const crearFaqs = ({ MES_TXT, ULTIMO, CHOFER1_MES, CHOFER1_NETO, ACUMULADO }: Da
     a: "El CCT 40/89 (Convenio Colectivo de Trabajo 40/89), que cubre el transporte automotor de cargas, la logística y los servicios. Lo negocia la Federación Nacional de Trabajadores Camioneros y Obreros del Transporte Automotor de Cargas, Logística y Servicios (FETIAMP, Camioneros).",
   },
   {
-    q: "¿Cuánto es el aumento de camioneros en 2026?",
-    a: `El acuerdo del 13/3/2026 (homologado por la Disposición DNRyRT 455/2026) fijó aumentos mensuales sobre el básico del mes anterior: marzo +2,0%, abril +1,8% (y la suma no remunerativa de marzo pasó al básico), mayo +1,7% y junio +1,6%. Julio no quedó en el +1,5% original: la revisión de la cláusula TERCERA lo llevó a +4,22% sobre junio, y agosto sumó +1,5%. El acuerdo del 18/9/2026 (Disposición DNRyRT 1277/2026) sigue con septiembre +1,8% y una suma no remunerativa única de $18.000; octubre +1,7% más $12.252,86 que pasan al básico; noviembre +1,7%; diciembre y enero +1,6%, y febrero de 2027 +1,5%. Además, paga una asignación extraordinaria no remunerativa de $1.200.000 en cuatro cuotas de $300.000, de enero a abril de 2027. En total, el básico del Chofer de Primera sube ${ACUMULADO.toLocaleString("es-AR", { maximumFractionDigits: 1 })}% entre febrero de 2026 y ${ULTIMO.etiqueta.toLowerCase()}.`,
+    q: "¿Cuánto es el aumento de camioneros?",
+    a: `El acuerdo vigente es el del 18/9/2026 (Disposición DNRyRT 1277/2026) y cada tramo va sobre el básico del mes anterior: septiembre +1,8% y una suma no remunerativa única de $18.000; octubre +1,7% más $12.252,86 que pasan al básico; noviembre +1,7%; diciembre y enero +1,6%, y febrero de 2027 +1,5%. Además, paga una asignación extraordinaria no remunerativa de $1.200.000 en cuatro cuotas de $300.000, de enero a abril de 2027. El acuerdo anterior, del 13/3/2026 (Disposición DNRyRT 455/2026), había dado marzo +2,0%, abril +1,8% (y la suma no remunerativa de marzo pasó al básico), mayo +1,7%, junio +1,6%, julio +4,22% por la revisión de la cláusula TERCERA y agosto +1,5%. En total, el básico del Chofer de Primera sube ${ACUMULADO.toLocaleString("es-AR", { maximumFractionDigits: 1 })}% entre febrero de 2026 y ${ULTIMO.etiqueta.toLowerCase()}.`,
   },
   {
     q: "¿Hay zonas o regiones en la escala de camioneros?",
@@ -113,7 +116,7 @@ export default function CamionerosPage() {
     "@graph": [
       ORGANIZACION,
       datasetSchema({
-        nombre: "Escala salarial Camioneros 2026 (CCT 40/89)",
+        nombre: `Escala salarial Camioneros ${anioAR()} (CCT 40/89)`,
         descripcion:
           "Básicos por categoría del CCT 40/89 (Transporte Automotor de Cargas), marzo de 2026 a febrero de 2027, escala nacional única, transcriptos de las planillas salariales firmadas que publica FADEEAC.",
         url: "/convenios/camioneros",
@@ -156,13 +159,13 @@ export default function CamionerosPage() {
           /
         </nav>
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
-          Sueldo de camioneros 2026: calculadora CCT 40/89
+          Sueldo de camioneros {anioAR()}: calculadora CCT 40/89
         </h1>
         <p className="text-zinc-600">
           La escala oficial del{" "}
           <strong>Convenio Colectivo de Trabajo 40/89</strong> (transporte automotor de
           cargas, logística y servicios), homologada por la{" "}
-          <strong>Disposición DNRyRT 455/2026</strong>. En {MES_TXT} el básico de un Chofer
+          <strong>{MES.homologacion}</strong>. En {MES_TXT} el básico de un Chofer
           de Primera es{" "}
           <strong className="text-zinc-900">{formatARS(junioChofer1, 0)}</strong> y el de
           Ayudante mayor de 18 años es{" "}
@@ -183,8 +186,8 @@ export default function CamionerosPage() {
           <strong>{formatARS(junioChofer1, 0)}</strong>. Sin antigüedad y con el 17% de aportes
           de ley, en mano le quedan unos <strong>{formatARS(chofer1.neto, 0)}</strong>. El CCT
           40/89 tiene <strong>una sola escala para todo el país</strong> (sin zonas) y suma 1% por
-          año de antigüedad. Los valores salen de la paritaria homologada por la Disposición DNRyRT
-          455/2026.
+          año de antigüedad. Los valores salen de la paritaria homologada por la{" "}
+          {MES.homologacion}.
         </p>
       </RespuestaPrimero>
 
@@ -193,15 +196,23 @@ export default function CamionerosPage() {
       <EmailCapture
         source="convenio-camioneros"
         headline="Avisame cuando cambie la escala de Camioneros"
-        subtext="El CCT 40/89 cambia varias veces por año. Actualizamos esta página apenas sale el acuerdo homologado y te avisamos por mail ese mismo día. Sin spam."
+        subtext="El CCT 40/89 cambia varias veces por año. Cuando sale una escala nueva, te llega en el resumen de los lunes. Sin spam."
       />
+
+      <p className="text-sm text-zinc-600">
+        ¿Y los otros gremios? Mirá{" "}
+        <Link href="/paritarias" className="font-medium text-emerald-700 underline underline-offset-2">
+          qué aumento tiene cada uno, mes por mes
+        </Link>
+        .
+      </p>
 
       <section className="space-y-4">
         <h2 className="text-xl font-bold text-zinc-900">
           Escala de básicos de {MES_TXT}
         </h2>
         <p className="text-sm text-zinc-600">
-          Valores según la Disposición DNRyRT 455/2026. El CCT 40/89 tiene{" "}
+          Valores según la {MES.homologacion}. El CCT 40/89 tiene{" "}
           <strong>una sola escala nacional</strong>: no cambia por zona ni por provincia.
         </p>
         <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
@@ -215,7 +226,7 @@ export default function CamionerosPage() {
               </thead>
               <tbody>
                 {grupos.map((grupo) => (
-                  <>
+                  <Fragment key={grupo}>
                     <tr key={`head-${grupo}`} className="border-t border-zinc-100">
                       <td
                         colSpan={2}
@@ -235,7 +246,7 @@ export default function CamionerosPage() {
                         </td>
                       </tr>
                     ))}
-                  </>
+                  </Fragment>
                 ))}
               </tbody>
             </table>

@@ -4,7 +4,9 @@ import { FROM, sendBatch } from "@/lib/email";
 import { emitirPendientes } from "@/lib/facturas/servidor";
 import { referenciaSuscripcion, sincronizarSuscripcion } from "@/lib/contadores/estudio";
 import { CONVENIOS, ultimoMes, type ConvenioId } from "@/lib/contadores/escalas";
+import { hoyAR } from "@/lib/hoy";
 import { buscarPreapprovals } from "@/lib/mp-preapproval";
+import { correccionReciente } from "@/lib/novedades";
 import { servicio } from "@/lib/supabase/servicio";
 
 export const runtime = "nodejs";
@@ -68,14 +70,15 @@ export async function GET(req: NextRequest) {
       if (!suyos.length) continue;
       const lineas = suyos.map((n) => {
         const f = CONVENIOS.find((c) => c.id === n.id)!;
-        return { texto: `${f.nombre} (${f.cct}): escala de ${n.mes} cargada`, url: `https://calcular.ar${f.pagina}` };
+        const correccion = correccionReciente(n.id, hoyAR());
+        return { texto: `${f.nombre} (${f.cct}): escala cargada hasta ${n.mes}`, correccion, url: `https://calcular.ar${f.pagina}` };
       });
       mails.push({
         from: FROM,
         to: [est.email],
         subject: suyos.length === 1 ? `Salió la escala nueva de ${CONVENIOS.find((c) => c.id === suyos[0].id)!.nombre}` : "Salieron escalas nuevas de tus convenios",
-        html: `<div style="font-family:system-ui,sans-serif;max-width:560px;margin:auto;color:#1c1917"><p>Hola,</p><p>Ya cargamos y verificamos contra la fuente oficial:</p><ul>${lineas.map((l) => `<li><a href="${l.url}">${l.texto}</a></li>`).join("")}</ul><p>Las planillas de tu cuenta ya bajan con la escala nueva: <a href="https://calcular.ar/contadores/panel">abrir mi cuenta</a>.</p><p style="color:#78716c;font-size:13px">Recibís este aviso por tu Plan Contadores. Lo apagás desde tu cuenta.</p></div>`,
-        text: `Ya cargamos y verificamos contra la fuente oficial:\n${lineas.map((l) => `- ${l.texto}: ${l.url}`).join("\n")}\n\nTu cuenta: https://calcular.ar/contadores/panel`,
+        html: `<div style="font-family:system-ui,sans-serif;max-width:560px;margin:auto;color:#1c1917"><p>Hola,</p><p>Ya cargamos y verificamos contra la fuente oficial:</p><ul>${lineas.map((l) => `<li><a href="${l.url}">${l.texto}</a>${l.correccion ? `<br>Es una corrección. ${l.correccion}` : ""}</li>`).join("")}</ul><p>Las planillas de tu cuenta ya bajan con la escala nueva: <a href="https://calcular.ar/contadores/panel">abrir mi cuenta</a>.</p><p style="color:#78716c;font-size:13px">Recibís este aviso por tu Plan Contadores. Lo apagás desde tu cuenta.</p></div>`,
+        text: `Ya cargamos y verificamos contra la fuente oficial:\n${lineas.map((l) => `- ${l.texto}: ${l.url}${l.correccion ? `\n  Es una corrección. ${l.correccion}` : ""}`).join("\n")}\n\nTu cuenta: https://calcular.ar/contadores/panel`,
       });
     }
     if (mails.length) resumen.avisos = (await sendBatch(mails)).sent;

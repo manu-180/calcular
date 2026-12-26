@@ -1,6 +1,7 @@
 import type { Prefill } from "./tipos";
 import { booleano, escribir, numero, objeto, opcion } from "./_campos";
-import { ESCALAS_POR_MES, JORNADA, escalaDe } from "@/data/casas-particulares";
+import { ESCALAS_POR_MES, JORNADA, escalaDe, etiquetaMesCasas, mesesLiquidables } from "@/data/casas-particulares";
+import { mesSiguiente, periodoActualAR } from "@/lib/hoy";
 import type { Modalidad } from "@/lib/casas-particulares";
 
 export type Datos = {
@@ -42,7 +43,6 @@ export const EXTRAS_MAX = 200;
 // Rango de la validación de la celda de antigüedad en la planilla.
 export const ANTIGUEDAD_MAX = 60;
 
-const MESES = ESCALAS_POR_MES.map((m) => m.id);
 const CATEGORIAS = escalaDe(ESCALAS_POR_MES[0].id).map((c) => c.id);
 const MODALIDADES = ["con-retiro", "sin-retiro"] as const;
 
@@ -50,7 +50,7 @@ export const prefill: Prefill<Datos> = {
   validar(raw) {
     const o = objeto(raw);
     if (!o) return null;
-    const mesId = opcion(o, "mesId", MESES);
+    const mesId = opcion(o, "mesId", mesesLiquidables(mesSiguiente(periodoActualAR())).map((m) => m.id));
     const categoriaId = opcion(o, "categoriaId", CATEGORIAS);
     const modalidad = opcion(o, "modalidad", MODALIDADES);
     const horasSemanales = numero(o, "horasSemanales", 0, JORNADA.horasSemanales);
@@ -77,7 +77,7 @@ export const prefill: Prefill<Datos> = {
   },
   aplicar(wb, d) {
     escribir(wb, HOJA, {
-      [CELDAS.mes]: ESCALAS_POR_MES.find((m) => m.id === d.mesId)!.etiqueta,
+      [CELDAS.mes]: etiquetaMesCasas(d.mesId),
       [CELDAS.categoria]: escalaDe(d.mesId).find((c) => c.id === d.categoriaId)!.nombre,
       [CELDAS.modalidad]: MODALIDAD_EN_PLANILLA[d.modalidad],
       [CELDAS.horasSemanales]: d.horasSemanales,

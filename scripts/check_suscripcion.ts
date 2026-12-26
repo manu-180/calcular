@@ -11,6 +11,9 @@ import "./sin-server-only";
 import { CATALOGO } from "../src/lib/mp";
 import { SUSCRIPCIONES, esReferenciaSuscripcion, motivo, idDeReferencia, referencia } from "../src/lib/suscripcion/catalogo";
 import { ultimasEscalas, versionActual } from "../src/lib/suscripcion/version";
+import { MESES_CAMIONEROS } from "../src/data/convenios/camioneros";
+import { MESES_COMERCIO } from "../src/data/convenios/comercio";
+import { mailNuevaEscala } from "../src/lib/suscripcion/emails";
 import { nuevoToken, pagadoHasta, puedeDescargar, tokenValido, type Suscripcion } from "../src/lib/suscripcion/servidor";
 
 let fallas = 0;
@@ -33,6 +36,36 @@ for (const [slug, o] of Object.entries(SUSCRIPCIONES)) {
   ok(v1 && v2 && v1.huella === v2.huella && v1.huella.length === 24, `${slug}: huella inestable`);
   ok(v1?.ultimaEscala, `${slug}: sin etiqueta de última escala`);
   ok(ultimasEscalas(o.producto.slug, 3).length === 3, `${slug}: no hay 3 escalas para mostrar`);
+}
+
+// Anotar cuándo se cargó un mes no es una escala nueva; cambiar un importe sí.
+{
+  const antes = versionActual("planilla-comercio")!.huella;
+  const mes = MESES_COMERCIO[0];
+  const { cargadoISO } = mes;
+  mes.cargadoISO = "2000-01-01";
+  ok(versionActual("planilla-comercio")!.huella === antes, "la fecha de carga cambia la huella: saldría un mail falso de escala nueva");
+  mes.cargadoISO = cargadoISO;
+  mes.basicos["vendedor-b"] += 1;
+  ok(versionActual("planilla-comercio")!.huella !== antes, "un básico nuevo no cambia la huella: el suscriptor no se entera");
+  mes.basicos["vendedor-b"] -= 1;
+  ok(versionActual("planilla-comercio")!.huella === antes, "la huella no volvió a su valor");
+
+  const camioneros = versionActual("planilla-camioneros")!.huella;
+  const ultimo = MESES_CAMIONEROS.at(-1)!;
+  const { aumentoPct } = ultimo;
+  ultimo.aumentoPct = 99;
+  ok(versionActual("planilla-camioneros")!.huella === camioneros, "anotar el % del acuerdo cambia la huella: saldría un mail falso de escala nueva");
+  ultimo.aumentoPct = aumentoPct;
+}
+
+{
+  const d = { nombre: "Comercio", titulo: "Planilla & más", plan: "mensual" as const, monto: 1, ultimaEscala: "Mayo 2027", urlDescarga: "https://calcular.ar/x?a=1&b=2", urlBaja: "https://calcular.ar/b" };
+  const nueva = mailNuevaEscala(d);
+  const corregida = mailNuevaEscala(d, "El básico de octubre estaba <mal>.");
+  ok(/^Escala nueva de Comercio/.test(nueva.asunto) && /liquidá con los números nuevos/.test(nueva.html), "el mail de escala nueva perdió su texto");
+  ok(/^Corregimos la planilla de Comercio/.test(corregida.asunto) && corregida.html.includes("estaba &lt;mal&gt;.") && !/Hay una escala nueva/.test(corregida.html), "una corrección se anuncia como si fuera un aumento");
+  ok([nueva, corregida].every((m) => m.html.includes("mayo 2027") && m.html.includes("a=1&amp;b=2") && !/undefined|null|NaN/.test(m.html)), "el mail de escala nueva sale con huecos");
 }
 
 const id = "3f1c2a9e-8b7d-4e6f-a1b2-c3d4e5f60718";

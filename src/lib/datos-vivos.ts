@@ -11,6 +11,7 @@
 // Las bandas de sanidad están duplicadas a propósito con las de tools/rotar-*.ts: ese código corre
 // en Node con node:fs y no se puede importar desde el bundle de Next. Si cambiás una, cambiá las dos.
 
+import { URL_IPC_CSV, leerCsvIpc } from "@/lib/datos-vivos/ipc-fuentes";
 import https from "node:https";
 import { diasHabilesEntre, MAX_DIAS_HABILES_DIARIA } from "../../scripts/datos-paises/lib/frescura";
 
@@ -150,7 +151,7 @@ export async function traerTna(timeoutMs = 15_000): Promise<TnaViva | null> {
   }
 }
 
-export async function traerIpc(timeoutMs = 25_000): Promise<IpcVivo | null> {
+async function ipcDeLaApi(timeoutMs: number): Promise<IpcVivo | null> {
   try {
     const json = (await getJsonTolerante(URL_IPC, timeoutMs)) as { data?: [string, number][] };
     const filas = (json.data ?? [])
@@ -163,6 +164,26 @@ export async function traerIpc(timeoutMs = 25_000): Promise<IpcVivo | null> {
   } catch {
     return null;
   }
+}
+
+async function ipcDelCsv(timeoutMs: number): Promise<IpcVivo | null> {
+  try {
+    const r = await fetch(URL_IPC_CSV, { cache: "no-store", signal: AbortSignal.timeout(timeoutMs) });
+    if (!r.ok) return null;
+    const filas = leerCsvIpc(await r.text());
+    if (filas.length < 2) return null;
+    const [periodo, indice] = filas[filas.length - 1];
+    return { periodo, indice, previo: filas[filas.length - 2][1] };
+  } catch {
+    return null;
+  }
+}
+
+/** El último mes publicado entre la API y el CSV del mismo dataset: la API llega después. */
+export async function traerIpc(timeoutMs = 25_000): Promise<IpcVivo | null> {
+  const [api, csv] = await Promise.all([ipcDeLaApi(timeoutMs), ipcDelCsv(timeoutMs)]);
+  if (!api || !csv) return api ?? csv;
+  return csv.periodo > api.periodo ? csv : api;
 }
 
 export type CanastaViva = { periodo: string; cba: number; cbt: number };
@@ -398,7 +419,7 @@ export function vencidoPorCalendario(
     ...base,
     severidad: "atencion",
     fuente: `API hasta ${periodoANombre(periodoFuente)}`,
-    detalle: `Según el calendario, ${periodoANombre(esperado)} salía el ${cuando}, pero la API de datos.gob.ar todavía no lo tiene. Nada que cargar hasta que aparezca.`,
+    detalle: `Según el calendario, ${periodoANombre(esperado)} salía el ${cuando}, pero datos.gob.ar todavía no lo tiene. Nada que cargar hasta que aparezca.`,
   };
 }
 

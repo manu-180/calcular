@@ -9,7 +9,7 @@ import { ORGANIZACION, articleSchema } from "@/lib/schema";
 import { TNA_FALLBACK, INFLACION_DEFAULT } from "@/data/plazofijo";
 
 export const metadata: Metadata = {
-  title: "Qué hacer con el aguinaldo 2026: opciones con números",
+  title: "Qué hacer con el aguinaldo: opciones con números",
   description:
     "Pagar deudas caras, plazo fijo tradicional o UVA, dólares o adelantar compras: qué conviene hoy con la tasa del BCRA y el IPC sobre la mesa.",
   alternates: { canonical: "/blog/que-hacer-con-el-aguinaldo-2026" },
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     type: "article",
     images: [
       {
-        url: `/og?t=${encodeURIComponent("Qué hacer con el aguinaldo 2026")}&s=${encodeURIComponent("Las opciones con la cuenta a la vista: tasa BCRA e IPC sobre la mesa")}`,
+        url: `/og?t=${encodeURIComponent("Qué hacer con el aguinaldo")}&s=${encodeURIComponent("Las opciones con la cuenta a la vista: tasa BCRA e IPC sobre la mesa")}`,
         width: 1200,
         height: 630,
       },
@@ -34,7 +34,7 @@ export default function Post() {
     "@graph": [
       ORGANIZACION,
       articleSchema({
-        titulo: "Qué hacer con el aguinaldo 2026: opciones con números",
+        titulo: "Qué hacer con el aguinaldo: opciones con números",
         descripcion:
           "Pagar deudas caras, plazo fijo tradicional o UVA, dólares o adelantar compras: qué conviene hoy con la tasa del BCRA y el IPC sobre la mesa.",
         url: "/blog/que-hacer-con-el-aguinaldo-2026",
@@ -53,7 +53,7 @@ export default function Post() {
           Guías · <FirmaAutor prefijo="por" /> · {PUBLICADO} · datos verificados al {PUBLICADO}
         </p>
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
-          Qué hacer con el aguinaldo 2026: las opciones, con la cuenta a la vista
+          Qué hacer con el aguinaldo: las opciones, con la cuenta a la vista
         </h1>
         <p className="text-zinc-600">
           Hasta el 18 de diciembre tienen tiempo de depositarte la segunda cuota del aguinaldo.

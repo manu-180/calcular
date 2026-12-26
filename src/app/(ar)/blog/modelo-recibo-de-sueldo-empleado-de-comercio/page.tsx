@@ -9,30 +9,35 @@ import {
   COMERCIO_FUENTES,
   COMERCIO_APORTES_NO_REM,
 } from "@/data/convenios/comercio";
-import { calcularComercio } from "@/lib/convenios";
+import { ejemploComercio } from "@/lib/ejemplo-comercio";
 import { formatARS } from "@/lib/formato";
 import { DECRETO_407, RECIBO_SECCIONES, RECIBO_RUBROS_COSTO } from "@/data/recibo-sueldo";
+import { anioAR } from "@/lib/hoy";
 
-export const metadata: Metadata = {
-  title: "Modelo de recibo de sueldo de Comercio 2026",
-  description:
-    "El recibo del CCT 130/75 con el formato del Decreto 407/2026: las 4 secciones obligatorias, el costo laboral y un modelo con números reales.",
-  alternates: { canonical: "/blog/modelo-recibo-de-sueldo-empleado-de-comercio" },
-  openGraph: {
-    type: "article",
-    images: [
-      {
-        url: `/og?t=${encodeURIComponent("Modelo de recibo de sueldo de Comercio 2026")}&s=${encodeURIComponent("El nuevo formato del Decreto 407/2026, con un ejemplo real")}`,
-        width: 1200,
-        height: 630,
-      },
-    ],
-  },
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Modelo de recibo de sueldo de Comercio ${anioAR()}`,
+    description:
+      "El recibo del CCT 130/75 con el formato del Decreto 407/2026: las 4 secciones obligatorias, el costo laboral y un modelo con números reales.",
+    alternates: { canonical: "/blog/modelo-recibo-de-sueldo-empleado-de-comercio" },
+    openGraph: {
+      type: "article",
+      images: [
+        {
+          url: `/og?t=${encodeURIComponent(`Modelo de recibo de sueldo de Comercio ${anioAR()}`)}&s=${encodeURIComponent("El nuevo formato del Decreto 407/2026, con un ejemplo real")}`,
+          width: 1200,
+          height: 630,
+        },
+      ],
+    },
+  };
+}
 
 const PUBLICADO = "15 de junio de 2026";
 
-const faqs = [
+const $ = (n: number) => formatARS(n, 0);
+
+const crearFaqs = ({ mes, mesTxt, r }: ReturnType<typeof ejemploComercio>) => [
   {
     q: "¿Qué cambió en el recibo de sueldo en 2026?",
     a: "Desde el 1 de junio de 2026, el Decreto 407/2026 (que reglamenta la Ley 27.802 de Modernización Laboral) cambió el modelo del recibo. Ahora tiene 4 secciones y, además del sueldo del trabajador, tiene que mostrar un resumen del costo laboral total que paga el empleador (con las contribuciones patronales una por una). La idea es que se vea cuánto cuesta de verdad un puesto de trabajo.",
@@ -42,12 +47,12 @@ const faqs = [
     a: "Según el art. 140 de la LCT con el texto del Decreto 407/2026: los datos del empleador (CUIT) y del trabajador (CUIL, fecha de ingreso, antigüedad y categoría); el detalle de las contribuciones a cargo del empleador; el sueldo bruto, cómo se calcula y sus descuentos; y el sueldo neto. En Comercio, además, tienen que verse por separado el básico de convenio, las sumas no remunerativas, la antigüedad y el presentismo.",
   },
   {
-    q: "¿Cuánto cobra un Vendedor B de comercio en junio de 2026?",
-    a: "Con jornada completa y sin antigüedad: $1.153.746 de básico + $120.000 no remunerativos = $1.273.746 brutos. Con presentismo (8,33%) sube a $1.379.892, y en mano quedan cerca de $1.163.510 antes de cuota sindical y Ganancias. El número exacto para cualquier categoría y antigüedad te lo da la calculadora de comercio.",
+    q: `¿Cuánto cobra un Vendedor B de comercio en ${mesTxt}?`,
+    a: `Con jornada completa y sin antigüedad, ${$(r.basico)} de básico${mes.noRemunerativo ? ` + ${$(mes.noRemunerativo)} no remunerativos = ${$(r.basico + mes.noRemunerativo)} brutos` : ""}. Con presentismo (8,33%)${r.asignacionExtraordinaria ? " y la cuota del bono" : ""} sube a ${$(r.bruto)}, y en mano quedan cerca de ${$(r.neto)} antes de cuota sindical y Ganancias. El número exacto para cualquier categoría y antigüedad te lo da la calculadora de comercio.`,
   },
   {
     q: "¿Por qué el descuento no es el 17% sobre todo el bruto?",
-    a: "Porque las sumas no remunerativas ($120.000 hasta junio 2026) solo pagan el 3% de obra social, no el 17% completo. El 17% (11% jubilación + 3% PAMI + 3% obra social) va solo sobre la parte remunerativa. Por eso lo no remunerativo «rinde» más en mano.",
+    a: "Porque las sumas no remunerativas solo pagan el 3% de obra social, no el 17% completo. El 17% (11% jubilación + 3% PAMI + 3% obra social) va solo sobre la parte remunerativa. Por eso lo no remunerativo «rinde» más en mano.",
   },
   {
     q: "¿Este modelo sirve para emitir recibos oficiales?",
@@ -56,15 +61,9 @@ const faqs = [
 ];
 
 export default function Post() {
-  // Ejemplo computado (no hardcodeado): Vendedor B, junio 2026, jornada completa, sin
-  // antigüedad, con presentismo. Los mismos números que la calculadora y el resto del sitio.
-  const r = calcularComercio({
-    mesId: "junio-2026",
-    categoriaId: "vendedor-b",
-    aniosAntiguedad: 0,
-    jornadaFactor: 1,
-    conPresentismo: true,
-  })!;
+  const ejemplo = ejemploComercio();
+  const { mesTxt, r, respaldo } = ejemplo;
+  const faqs = crearFaqs(ejemplo);
 
   // Desglose de las deducciones del trabajador (alícuotas de ley estables: SIPA 11% + PAMI 3%
   // + OSECAC 3% sobre lo remunerativo; OSECAC 3% sobre lo no remunerativo). El total coincide
@@ -73,17 +72,24 @@ export default function Post() {
   const dedPami = r.totalRemunerativo * 0.03;
   const dedObraSocialRem = r.totalRemunerativo * 0.03;
   const dedObraSocialNoRem = r.totalNoRemunerativo * COMERCIO_APORTES_NO_REM;
+  const noRemunerativos = (
+    [
+      ["Suma no remunerativa (acuerdo)", r.noRemunerativo],
+      ["Presentismo s/ no remunerativo (8,33%)", r.presentismoNoRem],
+      ["Bono por única vez (cuota)", r.asignacionExtraordinaria],
+    ] as const
+  ).filter(([, monto]) => monto > 0);
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
       ORGANIZACION,
       articleSchema({
-        titulo: "Modelo de recibo de sueldo de Comercio 2026",
+        titulo: `Modelo de recibo de sueldo de Comercio ${anioAR()}`,
         descripcion:
-          "El recibo de sueldo de Comercio (CCT 130/75) con el formato del Decreto 407/2026: las 4 secciones obligatorias, el resumen del costo laboral y un modelo con números reales de junio 2026 según la escala oficial de FAECYS.",
+          "El recibo de sueldo de Comercio (CCT 130/75) con el formato del Decreto 407/2026: las 4 secciones obligatorias, el resumen del costo laboral y un modelo con números reales según la escala oficial de FAECYS.",
         url: "/blog/modelo-recibo-de-sueldo-empleado-de-comercio",
-        modificado: "2026-06-15",
+        modificado: "2026-12-23",
         publicado: "2026-06-15",
       }),
       {
@@ -103,15 +109,15 @@ export default function Post() {
 
       <header className="space-y-3">
         <p className="text-xs text-zinc-400">
-          Guías · <FirmaAutor prefijo="por" /> · {PUBLICADO} · datos verificados al {PUBLICADO}
+          Guías · <FirmaAutor prefijo="por" /> · {PUBLICADO} · datos verificados al {COMERCIO_FUENTES.consultadoEl}
         </p>
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
-          Modelo de recibo de sueldo de Empleado de Comercio 2026
+          Modelo de recibo de sueldo de Empleado de Comercio {anioAR()}
         </h1>
         <p className="text-zinc-600">
           Desde junio de 2026 el recibo de sueldo cambió de formato. Acá tenés cómo queda el de un
           Empleado de Comercio (CCT 130/75) con el nuevo modelo del Decreto 407/2026: qué secciones
-          lleva, qué se agregó y un recibo de ejemplo con números reales de junio 2026, según la
+          lleva, qué se agregó y un recibo de ejemplo con números reales de {mesTxt}, según la
           escala oficial de FAECYS. Si querés ver el cambio en general, para cualquier actividad,
           mirá{" "}
           <Link href="/blog/nuevo-recibo-de-sueldo-2026" className="text-emerald-700 underline">
@@ -121,15 +127,15 @@ export default function Post() {
         </p>
       </header>
 
-      <RespuestaPrimero actualizado={PUBLICADO}>
+      <RespuestaPrimero actualizado={COMERCIO_FUENTES.consultadoEl}>
         <p>
           El recibo de sueldo de Comercio tiene que tener, según el <strong>Decreto 407/2026</strong>{" "}
           (vigente desde el 1/6/2026), <strong>cuatro secciones</strong>: (a) datos del empleador y
           del trabajador (con categoría y antigüedad); (b) las contribuciones a cargo del empleador;
           (c) la remuneración bruta y las deducciones; y (d) el neto. La novedad es que ahora también
           debe mostrar un <strong>resumen del costo laboral total</strong> que paga el empleador. En
-          Comercio, el cuerpo del recibo separa el básico de convenio, los $120.000 no remunerativos,
-          la antigüedad (1%/año) y el presentismo (8,33%). Ejemplo: un Vendedor B de junio 2026 sin
+          Comercio, el cuerpo del recibo separa el básico de convenio, las sumas no remunerativas,
+          la antigüedad (1%/año) y el presentismo (8,33%). Ejemplo: en {mesTxt}, un Vendedor B sin
           antigüedad cobra <strong>{formatARS(r.bruto, 0)} brutos</strong> y{" "}
           <strong>≈ {formatARS(r.neto, 0)} en mano</strong>.
         </p>
@@ -189,7 +195,7 @@ export default function Post() {
 
       <section className="space-y-3">
         <h2 className="text-xl font-bold text-zinc-900">
-          Modelo de recibo: Vendedor B, junio 2026
+          Modelo de recibo: Vendedor B, {mesTxt}
         </h2>
         <p className="text-zinc-600">
           Un ejemplo armado con el nuevo formato. Jornada completa, sin antigüedad y con
@@ -232,20 +238,13 @@ export default function Post() {
                   {formatARS(r.presentismoRem)}
                 </td>
               </tr>
-              <tr className="border-b border-zinc-100">
-                <td className="px-4 py-2.5">Suma no remunerativa (acuerdo)</td>
-                <td className="px-4 py-2.5 text-right text-xs text-zinc-400">No remunerativo</td>
-                <td className="px-4 py-2.5 text-right font-medium text-zinc-900">
-                  {formatARS(r.noRemunerativo)}
-                </td>
-              </tr>
-              <tr className="border-b border-zinc-100">
-                <td className="px-4 py-2.5">Presentismo s/ no remunerativo (8,33%)</td>
-                <td className="px-4 py-2.5 text-right text-xs text-zinc-400">No remunerativo</td>
-                <td className="px-4 py-2.5 text-right font-medium text-zinc-900">
-                  {formatARS(r.presentismoNoRem)}
-                </td>
-              </tr>
+              {noRemunerativos.map(([concepto, monto]) => (
+                <tr key={concepto} className="border-b border-zinc-100">
+                  <td className="px-4 py-2.5">{concepto}</td>
+                  <td className="px-4 py-2.5 text-right text-xs text-zinc-400">No remunerativo</td>
+                  <td className="px-4 py-2.5 text-right font-medium text-zinc-900">{formatARS(monto)}</td>
+                </tr>
+              ))}
               <tr className="border-b border-zinc-200 bg-zinc-50">
                 <td className="px-4 py-2.5 font-semibold text-zinc-900" colSpan={2}>
                   Total bruto
@@ -281,12 +280,14 @@ export default function Post() {
                   − {formatARS(dedObraSocialRem)}
                 </td>
               </tr>
-              <tr className="border-b border-zinc-100">
-                <td className="px-4 py-2.5">Obra social OSECAC (3% s/ no remunerativo)</td>
-                <td className="px-4 py-2.5 text-right text-rose-600">
-                  − {formatARS(dedObraSocialNoRem)}
-                </td>
-              </tr>
+              {dedObraSocialNoRem > 0 ? (
+                <tr className="border-b border-zinc-100">
+                  <td className="px-4 py-2.5">Obra social OSECAC (3% s/ no remunerativo)</td>
+                  <td className="px-4 py-2.5 text-right text-rose-600">
+                    − {formatARS(dedObraSocialNoRem)}
+                  </td>
+                </tr>
+              ) : null}
               <tr className="border-b border-zinc-200 bg-zinc-50">
                 <td className="px-4 py-2.5 font-semibold text-zinc-900">Total deducciones</td>
                 <td className="px-4 py-2.5 text-right font-semibold text-rose-700">
@@ -388,7 +389,7 @@ export default function Post() {
               {DECRETO_407.nombre}
             </a>
           </li>
-          {[COMERCIO_FUENTES.escalas, COMERCIO_FUENTES.acuerdo, COMERCIO_FUENTES.cct].map((f) => (
+          {[...respaldo.fuentes, COMERCIO_FUENTES.cct].map((f) => (
             <li key={f.url}>
               •{" "}
               <a
@@ -403,7 +404,7 @@ export default function Post() {
           ))}
         </ul>
         <p className="text-xs text-zinc-400">
-          Última verificación: {PUBLICADO}. Calculá un sueldo puntual en la{" "}
+          Última verificación: {COMERCIO_FUENTES.consultadoEl}. Calculá un sueldo puntual en la{" "}
           <Link href="/convenios/comercio" className="text-emerald-700 underline">
             calculadora de comercio
           </Link>

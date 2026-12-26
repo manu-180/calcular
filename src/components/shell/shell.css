@@ -458,11 +458,14 @@ html:has(dialog.ca-bloquea[open]) {
 
   @media (min-width: 1024px) {
     .ca-mapa {
-      grid-template-columns: repeat(var(--ca-mapa-cols, 5), minmax(0, 1fr));
-      gap: 2rem;
+      display: block;
+      columns: var(--ca-mapa-cols, 5);
+      column-gap: 2rem;
     }
     .ca-mapa-tema {
       border: 0;
+      padding-bottom: 1.5rem;
+      break-inside: avoid;
     }
     .ca-mapa-tema ul {
       grid-template-columns: 1fr;

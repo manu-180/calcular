@@ -243,6 +243,9 @@ jobs:
           npx tsx scripts/check_paises.ts "$M"
           npx tsx scripts/check_paises_casos.ts "$M"
           npx tsx scripts/check_textos_paises.ts "$M"
+          # Las planillas dependen de la fecha (mes a liquidar, semestre del aguinaldo): las versionadas
+          # son las del último commit de datos y check-all las compara contra hoy.
+          npx tsx scripts/gen_planilla_todas.ts
           npx tsx scripts/check-all.ts
 
   # Datos (src/paises/<m>/datos.json o series.json, validados por check-all) van directo a main. Si el

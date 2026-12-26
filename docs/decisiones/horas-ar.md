@@ -15,11 +15,13 @@ Sin sueldo, la página usa la hora del SMVM (`lib/horas/ar.ts`), que es bruta, y
 | Ítem | Fuente | Vence |
 |---|---|---|
 | Asado, pan, leche, huevos, dulce de leche, cerveza, café | INDEC, precios promedio GBA (API de series de datos.gob.ar, serie `105.1_I2*`, una por pedido) | fin del mes del dato + 3 |
-| Nafta súper y tanque de 50 litros | Secretaría de Energía, CSV de precios vigentes (Res. 314/2016): mediana de las estaciones de la Ciudad que informaron en los últimos 30 días, mínimo 8 | lectura + 45 días |
+| Nafta súper y tanque de 50 litros | Secretaría de Energía, CSV de precios vigentes (Res. 314/2016): mediana de las estaciones de la Ciudad que informaron en los últimos 30 días, mínimo 8 (si no llegan, 60 días) | lectura + 45 días |
 | Canasta básica total | INDEC (`data/canasta-basica.ts`, ya en el sitio) | fin del mes del dato + 3 |
 | Spotify Premium | precio oficial (`lib/horas/precios.json`) | lectura + 120 días |
 
-Se actualizan solos en la ronda mensual (`scripts/cron/mensual.ts` y `.github/workflows/mensual.yml`):
+Los relee datos-vivos todos los días hasta que sale el dato nuevo (paso `cotidianos`, desde el 25/12/2026: la
+nafta falló el 1/12 porque Energía cambió la dirección del archivo, nadie reintentó y venció el 16/12). También
+los lee la ronda mensual (`scripts/cron/mensual.ts` y `.github/workflows/mensual.yml`):
 `scripts/horas/actualizar_cotidianos_ar.ts` escribe `lib/horas/cotidianos-ar.json` y
 `scripts/check_horas_ar.ts` frena la publicación si algo está vencido, sin fuente o fuera de banda.
 

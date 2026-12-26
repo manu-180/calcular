@@ -1,7 +1,8 @@
 // Serie histórica del IPC Nacional (INDEC) — nivel general, base diciembre 2016 = 100.
-// GENERADO por scripts/gen_ipc_serie.ts desde la API oficial de series de tiempo: NO editar a mano.
+// GENERADO por scripts/gen_ipc_serie.ts desde datos.gob.ar (la API y el CSV del mismo dataset): NO editar a mano.
 //   https://apis.datos.gob.ar/series/api/series/?ids=148.3_INIVELNAL_DICI_M_26&format=json&limit=1000
-// Descargado el 2026-12-21. Último período: octubre 2026 (índice 12785.9321).
+//   https://infra.datos.gob.ar/catalog/sspm/dataset/145/distribution/145.3/download/indice-precios-al-consumidor-nivel-general-base-diciembre-2016-mensual.csv
+// Descargado el 2026-12-23. Último período: noviembre 2026 (índice 12980.678).
 // El INDEC publica cada mes ~día 10-15 del mes siguiente: regenerar en cada redeploy mensual.
 
 // [período "YYYY-MM", índice]
@@ -125,6 +126,7 @@ export const IPC_SERIE: ReadonlyArray<readonly [string, number]> = [
   ["2026-08", 12276.766],
   ["2026-09", 12514.1508],
   ["2026-10", 12785.9321],
+  ["2026-11", 12980.678],
 ];
 
-export const IPC_DESCARGADO_EL = "2026-12-21";
+export const IPC_DESCARGADO_EL = "2026-12-23";

@@ -197,7 +197,7 @@ export const EJEMPLO = (() => {
 function buildIpc(wb: ExcelJS.Workbook) {
   const ws = wb.addWorksheet(H.ipc, { properties: { tabColor: { argb: AZUL } } });
   ws.columns = [{ width: 24 }, { width: 6 }, { width: 6 }, { width: 18 }, { width: 16 }, { width: 22 }, { width: 18 }, { width: 2 }, { width: 2 }, { width: 14 }];
-  titulo(ws, "A1:G1", "IPC Nacional del INDEC — nivel general (base diciembre 2016 = 100)", AZUL);
+  titulo(ws, "A1:G1", "IPC Nacional del INDEC, nivel general (base diciembre 2016 = 100)", AZUL);
   subtitulo(
     ws,
     "A2:G2",
@@ -386,7 +386,7 @@ function buildRecibos(wb: ExcelJS.Workbook) {
     { width: 30 }, { width: 14 },
     { width: 13 }, { width: 13 }, { width: 13 }, { width: 13 }, { width: 15 },
   ];
-  titulo(ws, "A1:Q1", "Mis recibos — control mes a mes", VERDE);
+  titulo(ws, "A1:Q1", "Mis recibos: control mes a mes", VERDE);
   subtitulo(
     ws,
     "A2:Q2",
@@ -813,7 +813,7 @@ function buildResumen(wb: ExcelJS.Workbook) {
 function buildInicio(wb: ExcelJS.Workbook) {
   const ws = wb.addWorksheet(H.inicio, { properties: { tabColor: { argb: PIZARRA } } });
   ws.columns = [{ width: 6 }, { width: 104 }];
-  titulo(ws, "A1:B1", "Planilla Mi Sueldo 2026 — cómo usarla", VERDE);
+  titulo(ws, "A1:B1", "Planilla Mi Sueldo: cómo usarla", VERDE);
   const pasos = [
     "En «Mis datos», elegí el mes de tu primer recibo y tu cuota sindical si estás afiliado. Tu nombre y tu puesto son opcionales: sólo salen en el resumen.",
     "En «Mis recibos», cargá cada recibo en su mes: bruto remunerativo, lo no remunerativo y cada descuento tal cual figura. Al lado aparece si cuadra con la ley.",
@@ -896,7 +896,7 @@ export const ARCHIVO_MI_SUELDO = PLANILLA_MS.archivo;
 export async function generarPlanillaMiSueldo(): Promise<string> {
   const wb = new ExcelJS.Workbook();
   wb.creator = "CalculAR (calcular.ar)";
-  wb.title = "Planilla Mi Sueldo 2026";
+  wb.title = "Planilla Mi Sueldo";
   wb.subject = "Control del recibo de sueldo, sueldo real contra el IPC del INDEC y resumen para pedir aumento";
   wb.keywords = "recibo de sueldo, aportes, inflación, ipc, indec, aumento, aguinaldo, ganancias, planilla";
 

@@ -46,7 +46,7 @@ function Tilde({ className }: { className?: string }) {
 export function EmailCapture({
   source,
   headline = "Avisame cuando cambien los datos",
-  subtext = "Te mando un aviso cuando salga el nuevo IPC, cambien las escalas o haya novedades legales que te afecten. Sin spam.",
+  subtext = "Los lunes te mandamos lo que cambió en la semana: inflación, escalas, topes y leyes. Si no cambió nada, no te escribimos.",
 }: Props) {
   const id = useId();
   const [email, setEmail] = useState("");
@@ -81,7 +81,7 @@ export function EmailCapture({
         <div>
           <p className="font-semibold text-emerald-900">Listo, quedaste anotado.</p>
           <p className="mt-0.5 text-sm text-emerald-800/80">
-            Te escribimos apenas cambien los datos que te afectan. Nada más que eso.
+            Los lunes te contamos qué cambió en la semana. Si no cambió nada, no te escribimos.
           </p>
         </div>
       </div>

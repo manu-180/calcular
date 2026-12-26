@@ -43,7 +43,7 @@
 //   4. parsear con `npx -y tsx tools/pdf-tabla.ts <pdf>` (por coordenadas — NUNCA texto plano) y
 //      correr `scripts/check_casas_particulares.ts`, que ancla las derivaciones de arriba.
 
-import { hoyAR } from "../lib/hoy";
+import { hoyAR, mesEnPalabras, mesSiguiente, periodoActualAR } from "../lib/hoy";
 
 export type CategoriaCasasParticulares = {
   id: string;
@@ -208,12 +208,31 @@ export const ESCALAS_POR_MES: MesEscala[] = [
   },
 ];
 
+/** La escala con la que se paga un mes. El que no tiene anexo propio se paga con la última publicada
+ *  antes, que rige hasta que salga otra. */
 export function escalaDe(mesId: string): CategoriaCasasParticulares[] {
-  const mes = ESCALAS_POR_MES.find((m) => m.id === mesId) ?? ESCALAS_POR_MES[0];
+  const mes = ESCALAS_POR_MES.filter((m) => m.id <= mesId).at(-1) ?? ESCALAS_POR_MES[0];
   return CATEGORIAS_META.map((c) => {
     const [horaConRetiro, horaSinRetiro, mesConRetiro, mesSinRetiro] = mes.filas[c.id];
     return { ...c, horaConRetiro, horaSinRetiro, mesConRetiro, mesSinRetiro };
   });
+}
+
+export const etiquetaMesCasas = (mesId: string): string =>
+  ESCALAS_POR_MES.find((m) => m.id === mesId)?.etiqueta ?? mesEnPalabras(mesId);
+
+export type MesLiquidable = { id: string; etiqueta: string; sinEscala: boolean };
+
+/** Del primer mes publicado hasta `hasta`, sin huecos: en enero hay que poder elegir «enero» y ponerlo
+ *  en el recibo aunque la Comisión todavía no haya sacado esa escala. */
+export function mesesLiquidables(hasta: string): MesLiquidable[] {
+  const ultimo = ESCALAS_POR_MES.at(-1)!.id;
+  const fin = hasta > ultimo ? hasta : ultimo;
+  const meses: MesLiquidable[] = [];
+  for (let id: string = ESCALAS_POR_MES[0].id; id <= fin; id = mesSiguiente(id)) {
+    meses.push({ id, etiqueta: etiquetaMesCasas(id), sinEscala: !ESCALAS_POR_MES.some((m) => m.id === id) });
+  }
+  return meses;
 }
 
 /**
@@ -239,11 +258,17 @@ export function escalaVigente(): CategoriaCasasParticulares[] {
 
 export function vigenciaCasas() {
   const mes = mesVigente();
+  const enCurso = periodoActualAR();
+  const sinEscalaNueva = enCurso > ESCALAS_POR_MES.at(-1)!.id;
   return {
     /** Mes desde el que rige la escala que se muestra. */
     desde: mes.etiqueta,
-    /** Mes que se está liquidando con ella. Con la serie cargada, son el mismo. */
-    vigenteEn: mes.etiqueta,
+    /** Mes que se está liquidando con ella. Pasado el último anexo ya no coinciden: enero se paga con la
+     *  de diciembre, y una página que en enero dice «diciembre» parece abandonada. */
+    vigenteEn: sinEscalaNueva ? mesEnPalabras(enCurso) : mes.etiqueta,
+    /** El mismo mes como "2027-01": es lo que se liquida y lo que lleva la planilla. */
+    periodo: sinEscalaNueva ? enCurso : mes.id,
+    sinEscalaNueva,
     mesId: mes.id,
     anexo: mes.anexo,
     resolucion: "Resolución CNTCP 6/2026",

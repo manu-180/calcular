@@ -21,7 +21,8 @@ Historia y porqués: `docs/decisiones/horas.md`.
 - Qué páginas existen lo decide `publicacionDe()` (publicacion.ts) y nada más: página, OG, sitemap
   (`entradasDelMercado(..., { horas })`), hreflang y llms.txt. Sin `horas`, mapa.ts no lista horas.
 - La página del producto inicial lleva canonical al índice y no va al sitemap (son la misma página).
-- Los precios los renueva la ronda mensual (`scripts/cron/mensual.ts`, tarea `CalcularYa-Mensual`).
+- Los precios los renueva la ronda mensual (`scripts/cron/mensual.ts`, tarea `CalcularYa-Mensual`). Los de
+  calcular.ar (`cotidianos-ar.json`) los relee además datos-vivos, paso `cotidianos`, hasta que sale el dato nuevo.
 - El monto del mínimo siempre sale del registro (dato verificado y vigente). `MINIMOS` (minimos.ts) solo
   dice qué dato, qué categoría y qué jornada; una jornada escrita a mano lleva su fuente oficial leída y,
   si ya hay una reforma publicada, `hasta` (México: 48 h hasta 2026-12-31, 46 h desde 2027).

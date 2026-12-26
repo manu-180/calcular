@@ -54,7 +54,7 @@ export const BCRA_TNA_URL = "https://api.bcra.gob.ar/estadisticas/v4.0/monetaria
 export const TNA_FALLBACK = { valor: 22.44, fechaISO: "2026-12-23" };
 
 // Última inflación mensual oficial (INDEC). Editable por el usuario en la calculadora.
-export const INFLACION_DEFAULT = { mensualPct: 2.2, periodo: "octubre 2026" };
+export const INFLACION_DEFAULT = { mensualPct: 1.5, periodo: "noviembre 2026" };
 
 // Plazo mínimo de un plazo fijo tradicional en pesos.
 export const PLAZO_MINIMO_DIAS = 30;

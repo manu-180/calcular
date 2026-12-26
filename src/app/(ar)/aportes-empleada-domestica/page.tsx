@@ -160,9 +160,9 @@ export default function AportesEmpleadaDomesticaPage() {
       </RespuestaPrimero>
 
       <CalculadoraAportesCasas />
-      <LiquidadorCTA desde="aportes-empleada-domestica" />
-
       <PlanillaCTA producto="planilla-casas-particulares" desde="aportes-empleada-domestica" />
+
+      <LiquidadorCTA desde="aportes-empleada-domestica" />
 
       <section className="space-y-3">
         <h2 className="text-xl font-bold text-zinc-900">
@@ -301,7 +301,7 @@ export default function AportesEmpleadaDomesticaPage() {
         <h2 className="text-base font-semibold text-zinc-700">Fuentes</h2>
         <ul className="space-y-1">
           {APORTES_FUENTES.lista.map((f) => (
-            <li key={f.url}>
+            <li key={f.nombre}>
               <a
                 href={f.url}
                 target="_blank"

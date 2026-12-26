@@ -114,16 +114,16 @@ function repartir(total: number, pesos: number[]): number[] {
 }
 
 const PRODUCTOS = [
-  { producto: "planilla-comercio", titulo: "Planilla Comercio 2026", precio: 14900, peso: 0.42 },
-  { producto: "planilla-monotributo", titulo: "Planilla Monotributo 2026", precio: 9900, peso: 0.2 },
+  { producto: "planilla-comercio", titulo: "Planilla Comercio", precio: 14900, peso: 0.42 },
+  { producto: "planilla-monotributo", titulo: "Planilla Monotributo", precio: 9900, peso: 0.2 },
   {
     producto: "planilla-casas-particulares",
-    titulo: "Planilla Casas Particulares 2026",
+    titulo: "Planilla Casas Particulares",
     precio: 9900,
     peso: 0.2,
   },
-  { producto: "planilla-uocra", titulo: "Planilla UOCRA 2026", precio: 14900, peso: 0.1 },
-  { producto: "planilla-alquileres", titulo: "Planilla de alquileres 2026", precio: 9900, peso: 0.05 },
+  { producto: "planilla-uocra", titulo: "Planilla UOCRA", precio: 14900, peso: 0.1 },
+  { producto: "planilla-alquileres", titulo: "Planilla de alquileres", precio: 9900, peso: 0.05 },
   { producto: "informe-cuota-alimentaria", titulo: "Informe de cuota alimentaria", precio: 4900, peso: 0.03 },
 ] as const;
 

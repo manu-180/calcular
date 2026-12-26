@@ -15,7 +15,7 @@ export const PESTANAS_CAMIONEROS = [
   "Nómina",
   "Recibo",
   "SAC (Aguinaldo)",
-  "Escala 2026",
+  "Escala por mes",
   "Fuentes",
 ] as const;
 

@@ -59,13 +59,19 @@ async function main() {
     ["octubre-2026", "empalme", "oficial", "b", 8057],
     ["noviembre-2026", "empalme", "oficial-especializado", "b", 10051],
     ["noviembre-2026", "canalizacion", "ayudante", "a", 5679],
+    ["enero-2027", "lineas", "oficial", "b", 8262],
+    ["enero-2027", "canalizacion", "medio-oficial", "c-austral", 13084],
+    ["enero-2027", "empalme", "ayudante", "c", 11545],
+    ["febrero-2027", "empalme", "oficial-especializado", "c-austral", 19150],
+    ["febrero-2027", "canalizacion", "oficial", "a", 7414],
+    ["febrero-2027", "lineas", "ayudante", "c", 11395],
   ];
   for (const [m, r, c, z, v] of testigos) {
     check(`testigo ${m} ${r} ${c} zona ${z} = ${v}`, jornal(m, r, c, z) === v, jornal(m, r, c, z));
   }
 
   check(
-    "el 577/10 cubre abril a noviembre 2026, los mismos meses que la calculadora del 76/75",
+    "el 577/10 cubre los mismos meses que la calculadora del 76/75",
     MESES_UOCRA_577.map((m) => m.id).join() === MESES_UOCRA.map((m) => m.id).join(),
     MESES_UOCRA_577.map((m) => m.id),
   );
@@ -93,6 +99,9 @@ async function main() {
     "septiembre-2026": 1.019,
     "octubre-2026": 1.018,
     "noviembre-2026": 1.017,
+    "diciembre-2026": 1.02,
+    "enero-2027": 1.018,
+    "febrero-2027": 1.018,
   };
   for (const [id, factor] of Object.entries(pctAcordado)) {
     const i = MESES_UOCRA_577.findIndex((m) => m.id === id);
@@ -116,8 +125,8 @@ async function main() {
     mesPorId("julio-2026").snr["oficial-especializado"].a === 72_900 && mesPorId("julio-2026").snr.ayudante["c-austral"] === 115_800,
   );
   check(
-    "agosto a noviembre 2026 sin SNR (se absorbió al jornal)",
-    MESES_UOCRA_577.filter((m) => m.mes >= 8).every((m) => CATEGORIAS_UOCRA_577.every((c) => ZONAS_UOCRA.every((z) => m.snr[c.id][z.id] === 0))),
+    "desde agosto de 2026 no hay SNR (se absorbió al jornal)",
+    MESES_UOCRA_577.filter((m) => m.anio * 12 + m.mes >= 2026 * 12 + 8).every((m) => CATEGORIAS_UOCRA_577.every((c) => ZONAS_UOCRA.every((z) => m.snr[c.id][z.id] === 0))),
   );
 
   // ── 2. El archivo que se vende ──────────────────────────────────────────────
@@ -168,7 +177,7 @@ async function main() {
       }
     }
   }
-  check(`los ${comparados} valores de «${HOJA_ESCALAS_577}» coinciden con los datos del 577/10`, comparados === 8 * (48 + 16) && drift.length === 0, drift.slice(0, 5));
+  check(`los ${comparados} valores de «${HOJA_ESCALAS_577}» coinciden con los datos del 577/10`, comparados === MESES_UOCRA_577.length * (48 + 16) && drift.length === 0, drift.slice(0, 5));
 
   // ── 3. El Liquidador, evaluado ──────────────────────────────────────────────
   const L = HOJA_LIQUIDADOR_577;
@@ -219,8 +228,8 @@ async function main() {
     const v = libro.valor("Fuentes", `B${r}`);
     if (typeof v === "string") valFuentes.push(v);
   }
-  const urls577 = [UOCRA_577_FUENTES.cct.url, UOCRA_577_FUENTES.abrilMayo.url, UOCRA_577_FUENTES.junioAgosto.url, UOCRA_577_FUENTES.septiembreNoviembre.url];
-  check("la hoja Fuentes cita el texto del CCT 577/10 y los tres Anexos II", urls577.every((u) => valFuentes.includes(u)), {
+  const urls577 = [UOCRA_577_FUENTES.cct.url, UOCRA_577_FUENTES.abrilMayo.url, UOCRA_577_FUENTES.junioAgosto.url, UOCRA_577_FUENTES.septiembreNoviembre.url, UOCRA_577_FUENTES.diciembreFebrero.url];
+  check("la hoja Fuentes cita el texto del CCT 577/10 y los cuatro Anexos II", urls577.every((u) => valFuentes.includes(u)), {
     faltan: urls577.filter((u) => !valFuentes.includes(u)),
   });
 

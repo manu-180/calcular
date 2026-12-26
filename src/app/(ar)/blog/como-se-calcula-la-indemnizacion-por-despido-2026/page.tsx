@@ -7,29 +7,32 @@ import { RespuestaPrimero } from "@/components/RespuestaPrimero";
 import { articleSchema, ORGANIZACION } from "@/lib/schema";
 import { calcularIndemnizacion } from "@/lib/indemnizacion";
 import { formatARS } from "@/lib/formato";
+import { anioAR } from "@/lib/hoy";
 
 const PUBLICADO = "25 de junio de 2026";
 const PUBLICADO_ISO = "2026-06-25";
 
-const titulo = "Cómo se calcula la indemnización por despido 2026";
+const titulo = () => `Cómo se calcula la indemnización por despido ${anioAR()}`;
 const descripcion =
   "El art. 245 de la LCT con la reforma de la Ley 27.802: antigüedad, preaviso, integración y liquidación final, con un ejemplo real peso por peso.";
 
-export const metadata: Metadata = {
-  title: titulo,
-  description: descripcion,
-  alternates: { canonical: "/blog/como-se-calcula-la-indemnizacion-por-despido-2026" },
-  openGraph: {
-    type: "article",
-    images: [
-      {
-        url: `/og?t=${encodeURIComponent("Indemnización por despido 2026")}&s=${encodeURIComponent("Cómo se calcula, paso a paso, con la reforma de la Ley 27.802")}`,
-        width: 1200,
-        height: 630,
-      },
-    ],
-  },
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: titulo(),
+    description: descripcion,
+    alternates: { canonical: "/blog/como-se-calcula-la-indemnizacion-por-despido-2026" },
+    openGraph: {
+      type: "article",
+      images: [
+        {
+          url: `/og?t=${encodeURIComponent(`Indemnización por despido ${anioAR()}`)}&s=${encodeURIComponent("Cómo se calcula, paso a paso, con la reforma de la Ley 27.802")}`,
+          width: 1200,
+          height: 630,
+        },
+      ],
+    },
+  };
+}
 
 // Caso desarrollado, computado con el MISMO motor testeado que la calculadora del sitio
 // (never-drift): si cambian las reglas, este ejemplo se recalcula solo.
@@ -76,7 +79,7 @@ export default function Post() {
     "@graph": [
       ORGANIZACION,
       articleSchema({
-        titulo,
+        titulo: titulo(),
         descripcion,
         url: "/blog/como-se-calcula-la-indemnizacion-por-despido-2026",
         modificado: PUBLICADO_ISO,
@@ -96,7 +99,7 @@ export default function Post() {
           Guías · <FirmaAutor prefijo="por" /> · {PUBLICADO} · LCT 20.744 (art. 245, texto Ley 27.802)
         </p>
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
-          Cómo se calcula la indemnización por despido en 2026 (paso a paso)
+          Cómo se calcula la indemnización por despido en {anioAR()} (paso a paso)
         </h1>
         <p className="text-zinc-600">
           Si te despiden sin causa, lo que cobrás no es un solo número: son cuatro conceptos que se

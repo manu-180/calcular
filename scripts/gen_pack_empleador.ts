@@ -24,6 +24,7 @@ import {
   COMERCIO_ANTIGUEDAD_POR_ANIO,
   COMERCIO_PRESENTISMO_FRACCION,
   COMERCIO_FUENTES,
+  respaldoComercioDe,
 } from "../src/data/convenios/comercio";
 import {
   CATEGORIAS_UOCRA,
@@ -33,6 +34,7 @@ import {
   UOCRA_APORTE_SOLIDARIO,
   UOCRA_HORAS_MES_PROMEDIO,
   UOCRA_FUENTES,
+  respaldoUocraDe,
 } from "../src/data/convenios/uocra";
 import {
   CATEGORIAS_CAMIONEROS,
@@ -1098,9 +1100,9 @@ export const TITULO_PACK: Record<ConvenioPack, string> = {
 
 function fuentesDe(conv: ConvenioPack): { nombre: string; url: string }[] {
   const lct = INDEMNIZACION_FUENTES.lct;
-  if (conv === "comercio") return [COMERCIO_FUENTES.escalas, COMERCIO_FUENTES.cct, lct, INDEMNIZACION_FUENTES.ley27802];
+  if (conv === "comercio") return [...respaldoComercioDe(mesComercioPack().id).fuentes, COMERCIO_FUENTES.cct, lct, INDEMNIZACION_FUENTES.ley27802];
   if (conv === "uocra") {
-    return [UOCRA_FUENTES.acuerdoTramo3, UOCRA_FUENTES.cct, UOCRA_FUENTES.ley22250, lct];
+    return [...respaldoUocraDe(mesUocraPack()).fuentes, UOCRA_FUENTES.cct, UOCRA_FUENTES.ley22250, lct];
   }
   if (conv === "camioneros") return [CAMIONEROS_FUENTES.circular, CAMIONEROS_FUENTES.acuerdo, lct, INDEMNIZACION_FUENTES.ley27802];
   return CASAS_PARTICULARES_FUENTES.lista.slice(0, 4).map((f) => ({ nombre: f.nombre, url: f.url }));

@@ -28,7 +28,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
 
       # El alias del dominio se mueve apenas después del "success": se le da un margen.
-      - name: Smoke en vivo contra calcular.ar
+      - name: Smoke en vivo contra los dos sitios
         run: |
           sleep 30
           npx tsx scripts/datos-vivos/smoke.ts || (sleep 60 && npx tsx scripts/datos-vivos/smoke.ts)

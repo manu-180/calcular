@@ -34,7 +34,8 @@ import {
   ESCALAS_POR_MES,
   MESES_CAMIONEROS,
 } from "../src/data/convenios/camioneros";
-import { APORTES_PERSONALES, SEMESTRES_2026 } from "../src/data/aguinaldo";
+import { APORTES_PERSONALES, semestresDe } from "../src/data/aguinaldo";
+import { anioAR } from "../src/lib/hoy";
 import { VIATICOS_CAMIONEROS, ZONAS_CAMIONEROS } from "../src/components/camioneros/viaticos";
 import { PESTANAS_CAMIONEROS, hojaCamioneros } from "../src/components/camioneros/hoja";
 import type { HojaPrevia } from "../src/components/HojaCalculo";
@@ -275,7 +276,7 @@ function sac(libro: LibroEvaluable) {
     const t = Date.parse(`${iso}T00:00:00Z`) - (dias - 1) * 86_400_000;
     return new Date(t).toISOString().slice(0, 10);
   };
-  for (const sem of SEMESTRES_2026) {
+  for (const sem of semestresDe(anioAR())) {
     const plan = SEMESTRES_PLANILLA.find((s) => s.id === sem.id)!;
     for (const dias of [null, 90, 1]) {
       const sueldos = [1_010_000, 1_250_500.55, 980_000, 1_300_000.1, 1_299_999, 1_100_000];

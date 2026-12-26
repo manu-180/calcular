@@ -32,7 +32,8 @@ export function BuscadorHero() {
       <span className="min-w-0 flex-1 truncate text-left">
         <span className="sr-only">Buscar una calculadora. </span>
         <span className="text-zinc-600">Probá con </span>
-        <span className="text-zinc-700">aguinaldo, me echaron o monotributo</span>
+        <span className="text-zinc-700 sm:hidden">aguinaldo o me echaron</span>
+        <span className="hidden text-zinc-700 sm:inline">aguinaldo, me echaron o monotributo</span>
       </span>
       <kbd className="ca-tecla hidden sm:inline-flex">{atajo}</kbd>
     </button>

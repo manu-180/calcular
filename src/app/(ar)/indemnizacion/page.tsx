@@ -12,11 +12,12 @@ import {
   LIG_ART26_NO_EXENTO,
 } from "@/data/indemnizacion";
 import { OtrosPaises } from "@/components/OtrosPaises";
+import { anioAR } from "@/lib/hoy";
 
 // Función y no constante: el clúster hreflang se evalúa con la fecha del día (check_mes_en_render).
 export function generateMetadata(): Metadata {
   return {
-    title: "Calculadora de indemnización por despido 2026",
+    title: `Calculadora de indemnización por despido ${anioAR()}`,
     description:
       "Calculá tu indemnización por despido sin causa: antigüedad (art. 245), preaviso, integración, aguinaldo y vacaciones proporcionales, con la Ley 27.802.",
     alternates: { canonical: "/indemnizacion", languages: hreflangHeadAR("/indemnizacion") },
@@ -85,7 +86,7 @@ export default function IndemnizacionPage() {
       ORGANIZACION,
       {
         "@type": "WebApplication",
-        name: "Calculadora de Indemnización por Despido 2026",
+        name: `Calculadora de Indemnización por Despido ${anioAR()}`,
         url: "https://calcular.ar/indemnizacion",
         applicationCategory: "FinanceApplication",
         operatingSystem: "Web",
@@ -95,9 +96,9 @@ export default function IndemnizacionPage() {
       },
       articleSchema({
         titulo:
-          "Calculadora de Indemnización por Despido 2026: cuánto te corresponde",
+          `Calculadora de Indemnización por Despido ${anioAR()}: cuánto te corresponde`,
         descripcion:
-          "Cómo se calcula la indemnización por despido sin causa en 2026: antigüedad (art. 245 LCT reformado por la Ley 27.802), preaviso, integración y liquidación final.",
+          `Cómo se calcula la indemnización por despido sin causa en ${anioAR()}: antigüedad (art. 245 LCT reformado por la Ley 27.802), preaviso, integración y liquidación final.`,
         url: "/indemnizacion",
         modificado: "2026-09-21",
       }),
@@ -118,7 +119,7 @@ export default function IndemnizacionPage() {
 
       <header className="space-y-3">
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
-          Calculadora de indemnización por despido 2026
+          Calculadora de indemnización por despido {anioAR()}
         </h1>
         <p className="text-zinc-600">
           Poné tu sueldo y tus fechas de entrada y salida, y mirá{" "}
@@ -128,7 +129,7 @@ export default function IndemnizacionPage() {
         </p>
       </header>
 
-      <RespuestaPrimero actualizado="13 de junio de 2026">
+      <RespuestaPrimero>
         <p>
           Si te despiden <strong>sin causa</strong>, te corresponde{" "}
           <strong>un mes de sueldo por cada año trabajado</strong> (o fracción de más de 3
@@ -451,7 +452,7 @@ export default function IndemnizacionPage() {
             href="/blog/como-se-calcula-la-indemnizacion-por-despido-2026"
             className="text-emerald-700 underline"
           >
-            cómo se calcula la indemnización por despido en 2026
+            cómo se calcula la indemnización por despido en {anioAR()}
           </Link>
           .
         </p>

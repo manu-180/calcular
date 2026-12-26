@@ -6,18 +6,22 @@ import { JsonLd } from "@/components/JsonLd";
 import { RespuestaPrimero } from "@/components/RespuestaPrimero";
 import { ORGANIZACION, articleSchema } from "@/lib/schema";
 import { INFLACION_FUENTES, IPC_DIA_PUBLICACION } from "@/data/inflacion";
+import { IPC_DESCARGADO_EL } from "@/data/ipc-serie";
+import { anioAR, fechaLarga } from "@/lib/hoy";
 import { nombrePeriodo, ULTIMO_PERIODO, variacionMensual } from "@/lib/inflacion";
 import { formatPct } from "@/lib/formato";
 import { PRODUCTOS } from "@/lib/mp";
 
 const PLANILLA = PRODUCTOS["planilla-alquileres"];
 
-export const metadata: Metadata = {
-  title: "Ajuste de alquiler por IPC 2026: calculadora",
-  description:
-    "Calculá el aumento de tu alquiler con el IPC del INDEC: cronograma de ajustes cada 3, 4, 6 o 12 meses y estimación del próximo aumento.",
-  alternates: { canonical: "/inflacion/alquiler" },
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Ajuste de alquiler por IPC ${anioAR()}: calculadora`,
+    description:
+      "Calculá el aumento de tu alquiler con el IPC del INDEC: cronograma de ajustes cada 3, 4, 6 o 12 meses y estimación del próximo aumento.",
+    alternates: { canonical: "/inflacion/alquiler" },
+  };
+}
 
 const faqs = [
   {
@@ -105,7 +109,7 @@ export default function AlquilerPage() {
         </p>
       </header>
 
-      <RespuestaPrimero actualizado={INFLACION_FUENTES.consultadoEl}>
+      <RespuestaPrimero actualizado={fechaLarga(IPC_DESCARGADO_EL)}>
         <p>
           El alquiler se ajusta multiplicando el precio actual por la{" "}
           <strong>inflación acumulada del IPC</strong> en el período:{" "}
@@ -201,7 +205,7 @@ export default function AlquilerPage() {
           ))}
         </ul>
         <p className="text-xs text-zinc-400">
-          Última verificación: {INFLACION_FUENTES.consultadoEl}. ¿El alquiler te come el sueldo?
+          Última verificación: {fechaLarga(IPC_DESCARGADO_EL)}. ¿El alquiler te come el sueldo?
           Chequeá si tu sueldo{" "}
           <Link href="/inflacion" className="text-emerald-700 underline">
             le gana a la inflación

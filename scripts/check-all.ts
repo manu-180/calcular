@@ -9,13 +9,17 @@
 // sola, sin tocar este archivo) y los corre. Verde = limpio; rojo = vuelca el detalle
 // del que falló. El exit code es la única verdad: 0 = todos verdes, 1 = alguno falló.
 //
+// Con --a-la-vez=N corre N juntos (el CI, con 4 núcleos). Sin eso va de a uno: en la PC comparte la
+// máquina con otras sesiones.
+//
 // NO corre `next build` (eso es otro gate, más lento). Pre-deploy completo =
 // `npx -y tsx scripts/check-all.ts && npm run build`.
 //
-// Solo stdlib. Spawnea cada check con tsx (cada uno hace su propio process.exit).
+// Solo stdlib. Spawnea cada check con el tsx instalado, sin pasar por npx (casi un segundo por suite).
 
 import { existsSync, readdirSync } from "node:fs";
-import { spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -31,6 +35,7 @@ if (!existsSync(path.join(calcularRoot, "node_modules", "next"))) {
   process.exit(2);
 }
 
+const tsx = createRequire(import.meta.url).resolve("tsx/cli");
 const checks = readdirSync(scriptsDir)
   .filter((f) => /^check_.*\.ts$/.test(f)) // check_*.ts (NO check-all.ts, lleva guión)
   .sort();
@@ -40,27 +45,35 @@ if (checks.length === 0) {
   process.exit(1);
 }
 
-console.log(`— check-all · ${new Date().toISOString().slice(0, 10)} · ${checks.length} suites —\n`);
+const aLaVez = Math.max(1, Number(process.argv.find((a) => a.startsWith("--a-la-vez="))?.split("=")[1]) || 1);
+
+console.log(`— check-all · ${new Date().toISOString().slice(0, 10)} · ${checks.length} suites${aLaVez > 1 ? `, de a ${aLaVez}` : ""} —\n`);
 
 type Resultado = { archivo: string; ok: boolean; ms: number; salida: string };
 const resultados: Resultado[] = [];
 
-for (const archivo of checks) {
+function correr(archivo: string): Promise<Resultado> {
   const started = Date.now();
-  // Comando como string único (no args + shell): evita DEP0190 y resuelve npx.cmd en Windows.
-  // El path lo controlamos nosotros (readdirSync de nuestro propio scripts/), sin espacios.
   // TSX_DISABLE_CACHE: en Windows la caché de tsx (4.23) deja abierto ~1 handle por .ts importado;
   // con 113 mercados cargarPaises pasa el tope de ~8192 del proceso y todo check que lee el registro
-  // muere con EMFILE (27/10). Sin caché el conteo queda plano.
-  const r = spawnSync(`npx -y tsx scripts/${archivo}`, {
+  // muere con EMFILE (27/10). Sin caché el conteo queda plano. En Linux va prendida: sin ella cada suite
+  // vuelve a compilar los miles de archivos de países, y eso era casi todo lo que tardaba el CI.
+  const hijo = spawn(process.execPath, [tsx, `scripts/${archivo}`], {
     cwd: calcularRoot,
-    shell: true,
-    encoding: "utf8",
-    env: { ...process.env, TSX_DISABLE_CACHE: "1" },
+    env: process.platform === "win32" ? { ...process.env, TSX_DISABLE_CACHE: "1" } : process.env,
   });
-  const ms = Date.now() - started;
-  const salida = `${r.stdout ?? ""}${r.stderr ?? ""}`.trim();
-  const ok = r.status === 0;
+  const partes: Buffer[] = [];
+  hijo.stdout.on("data", (b: Buffer) => partes.push(b));
+  hijo.stderr.on("data", (b: Buffer) => partes.push(b));
+  return new Promise((listo) => {
+    const cerrar = (ok: boolean, extra = "") =>
+      listo({ archivo, ok, ms: Date.now() - started, salida: `${Buffer.concat(partes).toString("utf8")}${extra}`.trim() });
+    hijo.on("error", (err) => cerrar(false, `\n${err.message}`));
+    hijo.on("close", (codigo) => cerrar(codigo === 0));
+  });
+}
+
+function anotar({ archivo, ok, ms, salida }: Resultado) {
   resultados.push({ archivo, ok, ms, salida });
 
   // Última línea no vacía del script (su propio resumen: "TODO OK", "39 FALLAS", etc.)
@@ -68,15 +81,26 @@ for (const archivo of checks) {
   console.log(`${ok ? "✅" : "❌"} ${archivo.padEnd(26)} ${String(ms).padStart(5)}ms  ${ultima.slice(0, 60)}`);
 }
 
-// Detalle completo de los que fallaron (para no tener que re-correrlos a mano).
-const fallaron = resultados.filter((r) => !r.ok);
-for (const f of fallaron) {
-  console.log(`\n──────── ${f.archivo} (exit≠0) ────────\n${f.salida}`);
+async function main() {
+  const cola = [...checks];
+  await Promise.all(
+    Array.from({ length: aLaVez }, async () => {
+      for (let archivo = cola.shift(); archivo; archivo = cola.shift()) anotar(await correr(archivo));
+    }),
+  );
+
+  // Detalle completo de los que fallaron (para no tener que re-correrlos a mano).
+  const fallaron = resultados.filter((r) => !r.ok);
+  for (const f of fallaron) {
+    console.log(`\n──────── ${f.archivo} (exit≠0) ────────\n${f.salida}`);
+  }
+
+  const verdes = resultados.length - fallaron.length;
+  console.log(
+    `\n${fallaron.length === 0 ? "✅" : "❌"} ${verdes}/${checks.length} suites verdes` +
+      (fallaron.length ? ` — falló: ${fallaron.map((f) => f.archivo).join(", ")}` : "."),
+  );
+  process.exitCode = verdes === checks.length ? 0 : 1;
 }
 
-const verdes = resultados.length - fallaron.length;
-console.log(
-  `\n${fallaron.length === 0 ? "✅" : "❌"} ${verdes}/${resultados.length} suites verdes` +
-    (fallaron.length ? ` — falló: ${fallaron.map((f) => f.archivo).join(", ")}` : "."),
-);
-process.exit(fallaron.length === 0 ? 0 : 1);
+void main();

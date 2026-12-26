@@ -16,13 +16,13 @@ export type Experimento = {
 
 export const EXPERIMENTOS: readonly Experimento[] = [
   {
-    id: "comercio-quien",
-    rutas: "^/convenios/comercio$",
+    id: "calculadora-arriba",
+    rutas: "^/empleada-domestica$",
     variantes: ["a", "b"],
-    hasta: "2026-12-15",
+    hasta: "2027-02-08",
     hipotesis:
-      "A /convenios/comercio entran empleados; la planilla es para quien liquida. Encabezar la oferta con «¿Liquidás sueldos de comercio?» y mandar al empleado a lo gratis sube los toques del que paga.",
-    metrica: "acciones",
+      "En el celular la calculadora queda debajo de la primera pantalla. Con la respuesta en dos renglones, sin la bajada ni lo de septiembre (que ya está más abajo), más gente la ve y la usa.",
+    metrica: "usos",
   },
 ];
 

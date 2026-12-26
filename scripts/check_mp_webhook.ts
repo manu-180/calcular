@@ -617,14 +617,19 @@ async function pruebaMetadata() {
     check("el reintento no lleva datos", !("datos" in meta2) && meta2.producto === "planilla-uocra", meta2);
 
     cuerpos.length = 0;
-    respuestas = [[500, { message: "boom" }]];
+    respuestas = [[500, { message: "boom" }], [500, { message: "boom" }]];
     let tiro = false;
     try {
       await crearPreferencia(params);
     } catch {
       tiro = true;
     }
-    check("un 500 de MP no se reintenta (el checkout vuelve a la landing con error, como siempre)", tiro && cuerpos.length === 1);
+    check("MP con 500 dos veces: se prueba una vez más y el checkout vuelve a la landing con error", tiro && cuerpos.length === 2, cuerpos.length);
+
+    cuerpos.length = 0;
+    respuestas = [[500, { message: "boom" }]];
+    const recuperado = await crearPreferencia(params);
+    check("MP con un 500 suelto: el segundo intento cobra igual", cuerpos.length === 2 && recuperado.init_point === "https://mp/ok");
 
     for (const status of [401, 403, 404, 429]) {
       cuerpos.length = 0;

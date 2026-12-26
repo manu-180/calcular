@@ -12,11 +12,11 @@
 //   🔴 vencido o vence en ≤7 días   🟡 vence en ≤30 días   🟢 hay margen
 //
 // Datos vigilados:
-//   - monotributo.ts → escalas semestrales (la fecha sale de VIGENCIA.proximaActualizacion;
-//                      hoy vigentes desde 1/8/2026, próxima actualización ARCA febrero 2027)
+//   - monotributo-escala.ts → escalas semestrales (las carga gen_monotributo.ts; se importan)
 //   - plazofijo.ts   → TNA_FALLBACK (refrescar en cada redeploy) e INFLACION_DEFAULT
 //                      (el IPC nuevo sale ~día 10-15 de cada mes)
-//   - aguinaldo.ts   → semestres y fechas de pago atados a 2026 (rotar en diciembre)
+//   - aguinaldo-fechas.ts → calendario de ANSES y provincias (junio y diciembre)
+//   - ganancias.ts   → deducciones y escala semestrales (enero y julio)
 //
 // Excepción a "solo lee archivos": para los datos que YA vencieron por calendario y tienen un
 // detector de su fuente, el semáforo pregunta en vivo si el organismo publicó el reemplazo antes
@@ -34,7 +34,8 @@ import path from "node:path";
 // Única excepción a la regla de "leer como texto": la ventana de recategorización ya no es un
 // string hardcodeado sino una función derivada de la fecha, así que el semáforo la importa
 // (importarla es justamente lo que garantiza que no haya dos copias de la regla).
-import { ventanaRecategorizacion } from "../../src/data/monotributo";
+import { VIGENCIA, siguienteActualizacion, ventanaRecategorizacion } from "../../src/data/monotributo";
+import { ESCALA_PROXIMA, ESCALA_VIGENTE } from "../../src/data/monotributo-escala";
 import {
   bonoVigente,
   mesPrevisionalSinBono,
@@ -42,12 +43,16 @@ import {
   resolucionProxima,
 } from "../../src/data/prestaciones";
 import { asignacionesProximas, asignacionesVigentes } from "../../src/data/asignaciones";
+import { diaEfectivo } from "../../src/data/dia-empleado-comercio";
+import { DIAS_VIGENCIA_NAFTA, finDeVigenciaPeriodo, sumarDias, type ArchivoCotidianos } from "../../src/lib/horas-ar/catalogo";
 // Para verificar contra la fuente oficial antes de declarar vencido el IPC (ver más abajo).
 import { httpGetJsonTolerante } from "./datos-oficiales";
 // Para preguntarle al rastreador si el gremio publicó, sin parsear su salida de consola.
 import { rastrearGremios } from "./circulares-gremios";
+import { aplicarVeredicto, veredictoDe, type VeredictoGremio } from "./veredicto-gremios";
 // Y lo mismo para la CNTCP: el rastreador mira el B.O., no el reloj (mina de s115).
 import { nuevasConEscala } from "./rastreador-cntcp";
+import { traerIpc } from "../../src/lib/datos-vivos";
 import { avisosDesde, veredicto, vigiladoDe } from "./vigilante-bo";
 
 // ---------------------------------------------------------------------------
@@ -279,47 +284,33 @@ for (const gremio of ["comercio", "uocra", "camioneros"] as const) {
   }
 }
 
-// --- monotributo.ts: escalas semestrales --------------------------------
+// --- monotributo: escala y ventana de recategorización -------------------
+// La tabla la carga sola scripts/gen_monotributo.ts (paso «monotributo» de datos-vivos) cuando ARCA la
+// publica, a mediados de enero y de julio. Con la próxima ya cargada, lo que vence es esa.
 {
-  const texto = leerArchivo("calcular-ar/src/data/monotributo.ts");
-  if (!texto) {
-    problemas.push("No encontré calcular-ar/src/data/monotributo.ts");
-  } else {
-    const prox = texto.match(/proximaActualizacion:\s*"([^"]+)"/)?.[1];
-    const desde = texto.match(/desde:\s*"([^"]+)"/)?.[1] ?? "?";
-    const mesProx = prox ? parseMesAnio(prox) : null;
-    // Las escalas vigentes vencen el día anterior al inicio del mes de la
-    // próxima actualización (ej.: actualización "agosto 2026" → vencen 31/7/2026).
-    const vence = mesProx ? new Date(mesProx.getTime() - 86_400_000) : null;
-    if (vence) {
-      filas.push({
-        vence,
-        campo: "Escalas monotributo",
-        valorActual: `vigentes desde ${desde}`,
-        venceTexto: fmtFecha(vence),
-        accion: "Actualizar desde ARCA (afip.gob.ar/monotributo/categorias.asp) — NUNCA blogs",
-      });
-    } else {
-      problemas.push("monotributo.ts: no pude parsear proximaActualizacion");
-    }
+  const siguiente = siguienteActualizacion((ESCALA_PROXIMA ?? ESCALA_VIGENTE).desde);
+  const vence = new Date(Date.parse(`${siguiente}T00:00:00Z`) - 86_400_000);
+  filas.push({
+    vence,
+    campo: "Escalas monotributo",
+    valorActual: `vigentes desde ${VIGENCIA.desde}${ESCALA_PROXIMA ? `; ya está cargada la del ${ESCALA_PROXIMA.desde}` : ""}`,
+    venceTexto: fmtFecha(vence),
+    accion: "Nada a mano: la carga gen_monotributo.ts. Si está por vencer, mirar por qué no la publicó el paso «monotributo» de datos-vivos",
+  });
 
-    // Desde el 5/8/2026 la ventana de recategorización NO se escribe a mano: la deriva
-    // `ventanaRecategorizacion()` (regla permanente de ARCA: febrero y agosto, hasta el día 5)
-    // y las páginas que la muestran revalidan cada hora. Queda en el semáforo como testigo,
-    // con vencimiento en la ventana SIGUIENTE a la próxima: si alguna vez aparece en rojo es
-    // porque la derivación se rompió, no porque haya un texto que rotar.
-    const v = ventanaRecategorizacion();
-    const venceV = new Date(
-      Date.UTC(v.mes === 8 ? v.anio + 1 : v.anio, v.mes === 8 ? 1 : 7, 5),
-    );
-    filas.push({
-      vence: venceV,
-      campo: "Ventana de recategorización",
-      valorActual: `${v.textoCierre}${v.abierta ? " (abierta)" : ""} — derivada, no se escribe a mano`,
-      venceTexto: fmtFecha(venceV),
-      accion: "Nada a mano: la deriva ventanaRecategorizacion() y check_monotributo.ts la ancla",
-    });
-  }
+  // La ventana la deriva ventanaRecategorizacion(). Queda como testigo, con vencimiento en la ventana
+  // SIGUIENTE a la próxima: si alguna vez aparece en rojo es porque la derivación se rompió.
+  const v = ventanaRecategorizacion();
+  const venceV = new Date(
+    Date.UTC(v.mes === 8 ? v.anio + 1 : v.anio, v.mes === 8 ? 1 : 7, 5),
+  );
+  filas.push({
+    vence: venceV,
+    campo: "Ventana de recategorización",
+    valorActual: `${v.textoCierre}${v.abierta ? " (abierta)" : ""} — derivada, no se escribe a mano`,
+    venceTexto: fmtFecha(venceV),
+    accion: "Nada a mano: la deriva ventanaRecategorizacion() y check_monotributo.ts la ancla",
+  });
 }
 
 // --- desempleo.ts: escala del SMVM (de ahí cuelgan piso y techo de la prestación) ---
@@ -504,28 +495,62 @@ for (const gremio of ["comercio", "uocra", "camioneros"] as const) {
   }
 }
 
-// --- aguinaldo.ts: fechas atadas al año ----------------------------------
+// --- aguinaldo-fechas.ts: el calendario de ANSES y de cada provincia --------
+// Los vencimientos de ley salen solos (semestresDe). Esto otro se carga a mano dos veces por año: el
+// 15/12/2026, en la semana de pago, la página seguía mostrando el calendario de junio.
 {
-  const texto = leerArchivo("calcular-ar/src/data/aguinaldo.ts");
-  if (!texto) {
-    problemas.push("No encontré calcular-ar/src/data/aguinaldo.ts");
+  const m = leerArchivo("calcular-ar/src/data/aguinaldo-fechas.ts")?.match(
+    /vencimientoLegal:\s*"[^"]*de (junio|diciembre) de (\d{4})"/,
+  );
+  if (!m) {
+    problemas.push("aguinaldo-fechas.ts: no pude leer vencimientoLegal");
   } else {
-    const anioMatch = texto.match(/SEMESTRES_(\d{4})/);
-    const anio = anioMatch ? Number(anioMatch[1]) : null;
-    const pagos = [...texto.matchAll(/fechaPago:\s*"([^"]+)"/g)].map((m) => m[1]);
-    if (anio) {
-      // Rotar a los semestres del año siguiente apenas se pague el SAC de diciembre.
-      const vence = new Date(Date.UTC(anio, 11, 18)); // 18/12 = pago del 2º SAC
-      filas.push({
-        vence,
-        campo: `Semestres aguinaldo ${anio}`,
-        valorActual: pagos.join(" · ") || `SEMESTRES_${anio}`,
-        venceTexto: `dic ${anio} (tras el pago del 18/12)`,
-        accion: `Rotar SEMESTRES_${anio} → SEMESTRES_${anio + 1} (las fechas legales 30/6 y 18/12 no cambian)`,
-      });
-    } else {
-      problemas.push("aguinaldo.ts: no encontré SEMESTRES_<año>");
-    }
+    const anio = Number(m[2]);
+    const vence = m[1] === "junio" ? new Date(Date.UTC(anio, 11, 1)) : new Date(Date.UTC(anio + 1, 5, 1));
+    filas.push({
+      vence,
+      campo: "Fechas de pago del aguinaldo",
+      valorActual: `cuota de ${m[1]} ${anio}`,
+      venceTexto: `${fmtFecha(vence)} (empieza el mes de pago siguiente)`,
+      accion: "Cargar en aguinaldo-fechas.ts y en /aguinaldo/fechas el calendario de ANSES y las provincias; mirar que la nota sea de ESTE año",
+    });
+  }
+}
+
+// --- ganancias.ts: deducciones y escala semestrales -----------------------
+{
+  const m = leerArchivo("calcular-ar/src/data/ganancias.ts")?.match(/GANANCIAS_VIGENCIA = "(1er|2do) semestre (\d{4})/);
+  if (!m) {
+    problemas.push("ganancias.ts: no pude leer GANANCIAS_VIGENCIA");
+  } else {
+    const anio = Number(m[2]);
+    const vence = m[1] === "1er" ? new Date(Date.UTC(anio, 5, 30)) : new Date(Date.UTC(anio, 11, 31));
+    filas.push({
+      vence,
+      campo: "Ganancias",
+      valorActual: `${m[1]} semestre ${anio}`,
+      venceTexto: fmtFecha(vence),
+      accion: "Cargar en ganancias.ts las deducciones (art. 30) y la escala (art. 94) del semestre nuevo desde los PDF de ARCA",
+    });
+  }
+}
+
+// --- vacaciones.ts: el año de la temporada ---------------------------------
+// La licencia de un año se da desde el 1/10 hasta el 30/4 siguiente (art. 154 LCT): recién ahí cambia.
+{
+  const m = leerArchivo("calcular-ar/src/data/vacaciones.ts")?.match(/ANIO_VACACIONES = (\d{4})/);
+  if (!m) {
+    problemas.push("vacaciones.ts: no pude leer ANIO_VACACIONES");
+  } else {
+    const anio = Number(m[1]);
+    const vence = new Date(Date.UTC(anio + 1, 3, 30));
+    filas.push({
+      vence,
+      campo: "Temporada de vacaciones (art. 154 LCT)",
+      valorActual: `vacaciones ${anio}`,
+      venceTexto: fmtFecha(vence),
+      accion: `Pasar ANIO_VACACIONES a ${anio + 1} en src/data/vacaciones.ts, releer los arts. 150 a 155 y correr check_vacaciones.ts y check_planilla_vacaciones.ts`,
+    });
   }
 }
 
@@ -556,6 +581,41 @@ for (const gremio of ["comercio", "uocra", "camioneros"] as const) {
   }
 }
 
+// --- dia-empleado-comercio.ts: a qué día pasa el 26 de septiembre -----------
+// Cuando cae fin de semana la fecha sale de una circular de FAECYS y las cámaras (la de 2026 se firmó el 7/9).
+{
+  let anio = new Date().getFullYear();
+  while (diaEfectivo(anio)) anio++;
+  const vence = new Date(Date.UTC(anio, 8, 1));
+  filas.push({
+    vence,
+    campo: "Día del Empleado de Comercio",
+    valorActual: `fecha confirmada hasta ${anio - 1}`,
+    venceTexto: `${fmtFecha(vence)} (el 26/9/${anio} cae fin de semana)`,
+    accion: `Buscar en faecys.org.ar la circular del traslado de ${anio}, agregarla a TRASLADOS_POR_ANIO en src/data/dia-empleado-comercio.ts y correr check_dia_empleado_comercio.ts. Sin circular no se supone el lunes siguiente`,
+  });
+}
+
+// --- cotidianos-ar.json: los precios de «¿Cuántas horas de trabajo te cuesta?» ---
+{
+  const texto = leerArchivo("calcular-ar/src/lib/horas/cotidianos-ar.json");
+  if (!texto) {
+    problemas.push("No encontré src/lib/horas/cotidianos-ar.json");
+  } else {
+    const c = JSON.parse(texto) as ArchivoCotidianos;
+    const accion = "Nada a mano: los relee el paso «cotidianos» de datos-vivos (scripts/horas/actualizar_cotidianos_ar.ts --si-toca). Si está por vencer, mirar por qué falla ese paso";
+    const periodo = Object.values(c.indec).map((p) => p.periodo).sort()[0];
+    if (periodo) {
+      const vence = finDeVigenciaPeriodo(periodo);
+      filas.push({ vence: new Date(`${vence}T00:00:00Z`), campo: "Precios promedio del INDEC", valorActual: `precios de ${periodo}`, venceTexto: vence, accion });
+    }
+    if (c.nafta) {
+      const vence = sumarDias(c.nafta.consultadoEl, DIAS_VIGENCIA_NAFTA);
+      filas.push({ vence: new Date(`${vence}T00:00:00Z`), campo: "Precio de la nafta", valorActual: `$${c.nafta.monto} el litro, leído el ${c.nafta.consultadoEl}`, venceTexto: vence, accion });
+    }
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Verificación en vivo del IPC: el calendario propone, INDEC dispone
 // ---------------------------------------------------------------------------
@@ -566,7 +626,6 @@ for (const gremio of ["comercio", "uocra", "camioneros"] as const) {
 // no publicó". Si la API no contesta (es lenta y se cae), manda el calendario: preferimos un
 // 🔴 de más que ocultar un dato realmente vencido.
 
-const SERIE_IPC = "148.3_INIVELNAL_DICI_M_26"; // la misma que usa tools/check-apis.ts
 // En el workflow datos-vivos (CI) los techos son otros: ahí no hay un arranque esperando, y desde
 // un runner de GitHub en EE.UU. el rastreo de los tres gremios tarda más que los 45 s que alcanzan
 // desde Argentina (28/9/2026: 35 s acá, expiraba allá y Camioneros salía ⛔ por calendario).
@@ -580,30 +639,13 @@ async function confirmarVencimientoIpc(): Promise<void> {
   if (!filaIpc || !periodoIpcGuardado) return;
   if (diasHasta(filaIpc.vence) >= 0) return; // el calendario todavía no venció: no hace falta red
 
-  const url = `https://apis.datos.gob.ar/series/api/series/?ids=${SERIE_IPC}&format=json&sort=desc&limit=2`;
-  try {
-    const { json } = await httpGetJsonTolerante(url, TIMEOUT_VERIFICACION_MS);
-    // datos.gob.ar devuelve tuplas [fecha, valor] en `data` (no objetos: por eso no sirve
-    // extraerDatosFechados, que busca {fecha, valor}). Ordenamos nosotros, venga como venga.
-    const data = (json as { data?: [string, number][] }).data;
-    if (!Array.isArray(data) || data.length === 0) return;
-    const fechas = data
-      .filter((fila) => Array.isArray(fila) && typeof fila[0] === "string")
-      .map((fila) => fila[0])
-      .sort();
-    const ultima = fechas[fechas.length - 1];
-    if (!ultima) return; // respuesta rara → que mande el calendario
+  const vivo = await traerIpc(TIMEOUT_VERIFICACION_MS);
+  if (!vivo) return; // sin respuesta => manda el calendario
+  if (vivo.periodo > periodoIpcGuardado) return; // vencido de verdad: hay dato nuevo
 
-    const periodoPublicado = ultima.slice(0, 7); // YYYY-MM
-    if (periodoPublicado > periodoIpcGuardado) return; // vencido de verdad: hay dato nuevo
-
-    filaIpc.esperandoFuente = `INDEC todavía no publicó (último período oficial: ${periodoPublicado})`;
-    filaIpc.venceTexto = `esperando a INDEC (último: ${periodoPublicado})`;
-    filaIpc.accion =
-      "Nada que hacer todavía: la serie oficial sigue en el mismo período que el repo. Cuando INDEC publique, check-apis.ts lo detecta → recalcular % mensual y redeploy";
-  } catch {
-    // API caída o lenta → sin verificación, manda el calendario (comportamiento anterior).
-  }
+  filaIpc.esperandoFuente = `INDEC todavía no publicó (último período oficial: ${vivo.periodo}, en la API y en el CSV de datos.gob.ar)`;
+  filaIpc.venceTexto = `esperando a INDEC (último: ${vivo.periodo})`;
+  filaIpc.accion = "Nada que hacer todavía: ninguna de las dos publicaciones oficiales tiene un mes posterior al del repo.";
 }
 
 // ---------------------------------------------------------------------------
@@ -796,44 +838,19 @@ async function confirmarEscalaCasasParticulares(): Promise<void> {
 // La respuesta la da el rastreador, que es la fuente de verdad de esto (YA_CARGADAS vive ahí).
 // Se le pide el veredicto estructurado, NO se parsea su salida de consola.
 async function confirmarVencimientoConvenios(): Promise<void> {
-  const pendientes = [...filasConvenio.entries()].filter(([, f]) => diasHasta(f.vence) < 0);
-  if (pendientes.length === 0) return; // ninguna escala vencida: no hace falta red
-
-  const claves = pendientes.map(([g]) => g);
-  const cacheados = claves.map((g) => cacheDeHoy(`gremio-${g}`));
-  const veredictos = new Map<string, { publico: boolean; detalle: string }>();
-
-  if (cacheados.some((c) => c === null)) {
-    const rastreo = await conTecho(TIMEOUT_RASTREO_MS, () => rastrearGremios(claves));
-    if (!rastreo) return; // rastreo lento o caído => manda el calendario
-    for (const r of rastreo) {
-      // `sin-lectura` = no pudimos ver => NO degradamos y NO cacheamos un "no publicó" falso.
-      if (r.estado === "sin-lectura") continue;
-      const publico = r.estado === "hay-nuevas";
-      const detalle = publico
-        ? `${r.nuestras.length} circular(es) sin cargar`
-        : `${r.pdfs.length} PDF vistos, ninguno nuevo de nuestra rama`;
-      veredictos.set(r.clave, { publico, detalle });
-      guardarCache(`gremio-${r.clave}`, publico, detalle);
-    }
-  } else {
-    claves.forEach((g, i) => {
-      const c = cacheados[i]!;
-      veredictos.set(g, { publico: c.publico, detalle: c.detalle });
-    });
-  }
-
   const hoy = new Date().toISOString().slice(0, 10);
-  for (const [gremio, fila] of pendientes) {
-    const v = veredictos.get(gremio);
-    if (!v || v.publico) continue; // sin veredicto (no se pudo ver) o hay circular nueva => vencida
-    const comprobado = cacheDeHoy(`gremio-${gremio}`)?.fecha ?? hoy;
-    fila.esperandoFuente = `el gremio todavía no publicó la circular siguiente (comprobado ${comprobado}: ${v.detalle})`;
-    fila.venceTexto = `esperando al gremio (comprobado ${comprobado})`;
-    fila.accion =
-      "Nada que hacer todavía: el rastreador no ve ninguna circular de nuestra rama sin cargar. " +
-      "Cuando el gremio publique, `npx -y tsx tools/circulares-gremios.ts` la lista con su URL.";
-  }
+  await Promise.all(
+    [...filasConvenio].map(async ([gremio, fila]) => {
+      let v: VeredictoGremio | null = cacheDeHoy(`gremio-${gremio}`);
+      if (!v) {
+        const rastreo = await conTecho(TIMEOUT_RASTREO_MS, () => rastrearGremios([gremio]));
+        v = rastreo && veredictoDe(rastreo[0]);
+        // Un «hay circular nueva» no se guarda: apenas se carga la escala tiene que dejar de avisar.
+        if (v && !v.publico) guardarCache(`gremio-${gremio}`, false, v.detalle);
+      }
+      aplicarVeredicto(fila, v, { comprobado: hoy, vencida: diasHasta(fila.vence) < 0 });
+    }),
+  );
 }
 
 // ---------------------------------------------------------------------------

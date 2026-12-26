@@ -28,8 +28,10 @@ import { existsSync } from "node:fs";
 import { abrirLibro } from "./evaluar_xlsx";
 import {
   CELDAS_COMERCIO,
+  CELDAS_NOVEDADES_COMERCIO,
   CELDAS_RECIBO_COMERCIO,
   HOJA_LIQUIDACION_COMERCIO,
+  HOJA_NOVEDADES_COMERCIO,
   HOJA_RECIBO_COMERCIO,
   JORNADAS_PLANILLA_COMERCIO,
 } from "./gen_planilla_comercio";
@@ -203,8 +205,9 @@ async function checkRecibo() {
 
   const L = HOJA_LIQUIDACION_COMERCIO;
   const R = HOJA_RECIBO_COMERCIO;
-  const mes = MESES_COMERCIO.at(-1)!;
   const cat = CATEGORIAS_COMERCIO.find((c) => c.id === "vendedor-b")!;
+  // Un mes con bono y no remunerativo, uno sólo con no remunerativo y uno con todo en el básico.
+  for (const mes of MESES_COMERCIO.filter((m) => ["noviembre-2026", "diciembre-2026", MESES_COMERCIO.at(-1)!.id].includes(m.id))) {
   libro.cargar(L, {
     [CELDAS_COMERCIO.categoria]: cat.nombre,
     [CELDAS_COMERCIO.mes]: mes.etiqueta,
@@ -216,26 +219,96 @@ async function checkRecibo() {
   const bruto = libro.numero(R, CELDAS_RECIBO_COMERCIO.bruto);
   const neto = libro.numero(R, CELDAS_RECIBO_COMERCIO.neto);
   check(
-    "el recibo muestra el bruto de la Liquidación (== calcular.ar)",
+    `recibo de ${mes.etiqueta}: el bruto es el de la Liquidación (== calcular.ar)`,
     bruto > 0 && aprox(bruto, libro.numero(L, CELDAS_COMERCIO.bruto)) && aprox(bruto, web.bruto),
     { recibo: bruto, liquidacion: libro.numero(L, CELDAS_COMERCIO.bruto), web: web.bruto },
   );
   check(
-    "el recibo muestra el neto de la Liquidación (== calcular.ar)",
+    `recibo de ${mes.etiqueta}: el neto es el de la Liquidación (== calcular.ar)`,
     neto > 0 && aprox(neto, libro.numero(L, CELDAS_COMERCIO.neto)) && aprox(neto, web.neto),
     { recibo: neto, liquidacion: libro.numero(L, CELDAS_COMERCIO.neto), web: web.neto },
   );
   check(
-    "el recibo repite categoría y período de la Liquidación",
+    `recibo de ${mes.etiqueta}: repite categoría y período de la Liquidación`,
     libro.valor(R, CELDAS_RECIBO_COMERCIO.categoria) === cat.nombre && libro.valor(R, CELDAS_RECIBO_COMERCIO.periodo) === mes.etiqueta,
     { categoria: libro.valor(R, CELDAS_RECIBO_COMERCIO.categoria), periodo: libro.valor(R, CELDAS_RECIBO_COMERCIO.periodo) },
+  );
+  }
+}
+
+// ===========================================================================
+// Hoja «Novedades» del archivo real: extras, feriados, faltas y descuentos contra la cuenta hecha acá
+// con el resultado de calcular.ar. El recibo tiene que mostrar esos mismos bruto y neto.
+// ===========================================================================
+async function checkNovedades() {
+  const libro = await abrirLibro(path.join(process.cwd(), "private", "planilla-comercio-2026.xlsx"));
+  const [L, H, R, N] = [HOJA_LIQUIDACION_COMERCIO, HOJA_NOVEDADES_COMERCIO, HOJA_RECIBO_COMERCIO, CELDAS_NOVEDADES_COMERCIO];
+  check(`tiene la hoja «${H}»`, libro.hojas.includes(H), libro.hojas);
+  if (!libro.hojas.includes(H)) return;
+
+  const cat = CATEGORIAS_COMERCIO.find((c) => c.id === "vendedor-b")!;
+  const anios = 5;
+  const malos: unknown[] = [];
+  let casos = 0;
+  for (const mes of [MESES_COMERCIO.find((m) => m.id === "noviembre-2026")!, MESES_COMERCIO.at(-1)!]) {
+    for (const jornada of JORNADAS_COMERCIO) {
+      for (const presi of [true, false]) {
+        casos++;
+        libro.cargar(L, {
+          [CELDAS_COMERCIO.categoria]: cat.nombre,
+          [CELDAS_COMERCIO.mes]: mes.etiqueta,
+          [CELDAS_COMERCIO.antiguedad]: anios,
+          [CELDAS_COMERCIO.jornada]: JORNADAS_PLANILLA_COMERCIO[jornada.id],
+          [CELDAS_COMERCIO.presentismo]: presi ? "Sí" : "No",
+        });
+        libro.cargar(H, {
+          [N.extras50]: 10,
+          [N.extras100]: 4,
+          [N.feriados]: 2,
+          [N.faltas]: 1,
+          [N.adelantos]: 100_000,
+          [N.otrosDescuentos]: 20_000,
+        });
+        const web = calcularComercio({
+          mesId: mes.id,
+          categoriaId: cat.id,
+          aniosAntiguedad: anios,
+          jornadaFactor: jornada.factor,
+          conPresentismo: presi,
+        })!;
+        const base = web.basico + web.noRemunerativo + web.antiguedadTotal;
+        const hora = base / (200 * jornada.factor);
+        const haberes = (10 * hora * 1.5 + 4 * hora * 2 + (2 * base) / 25 - base / 30) * (presi ? 13 / 12 : 1);
+        const noRem = (web.noRemunerativo * (1 + anios * COMERCIO_ANTIGUEDAD_POR_ANIO)) / base;
+        const aportes = haberes * (COMERCIO_APORTES_REMUNERATIVO * (1 - noRem) + COMERCIO_APORTES_NO_REM * noRem);
+        const esperado = { bruto: web.bruto + haberes, neto: web.neto + haberes - aportes - 120_000 };
+        const hoja = { bruto: libro.numero(H, N.bruto), neto: libro.numero(H, N.neto) };
+        const recibo = {
+          bruto: libro.numero(R, CELDAS_RECIBO_COMERCIO.bruto),
+          neto: libro.numero(R, CELDAS_RECIBO_COMERCIO.neto),
+        };
+        if (![hoja, recibo].every((x) => aprox(x.bruto, esperado.bruto) && aprox(x.neto, esperado.neto)))
+          malos.push({ mes: mes.id, jornada: jornada.id, presi, esperado, hoja, recibo });
+      }
+    }
+  }
+  check(`novedades y recibo en ${casos} casos: extras, feriados, faltas y descuentos`, malos.length === 0, malos[0]);
+
+  const sinAviso = !libro.valor(H, N.avisoExtras) && !libro.valor(H, N.avisoFaltas);
+  libro.cargar(L, { [CELDAS_COMERCIO.presentismo]: "Sí" });
+  libro.cargar(H, { [N.extras50]: 31, [N.faltas]: 2 });
+  check(
+    "avisa si pasan las 30 horas extras o si las faltas hacen perder el presentismo, y si no, no",
+    sinAviso && String(libro.valor(H, N.avisoExtras)).includes("30 horas") && String(libro.valor(H, N.avisoFaltas)).includes("presentismo"),
+    { sinAviso, extras: libro.valor(H, N.avisoExtras), faltas: libro.valor(H, N.avisoFaltas) },
   );
 }
 
 checkRecibo()
+  .then(checkNovedades)
   .catch((e) => {
     fallas++;
-    console.error("FAIL hoja «Recibo»", e);
+    console.error("FAIL hojas «Recibo» y «Novedades»", e);
   })
   .then(() => {
     console.log(fallas === 0 ? "\nTODO OK" : `\n${fallas} FALLAS`);

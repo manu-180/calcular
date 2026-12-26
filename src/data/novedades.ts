@@ -7,6 +7,58 @@ import type { Novedad } from "@/lib/novedades";
 
 export const NOVEDADES_REGISTRADAS: Novedad[] = [
   {
+    "id": "monotributo-correccion-2026-12-24",
+    "serie": "monotributo",
+    "organismo": "ARCA",
+    "tipo": "correccion",
+    "cargadoEl": "2026-12-24",
+    "titulo": "Monotributo: corregimos qué meses cuentan al recategorizarte",
+    "detalle": "Decíamos que para el trámite de febrero se suma de febrero a enero. Son los doce meses del semestre que terminó: de enero a diciembre (y de julio a junio para el de agosto). La planilla de monotributo traía esos mismos meses y también cambió. Además, la calculadora ahora compara con los topes nuevos, como hace ARCA.",
+    "fuente": {
+      "nombre": "Ley 24.977, Anexo, art. 9 · Infoleg",
+      "url": "https://servicios.infoleg.gob.ar/infolegInternet/anexos/50000-54999/51609/texact.htm"
+    },
+    "rutas": [
+      "/monotributo/recategorizacion",
+      "/planillas/monotributo"
+    ]
+  },
+  {
+    "id": "canasta-crianza-2026-11",
+    "serie": "canasta-crianza",
+    "organismo": "INDEC",
+    "tipo": "dato",
+    "cargadoEl": "2026-12-23",
+    "titulo": "Canasta de crianza de noviembre",
+    "detalle": "Criar a un chico de 6 a 12 años costó $ 765.721 en noviembre de 2026, sumando bienes y tiempo de cuidado. Es la referencia que usa la cuenta de cuota alimentaria.",
+    "fuente": {
+      "nombre": "INDEC · Canasta de crianza",
+      "url": "https://www.indec.gob.ar/indec/web/Nivel4-Tema-4-43-173"
+    },
+    "rutas": [
+      "/cuota-alimentaria"
+    ]
+  },
+  {
+    "id": "ipc-2026-11",
+    "serie": "ipc",
+    "organismo": "INDEC",
+    "tipo": "dato",
+    "cargadoEl": "2026-12-23",
+    "titulo": "La inflación de noviembre fue de 1,5%",
+    "detalle": "El INDEC publicó el índice de precios de noviembre de 2026. Ya lo usan las cuentas de inflación, ajuste de alquiler, plazo fijo y actualización de deudas laborales.",
+    "fuente": {
+      "nombre": "INDEC · Índice de precios al consumidor",
+      "url": "https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-5-31"
+    },
+    "rutas": [
+      "/inflacion",
+      "/inflacion/alquiler",
+      "/plazo-fijo",
+      "/actualizacion-creditos-laborales"
+    ]
+  },
+  {
     "id": "uma-2026-11",
     "serie": "uma",
     "organismo": "Corte Suprema",
@@ -38,6 +90,25 @@ export const NOVEDADES_REGISTRADAS: Novedad[] = [
     },
     "rutas": [
       "/canasta-basica"
+    ]
+  },
+  {
+    "id": "uocra-acuerdo-2026-12-15",
+    "serie": "uocra",
+    "organismo": "UOCRA y CAMARCO",
+    "tipo": "dato",
+    "publicadoEl": "2026-12-16",
+    "cargadoEl": "2026-12-23",
+    "rigeDesde": "2026-12-01",
+    "titulo": "Construcción (UOCRA): aumentos de diciembre a febrero",
+    "detalle": "El acuerdo del 15 de diciembre suma 2% en diciembre, 1,8% en enero y 1,8% en febrero, sin sumas no remunerativas. Cada mes se aplica sobre el anterior. Ya está homologado (Disposición 1586/2026).",
+    "fuente": {
+      "nombre": "Acuerdo UOCRA, CAMARCO y FAEC del 15/12/2026 · PDF firmado",
+      "url": "https://www.camarco.org.ar/wp-content/uploads/2026/12/CI-091-26-ADJ-Ac-Sal-UOCRA-dic26-feb27-1.pdf"
+    },
+    "rutas": [
+      "/convenios/uocra",
+      "/sueldo-neto/construccion"
     ]
   },
   {
@@ -254,6 +325,25 @@ export const NOVEDADES_REGISTRADAS: Novedad[] = [
     },
     "rutas": [
       "/asignaciones-familiares"
+    ]
+  },
+  {
+    "id": "comercio-correccion-2026-12-23",
+    "serie": "comercio",
+    "organismo": "FAECYS",
+    "tipo": "correccion",
+    "publicadoEl": "2026-10-28",
+    "cargadoEl": "2026-12-23",
+    "rigeDesde": "2026-10-01",
+    "titulo": "Comercio: corregimos la escala de octubre en adelante",
+    "detalle": "Mostrábamos la tabla del acuerdo de julio, y el del 27 de octubre la había reemplazado por una más alta. En diciembre, el básico de un Vendedor B es $ 1.323.091 y acá figuraba $ 1.246.349. También suma un bono de $ 50.000, en dos cuotas. Si liquidaste con los valores anteriores, falta pagar la diferencia.",
+    "fuente": {
+      "nombre": "FAECYS · Escalas del acuerdo de octubre de 2026",
+      "url": "https://www.faecys.org.ar/circular-escalas-acuerdo-octubre-2026-cct-130/"
+    },
+    "rutas": [
+      "/convenios/comercio",
+      "/sueldo-neto/comercio"
     ]
   },
   {
@@ -639,6 +729,26 @@ export const NOVEDADES_REGISTRADAS: Novedad[] = [
     },
     "rutas": [
       "/honorarios-periciales"
+    ]
+  },
+  {
+    "id": "monotributo-2026-08",
+    "serie": "monotributo",
+    "organismo": "ARCA",
+    "tipo": "dato",
+    "cargadoEl": "2026-07-29",
+    "rigeDesde": "2026-08-01",
+    "titulo": "Monotributo de agosto: sube 16,85%",
+    "detalle": "ARCA publicó las cuotas y los topes que rigen desde agosto de 2026. En servicios, la categoría A paga $ 49.527 por mes y puede facturar hasta $ 12.009.410 en doce meses.",
+    "fuente": {
+      "nombre": "ARCA · Categorías del monotributo",
+      "url": "https://www.afip.gob.ar/monotributo/categorias.asp"
+    },
+    "rutas": [
+      "/monotributo/aumento",
+      "/monotributo",
+      "/monotributo/categorias",
+      "/monotributo/recategorizacion"
     ]
   },
   {

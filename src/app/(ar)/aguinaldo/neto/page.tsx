@@ -6,21 +6,23 @@ import { ORGANIZACION, articleSchema, datasetSchema } from "@/lib/schema";
 import { openGraphDe } from "@/lib/seo";
 import { AGUINALDO_FUENTES, APORTES_PERSONALES } from "@/data/aguinaldo";
 import { formatARS } from "@/lib/formato";
+import { anioAR } from "@/lib/hoy";
 
-export const metadata: Metadata = {
-  title: "Aguinaldo neto 2026: cuánto queda en mano",
-  description:
-    "El aguinaldo se cobra neto: 50% del mejor sueldo bruto menos 17% de aportes. En mano queda cerca del 41,5% del mejor sueldo. Tabla por sueldo.",
-  alternates: { canonical: "/aguinaldo/neto" },
-  openGraph: openGraphDe({
-    ruta: "/aguinaldo/neto",
-    titulo: "Aguinaldo: ¿bruto o neto?",
-    bajada: "En mano queda cerca del 41,5% de tu mejor sueldo. Tabla por sueldo.",
-  }),
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Aguinaldo neto ${anioAR()}: cuánto queda en mano`,
+    description:
+      "El aguinaldo se cobra neto: 50% del mejor sueldo bruto menos 17% de aportes. En mano queda cerca del 41,5% del mejor sueldo. Tabla por sueldo.",
+    alternates: { canonical: "/aguinaldo/neto" },
+    openGraph: openGraphDe({
+      ruta: "/aguinaldo/neto",
+      titulo: "Aguinaldo: ¿bruto o neto?",
+      bajada: "En mano queda cerca del 41,5% de tu mejor sueldo. Tabla por sueldo.",
+    }),
+  };
+}
 
 // Fecha de la última revisión del contenido de esta página (mantener al rotar datos).
-const ACTUALIZADO_EL = "12 de junio de 2026";
 
 const TOTAL_APORTES =
   APORTES_PERSONALES.jubilacion + APORTES_PERSONALES.pami + APORTES_PERSONALES.obraSocial; // 0,17
@@ -44,7 +46,7 @@ const faqs = [
   },
   {
     q: "¿El aguinaldo paga impuesto a las Ganancias?",
-    a: "Sí, es ganancia gravada, pero no se retiene todo junto: el empleador reparte el SAC mes a mes durante el año. Con las deducciones vigentes para enero a junio 2026 (tablas de ARCA), la retención recién aparece con sueldos brutos de alrededor de $3.000.000, para una persona soltera sin deducciones. El número exacto depende de tu caso (cargas de familia, deducciones del SIRADIG, etc.).",
+    a: "Sí, es ganancia gravada, pero no se retiene todo junto: el empleador reparte el SAC mes a mes durante el año. Con las deducciones vigentes para julio a diciembre 2026 (tablas de ARCA), la retención recién aparece con sueldos brutos de alrededor de $3.000.000, para una persona soltera sin deducciones. El número exacto depende de tu caso (cargas de familia, deducciones del SIRADIG, etc.).",
   },
   {
     q: "¿Por qué me depositaron un monto distinto al de la tabla?",
@@ -62,14 +64,14 @@ export default function AguinaldoNetoPage() {
     "@graph": [
       ORGANIZACION,
       articleSchema({
-        titulo: "Aguinaldo neto 2026: cuánto queda en mano",
+        titulo: `Aguinaldo neto ${anioAR()}: cuánto queda en mano`,
         descripcion:
           "El aguinaldo se calcula en bruto (50% del mejor sueldo del semestre) y se cobra en neto: después del 17% de aportes, en mano queda cerca del 41,5% de tu mejor sueldo bruto.",
         url: "/aguinaldo/neto",
         modificado: "2026-06-19",
       }),
       datasetSchema({
-        nombre: "Aguinaldo bruto y neto por rango de sueldo (Argentina 2026)",
+        nombre: `Aguinaldo bruto y neto por rango de sueldo (Argentina ${anioAR()})`,
         descripcion:
           "Tabla del medio aguinaldo bruto (50% del mejor sueldo) y el monto en mano tras el 17% de aportes (jubilación, PAMI y obra social), por rango de mejor sueldo bruto del semestre.",
         url: "/aguinaldo/neto",
@@ -95,11 +97,11 @@ export default function AguinaldoNetoPage() {
           En mano te queda <strong>cerca del 41,5% de tu mejor sueldo bruto</strong>.
         </p>
         <p className="text-sm text-zinc-500">
-          Actualizado al {ACTUALIZADO_EL} · segunda cuota 2026: vence el 18 de diciembre.
+          La segunda cuota de 2026 vence el 18 de diciembre.
         </p>
       </header>
 
-      <RespuestaPrimero actualizado={ACTUALIZADO_EL}>
+      <RespuestaPrimero>
         <p>
           El aguinaldo <strong>se calcula en bruto y se cobra en neto</strong>. La cuota es el{" "}
           <strong>50% de tu mejor sueldo bruto</strong> del semestre (Ley 23.041), y se le
@@ -249,7 +251,7 @@ export default function AguinaldoNetoPage() {
           </li>
         </ul>
         <p className="text-xs text-zinc-400">
-          Última verificación: {ACTUALIZADO_EL}. Calculá tu caso exacto con la{" "}
+          Calculá tu caso exacto con la{" "}
           <Link href="/aguinaldo" className="text-emerald-700 underline">
             calculadora de aguinaldo
           </Link>{" "}

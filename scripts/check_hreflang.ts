@@ -298,7 +298,11 @@ async function main() {
       const url = `${origenAR}${ruta}`;
       const idiomas = ar.clusterAR(ruta);
       if (!idiomas) {
-        fallas.push(`[ar] ${ruta}: sin clúster con el flag prendido`);
+        // Si los datos de los equivalentes vencieron o su edición no se indexa, no queda a quién enlazar: ahí no
+        // tener clúster es lo correcto.
+        const quedan = registro.equivalentes(ar.conceptoDeRutaAR(ruta)!, (m) => hoyEn(m), "produccion").filter((e) => edicionIndexable(e.mercado)).length;
+        if (quedan) fallas.push(`[ar] ${ruta}: sin clúster con el flag prendido`);
+        else console.log(`⚠️  [ar] ${ruta}: ningún país equivalente indexable con datos vigentes, va sin hreflang`);
         continue;
       }
       if (idiomas["es-AR"] !== url) fallas.push(`[ar] ${ruta}: el clúster no lista a calcular.ar como es-AR (${idiomas["es-AR"]})`);

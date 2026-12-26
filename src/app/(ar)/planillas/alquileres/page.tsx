@@ -6,20 +6,23 @@ import { ajustesAlquiler, MESES_LARGOS, nombrePeriodo, sumarMeses, ULTIMO_PERIOD
 import { PLANILLA_ALQ } from "@/lib/prefill/alquileres";
 import { PRODUCTOS } from "@/lib/mp";
 import { openGraphDe } from "@/lib/seo";
+import { anioAR } from "@/lib/hoy";
 
 const PRODUCTO = PRODUCTOS["planilla-alquileres"];
 const PRECIO = PRODUCTO.precio.toLocaleString("es-AR");
 
-export const metadata: Metadata = {
-  title: "Planilla de alquileres 2026 en Excel: ajuste por IPC",
-  description: `Excel y Google Sheets para propietarios: hasta ${PLANILLA_ALQ.contratos} contratos con el IPC del INDEC cargado, cuándo y cuánto aumentar, recibo y aviso al inquilino.`,
-  alternates: { canonical: "/planillas/alquileres" },
-  openGraph: openGraphDe({
-    ruta: "/planillas/alquileres",
-    titulo: "Planilla de alquileres 2026",
-    bajada: "Ajuste por IPC, recibo y aviso de aumento",
-  }),
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Planilla de alquileres ${anioAR()} en Excel: ajuste por IPC`,
+    description: `Excel y Google Sheets para propietarios: hasta ${PLANILLA_ALQ.contratos} contratos con el IPC del INDEC cargado, cuándo y cuánto aumentar, recibo y aviso al inquilino.`,
+    alternates: { canonical: "/planillas/alquileres" },
+    openGraph: openGraphDe({
+      ruta: "/planillas/alquileres",
+      titulo: "Planilla de alquileres",
+      bajada: "Ajuste por IPC, recibo y aviso de aumento",
+    }),
+  };
+}
 
 const fechaLarga = (iso: string) => {
   const [a, m, d] = iso.split("-").map(Number);
@@ -82,7 +85,7 @@ export default function PlanillaAlquileresPage() {
           <span className="text-emerald-600">con el IPC oficial ya cargado</span>
         </>
       }
-      bajada="La planilla de Excel y Google Sheets para el que alquila una o varias propiedades. Cargás cada contrato una vez y te dice cuánto cobrar este mes y cuándo toca el próximo aumento. Además, te arma el recibo y el mensaje para tu inquilino con la cuenta."
+      bajada="Cargás cada contrato una vez y te dice cuánto cobrar este mes y cuándo toca el próximo aumento. También te arma el recibo y el mensaje para tu inquilino."
       respuestaPrimero={
         <p>
           La planilla de alquileres es un archivo de <strong>Excel y Google Sheets</strong> para

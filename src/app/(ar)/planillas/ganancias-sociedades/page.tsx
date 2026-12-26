@@ -67,7 +67,7 @@ export default function PlanillaGananciasSociedadesPage() {
           <span className="text-emerald-600">con la tabla que de verdad le toca</span>
         </>
       }
-      bajada="La planilla de Excel y Google Sheets para liquidar Ganancias de una SA, SAS o SRL. Cargás el cierre del ejercicio y la ganancia neta imponible: sale el tramo, el impuesto determinado, la alícuota efectiva, el 7% de los dividendos y los quebrantos de años anteriores ya actualizados por IPC."
+      bajada="Para SA, SAS y SRL. Cargás el cierre y la ganancia neta, y te da el impuesto, la alícuota efectiva, los dividendos y los quebrantos anteriores ya actualizados por IPC."
       respuestaPrimero={
         <p>
           Es un archivo de <strong>Excel y Google Sheets</strong> con la{" "}
@@ -79,7 +79,7 @@ export default function PlanillaGananciasSociedadesPage() {
           <strong>{formatARS(DIFERENCIA, 0)}</strong> declarados de menos. Trae además la retención del{" "}
           <strong>{PCT_DIVIDENDOS}</strong> sobre los dividendos y una hoja que actualiza hasta seis{" "}
           <strong>quebrantos</strong> por IPC con las dos condiciones del art. 25. Pago único de{" "}
-          <strong>${PRECIO}</strong>, con las actualizaciones del año y 7 días para pedir la devolución.
+          <strong>${PRECIO}</strong>, con 12 meses de actualizaciones y 7 días para pedir la devolución.
         </p>
       }
       previewTitulo={`Cierre en junio de ${ANIO} · ${formatARS(500_000_000, 0)} de ganancia · liquida con la tabla de ${ANIO - 1}`}
@@ -108,7 +108,7 @@ export default function PlanillaGananciasSociedadesPage() {
         {
           titulo: "IPC",
           descripcion:
-            "La serie oficial del INDEC embebida, mes por mes, que es la que da el coeficiente de los quebrantos. Si el INDEC publica un mes que todavía no está, cargás su variación en la celda amarilla y todo se recalcula.",
+            "La serie oficial del INDEC ya cargada, mes por mes, que es la que da el coeficiente de los quebrantos. Si el INDEC publica un mes que todavía no está, cargás su variación en la celda amarilla y todo se recalcula.",
         },
         {
           titulo: "Instrucciones y Fuentes",
@@ -130,7 +130,7 @@ export default function PlanillaGananciasSociedadesPage() {
         },
         {
           q: "¿Qué tiene que no tenga la calculadora gratis?",
-          a: `La calculadora resuelve un caso: ganancia, año de inicio y dividendos. La planilla además deduce el año de inicio del mes de cierre, te muestra lado a lado el impuesto con la tabla correcta y con la equivocada, actualiza hasta seis quebrantos por IPC con las dos condiciones del art. 25, trae la serie del INDEC embebida y las ${ESCALAS.length} escalas con su origen. Y queda en tu máquina, para guardarla con el balance.`,
+          a: `La calculadora resuelve un caso: ganancia, año de inicio y dividendos. La planilla además deduce el año de inicio del mes de cierre, te muestra lado a lado el impuesto con la tabla correcta y con la equivocada, actualiza hasta seis quebrantos por IPC con las dos condiciones del art. 25, trae cargada la serie del INDEC y las ${ESCALAS.length} escalas con su origen. Y queda en tu máquina, para guardarla con el balance.`,
         },
         {
           q: "¿Las SRL y las SAS pagan la misma escala que las SA?",

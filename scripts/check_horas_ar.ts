@@ -61,9 +61,12 @@ for (const [id, p] of Object.entries(archivo.indec)) {
 }
 if (archivo.nafta) check("nafta: mediana de al menos 8 estaciones", archivo.nafta.estaciones >= 8, archivo.nafta);
 
-// Lo que se publica hoy
+// Lo que se publica hoy. El mínimo se exige al día de la última lectura: que después venzan con el tiempo lo
+// avisa el semáforo (check-datos-vencen), y no frena la publicación de los demás datos de los dos sitios.
 const d = datosHorasAR(hoy);
-check(`al menos ${MINIMO_PUBLICADOS} ítems publicados`, d.items.length >= MINIMO_PUBLICADOS, d.items.map((i) => i.id));
+const alLeer = datosHorasAR(archivo.actualizadoEl);
+check(`al menos ${MINIMO_PUBLICADOS} ítems publicados el día de la lectura`, alLeer.items.length >= MINIMO_PUBLICADOS, alLeer.items.map((i) => i.id));
+if (d.items.length < MINIMO_PUBLICADOS) console.log(`⚠️  hoy se publican ${d.items.length} ítems`);
 for (const e of d.excluidos) console.log(`⚠️  ${e.id} fuera: ${e.motivo}`);
 for (const i of d.items) {
   check(`${i.id}: fuente https oficial`, /^https:\/\/([a-z0-9-]+\.)*(gob\.ar|spotify\.com)\//.test(i.fuente.url), i.fuente.url);
@@ -72,7 +75,8 @@ for (const i of d.items) {
   const [min, max] = BANDAS[i.id];
   check(`${i.id}: precio dentro de banda ($${i.monto})`, i.monto >= min && i.monto <= max);
 }
-check("salario mínimo por hora vigente", !!d.minimo && d.minimo.porHora > 500 && d.minimo.porHora < 100_000, d.minimo);
+check("salario mínimo por hora vigente el día de la lectura", !!alLeer.minimo && alLeer.minimo.porHora > 500 && alLeer.minimo.porHora < 100_000, alLeer.minimo);
+if (!d.minimo) console.log("⚠️  hoy no hay salario mínimo por hora vigente: la página pide el sueldo");
 // El mismo vencimiento se cumple en el futuro: dentro de un año, con estos datos, no queda nada publicado.
 const lejos = `${Number(hoy.slice(0, 4)) + 1}${hoy.slice(4)}`;
 check("con datos viejos, todo vence solo", datosHorasAR(lejos).items.length === 0, datosHorasAR(lejos).items.map((i) => i.id));

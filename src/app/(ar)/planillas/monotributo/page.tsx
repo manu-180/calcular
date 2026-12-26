@@ -1,32 +1,39 @@
 import type { Metadata } from "next";
 import { PlanillaLanding, type FilaPreview } from "../_producto";
-import { CATEGORIAS, VIGENCIA, ventanaRecategorizacion } from "@/data/monotributo";
+import {
+  CATEGORIAS_DEL_TRAMITE as CATEGORIAS,
+  VIGENCIA_DEL_TRAMITE as VIGENCIA,
+  ventanaRecategorizacion,
+} from "@/data/monotributo";
 import { categoriaPorParametros, cuotaMensual } from "@/lib/monotributo";
 import { formatARS } from "@/lib/formato";
 import { PRODUCTOS } from "@/lib/mp";
 import { openGraphDe } from "@/lib/seo";
+import { anioAR } from "@/lib/hoy";
 
 const PRODUCTO = PRODUCTOS["planilla-monotributo"];
 const PRECIO = PRODUCTO.precio.toLocaleString("es-AR");
 
-export const metadata: Metadata = {
-  title: "Planilla de monotributo 2026 en Excel: facturación",
-  description:
-    "Cargá lo que facturás mes a mes y la planilla te dice tu categoría, cuánto margen te queda y la cuota que vas a pagar, con la tabla de ARCA. Pago único.",
-  alternates: { canonical: "/planillas/monotributo" },
-  openGraph: openGraphDe({
-    ruta: "/planillas/monotributo",
-    titulo: "Planilla de Monotributo 2026",
-    bajada: "Categoría, margen y cuota · tabla oficial de ARCA",
-  }),
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Planilla de monotributo ${anioAR()} en Excel: facturación`,
+    description:
+      "Cargá lo que facturás mes a mes y la planilla te dice tu categoría, cuánto margen te queda y la cuota que vas a pagar, con la tabla de ARCA. Pago único.",
+    alternates: { canonical: "/planillas/monotributo" },
+    openGraph: openGraphDe({
+      ruta: "/planillas/monotributo",
+      titulo: "Planilla de Monotributo",
+      bajada: "Categoría, margen y cuota · tabla oficial de ARCA",
+    }),
+  };
+}
 
 function datosDelMes() {
   // Caso de la vista previa: servicios, hoy en C, con una facturación que ya la pasó. Es la
   // situación que la planilla existe para anticipar. Números del mismo motor que /monotributo.
   const ACTUAL = CATEGORIAS.find((c) => c.cat === "C")!;
   const INGRESOS = Math.round((ACTUAL.ingresosBrutosMax * 1.08) / 1000) * 1000;
-  const DEMO = categoriaPorParametros({ ingresos: INGRESOS });
+  const DEMO = categoriaPorParametros({ ingresos: INGRESOS }, CATEGORIAS);
   const NUEVA = DEMO.tipo === "ok" ? DEMO.categoria : CATEGORIAS[CATEGORIAS.length - 1];
   const CUOTA_NUEVA = cuotaMensual(NUEVA, "servicios", false).total;
   const CUOTA_ACTUAL = cuotaMensual(ACTUAL, "servicios", false).total;
@@ -42,7 +49,7 @@ function datosDelMes() {
     { etiqueta: "Margen para seguir facturando", valor: NUEVA.ingresosBrutosMax - INGRESOS },
     { etiqueta: "Cuota mensual nueva", valor: formatARS(CUOTA_NUEVA, 2), tono: "total" },
     { etiqueta: `Cuota actual (${ACTUAL.cat})`, valor: formatARS(CUOTA_ACTUAL, 2) },
-    { etiqueta: "En la recategorización", valor: "Subís de categoría" },
+    { etiqueta: "Si la recategorización fuera hoy", valor: "Subís de categoría" },
   ];
   return { ACTUAL, INGRESOS, DEMO, NUEVA, CUOTA_NUEVA, CUOTA_ACTUAL, VENTANA, preview };
 }
@@ -62,7 +69,7 @@ export default function PlanillaMonotributoPage() {
           <span className="text-emerald-600">antes de saltar de categoría</span>
         </>
       }
-      bajada="La planilla de Excel y Google Sheets para monotributistas. Cargás lo que facturaste cada mes y te dice qué categoría te toca, qué la define, cuánto margen te queda y cuánto vas a pagar por mes."
+      bajada="Cargás lo que facturaste cada mes y te dice qué categoría te toca, cuánto margen te queda y cuánto vas a pagar por mes."
       respuestaPrimero={
         <p>
           La planilla de monotributo es una hoja de <strong>Excel y Google Sheets</strong> con la{" "}
@@ -136,7 +143,7 @@ export default function PlanillaMonotributoPage() {
       relacionadas={[
         { href: "/monotributo", texto: "Calculadora de monotributo" },
         { href: "/monotributo/recategorizacion", texto: "Recategorización" },
-        { href: "/monotributo/categorias", texto: "Categorías 2026" },
+        { href: "/monotributo/categorias", texto: `Categorías ${anioAR()}` },
         { href: "/obra-social-monotributo", texto: "Obra social del monotributo" },
       ]}
     />

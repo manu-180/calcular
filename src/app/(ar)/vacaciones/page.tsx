@@ -8,11 +8,12 @@ import { RespuestaPrimero } from "@/components/RespuestaPrimero";
 import { articleSchema, ORGANIZACION } from "@/lib/schema";
 import { ESCALA_VACACIONES, VACACIONES_FUENTES } from "@/data/vacaciones";
 import { OtrosPaises } from "@/components/OtrosPaises";
+import { anioAR } from "@/lib/hoy";
 
 // Función y no constante: el clúster hreflang se evalúa con la fecha del día (check_mes_en_render).
 export function generateMetadata(): Metadata {
   return {
-    title: "Calculadora de vacaciones 2026: días y cuánto cobrás",
+    title: `Calculadora de vacaciones ${anioAR()}: días y cuánto cobrás`,
     description:
       "Calculá tus días de vacaciones por antigüedad (art. 150 LCT) y cuánto cobrás con el plus vacacional de sueldo dividido 25, con la Ley 27.802.",
     alternates: { canonical: "/vacaciones", languages: hreflangHeadAR("/vacaciones") },
@@ -69,7 +70,7 @@ export default function VacacionesPage() {
       ORGANIZACION,
       {
         "@type": "WebApplication",
-        name: "Calculadora de Vacaciones 2026",
+        name: `Calculadora de Vacaciones ${anioAR()}`,
         url: "https://calcular.ar/vacaciones",
         applicationCategory: "FinanceApplication",
         operatingSystem: "Web",
@@ -79,7 +80,7 @@ export default function VacacionesPage() {
       },
       articleSchema({
         titulo:
-          "Calculadora de Vacaciones 2026: cuántos días te corresponden y cuánto cobrás",
+          `Calculadora de Vacaciones ${anioAR()}: cuántos días te corresponden y cuánto cobrás`,
         descripcion:
           "Días de vacaciones por antigüedad (art. 150 LCT) y plus vacacional (sueldo ÷ 25), con la reforma del art. 154 por la Ley 27.802.",
         url: "/vacaciones",
@@ -102,7 +103,7 @@ export default function VacacionesPage() {
 
       <header className="space-y-3">
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
-          Calculadora de Vacaciones 2026
+          Calculadora de Vacaciones {anioAR()}
         </h1>
         <p className="text-zinc-600">
           Cargá tu sueldo y tu fecha de ingreso y vas a ver{" "}
@@ -112,7 +113,7 @@ export default function VacacionesPage() {
         </p>
       </header>
 
-      <RespuestaPrimero actualizado="13 de junio de 2026">
+      <RespuestaPrimero>
         <p>
           Los días de vacaciones dependen de tu antigüedad al 31 de diciembre:{" "}
           <strong>hasta 5 años, 14 días corridos</strong>; hasta 10, <strong>21 días</strong>; hasta
@@ -258,7 +259,7 @@ export default function VacacionesPage() {
               href="/planillas/vacaciones?desde=vacaciones-guia"
               className="font-semibold text-emerald-700 underline decoration-emerald-300 underline-offset-2 hover:text-emerald-900"
             >
-              planilla de vacaciones 2026
+              planilla de vacaciones {anioAR()}
             </Link>{" "}
             hace esta cuenta para todo el equipo, te avisa cuando una fecha o un plazo no cierra y arma
             la nota de vacaciones lista para firmar.

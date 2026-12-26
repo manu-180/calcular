@@ -2,8 +2,7 @@ name: mensual
 
 # Ronda mensual de calcularya: precios de «¿Cuántas horas de trabajo cuesta?», foto de los rankings y poda
 # de universales sin impresiones (scripts/poda-universales.ts, ESTANDAR-SEO-MULTIPAIS §3).
-# Hoy la corre la tarea programada CalcularYa-Mensual de la PC (scripts/cron/mensual.ps1) porque Actions
-# está frenado por billing; este workflow es el mismo trabajo para cuando vuelva. Si corren los dos no hay
+# La corre también la tarea programada CalcularYa-Mensual de la PC (scripts/cron/mensual.ps1). Si corren los dos no hay
 # doble commit: mensual.ts no relee precios ya leídos en el mes ni rehace la foto, y publicar no commitea
 # si el contenido es igual al de main (idempotencia por contenido). Corre 6 horas después que la PC.
 #

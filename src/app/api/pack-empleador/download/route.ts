@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { obtenerPagoSiExiste } from "@/lib/mp";
 import { habilitaPack, packDelPago } from "@/lib/pack";
 import { ID_PAGO, dentroDelCupoEntrega, ipDelPedido } from "@/lib/acceso-entrega";
+import { nombreDescarga } from "@/lib/nombre-archivo";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -44,7 +45,7 @@ export async function GET(req: NextRequest) {
     status: 200,
     headers: {
       "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      "Content-Disposition": `attachment; filename="${pack.archivo}"`,
+      "Content-Disposition": `attachment; filename="${nombreDescarga(pack.archivo)}"`,
       "Content-Length": String(bytes.length),
       "Cache-Control": "private, no-store",
     },

@@ -10,79 +10,181 @@ import {
   TRASLADOS_POR_ANIO,
   diaEfectivo,
 } from "@/data/dia-empleado-comercio";
+import { anioAR, hoyAR } from "@/lib/hoy";
+import { fechaLarga, parseFechaISO } from "@/lib/licencias";
 import { articleSchema, ORGANIZACION } from "@/lib/schema";
 
-const ANIO = 2026;
-const TRASLADO = TRASLADOS_POR_ANIO[ANIO]!;
-const EFECTIVO = diaEfectivo(ANIO)!;
+const ANIO_ULTIMO_ACUERDO = Math.max(...Object.keys(TRASLADOS_POR_ANIO).map(Number));
+const ULTIMO_ACUERDO = TRASLADOS_POR_ANIO[ANIO_ULTIMO_ACUERDO];
 
-const FECHA_LARGA = new Date(`${EFECTIVO.fecha}T12:00:00`).toLocaleDateString("es-AR", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-});
+/** "lunes 28 de septiembre de 2026" */
+const conAnio = (iso: string) => fechaLarga(parseFechaISO(iso)!);
+/** "lunes 28 de septiembre" */
+const sinAnio = (iso: string) => conAnio(iso).replace(/ de \d{4}$/, "");
+/** "lunes 28" */
+const diaYNumero = (iso: string) => conAnio(iso).split(" ").slice(0, 2).join(" ");
+/** "7 de septiembre" */
+const soloFecha = (iso: string) => sinAnio(iso).split(" ").slice(1).join(" ");
 
-export const metadata: Metadata = {
-  title: `Día del Empleado de Comercio ${ANIO}: fecha y cómo se paga`,
-  description:
-    "No es feriado nacional, pero la Ley 26.541 lo asimila a uno: si trabajás se paga doble. Cuándo cae este año y quién lo cobra sin trabajar.",
-  alternates: { canonical: "/dia-del-empleado-de-comercio" },
-  openGraph: {
-    title: `Día del Empleado de Comercio ${ANIO}: lunes 28 de septiembre`,
-    description:
-      "Se pasó al lunes porque el 26 cayó sábado. Se paga como feriado nacional (doble si se trabaja) y no puede darse como franco compensatorio.",
-    url: "https://calcular.ar/dia-del-empleado-de-comercio",
-    images: [
-      {
-        url: `/og?t=${encodeURIComponent(`Día del Empleado de Comercio ${ANIO}`)}&s=${encodeURIComponent("Lunes 28 de septiembre · se paga como feriado")}`,
-        width: 1200,
-        height: 630,
-      },
-    ],
-  },
+const fechaDeLey = (anio: number) => `${anio}-09-26`;
+const diaDeLey = (anio: number) => conAnio(fechaDeLey(anio)).split(" ")[0];
+
+const ULTIMO = {
+  fecha: sinAnio(ULTIMO_ACUERDO.fecha),
+  firma: soloFecha(ULTIMO_ACUERDO.circular.firmadaEl),
 };
 
-const faqs = [
-  {
-    q: `¿Qué día es el Día del Empleado de Comercio en ${ANIO}?`,
-    a: `El ${FECHA_LARGA}. La Ley 26.541 fija el 26 de septiembre, pero en ${ANIO} ese día cayó sábado. Las partes que firman el CCT 130/75 (FAECYS junto a la CAC, CAME y UDECA) acordaron el 7 de septiembre pasarlo al lunes siguiente, con todos los efectos de la ley. El cambio de fecha no es automático ni lo decide el Gobierno: sale de un acuerdo entre las partes. Por eso cada año hay que mirar la circular.`,
-  },
-  {
-    q: "¿Es feriado? Porque no aparece en el calendario oficial.",
-    a: "No es feriado nacional, por eso no está en el calendario de la Ley 27.399: vale solo para quienes trabajan bajo el convenio de comercio. Pero el artículo 2 de la Ley 26.541 dice que ese día los empleados de comercio no trabajan, «asimilándose el mismo a los feriados nacionales a todos los efectos legales». Eso es lo que importa en la práctica: se paga con las reglas del feriado nacional de la LCT, no con las de un día no laborable.",
-  },
-  {
-    q: "Trabajé ese día. ¿Cuánto me tienen que pagar?",
-    a: "El doble. El artículo 166 de la LCT dice que quien trabaja en un feriado cobra «la remuneración normal de los días laborables más una cantidad igual»: el día que ya venía en el sueldo, más otro día. No es un recargo del 100% sobre las horas que se suma aparte de un franco: es el día pagado dos veces. Si tu sueldo es variable o a destajo, el artículo 169 manda sacar un promedio: de los 6 días trabajados anteriores si es a destajo, o de los 30 días anteriores en los demás casos.",
-  },
-  {
-    q: "No trabajé. ¿Lo cobro igual?",
-    a: "Sí, pero con una condición que casi nadie menciona. El artículo 168 de la LCT pide haber trabajado para el mismo empleador 48 horas o 6 jornadas en los 10 días hábiles antes del feriado. O, si no, haber trabajado el día hábil anterior y volver a trabajar en alguno de los 5 días hábiles siguientes. Si entraste hace pocos días o venías de una licencia larga, puede que no cumplas ninguna de las dos. Si cumplís, el día se paga aunque el local haya estado cerrado.",
-  },
-  {
-    q: "Mi franco semanal cae ese lunes. ¿Me lo pueden dar como el día del gremio?",
-    a: "No. La circular del 7 de septiembre lo dice con todas las letras: el lunes del Día del Empleado de Comercio «no se podrá otorgar como franco compensatorio de descanso semanal». Son dos cosas distintas y se suman: el descanso semanal que ya te toca sigue por su lado.",
-  },
-  {
-    q: "¿Y si el negocio abre igual?",
-    a: "Puede abrir: la ley no prohíbe abrir, regula el trabajo. Lo que no puede es tratar ese día como uno común. Quien vaya a trabajar cobra el día doble del artículo 166. Y que el local abra no le quita el derecho a quien no fue.",
-  },
-  {
-    q: "¿Cuándo va a ser en 2027?",
-    a: "Todavía no se sabe, y preferimos decirlo. El 26 de septiembre de 2027 cae domingo, así que otra vez va a hacer falta un acuerdo de las partes para correrlo. Y no hay una regla fija, como la del artículo 6 de la Ley 27.399, para sacar la fecha de antemano. Apenas FAECYS publique la circular, la cargamos en esta página.",
-  },
-];
+export function generateMetadata(): Metadata {
+  const anio = anioAR();
+  const dia = diaEfectivo(anio);
+  const cuando = dia ? sinAnio(dia.fecha) : null;
+  return {
+    title: `Día del Empleado de Comercio ${anio}: fecha y cómo se paga`,
+    description:
+      "No es feriado nacional, pero la Ley 26.541 lo asimila a uno: si trabajás se paga doble. Cuándo cae este año y quién lo cobra sin trabajar.",
+    alternates: { canonical: "/dia-del-empleado-de-comercio" },
+    openGraph: {
+      title: `Día del Empleado de Comercio ${anio}: ${cuando ?? "cuándo cae y cómo se paga"}`,
+      description: dia?.trasladado
+        ? `Se pasó al ${diaYNumero(dia.fecha)} porque el 26 cayó ${diaDeLey(anio)}. Se paga como feriado nacional (doble si se trabaja) y no puede darse como franco compensatorio.`
+        : "Se paga como feriado nacional: doble si se trabaja.",
+      url: "https://calcular.ar/dia-del-empleado-de-comercio",
+      images: [
+        {
+          url: `/og?t=${encodeURIComponent(`Día del Empleado de Comercio ${anio}`)}&s=${encodeURIComponent(
+            cuando ? `${cuando[0].toUpperCase()}${cuando.slice(1)} · se paga como feriado` : "Si trabajás ese día, se paga doble",
+          )}`,
+          width: 1200,
+          height: 630,
+        },
+      ],
+    },
+  };
+}
+
+function cuandoEs(anio: number, hoy: string): string {
+  const dia = diaEfectivo(anio);
+  const cae = hoy > fechaDeLey(anio) ? "cayó" : "cae";
+  if (!dia)
+    return `Todavía no está confirmado. La Ley 26.541 fija el 26 de septiembre, pero en ${anio} ese día ${cae} ${diaDeLey(anio)}. Para correrlo hace falta un acuerdo de FAECYS con la CAC, la CAME y UDECA, y no hay una regla fija para saber la fecha de antemano. En ${ANIO_ULTIMO_ACUERDO} lo firmaron el ${ULTIMO.firma} y fue el ${ULTIMO.fecha}. Apenas salga la circular, la cargamos en esta página.`;
+  if (!dia.trasladado)
+    return `El ${conAnio(dia.fecha)}. Es la fecha que fija la Ley 26.541: como en ${anio} ${cae} en día de semana, no hizo falta correrla. Cuando cae sábado o domingo, el gremio y las cámaras acuerdan a qué día pasa.`;
+  const firma = soloFecha(TRASLADOS_POR_ANIO[anio].circular.firmadaEl);
+  return `El ${conAnio(dia.fecha)}. La Ley 26.541 fija el 26 de septiembre, pero en ${anio} ese día ${cae} ${diaDeLey(anio)}. Las partes que firman el CCT 130/75 (FAECYS junto a la CAC, CAME y UDECA) acordaron el ${firma} pasarlo al ${diaYNumero(dia.fecha)}, con todos los efectos de la ley. El cambio de fecha no es automático ni lo decide el Gobierno: sale de un acuerdo entre las partes. Por eso cada año hay que mirar la circular.`;
+}
+
+function cuandoSeraEn(anio: number): string {
+  const dia = diaEfectivo(anio);
+  if (!dia)
+    return `Todavía no se sabe, y preferimos decirlo. El 26 de septiembre de ${anio} cae ${diaDeLey(anio)}, así que va a hacer falta un acuerdo de las partes para correrlo. Y no hay una regla fija, como la del artículo 6 de la Ley 27.399, para sacar la fecha de antemano. Apenas FAECYS publique la circular, la cargamos en esta página.`;
+  return dia.trasladado
+    ? `El ${conAnio(dia.fecha)}. Ya está firmado el acuerdo que lo corre, porque el 26 de septiembre de ${anio} cae ${diaDeLey(anio)}.`
+    : `El ${conAnio(dia.fecha)}. Cae en día de semana, así que rige la fecha de la Ley 26.541 y no hace falta ningún acuerdo.`;
+}
+
+function faqsDe(anio: number, hoy: string) {
+  return [
+    {
+      q: `¿Qué día es el Día del Empleado de Comercio en ${anio}?`,
+      a: cuandoEs(anio, hoy),
+    },
+    {
+      q: "¿Es feriado? Porque no aparece en el calendario oficial.",
+      a: "No es feriado nacional, por eso no está en el calendario de la Ley 27.399: vale solo para quienes trabajan bajo el convenio de comercio. Pero el artículo 2 de la Ley 26.541 dice que ese día los empleados de comercio no trabajan, «asimilándose el mismo a los feriados nacionales a todos los efectos legales». Eso es lo que importa en la práctica: se paga con las reglas del feriado nacional de la LCT, no con las de un día no laborable.",
+    },
+    {
+      q: "Trabajé ese día. ¿Cuánto me tienen que pagar?",
+      a: "El doble. El artículo 166 de la LCT dice que quien trabaja en un feriado cobra «la remuneración normal de los días laborables más una cantidad igual»: el día que ya venía en el sueldo, más otro día. No es un recargo del 100% sobre las horas que se suma aparte de un franco: es el día pagado dos veces. Si tu sueldo es variable o a destajo, el artículo 169 manda sacar un promedio: de los 6 días trabajados anteriores si es a destajo, o de los 30 días anteriores en los demás casos.",
+    },
+    {
+      q: "No trabajé. ¿Lo cobro igual?",
+      a: "Sí, pero con una condición que casi nadie menciona. El artículo 168 de la LCT pide haber trabajado para el mismo empleador 48 horas o 6 jornadas en los 10 días hábiles antes del feriado. O, si no, haber trabajado el día hábil anterior y volver a trabajar en alguno de los 5 días hábiles siguientes. Si entraste hace pocos días o venías de una licencia larga, puede que no cumplas ninguna de las dos. Si cumplís, el día se paga aunque el local haya estado cerrado.",
+    },
+    {
+      q: "Mi franco semanal cae ese día. ¿Me lo pueden dar como el día del gremio?",
+      a: `No. La circular del ${ULTIMO.firma} de ${ANIO_ULTIMO_ACUERDO} lo dice con todas las letras: el lunes del Día del Empleado de Comercio «no se podrá otorgar como franco compensatorio de descanso semanal». Son dos cosas distintas y se suman: el descanso semanal que ya te toca sigue por su lado.`,
+    },
+    {
+      q: "¿Y si el negocio abre igual?",
+      a: "Puede abrir: la ley no prohíbe abrir, regula el trabajo. Lo que no puede es tratar ese día como uno común. Quien vaya a trabajar cobra el día doble del artículo 166. Y que el local abra no le quita el derecho a quien no fue.",
+    },
+    {
+      q: `¿Cuándo va a ser en ${anio + 1}?`,
+      a: cuandoSeraEn(anio + 1),
+    },
+  ];
+}
+
+function Respuesta({ anio, hoy }: { anio: number; hoy: string }) {
+  const dia = diaEfectivo(anio);
+  const reglas = (
+    <>
+      <strong>Si trabajás ese día, lo cobrás doble</strong> (art. 166 de la LCT: el sueldo normal «más una cantidad
+      igual»). <strong>Si no trabajás, lo cobrás igual</strong>, siempre que cumplas la condición del art. 168: 48 horas
+      o 6 jornadas en los 10 días hábiles anteriores, o el día hábil anterior más alguno de los 5 días hábiles
+      siguientes.
+    </>
+  );
+  const franco = (
+    <>
+      El acuerdo de {ANIO_ULTIMO_ACUERDO} agregó que{" "}
+      <strong>no se puede dar como franco compensatorio</strong> del descanso semanal.
+    </>
+  );
+  if (!dia)
+    return (
+      <p>
+        <strong>La fecha de {anio} todavía no está confirmada.</strong> El 26 de septiembre cae {diaDeLey(anio)} y hace
+        falta que el gremio y las cámaras acuerden a qué día pasa. En {ANIO_ULTIMO_ACUERDO} fue el {ULTIMO.fecha}.{" "}
+        {reglas} {franco}
+      </p>
+    );
+  const es = hoy > dia.fecha ? "fue" : "es";
+  if (!dia.trasladado)
+    return (
+      <p>
+        <strong>
+          En {anio} {es} el {sinAnio(dia.fecha)}
+        </strong>
+        , la fecha que fija la Ley 26.541. {reglas} {franco}
+      </p>
+    );
+  return (
+    <p>
+      <strong>
+        En {anio} {es} el {sinAnio(dia.fecha)}
+      </strong>
+      , pasado desde el {diaYNumero(fechaDeLey(anio))} por la circular que firmaron FAECYS, la CAC, la CAME y UDECA el{" "}
+      {soloFecha(TRASLADOS_POR_ANIO[anio].circular.firmadaEl)}. {reglas} Y ese {conAnio(dia.fecha).split(" ")[0]}{" "}
+      <strong>el empleador no te lo puede dar como franco compensatorio</strong> del descanso semanal: la circular lo
+      prohíbe con todas las letras.
+    </p>
+  );
+}
+
+function bajada(anio: number, hoy: string): string {
+  const dia = diaEfectivo(anio);
+  const cae = `${hoy > fechaDeLey(anio) ? "cayó" : "cae"} ${diaDeLey(anio)}`;
+  if (!dia)
+    return `La Ley 26.541 lo fija el 26 de septiembre. En ${anio} ese día ${cae}, así que falta que las partes del convenio acuerden a cuál pasa. Lo que no cambia es el pago: el artículo 2 de esa ley lo trata como un feriado nacional, y trabajarlo se cobra doble.`;
+  if (!dia.trasladado)
+    return `La Ley 26.541 lo fija el 26 de septiembre. En ${anio} ese día ${cae}, así que rige la fecha de la ley. Y como el artículo 2 lo trata como un feriado nacional, trabajarlo se cobra doble.`;
+  return `La Ley 26.541 lo fija el 26 de septiembre. En ${anio} ese día ${cae}, así que las partes del convenio lo corrieron. Y como el artículo 2 de esa ley lo trata como un feriado nacional, lo que se corre no es solo la fecha: es el derecho a cobrarlo doble.`;
+}
 
 export default function Page() {
+  const anio = anioAR();
+  const hoy = hoyAR();
+  const faqs = faqsDe(anio, hoy);
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
       ORGANIZACION,
       articleSchema({
-        titulo: `Día del Empleado de Comercio ${ANIO}: fecha trasladada y cómo se paga`,
+        titulo: `Día del Empleado de Comercio ${anio}: fecha y cómo se paga`,
         descripcion:
-          "La Ley 26.541 fija el 26 de septiembre y lo asimila a feriado nacional a todos los efectos legales. En 2026 cae sábado y las partes del CCT 130/75 lo trasladaron al lunes 28. Cómo se paga trabajado y no trabajado según los arts. 166, 168 y 169 de la LCT, y por qué no puede darse como franco compensatorio.",
+          "La Ley 26.541 fija el 26 de septiembre y lo asimila a feriado nacional a todos los efectos legales. Cuando cae fin de semana, lo corre un acuerdo de las partes del CCT 130/75. Cómo se paga trabajado y no trabajado según los arts. 166, 168 y 169 de la LCT, y por qué no puede darse como franco compensatorio.",
         url: "/dia-del-empleado-de-comercio",
         modificado: LEY_DIA_COMERCIO.consultadoEl,
       }),
@@ -103,29 +205,13 @@ export default function Page() {
 
       <header className="space-y-3">
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
-          Día del Empleado de Comercio {ANIO}: cuándo cae y cómo se paga
+          Día del Empleado de Comercio {anio}: cuándo cae y cómo se paga
         </h1>
-        <p className="text-zinc-600">
-          La Ley 26.541 lo fija el 26 de septiembre. En {ANIO} ese día cayó sábado, así que las
-          partes del convenio lo corrieron. Y como el artículo 2 de esa ley lo trata como un feriado
-          nacional, lo que se corre no es solo la fecha: es el derecho a cobrarlo doble.
-        </p>
+        <p className="text-zinc-600">{bajada(anio, hoy)}</p>
       </header>
 
       <RespuestaPrimero actualizado={LEY_DIA_COMERCIO.consultadoEl}>
-        <p>
-          <strong>
-            En {ANIO} fue el {FECHA_LARGA}
-          </strong>
-          , pasado desde el sábado 26 por la circular que firmaron FAECYS, la CAC, la CAME y UDECA
-          el 7 de septiembre. <strong>Si trabajás ese día, lo cobrás doble</strong> (art. 166 de la
-          LCT: el sueldo normal «más una cantidad igual»).{" "}
-          <strong>Si no trabajás, lo cobrás igual</strong>, siempre que cumplas la condición del
-          art. 168: 48 horas o 6 jornadas en los 10 días hábiles anteriores, o el día hábil
-          anterior más alguno de los 5 días hábiles siguientes. Y ese lunes{" "}
-          <strong>el empleador no te lo puede dar como franco compensatorio</strong> del descanso
-          semanal: la circular lo prohíbe con todas las letras.
-        </p>
+        <Respuesta anio={anio} hoy={hoy} />
       </RespuestaPrimero>
 
       <section className="space-y-3">
@@ -147,7 +233,7 @@ export default function Page() {
           pueden mover siguen una regla escrita (art. 6 de la Ley 27.399: martes y miércoles van al
           lunes anterior, jueves y viernes al lunes siguiente). Acá no hay regla: cuando el 26 cae
           fin de semana, la fecha la acuerdan el gremio y las cámaras, año por año. Por eso esta
-          página no adivina la fecha de {ANIO + 1}: la espera.
+          página no adivina la fecha: la espera.
         </p>
       </section>
 
@@ -195,12 +281,19 @@ export default function Page() {
           La condición del artículo 168 es la que decide los casos reales, y la que menos se
           publica: <em>{LCT_FERIADOS.art168}</em>
         </p>
+        <p className="text-sm text-zinc-600">
+          ¿Cuánto es en plata?{" "}
+          <Link href="/feriado-trabajado" className="font-medium text-emerald-700 underline underline-offset-2">
+            Calculá tu feriado trabajado
+          </Link>
+          .
+        </p>
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-bold text-zinc-900">Lo que agregó el acuerdo de {ANIO}</h2>
+        <h2 className="text-xl font-bold text-zinc-900">Lo que agregó el acuerdo de {ANIO_ULTIMO_ACUERDO}</h2>
         <ul className="space-y-2 text-zinc-600">
-          {TRASLADO.aclaraciones.map((a) => (
+          {ULTIMO_ACUERDO.aclaraciones.map((a) => (
             <li key={a} className="flex gap-2">
               <span aria-hidden className="mt-1 text-emerald-600">
                 •
@@ -229,7 +322,7 @@ export default function Page() {
         verificadoEl={LEY_DIA_COMERCIO.consultadoEl}
         fuentes={[
           { nombre: LEY_DIA_COMERCIO.nombre, url: LEY_DIA_COMERCIO.url },
-          { nombre: TRASLADO.circular.nombre, url: TRASLADO.circular.url },
+          { nombre: ULTIMO_ACUERDO.circular.nombre, url: ULTIMO_ACUERDO.circular.url },
           {
             nombre: "LCT 20.744 (t.o. Decreto 390/1976), arts. 166, 168 y 169: feriados",
             url: LCT_FERIADOS.url,

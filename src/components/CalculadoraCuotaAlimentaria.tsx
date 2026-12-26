@@ -43,6 +43,11 @@ export function CalculadoraCuotaAlimentaria({
     [hijos, ingreso, otro, cuidadoCompartido],
   );
 
+  const referencia = useMemo(
+    () => calcularCuotaAlimentaria({ hijos: hijos.map((tramo) => ({ tramo })), ingresoAlimentante: 1, ingresoOtro: null }),
+    [hijos],
+  );
+
   const todosMayores = hijos.length > 0 && hijos.every((t) => t === "mayor-12");
 
   // Lo que el informe necesita para salir con este mismo caso: sólo tramos, montos y la modalidad
@@ -314,11 +319,27 @@ export function CalculadoraCuotaAlimentaria({
           </div>
         )}
 
-        {!resultado && !todosMayores && (
-          <p className="mt-5 text-sm text-zinc-500">
-            Completá el ingreso mensual para ver la estimación. La canasta que usamos es la de{" "}
-            {CANASTA_CRIANZA_ULTIMO.etiqueta}, el último mes publicado por el INDEC.
-          </p>
+        {/* role="status" y no aria-live: la medición cuenta como resultado cualquier [aria-live] y esto es la
+            referencia que se ve al entrar, no el caso de quien pregunta. */}
+        {!resultado && !todosMayores && referencia && (
+          <div role="status" className="mt-6 border-t border-zinc-100 pt-5">
+            <div className="rounded-xl bg-emerald-50 p-4">
+              <p className="text-sm text-emerald-900">
+                {referencia.hijosComputados === 1 ? "Criar a un chico de esa edad cuesta" : `Criar a esos ${referencia.hijosComputados} chicos cuesta`}
+              </p>
+              <p className="mt-1 text-3xl font-bold tabular-nums text-emerald-700">
+                {formatARS(referencia.costoTotal, 0)}
+                <span className="text-base font-medium text-emerald-800"> por mes</span>
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-emerald-900">
+                Si los dos ganan parecido, a cada uno le toca <strong>{formatARS(referencia.refMitad, 0)}</strong>. Poné los
+                ingresos arriba y te decimos cuánto es en tu caso.
+              </p>
+            </div>
+            <p className="mt-2 text-xs text-zinc-500">
+              Canasta de crianza del INDEC de {CANASTA_CRIANZA_ULTIMO.etiqueta}, el último mes publicado.
+            </p>
+          </div>
         )}
       </div>
       {resultado && <CuotaInformeCTA r={resultado} precio={precioInforme} />}

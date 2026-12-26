@@ -3,6 +3,7 @@
 // cada página arma su propio texto con estos números, igual que ya arma el resto del contenido.
 
 import { IPC_SERIE } from "@/data/ipc-serie";
+import { hoyAR } from "@/lib/hoy";
 
 const SITIO = "https://calcular.ar";
 
@@ -44,6 +45,19 @@ export function esPeriodoIndexable(periodo: string, periodos: readonly string[])
 /** Lo que va en `robots` de un archivo mensual: fuera de la ventana, `noindex, follow`. */
 export function robotsArchivoMensual(periodo: string, periodos: readonly string[]) {
   return esPeriodoIndexable(periodo, periodos) ? undefined : { index: false, follow: true };
+}
+
+/** Un mes de escala ya firmado que empieza dentro de más de dos meses. La página existe (se llega desde el
+ *  cronograma), pero no se le ofrece a Google hasta que se acerque: los tramos que sólo pasan el no
+ *  remunerativo al básico son la misma página repetida, y una paritaria nueva los puede reemplazar. */
+export function mesLejano(m: { mes: number; anio: number }, hoy = hoyAR()): boolean {
+  const [anio, mes] = hoy.split("-").map(Number);
+  return m.anio * 12 + m.mes > anio * 12 + mes + 2;
+}
+
+/** `dateModified` y `lastmod` de la página de un mes: el día en que se cargó o se corrigió, o su día 1. */
+export function modificadoDelMes(m: { mes: number; anio: number; cargadoISO?: string }): string {
+  return m.cargadoISO ?? `${periodoISO(m.anio, m.mes)}-01`;
 }
 
 /** "2026-06" a partir de mes/año numéricos, con el padding que exige ISO 8601 (usado en JSON-LD). */

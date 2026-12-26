@@ -2067,6 +2067,15 @@
   contain-intrinsic-size: auto 32rem;
 }
 
+/* La lista de la portada de un país son ~600 elementos: dibujada entera, abrir el buscador (que deja
+   el fondo inerte) los recalcula todos. */
+.cy-grupo {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 60rem;
+  /* Sin margen de recorte, la sombra de las tarjetas al pasar el mouse sale cortada en los costados. */
+  overflow-clip-margin: 2rem;
+}
+
 /* ---------- Pantallas anchas ---------- */
 
 @media (min-width: 640px) {

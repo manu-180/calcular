@@ -144,7 +144,7 @@ export default async function GraciasPage({
             <p className="text-zinc-600">
               Compraste la <strong>{producto.tituloCorto}</strong>. Descargala acá abajo.{" "}
               {pago.payer?.email
-                ? "También te la mandamos por email con el enlace permanente: guardá ese mail, porque es por ahí que te van a llegar las actualizaciones del año."
+                ? "También te la mandamos por mail. Guardalo: con ese mismo enlace bajás la planilla actualizada cada vez que cambian los valores."
                 : "Guardá este enlace: no vence, y cada vez que actualicemos la planilla te descarga la versión nueva."}
             </p>
             <a

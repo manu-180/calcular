@@ -12,7 +12,7 @@ import { calcularRetencionMensual, type FilaRetencion } from "@/lib/ganancias";
 import { calcularDeduccionAlquiler, alquilerMensualQueAgotaElTope } from "@/lib/deduccion-alquiler";
 import { calcularDeduccionDomestica } from "@/lib/deduccion-domestica";
 import { calcularDeduccionesGenerales, type ConceptoId } from "@/lib/deducciones-generales";
-import { DEDUCCIONES, ESCALA_GANANCIAS } from "@/data/ganancias";
+import { DEDUCCIONES, ESCALA_GANANCIAS, GANANCIAS_ANIO } from "@/data/ganancias";
 import { TOPE_DEDUCCION_ALQUILER } from "@/data/deduccion-alquiler";
 import { TOPE_DEDUCCION_ANUAL } from "@/data/deduccion-domestica";
 import { TOPE_INTERESES_HIPOTECARIOS, TOPE_SEGUROS_VIGENTE } from "@/data/deducciones-generales";
@@ -23,9 +23,10 @@ export const RUTA_LANDING_INFORME = "/informes/ganancias";
 /** Sólo para pintar el precio donde no se puede leer el catálogo (componentes de cliente).
  *  El cobro y la validación del pago leen SIEMPRE el precio de src/lib/mp.ts. */
 export const PRECIO_INFORME_REFERENCIA = 5900;
-export const ANIO_FISCAL = 2026;
-/** Fecha tope del F.572 web para el período 2026 (ARCA: «al 31 de marzo» del año siguiente). */
-export const FECHA_TOPE_SIRADIG = "2027-03-31";
+/** El de la escala cargada: en enero se sigue liquidando el año anterior hasta que ARCA publica la nueva. */
+export const ANIO_FISCAL = GANANCIAS_ANIO;
+/** Fecha tope del F.572 web (ARCA: «al 31 de marzo» del año siguiente al que se declara). */
+export const FECHA_TOPE_SIRADIG = `${ANIO_FISCAL + 1}-03-31`;
 
 /** Art. 85 inc. j) LIG (Ley 27.701): «hasta el límite del cuarenta por ciento (40%) del importe
  *  establecido en el inciso a) del mencionado artículo 30». Rota con la tabla, no se copia. */

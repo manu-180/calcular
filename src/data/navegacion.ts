@@ -151,9 +151,17 @@ const DEFS: Record<GrupoId, Def[]> = {
       claves: ["monotributista", "categoria", "cuota mensual", "arca", "afip", "facturacion", "regimen simplificado"],
     },
     {
+      href: "/monotributo/aumento",
+      titulo: "Aumento del monotributo",
+      corto: "Aumento",
+      descripcion: "Cuánto sube la cuota de cada categoría",
+      vende: MONO,
+      claves: ["cuanto aumenta", "suba", "nueva cuota", "cuanto voy a pagar", "actualizacion", "febrero", "agosto"],
+    },
+    {
       href: "/monotributo/categorias",
       titulo: "Categorías del monotributo",
-      corto: "Categorías 2026",
+      corto: "Categorías",
       descripcion: "La tabla oficial completa de ARCA",
       vende: MONO,
       claves: ["tabla", "escala", "topes", "valores", "limite de facturacion"],
@@ -229,7 +237,13 @@ const DEFS: Record<GrupoId, Def[]> = {
       href: "/horas-extras",
       titulo: "Horas extras",
       descripcion: "Al 50 %, al 100 % y el banco de horas",
-      claves: ["horas suplementarias", "50", "100", "banco de horas", "francos", "feriado trabajado"],
+      claves: ["horas suplementarias", "50", "100", "banco de horas", "francos"],
+    },
+    {
+      href: "/feriado-trabajado",
+      titulo: "Feriado trabajado",
+      descripcion: "Cuánto te suman y qué días van dobles",
+      claves: ["feriado", "feriado doble", "pago doble", "navidad", "año nuevo", "carnaval", "dia no laborable", "feriados", "puente"],
     },
     {
       href: "/salario-minimo",
@@ -290,6 +304,12 @@ const DEFS: Record<GrupoId, Def[]> = {
       claves: ["convenio colectivo", "cct", "paritarias", "escala salarial", "gremio", "sindicato"],
     },
     {
+      href: "/paritarias",
+      titulo: "Paritarias",
+      descripcion: "Qué aumento tiene cada gremio, mes por mes",
+      claves: ["paritaria", "aumento", "acuerdo salarial", "proxima paritaria", "aumento de sueldo"],
+    },
+    {
       href: "/convenios/comercio",
       titulo: "Empleados de Comercio",
       descripcion: "Tu sueldo por categoría con la escala de FAECYS",
@@ -307,7 +327,7 @@ const DEFS: Record<GrupoId, Def[]> = {
     {
       href: "/dia-del-empleado-de-comercio",
       titulo: "Día del Empleado de Comercio",
-      descripcion: "En 2026 se pasó al lunes 28 de septiembre",
+      descripcion: "Cuándo cae y por qué se paga como feriado",
       vende: COMERCIO,
       claves: ["26 de septiembre", "feriado de comercio", "dia del empleado"],
     },
@@ -906,7 +926,7 @@ const DEFS: Record<GrupoId, Def[]> = {
     },
     {
       href: "/informes/ganancias",
-      titulo: "Informe de Ganancias 2026",
+      titulo: "Informe de Ganancias",
       descripcion: "Cuánto pagás en el año y qué deducciones te devuelven plata",
       vende: GANANCIAS,
       tipo: "planilla",

@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { CUENTAS_ACTIVAS } from "@/lib/funciones";
+import { conPaisDeEdicion, rechazaEdicion } from "@/lib/medicion/mercados";
 import { TIPOS_BOCA_A_BOCA } from "@/lib/rastreo";
 import { servicio } from "@/lib/supabase/servicio";
 import {
@@ -37,11 +38,19 @@ const SIN_COLUMNA = new Set(["PGRST204", "42703"]);
 let avisoSinColumna = false;
 let avisoSinTipos = false;
 let avisoSinFugas = false;
+let avisoSinEdiciones = false;
 
 function sinFugas() {
   if (!avisoSinFugas) {
     avisoSinFugas = true;
     console.warn("[api/e] falta la migración 20261024160000 (fugas): se guarda sólo el cierre básico");
+  }
+}
+
+function sinEdiciones() {
+  if (!avisoSinEdiciones) {
+    avisoSinEdiciones = true;
+    console.warn("[api/e] falta la migración 20261014120000: las ediciones con guion (ca-fr) se guardan en su país");
   }
 }
 
@@ -74,12 +83,18 @@ async function escribir(lote: Lote, intl: boolean) {
   // Las vistas primero: el cierre y los eventos del mismo lote pueden apuntar a una vista que
   // recién se abre en este mismo envío.
   if (lote.vistas.length) {
-    const upsert = (filas: Lote["vistas"]) =>
-      db.from("ca_vistas").upsert(filas, { onConflict: "id", ignoreDuplicates: true }).abortSignal(tope());
-    let { error } = await upsert(lote.vistas);
-    if (error && SIN_COLUMNA.has(error.code ?? "") && lote.vistas.some((v) => v.exp)) {
+    let filas = lote.vistas;
+    const guardar = () => db.from("ca_vistas").upsert(filas, { onConflict: "id", ignoreDuplicates: true }).abortSignal(tope());
+    let { error } = await guardar();
+    if (error && SIN_COLUMNA.has(error.code ?? "") && filas.some((v) => v.exp)) {
       sinFugas();
-      ({ error } = await upsert(lote.vistas.map(({ exp: _e, ...resto }) => resto)));
+      filas = filas.map(({ exp: _e, ...resto }) => resto);
+      ({ error } = await guardar());
+    }
+    if (rechazaEdicion(error)) {
+      sinEdiciones();
+      filas = filas.map(conPaisDeEdicion);
+      ({ error } = await guardar());
     }
     if (error && !sinMigracion(error, intl)) console.error("[api/e] ca_vistas:", error.code, error.message);
   }
@@ -89,11 +104,17 @@ async function escribir(lote: Lote, intl: boolean) {
     (async () => {
       if (!lote.eventos.length) return;
       const insertar = async (filas: FilaEvento[]) => {
-        let { error } = await db.from("ca_eventos").insert(filas).abortSignal(tope());
+        const guardar = () => db.from("ca_eventos").insert(filas).abortSignal(tope());
+        let { error } = await guardar();
         // Antes de 20261014120000 ca_eventos no tiene país: el evento vale más que el país, va sin él.
         if (error && SIN_COLUMNA.has(error.code ?? "")) {
-          const sinPais = filas.map(({ pais: _p, ...resto }) => resto);
-          ({ error } = await db.from("ca_eventos").insert(sinPais).abortSignal(tope()));
+          filas = filas.map(({ pais: _p, ...resto }) => resto);
+          ({ error } = await guardar());
+        }
+        if (rechazaEdicion(error)) {
+          sinEdiciones();
+          filas = filas.map(conPaisDeEdicion);
+          ({ error } = await guardar());
         }
         return error;
       };

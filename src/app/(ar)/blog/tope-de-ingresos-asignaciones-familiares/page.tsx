@@ -178,7 +178,7 @@ export default function Post() {
 
       <RespuestaPrimero actualizado={asignacionesFuentes().consultadoEl}>
         <p>
-          Para cobrar asignaciones familiares en {MES} hay que cumplir <strong>dos</strong>
+          Para cobrar asignaciones familiares en {MES} hay que cumplir <strong>dos</strong>{" "}
           condiciones a la vez: que el Ingreso del Grupo Familiar (IGF) no supere{" "}
           <strong>{$(V.topeIgfGrupo)}</strong> y que <strong>ninguna persona</strong> del grupo,
           por separado, supere <strong>{$(V.topeIgfIndividual)}</strong>. Si una sola se pasa del

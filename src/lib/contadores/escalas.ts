@@ -11,16 +11,16 @@ import {
 import {
   CATEGORIAS_COMERCIO,
   COMERCIO_FUENTES,
-  COMERCIO_HOMOLOGACION,
   MESES_COMERCIO,
+  respaldoComercioDe,
   type CategoriaComercioId,
 } from "@/data/convenios/comercio";
 import {
   CATEGORIAS_UOCRA,
   MESES_UOCRA,
   UOCRA_FUENTES,
-  UOCRA_HOMOLOGACIONES,
   ZONAS_UOCRA,
+  respaldoUocraDe,
   type CategoriaUocraId,
   type ZonaUocraId,
 } from "@/data/convenios/uocra";
@@ -29,6 +29,7 @@ import {
   MESES_UOCRA_577,
   RAMAS_UOCRA_577,
   UOCRA_577_FUENTES,
+  fuenteUocra577De,
   type CategoriaUocra577Id,
   type RamaUocra577Id,
 } from "@/data/convenios/uocra-577";
@@ -127,12 +128,6 @@ export function mesPorDefecto(f: FichaConvenio, hoy: string): string {
   return vigentes.length ? vigentes[vigentes.length - 1] : f.meses[0];
 }
 
-function fuenteUocra(mes: number): { fuentes: Fuente[]; homologacion: string } {
-  if (mes <= 5) return { fuentes: [UOCRA_FUENTES.acuerdoTramo1], homologacion: UOCRA_HOMOLOGACIONES.tramo1 };
-  if (mes <= 8) return { fuentes: [UOCRA_FUENTES.anexoTramo2, UOCRA_FUENTES.acuerdoTramo2], homologacion: UOCRA_HOMOLOGACIONES.tramo2 };
-  return { fuentes: [UOCRA_FUENTES.acuerdoTramo3], homologacion: UOCRA_HOMOLOGACIONES.tramo3 };
-}
-
 export type PedidoEscala = { convenio: string; categoria: string; mes?: string | null; zona?: string | null; rama?: string | null };
 
 export type ResultadoEscala = { ok: true; escala: Escala } | { ok: false; error: string; campo: string };
@@ -160,7 +155,7 @@ export function escala(p: PedidoEscala, hoy: string): ResultadoEscala {
     const sumas: Escala["sumas_no_remunerativas"] = [];
     if (m.noRemunerativo) sumas.push({ concepto: "Suma no remunerativa del acuerdo", monto: m.noRemunerativo, unidad: "mensual" });
     if (m.asignacionExtraordinaria) sumas.push({ concepto: "Asignación extraordinaria por única vez", monto: m.asignacionExtraordinaria, unidad: "mensual" });
-    const nueva = anio > 2026 || numMes >= 7;
+    const { fuentes, homologacion } = respaldoComercioDe(m.id);
     return {
       ok: true,
       escala: {
@@ -169,8 +164,8 @@ export function escala(p: PedidoEscala, hoy: string): ResultadoEscala {
         unidad: "mensual",
         basico: m.basicos[categoria.id as CategoriaComercioId],
         sumas_no_remunerativas: sumas,
-        fuentes: nueva ? [COMERCIO_FUENTES.escalas, COMERCIO_FUENTES.acuerdo] : [COMERCIO_FUENTES.acuerdoAnterior],
-        homologacion: nueva ? null : COMERCIO_HOMOLOGACION,
+        fuentes: [...fuentes],
+        homologacion,
         verificado_el: COMERCIO_FUENTES.consultadoEl,
         nota: m.advertencia ?? null,
       },
@@ -182,7 +177,7 @@ export function escala(p: PedidoEscala, hoy: string): ResultadoEscala {
     const z = zona!.id as ZonaUocraId;
     const cat = categoria.id as CategoriaUocraId;
     const snr = m.snr[cat][z];
-    const { fuentes, homologacion } = fuenteUocra(numMes);
+    const { fuentes, homologacion } = respaldoUocraDe(m);
     return {
       ok: true,
       escala: {
@@ -204,7 +199,6 @@ export function escala(p: PedidoEscala, hoy: string): ResultadoEscala {
     const z = zona!.id as ZonaUocraId;
     const cat = categoria.id as CategoriaUocra577Id;
     const snr = m.snr[cat][z];
-    const fuente = numMes <= 5 ? UOCRA_577_FUENTES.abrilMayo : numMes <= 8 ? UOCRA_577_FUENTES.junioAgosto : UOCRA_577_FUENTES.septiembreNoviembre;
     return {
       ok: true,
       escala: {
@@ -213,8 +207,8 @@ export function escala(p: PedidoEscala, hoy: string): ResultadoEscala {
         unidad: "hora",
         basico: m.jornales[rama!.id as RamaUocra577Id][cat][z],
         sumas_no_remunerativas: snr ? [{ concepto: "Suma no remunerativa (50% por quincena)", monto: snr, unidad: "mensual" }] : [],
-        fuentes: [fuente],
-        homologacion: fuenteUocra(numMes).homologacion,
+        fuentes: [fuenteUocra577De(m)],
+        homologacion: respaldoUocraDe(m).homologacion,
         verificado_el: UOCRA_577_FUENTES.consultadoEl,
         nota: "Jornal por hora con el adicional de zona incluido.",
       },

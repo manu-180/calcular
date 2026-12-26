@@ -1,4 +1,4 @@
-import { CATEGORIAS, TOPE_MAXIMO, type Categoria } from "@/data/monotributo";
+import { CATEGORIAS, type Categoria } from "@/data/monotributo";
 
 export type Actividad = "servicios" | "venta";
 
@@ -13,9 +13,11 @@ export type Cuota = {
   total: number;
 };
 
-export function categoriaParaFacturacion(facturacionAnual: number): Categoria | null {
-  if (facturacionAnual > TOPE_MAXIMO) return null;
-  return CATEGORIAS.find((c) => facturacionAnual <= c.ingresosBrutosMax) ?? null;
+export function categoriaParaFacturacion(
+  facturacionAnual: number,
+  escala: readonly Categoria[] = CATEGORIAS
+): Categoria | null {
+  return escala.find((c) => facturacionAnual <= c.ingresosBrutosMax) ?? null;
 }
 
 export function cuotaMensual(
@@ -43,7 +45,7 @@ export function calcular(
   trabajaEnRelacionDeDependencia: boolean
 ): ResultadoCalculo {
   const categoria = categoriaParaFacturacion(facturacionAnual);
-  if (!categoria) return { tipo: "excedido", tope: TOPE_MAXIMO };
+  if (!categoria) return { tipo: "excedido", tope: CATEGORIAS[CATEGORIAS.length - 1].ingresosBrutosMax };
   const cuota = cuotaMensual(categoria, actividad, trabajaEnRelacionDeDependencia);
   const facturacionMensualPromedio = facturacionAnual / 12;
   return {
@@ -77,7 +79,10 @@ export type CategoriaPorParametros =
  * la categoría que corresponda al mayor valor de sus parámetros —ingresos brutos, magnitudes
  * físicas o alquileres devengados—». Superar el máximo de K en cualquiera es exclusión.
  */
-export function categoriaPorParametros(p: ParametrosMonotributo): CategoriaPorParametros {
+export function categoriaPorParametros(
+  p: ParametrosMonotributo,
+  escala: readonly Categoria[] = CATEGORIAS
+): CategoriaPorParametros {
   const criterios = [
     ["ingresos", p.ingresos, (c: Categoria) => c.ingresosBrutosMax],
     ["superficie", p.superficieM2 ?? 0, (c: Categoria) => c.superficieM2],
@@ -87,57 +92,17 @@ export function categoriaPorParametros(p: ParametrosMonotributo): CategoriaPorPa
 
   let indice = 0;
   let manda: "ingresos" | "superficie" | "energia" | "alquileres" = "ingresos";
-  let porIngresos = CATEGORIAS[0];
+  let porIngresos = escala[0];
   for (const [nombre, valor, tope] of criterios) {
-    const i = CATEGORIAS.findIndex((c) => valor <= tope(c));
+    const i = escala.findIndex((c) => valor <= tope(c));
     if (i === -1) return { tipo: "excedido", parametro: nombre };
-    if (nombre === "ingresos") porIngresos = CATEGORIAS[i];
+    if (nombre === "ingresos") porIngresos = escala[i];
     if (i > indice) {
       indice = i;
       manda = nombre;
     }
   }
-  return { tipo: "ok", categoria: CATEGORIAS[indice], porIngresos, manda };
-}
-
-export type ResultadoRecategorizacion =
-  | { tipo: "excedido"; tope: number; actual: Categoria }
-  | {
-      tipo: "ok";
-      actual: Categoria;
-      nueva: Categoria;
-      movimiento: "sube" | "baja" | "igual";
-      cuotaActual: Cuota;
-      cuotaNueva: Cuota;
-      diferenciaMensual: number; // positiva si la nueva cuota es más cara
-    };
-
-export function compararRecategorizacion(
-  catActual: string,
-  facturacionAnual: number,
-  actividad: Actividad,
-  trabajaEnRelacionDeDependencia: boolean
-): ResultadoRecategorizacion | null {
-  const actual = CATEGORIAS.find((c) => c.cat === catActual);
-  if (!actual) return null;
-
-  const nueva = categoriaParaFacturacion(facturacionAnual);
-  if (!nueva) return { tipo: "excedido", tope: TOPE_MAXIMO, actual };
-
-  const idxActual = CATEGORIAS.indexOf(actual);
-  const idxNueva = CATEGORIAS.indexOf(nueva);
-  const cuotaActual = cuotaMensual(actual, actividad, trabajaEnRelacionDeDependencia);
-  const cuotaNueva = cuotaMensual(nueva, actividad, trabajaEnRelacionDeDependencia);
-
-  return {
-    tipo: "ok",
-    actual,
-    nueva,
-    movimiento: idxNueva > idxActual ? "sube" : idxNueva < idxActual ? "baja" : "igual",
-    cuotaActual,
-    cuotaNueva,
-    diferenciaMensual: cuotaNueva.total - cuotaActual.total,
-  };
+  return { tipo: "ok", categoria: escala[indice], porIngresos, manda };
 }
 
 export { formatARS } from "./formato";

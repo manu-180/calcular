@@ -14,6 +14,7 @@ import {
   TEXTOS,
   VIGENCIA,
 } from "@/data/servicios-esenciales";
+import { anioAR } from "@/lib/hoy";
 
 const entraron = ACTIVIDADES.filter(
   (a) => a.categoriaAntes === "no-listada" && a.categoria !== "no-listada",
@@ -22,24 +23,26 @@ const salieron = ACTIVIDADES.filter(
   (a) => a.categoria === "no-listada" && a.categoriaAntes !== "no-listada",
 );
 
-export const metadata: Metadata = {
-  title: "Servicios esenciales en una huelga: lista vigente 2026",
-  description: `La Ley 27.802 cambió la lista del art. 24 de la Ley 25.877: ${entraron.length} actividades entraron y ${salieron.length} salieron. Calculá la guardia mínima de tu actividad y los plazos.`,
-  alternates: { canonical: "/servicios-esenciales-huelga" },
-  openGraph: {
-    title: "La lista de servicios esenciales cambió, y ahora es ley (no decreto)",
-    description:
-      "El art. 101 de la Ley 27.802 reescribió el art. 24 de la Ley 25.877. Entraron como esenciales la recolección de residuos, el transporte de caudales y la seguridad privada; minería, correos, logística y agro salieron de la lista.",
-    url: "https://calcular.ar/servicios-esenciales-huelga",
-    images: [
-      {
-        url: "/og?t=Servicios%20esenciales&s=La%20lista%20vigente%2C%20las%20guardias%20minimas%20y%20los%20plazos",
-        width: 1200,
-        height: 630,
-      },
-    ],
-  },
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Servicios esenciales en una huelga: lista vigente ${anioAR()}`,
+    description: `La Ley 27.802 cambió la lista del art. 24 de la Ley 25.877: ${entraron.length} actividades entraron y ${salieron.length} salieron. Calculá la guardia mínima de tu actividad y los plazos.`,
+    alternates: { canonical: "/servicios-esenciales-huelga" },
+    openGraph: {
+      title: "La lista de servicios esenciales cambió, y ahora es ley (no decreto)",
+      description:
+        "El art. 101 de la Ley 27.802 reescribió el art. 24 de la Ley 25.877. Entraron como esenciales la recolección de residuos, el transporte de caudales y la seguridad privada; minería, correos, logística y agro salieron de la lista.",
+      url: "https://calcular.ar/servicios-esenciales-huelga",
+      images: [
+        {
+          url: "/og?t=Servicios%20esenciales&s=La%20lista%20vigente%2C%20las%20guardias%20minimas%20y%20los%20plazos",
+          width: 1200,
+          height: 630,
+        },
+      ],
+    },
+  };
+}
 
 const faqs = [
   {

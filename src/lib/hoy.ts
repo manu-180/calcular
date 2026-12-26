@@ -33,6 +33,12 @@ export function hoyAR(): string {
   return build && FECHA.test(build) ? build : relojAR();
 }
 
+/** El mediodía argentino del día que vale para el sitio, para las cuentas que piden un Date: con `new Date()`
+ *  un ensayo con CALCULAR_HOY las deja en el día real y no las prueba. */
+export function mediodiaDeHoy(): Date {
+  return new Date(`${hoyAR()}T15:00:00Z`);
+}
+
 /** El día con el que se compiló este bundle (next.config.ts lo inlinea), o null fuera de Next. */
 export function hoyDelBuild(): string | null {
   const build = process.env.CALCULAR_HOY_BUILD;
@@ -42,6 +48,11 @@ export function hoyDelBuild(): string | null {
 /** "2026-10" */
 export function periodoActualAR(): string {
   return hoyAR().slice(0, 7);
+}
+
+/** El año de los títulos y encabezados. Escrito a mano, el 1 de enero todo el sitio pasa a ser «del año pasado». */
+export function anioAR(): number {
+  return Number(hoyAR().slice(0, 4));
 }
 
 /**
@@ -57,6 +68,17 @@ export function vigenteEn<T>(items: readonly T[], periodoDe: (x: T) => string, p
 /** "septiembre-2026" / mes 9 + año 2026 → "2026-09". */
 export function periodoDeMes(m: { mes: number; anio: number }): string {
   return `${m.anio}-${String(m.mes).padStart(2, "0")}`;
+}
+
+/** "2026-12" → "2027-01" */
+export function mesSiguiente(periodo: string): string {
+  const [a, m] = periodo.split("-").map(Number);
+  return m === 12 ? `${a + 1}-01` : `${a}-${String(m + 1).padStart(2, "0")}`;
+}
+
+/** "2027-01" → "enero de 2027" */
+export function mesEnPalabras(periodo: string): string {
+  return fechaLarga(`${periodo}-01`).replace(/^\d+ de /, "");
 }
 
 /** "2026-09-20" → "20 de septiembre de 2026" */

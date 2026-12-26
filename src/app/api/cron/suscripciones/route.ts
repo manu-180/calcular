@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { avisarCompradores } from "@/lib/compra/aviso-escala";
 import { cronAutorizado } from "@/lib/cron";
 import { servicio } from "@/lib/supabase/servicio";
 import { enviarVersionesNuevas, reconciliar, type Suscripcion } from "@/lib/suscripcion/servidor";
@@ -15,6 +16,11 @@ export const maxDuration = 300;
 //      suscriptores. El deploy lo dispara datos-vivos (21:30 UTC), por eso este cron corre después.
 export async function GET(req: NextRequest) {
   if (!cronAutorizado(req.headers)) return new NextResponse("No autorizado", { status: 401 });
+  // Sólo lectura: a cuántos compradores se les escribiría, sin mandar nada.
+  if (req.nextUrl.searchParams.get("simular") === "compradores") {
+    const r = await avisarCompradores({ simular: true }).catch((e) => ({ error: e instanceof Error ? e.message : String(e) }));
+    return NextResponse.json(r, { status: "error" in r ? 502 : 200 });
+  }
   const hace3dias = new Date(Date.now() - 3 * 86400_000).toISOString();
   const { data, error } = await servicio()
     .from("ca_suscripciones")
@@ -40,5 +46,9 @@ export async function GET(req: NextRequest) {
     console.error("[cron/suscripciones] versiones:", e instanceof Error ? e.message : e);
     return { enviados: 0, fallidos: -1 };
   });
-  return NextResponse.json({ ok: fallidas === 0 && versiones.fallidos === 0, revisadas, fallidas, versiones });
+  const compradores = await avisarCompradores().catch((e) => {
+    console.error("[cron/suscripciones] compradores:", e instanceof Error ? e.message : e);
+    return { activo: true, elegidos: {}, enviados: 0, fallidos: -1 };
+  });
+  return NextResponse.json({ ok: fallidas === 0 && versiones.fallidos === 0 && compradores.fallidos === 0, revisadas, fallidas, versiones, compradores });
 }

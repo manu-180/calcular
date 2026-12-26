@@ -1,21 +1,31 @@
-// Verificación de la lógica del monotributo (categoría, cuota y recategorización).
+// Verificación de la lógica del monotributo (categoría, cuota, recategorización y aumento).
 // Correr con: npx tsx scripts/check_monotributo.ts
 //
 // Chequea: (1) la INTEGRIDAD INTERNA de la tabla oficial de ARCA (cada total = impuesto
-// integrado + SIPA + obra social, y los topes de facturación son estrictamente crecientes
-// — valida que la escala fue transcripta sin errores), (2) categoriaParaFacturacion en sus
-// bordes (0, tope exacto de cada categoría, por encima del tope máximo), (3) cuotaMensual
-// (servicios vs venta, y el descuento de SIPA+OS para quien ya aporta en relación de
-// dependencia), (4) calcular (excedido, margen, porcentaje sobre facturación) y
-// (5) compararRecategorizacion (sube / baja / igual y el signo de la diferencia).
+// integrado + SIPA + obra social, y los topes de facturación son estrictamente crecientes),
+// (2) categoriaParaFacturacion en sus bordes (0, tope exacto de cada categoría, por encima del
+// tope máximo), (3) cuotaMensual (servicios vs venta, y el descuento de SIPA+OS para quien ya
+// aporta en relación de dependencia), (4) calcular (excedido, margen, porcentaje sobre
+// facturación), (5) compararTramite (con los topes de la tabla nueva, que son los que usa ARCA),
+// (6) la ventana derivada de la fecha, (7) la cuenta del aumento contra lo que publicó ARCA y
+// (8) el cargador de la tabla (scripts/gen_monotributo.ts): qué publica solo y qué no.
 
-import { CATEGORIAS, TOPE_MAXIMO, ventanaRecategorizacion } from "../src/data/monotributo";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import {
-  categoriaParaFacturacion,
-  cuotaMensual,
-  calcular,
-  compararRecategorizacion,
-} from "../src/lib/monotributo";
+  CATEGORIAS,
+  TOPE_MAXIMO,
+  siguienteActualizacion,
+  ventanaRecategorizacion,
+  type Categoria,
+  type EscalaMonotributo,
+} from "../src/data/monotributo";
+import { ESCALA_ANTERIOR, ESCALA_PROXIMA, ESCALA_VIGENTE } from "../src/data/monotributo-escala";
+import { categoriaParaFacturacion, cuotaMensual, calcular } from "../src/lib/monotributo";
+import { hoyAR } from "../src/lib/hoy";
+import { aumentoDeLaPagina, datosDelTramite, semestreDe } from "../src/lib/monotributo-aumento";
+import { compararTramite, moverEscala, type DatosDelTramite } from "../src/lib/monotributo-tramite";
+import { IMPORTES, decidir, leerTablas, problemasDe, renderizar, type Escalas } from "./gen_monotributo";
 
 let fallas = 0;
 
@@ -144,40 +154,62 @@ check(
 }
 
 // ===========================================================================
-// compararRecategorizacion — sube / baja / igual
+// (5) compararTramite: la recategorización con los topes que usa ARCA
 // ===========================================================================
 
-check("recategorización con categoría inexistente → null", compararRecategorizacion("Z", 5_000_000, "servicios", false) === null);
+const CON_LA_VIGENTE: DatosDelTramite = {
+  estado: "vigente",
+  mes: "agosto",
+  mesDePublicacion: "julio",
+  textoCierre: "hasta el 5 de agosto",
+  dozeMeses: "julio y junio",
+  periodoCerrado: true,
+  piso: 1,
+  coeficiente: 1,
+  techo: 1,
+  faltan: [],
+};
+const SUBE_11: DatosDelTramite = { ...CON_LA_VIGENTE, estado: "estimado", piso: 1.09, coeficiente: 1.11, techo: 1.12, faltan: ["diciembre"] };
+const TOPE_A = CATEGORIAS[0].ingresosBrutosMax;
+
+function comparar(cat: string, facturacion: number, d: DatosDelTramite, proxima: EscalaMonotributo | null = null) {
+  const r = compararTramite(cat, facturacion, "servicios", false, d, proxima);
+  if (r?.tipo !== "ok") throw new Error(`esperaba una categoría para ${cat} con ${facturacion}`);
+  return r;
+}
+
+check("recat con categoría inexistente → null", compararTramite("Z", 5_000_000, "servicios", false, CON_LA_VIGENTE, null) === null);
+check(
+  "recat por encima del máximo de hoy → excedido, aunque la tabla nueva lo cubra",
+  compararTramite("K", TOPE_MAXIMO + 1, "servicios", false, SUBE_11, null)?.tipo === "excedido",
+);
 
 {
-  // Estoy en A pero facturé como para una categoría más alta → sube, diferencia positiva.
-  const r = compararRecategorizacion("A", CATEGORIAS[4].ingresosBrutosMax, "servicios", false);
-  check("recat A→arriba: tipo ok", r?.tipo === "ok");
-  if (r?.tipo === "ok") {
-    check("recat A→arriba: movimiento sube", r.movimiento === "sube");
-    check("recat A→arriba: diferencia mensual positiva (cuota más cara)", r.diferenciaMensual > 0);
-  }
+  const sube = comparar("A", CATEGORIAS[4].ingresosBrutosMax, CON_LA_VIGENTE);
+  check("recat A→E: sube y la cuota es más cara", sube.movimiento === "sube" && sube.nueva.cat === "E" && sube.diferencia > 0);
+
+  const baja = comparar("E", 1_000_000, CON_LA_VIGENTE);
+  check("recat E→A: baja y la cuota es más barata", baja.movimiento === "baja" && baja.nueva.cat === "A" && baja.diferencia < 0);
+  check("recat E→A: el ahorro se mide contra quedarse en la E", baja.cuotaSiNoCambia.total === baja.cuotaHoy.total);
+
+  const igual = comparar("A", 5_000_000, CON_LA_VIGENTE);
+  check("recat A→A con la misma tabla: igual y diferencia 0", igual.movimiento === "igual" && aprox(igual.diferencia, 0));
 }
 
 {
-  // Estoy en E pero facturé poco → baja, diferencia negativa.
-  const r = compararRecategorizacion("E", 1_000_000, "servicios", false);
-  check("recat E→abajo: movimiento baja", r?.tipo === "ok" && r.movimiento === "baja");
-  check("recat E→abajo: diferencia mensual negativa", r?.tipo === "ok" && r.diferenciaMensual < 0);
-}
+  // Lo que la página contaba mal hasta el 24/12/2026: comparaba con el tope de hoy y mandaba a subir a
+  // quien con la tabla nueva se queda donde está.
+  const r = comparar("A", TOPE_A * 1.05, SUBE_11);
+  check("5 % arriba del tope de hoy con una suba de 11 %: sigue en la A", r.movimiento === "igual" && r.conTopesDeHoy === "B" && r.otraPosible === null);
+  check("el tope que se informa es el nuevo", aprox(r.topeDeLaMisma, TOPE_A * 1.11, 0.01), r.topeDeLaMisma);
+  check("y la cuota es la de la tabla nueva", aprox(r.cuotaNueva.total, r.cuotaHoy.total * 1.11, 0.03), r.cuotaNueva.total);
 
-{
-  // Misma categoría → igual, diferencia 0.
-  const facturacion = 5_000_000; // categoría A
-  const r = compararRecategorizacion("A", facturacion, "servicios", false);
-  check("recat A→A: movimiento igual", r?.tipo === "ok" && r.movimiento === "igual");
-  check("recat A→A: diferencia mensual 0", r?.tipo === "ok" && aprox(r.diferenciaMensual, 0));
-}
+  const alLimite = comparar("A", TOPE_A * 1.1, SUBE_11);
+  check("entre el piso y la estimación: avisa que le puede tocar la B", alLimite.nueva.cat === "A" && alLimite.otraPosible === "B");
 
-{
-  // Recategorización que excede el tope máximo.
-  const r = compararRecategorizacion("A", TOPE_MAXIMO + 1, "servicios", false);
-  check("recat hacia excedido → tipo excedido", r?.tipo === "excedido");
+  const proxima = { desde: "2027-02-01", consultadoEl: "2027-01-15", categorias: moverEscala(CATEGORIAS, 1.1143) };
+  const publicada = comparar("A", TOPE_A * 1.1, { ...SUBE_11, estado: "oficial" }, proxima);
+  check("con la tabla publicada manda la tabla, no la estimación", publicada.nueva.cat === "A" && publicada.otraPosible === null && publicada.topeDeLaMisma === proxima.categorias[0].ingresosBrutosMax);
 }
 
 // ===========================================================================
@@ -193,6 +225,7 @@ function enAR(iso: string): Date {
 }
 
 {
+  const TABLA_DE_AGOSTO = { desde: "2026-08-01", consultadoEl: "2026-07-29" };
   const casos: Array<{
     hoy: string;
     cierre: string;
@@ -200,7 +233,6 @@ function enAR(iso: string): Date {
     dias: number;
     rigeDesde: string;
   }> = [
-    // Dentro de la ventana de agosto: hasta el 5 inclusive.
     { hoy: "2026-08-01", cierre: "2026-08-05", abierta: true, dias: 4, rigeDesde: "agosto de 2026" },
     { hoy: "2026-08-05", cierre: "2026-08-05", abierta: true, dias: 0, rigeDesde: "agosto de 2026" },
     // El día 6 pasa sola a la ventana de febrero del año siguiente.
@@ -214,27 +246,149 @@ function enAR(iso: string): Date {
   ];
 
   for (const c of casos) {
-    const v = ventanaRecategorizacion(enAR(c.hoy));
+    const v = ventanaRecategorizacion(enAR(c.hoy), TABLA_DE_AGOSTO);
     check(`ventana ${c.hoy} → cierre ${c.cierre}`, v.cierreISO === c.cierre, v.cierreISO);
     check(`ventana ${c.hoy} → abierta=${c.abierta}`, v.abierta === c.abierta, v.abierta);
     check(`ventana ${c.hoy} → faltan ${c.dias} días`, v.diasParaElCierre === c.dias, v.diasParaElCierre);
     check(`ventana ${c.hoy} → rige desde ${c.rigeDesde}`, v.rigeDesde === c.rigeDesde, v.rigeDesde);
   }
 
-  const ago = ventanaRecategorizacion(enAR("2026-08-05"));
+  // Novedad 5497 de ARCA (15/1/2026): el trámite abre el día que publica la tabla nueva.
+  const publicada = { desde: "2027-02-01", consultadoEl: "2027-01-15" };
+  for (const [hoy, abierta] of [["2027-01-14", false], ["2027-01-15", true], ["2027-01-31", true], ["2027-02-05", true], ["2027-02-06", false]] as const) {
+    check(`ventana ${hoy} con la tabla publicada el 15/1 → abierta=${abierta}`, ventanaRecategorizacion(enAR(hoy), publicada).abierta === abierta);
+  }
+
+  const ago = ventanaRecategorizacion(enAR("2026-08-05"), TABLA_DE_AGOSTO);
   check("ventana agosto: texto de cierre", ago.textoCierre === "hasta el 5 de agosto de 2026", ago.textoCierre);
   check("ventana agosto: rige hasta enero del año siguiente", ago.rigeHasta === "enero de 2027", ago.rigeHasta);
-  check("ventana agosto: 12 meses evaluados", ago.dozeMeses === "agosto de 2025 y julio de 2026", ago.dozeMeses);
+  // Ley 24.977, Anexo, art. 9: los doce meses cierran con el semestre calendario.
+  check("ventana agosto: 12 meses evaluados", ago.dozeMeses === "julio de 2025 y junio de 2026", ago.dozeMeses);
 
-  const feb = ventanaRecategorizacion(enAR("2027-02-01"));
+  const feb = ventanaRecategorizacion(enAR("2027-02-01"), TABLA_DE_AGOSTO);
   check("ventana febrero: texto de cierre", feb.textoCierre === "hasta el 5 de febrero de 2027", feb.textoCierre);
   check("ventana febrero: rige hasta julio del mismo año", feb.rigeHasta === "julio de 2027", feb.rigeHasta);
-  check("ventana febrero: 12 meses evaluados", feb.dozeMeses === "febrero de 2026 y enero de 2027", feb.dozeMeses);
+  check("ventana febrero: 12 meses evaluados", feb.dozeMeses === "enero y diciembre de 2026", feb.dozeMeses);
 
   // Anti-drift: la ventana derivada de HOY nunca puede estar vencida.
   const hoyV = ventanaRecategorizacion();
-  check("ventana de hoy no está vencida", new Date(`${hoyV.cierreISO}T23:59:00-03:00`).getTime() >= Date.now(), hoyV);
+  check("ventana de hoy no está vencida", hoyV.cierreISO >= hoyAR(), hoyV);
   check("ventana de hoy: mes válido (2 u 8)", hoyV.mes === 2 || hoyV.mes === 8, hoyV.mes);
+}
+
+// ===========================================================================
+// (7) LA CUENTA DEL AUMENTO contra lo que publicó ARCA
+// ===========================================================================
+
+const SIGUIENTE = siguienteActualizacion(ESCALA_VIGENTE.desde);
+
+{
+  const s = semestreDe(ESCALA_VIGENTE.desde);
+  const problemas = problemasDe(CATEGORIAS, ESCALA_ANTERIOR.categorias, s);
+  check("la tabla vigente es la anterior movida por un solo coeficiente, el del IPC", problemas.length === 0, problemas.slice(0, 5));
+  if (s.publicados === 6) {
+    const columnas = [...IMPORTES, "totalServicios", "totalVenta"] as const;
+    const lejos = moverEscala(ESCALA_ANTERIOR.categorias, s.coeficiente).flatMap((c, i) =>
+      columnas.filter((k) => Math.abs(c[k] - CATEGORIAS[i][k]) > 0.025).map((k) => `${c.cat} ${k}: ${c[k]} y ARCA ${CATEGORIAS[i][k]}`),
+    );
+    check("nuestra cuenta da lo que publicó ARCA en los 99 importes (hasta 2 centavos)", lejos.length === 0, lejos.slice(0, 5));
+  }
+
+  const p = semestreDe(SIGUIENTE);
+  check("la estimación queda entre el piso y el techo", p.piso <= p.coeficiente && p.coeficiente <= p.techo, p);
+  check("el semestre tiene seis meses y cuenta bien los publicados", p.meses.length === 6 && p.meses.filter((m) => m.variacion !== null).length === p.publicados, p);
+
+  const a = aumentoDeLaPagina();
+  check(
+    "la página del aumento trae las 11 categorías con cuota y tope más altos",
+    a.despues.length === 11 && a.despues.every((c, i) => c.totalServicios > a.antes[i].totalServicios && c.ingresosBrutosMax > a.antes[i].ingresosBrutosMax),
+  );
+
+  const t = datosDelTramite();
+  check("la calculadora pide los mismos doce meses que anuncia la página", t.dozeMeses === ventanaRecategorizacion().dozeMeses, t.dozeMeses);
+  check("los primeros días del mes en que cambia la tabla se usa la vigente", datosDelTramite(enAR(`${ESCALA_VIGENTE.desde.slice(0, 8)}03`)).estado === "vigente");
+  check("antes de que cambie, no", datosDelTramite(enAR(`${SIGUIENTE.slice(0, 8)}03`)).estado !== "vigente");
+}
+
+// ===========================================================================
+// (8) EL CARGADOR: qué publica solo y qué deja para una persona
+// ===========================================================================
+
+const enPesos = (n: number) => `$${n.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+/** Con las tres trampas de la página real: un comentario con una fecha vieja, el atributo summary con otra
+ *  y una columna comentada en el medio de cada fila. */
+function htmlDeArca(desde: string, categorias: readonly Categoria[]): string {
+  const [anio, mes, dia] = desde.split("-");
+  const filas = categorias.map((c) => {
+    const importes = [c.alquileresMax, c.precioUnitarioMax, c.impuestoServicios, c.impuestoVenta, c.sipa, c.obraSocial, c.totalServicios, c.totalVenta];
+    return `<tr><th scope="row">${c.cat}</th><td>${enPesos(c.ingresosBrutosMax)} </td><!--<td>No excluida</td>--><td>Hasta ${c.superficieM2} m&#178;</td><td>Hasta ${c.energiaKw} kWh</td>${importes.map((n) => `<td>${enPesos(n)}&nbsp;</td>`).join("")}</tr>`;
+  });
+  return `<!-- VALORES VIGENTES DESDE EL 01/07/2022 --><h3>Valores de aplicación desde el ${Number(dia)}/${mes}/${anio}</h3>
+<table summary="Categorías, vigente desde el 01/08/2024"><tr><th>Categoría</th><th>Ingresos brutos</th></tr>${filas.join("\n")}</table>`;
+}
+
+const diasAntes = (iso: string, dias: number) => new Date(Date.parse(`${iso}T12:00:00Z`) - dias * 86_400_000).toISOString().slice(0, 10);
+
+{
+  const actual: Escalas = { anterior: ESCALA_ANTERIOR, vigente: ESCALA_VIGENTE, proxima: null };
+  const suba = 1.1143;
+  const conIpcCompleto = () => ({ ...semestreDe(SIGUIENTE), publicados: 6, piso: suba, coeficiente: suba, techo: suba });
+  const publicada = (desde: string, categorias: readonly Categoria[]) => leerTablas(htmlDeArca(desde, categorias));
+
+  const [leida] = publicada(ESCALA_VIGENTE.desde, CATEGORIAS);
+  check(
+    "lee la tabla de ARCA sin confundirse con las fechas viejas del HTML",
+    leida.desde === ESCALA_VIGENTE.desde && JSON.stringify(leida.categorias) === JSON.stringify(CATEGORIAS),
+    leida,
+  );
+  check("la misma tabla el mismo día: nada que escribir", decidir([leida], ESCALA_VIGENTE.consultadoEl, actual).tipo === "al-dia");
+  const otroDia = decidir([leida], diasAntes(SIGUIENTE, 1), actual);
+  check(
+    "la misma tabla otro día: sólo cambia la fecha de consulta",
+    otroDia.tipo === "verificada" &&
+      otroDia.escalas.vigente.consultadoEl === diasAntes(SIGUIENTE, 1) &&
+      otroDia.escalas.vigente.categorias === ESCALA_VIGENTE.categorias &&
+      otroDia.escalas.anterior === ESCALA_ANTERIOR,
+    otroDia,
+  );
+
+  const nueva = moverEscala(CATEGORIAS, suba);
+  const dia = diasAntes(SIGUIENTE, 17);
+  const d = decidir(publicada(SIGUIENTE, nueva), dia, actual, conIpcCompleto);
+  check(
+    "la tabla nueva queda como próxima y la vigente no se toca",
+    d.tipo === "escribir" && d.escalas.proxima?.desde === SIGUIENTE && d.escalas.proxima.consultadoEl === dia && d.escalas.vigente === ESCALA_VIGENTE,
+    d,
+  );
+  if (d.tipo === "escribir") {
+    check("al otro día no la vuelve a anunciar", decidir(publicada(SIGUIENTE, nueva), diasAntes(SIGUIENTE, 16), d.escalas, conIpcCompleto).tipo === "verificada");
+    check("dos días antes de regir sigue como próxima", decidir([], diasAntes(SIGUIENTE, 2), d.escalas).tipo === "al-dia");
+    const v = decidir([], diasAntes(SIGUIENTE, 1), d.escalas);
+    check(
+      "la víspera pasa a vigente, aunque ARCA no conteste",
+      v.tipo === "escribir" && v.escalas.vigente.desde === SIGUIENTE && v.escalas.anterior === ESCALA_VIGENTE && v.escalas.proxima === null,
+      v,
+    );
+  }
+
+  const conError = (cambio: (t: Categoria[]) => void) => {
+    const t = nueva.map((c) => ({ ...c }));
+    cambio(t);
+    return decidir(publicada(SIGUIENTE, t), dia, actual, conIpcCompleto).tipo;
+  };
+  check("un importe mal escrito no se publica", conError((t) => { t[3].sipa += 1000; }) === "revisar");
+  check("un total que no suma no se publica", conError((t) => { t[5].totalVenta += 1; }) === "revisar");
+  check("una categoría de menos no se publica", conError((t) => { t.pop(); }) === "revisar");
+  check("un aumento que no es el del IPC no se publica", decidir(publicada(SIGUIENTE, moverEscala(CATEGORIAS, 1.2)), dia, actual, conIpcCompleto).tipo === "revisar");
+  check("una fecha que no es 1/2 ni 1/8 no se publica", decidir(publicada("2027-03-01", nueva), dia, actual, conIpcCompleto).tipo === "revisar");
+  check("un cambio en la tabla que ya rige no se publica solo", decidir(publicada(ESCALA_VIGENTE.desde, nueva), dia, actual).tipo === "revisar");
+}
+
+{
+  const archivo = readFileSync(path.join(process.cwd(), "src/data/monotributo-escala.ts"), "utf8").replace(/\r\n/g, "\n");
+  const esperado = renderizar({ anterior: ESCALA_ANTERIOR, vigente: ESCALA_VIGENTE, proxima: ESCALA_PROXIMA });
+  check("monotributo-escala.ts es exactamente lo que escribe el cargador", archivo === esperado);
 }
 
 // ===========================================================================

@@ -146,13 +146,13 @@ export function calcularVeteranos(e: EntradaVeteranos = {}): ResultadoVeteranos 
     avisos.push({
       tono: "info",
       texto:
-        "No cargaste ningún derechohabiente. A falta de los enumerados en el art. 53 de la Ley 24.241, el beneficio pasa a los padres incapacitados para el trabajo y a cargo del causante. Los padres de quienes murieron en combate acceden con la sola acreditación del vínculo.",
+        "No marcaste a nadie de la familia. Si no hay viuda, viudo, conviviente ni hijos con derecho (los del art. 53 de la Ley 24.241), la pensión pasa a los padres que no pueden trabajar y dependían del veterano. Los padres de quienes murieron en combate sólo tienen que acreditar el vínculo.",
     });
   } else {
     avisos.push({
       tono: "info",
       texto:
-        "La pensión derivada es el 100% del beneficio del causante, no el 70% del régimen general. Y si se extingue el derecho de alguno de los copartícipes, el beneficio de los demás se recalcula con exclusión de ese.",
+        "La familia cobra el 100% de la pensión del veterano, no el 70% del régimen general. Y si alguno pierde el derecho (un hijo que cumple la edad, por ejemplo), se vuelve a repartir entre los demás.",
     });
   }
 

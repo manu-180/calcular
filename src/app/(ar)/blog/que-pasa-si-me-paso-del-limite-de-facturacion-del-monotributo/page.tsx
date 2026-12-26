@@ -10,9 +10,9 @@ import {
   TOPE_MAXIMO,
   VIGENCIA,
   RECATEGORIZACION,
-  ventanaRecategorizacion,
 } from "@/data/monotributo";
 import { formatARS } from "@/lib/formato";
+import { anioAR } from "@/lib/hoy";
 
 // La ventana de recategorización se deriva de la fecha (data/monotributo.ts): revalidar cada
 // hora hace que el bloque de "próxima ventana" no se quede viejo entre deploys.
@@ -25,12 +25,12 @@ const catA = CATEGORIAS[0];
 const catK = CATEGORIAS[CATEGORIAS.length - 1];
 const precioUnitarioMax = catK.precioUnitarioMax;
 
-const titulo = "Me pasé del límite del monotributo: qué pasa (2026)";
+const titulo = () => `Me pasé del límite del monotributo: qué pasa (${anioAR()})`;
 const descripcion =
   "Si superás el tope de tu categoría podés recategorizarte o quedar excluido y pasar al Régimen General. Cómo funciona y los topes oficiales de ARCA.";
 
-export const metadata: Metadata = {
-  title: titulo,
+export const generateMetadata = (): Metadata => ({
+  title: titulo(),
   description: descripcion,
   alternates: {
     canonical: "/blog/que-pasa-si-me-paso-del-limite-de-facturacion-del-monotributo",
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
       },
     ],
   },
-};
+});
 
 const faqs = [
   {
@@ -53,7 +53,7 @@ const faqs = [
     a: "No necesariamente. El monotributo mira lo que facturaste en los últimos 12 meses, no un mes suelto. Si en ese período pasaste el tope de tu categoría pero seguís por debajo del tope máximo del régimen, lo que corresponde es recategorizarte en la próxima ventana, no quedar afuera.",
   },
   {
-    q: "¿Cuál es el tope máximo de facturación del monotributo en 2026?",
+    q: "¿Cuál es el tope máximo de facturación del monotributo?",
     a: `Desde ${VIGENCIA.desde}, el tope máximo es ${formatARS(TOPE_MAXIMO, 0)} de ingresos brutos en los últimos 12 meses (categoría K), tanto para servicios como para venta de cosas muebles. Si superás ese monto, quedás excluido del régimen automáticamente y tenés que pasar al Régimen General.`,
   },
   {
@@ -66,7 +66,7 @@ const faqs = [
   },
   {
     q: "¿Cuándo me puedo recategorizar?",
-    a: `La recategorización se hace dos veces al año, en febrero y en agosto, hasta el día 5. Se evalúan ${RECATEGORIZACION.periodoEvaluado}. La próxima ventana es ${RECATEGORIZACION.proximaVentana}. Si en ese período cambiaste de categoría, ahí lo regularizás.`,
+    a: `La recategorización se hace dos veces al año, en febrero y en agosto, hasta el día 5. Para la próxima se suma ${RECATEGORIZACION.periodoEvaluado}, se compara con los topes nuevos y tenés tiempo ${RECATEGORIZACION.proximaVentana}.`,
   },
   {
     q: "¿Conviene esperar a la recategorización o adelantarme?",
@@ -80,7 +80,7 @@ export default function Post() {
     "@graph": [
       ORGANIZACION,
       articleSchema({
-        titulo,
+        titulo: titulo(),
         descripcion,
         url: "/blog/que-pasa-si-me-paso-del-limite-de-facturacion-del-monotributo",
         modificado: PUBLICADO_ISO,
@@ -237,15 +237,14 @@ export default function Post() {
         </h2>
         <p className="text-zinc-600">
           La recategorización se hace <strong>dos veces al año, en febrero y en agosto</strong>,
-          y el trámite está abierto hasta el día 5 de cada uno de esos meses. Se evalúan{" "}
-          {RECATEGORIZACION.periodoEvaluado}: sumás todo lo que facturaste en ese año móvil y mirás
-          en qué categoría caés.
+          y el trámite está abierto hasta el día 5 de cada uno de esos meses. Para la próxima
+          se suma {RECATEGORIZACION.periodoEvaluado} y se compara con los topes nuevos, que ARCA publica a
+          mediados de enero y de julio.
         </p>
         <div className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900">
           <p>
-            <strong>Próxima ventana: {RECATEGORIZACION.proximaVentana}.</strong> Si entre{" "}
-            {ventanaRecategorizacion().dozeMeses} superaste el tope de tu categoría, esa es la
-            ventana para ponerte al día sin que ARCA te recategorice de oficio.
+            <strong>Tenés tiempo {RECATEGORIZACION.proximaVentana}.</strong> Si pasaste el tope nuevo de tu
+            categoría, es el momento de ponerte al día sin que ARCA te recategorice de oficio.
           </p>
         </div>
         <p className="text-zinc-600">
@@ -316,8 +315,8 @@ export default function Post() {
         <ol className="space-y-3">
           {[
             {
-              t: "Sumá siempre los últimos 12 meses, no el año calendario",
-              d: "Se mira un año que se va corriendo. Cada mes que cierra, sale el de hace 13 meses y entra el actual. Mirá ese total, no el de enero a diciembre.",
+              t: "Controlá todos los meses los últimos 12, no solo antes del trámite",
+              d: "Para quedar excluido, ARCA mira un año que se va corriendo: cada mes que cierra, sale el de hace 13 meses y entra el actual. Para recategorizarte se cuentan años fijos: de enero a diciembre en febrero, y de julio a junio en agosto.",
             },
             {
               t: "Dejá un margen antes del tope",

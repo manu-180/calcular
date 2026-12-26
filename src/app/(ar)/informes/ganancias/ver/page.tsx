@@ -7,13 +7,13 @@ import { ID_PAGO, dentroDelCupoEntrega, ipDelPedido, numeroDeInforme } from "@/l
 import { datosDelPago } from "@/lib/prefill/servidor";
 import { prefill } from "@/lib/prefill/ganancias";
 import { InformeGananciasEntrega } from "@/components/informe-ganancias/Entrega";
-import { RUTA_LANDING_INFORME, SLUG_INFORME } from "../_modelo";
+import { ANIO_FISCAL, RUTA_LANDING_INFORME, SLUG_INFORME } from "../_modelo";
 
 // Cada carga re-verifica el pago contra MercadoPago: nunca se cachea ni se indexa.
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Informe de Ganancias 2026",
+  title: `Informe de Ganancias ${ANIO_FISCAL}`,
   robots: { index: false, follow: false, nocache: true },
 };
 
@@ -118,7 +118,7 @@ function Aviso({ titulo, children }: { titulo: string; children: ReactNode }) {
       <div className="rounded-[1.75rem] bg-zinc-900/[0.035] p-1.5 ring-1 ring-zinc-900/5">
         <div className="space-y-4 rounded-[calc(1.75rem-0.375rem)] bg-white p-6 text-zinc-600 shadow-[var(--shadow-apoyo)] sm:p-8">
           <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-emerald-700">
-            Informe de Ganancias 2026
+            Informe de Ganancias {ANIO_FISCAL}
           </p>
           <h1 className="text-2xl font-bold tracking-tight text-zinc-900">{titulo}</h1>
           {children}

@@ -289,9 +289,10 @@ check(
     aprox(actualizacionHastaHoy(U, "6-a-12").coeficiente, 1, 1e-9),
   );
 
-  // El IPC tiene que existir para cada mes publicado: sin eso la comparación no se muestra.
-  const sinIPC = MESES_CUOTA.filter((m) => varMensualIPC(m.periodo) === null).map((m) => m.periodo);
-  check("hay IPC mensual para todos los meses publicados", sinIPC.length === 0, sinIPC);
+  // Al último mes le puede faltar el IPC: se publican por separado y la página, sin él, no muestra esa
+  // comparación. Exigirlo frenó la canasta de noviembre del 15 al 23/12/2026.
+  const sinIPC = MESES_CUOTA.filter((m) => m.periodo !== U.periodo && varMensualIPC(m.periodo) === null).map((m) => m.periodo);
+  check("hay IPC mensual para todos los meses anteriores al último", sinIPC.length === 0, sinIPC);
 }
 
 // ===========================================================================

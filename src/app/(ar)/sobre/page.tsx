@@ -3,6 +3,7 @@ import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { UltimoCambio } from "@/components/novedades/UltimoCambio";
 import { AUTOR, ORGANIZACION } from "@/lib/schema";
+import { anioAR } from "@/lib/hoy";
 
 export const metadata: Metadata = {
   title: "Sobre CalculAR: quién hace el sitio y cómo se verifica",
@@ -160,7 +161,7 @@ export default function SobrePage() {
             <Link href="/monotributo" className="text-emerald-700 underline">
               Monotributo
             </Link>
-            : categoría y cuota 2026, con recategorización.
+            : categoría y cuota {anioAR()}, con recategorización.
           </li>
           <li>
             •{" "}

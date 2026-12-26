@@ -10,6 +10,9 @@
 // tocó art. 26 inc. h plazo fijo, art. 85 inc. k alquileres y art. 57 hacienda).
 
 export const GANANCIAS_VIGENCIA = "2do semestre 2026 (julio a diciembre)";
+/** El año y el semestre de la escala cargada, no los del calendario: en enero ARCA tarda unas semanas en publicar. */
+export const GANANCIAS_ANIO = Number(/20\d\d/.exec(GANANCIAS_VIGENCIA)![0]);
+export const GANANCIAS_SEMESTRE = `${GANANCIAS_VIGENCIA.startsWith("1") ? "primer" : "segundo"} semestre de ${GANANCIAS_ANIO}`;
 
 // Deducciones personales art. 30 LIG — importes ANUALES.
 export const DEDUCCIONES = {
