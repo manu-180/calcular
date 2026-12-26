@@ -46,7 +46,7 @@ const crearFaqs = ({ MES_TXT, CP_REF, redondeo }: DatosDelMes) => [
   },
   {
     q: "¿De dónde salen estos valores?",
-    a: `De las planillas salariales firmadas que publica FADEEAC cada mes para el CCT 40/89, según el acuerdo del 13/3/2026 homologado por la Disposición DNRyRT 455/2026. No sacamos los básicos aplicando un porcentaje: cada mes sale de su planilla. El básico es el mismo en todo el país; los coeficientes 1,20 y 1,40 del sur se aplican a viáticos y recargos por zona, no al básico.`,
+    a: `De las planillas salariales firmadas que publica FADEEAC cada mes para el CCT 40/89, según los acuerdos del 13/3/2026 y del 18/9/2026, homologados por las Disposiciones DNRyRT 455/2026 y 1277/2026. No sacamos los básicos aplicando un porcentaje: cada mes sale de su planilla. El básico es el mismo en todo el país; los coeficientes 1,20 y 1,40 del sur se aplican a viáticos y recargos por zona, no al básico.`,
   },
 ];
 

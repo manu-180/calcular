@@ -12,8 +12,10 @@
 //
 // Correr con: npx tsx scripts/check_camioneros.ts
 
+import { readFileSync } from "node:fs";
 import {
   CAMIONEROS_BASE_MAYO,
+  CAMIONEROS_HOMOLOGACION,
   CATEGORIAS_CAMIONEROS,
   ESCALAS_POR_MES,
   MESES_CAMIONEROS,
@@ -181,6 +183,16 @@ for (let i = 0; i < ordenEsperado.length - 1; i++) {
   const a = CAMIONEROS_BASE_MAYO[ordenEsperado[i]];
   const b = CAMIONEROS_BASE_MAYO[ordenEsperado[i + 1]];
   check(a > b, `${ordenEsperado[i]} ($${a.toFixed(0)}) > ${ordenEsperado[i + 1]} ($${b.toFixed(0)})`);
+}
+
+// Con el acuerdo de septiembre la tabla de diciembre siguió citando la disposición de marzo: estaba escrita a mano.
+const anteriores = [...new Set(MESES_CAMIONEROS.map((m) => m.homologacion))].filter((h) => h !== CAMIONEROS_HOMOLOGACION);
+const numero = (h: string) => h.match(/\d+\/\d{4}/)?.[0] ?? h;
+for (const p of ["src/app/(ar)/convenios/camioneros/page.tsx", "src/app/(ar)/sueldo-neto/camioneros/page.tsx"]) {
+  const viejas = readFileSync(p, "utf8")
+    .split("\n")
+    .filter((l) => anteriores.some((h) => l.includes(numero(h))) && !l.includes(numero(CAMIONEROS_HOMOLOGACION)));
+  check(viejas.length === 0, `${p}: ninguna frase cita sólo una homologación anterior`);
 }
 
 console.log("");

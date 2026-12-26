@@ -212,7 +212,7 @@ export default function CamionerosPage() {
           Escala de básicos de {MES_TXT}
         </h2>
         <p className="text-sm text-zinc-600">
-          Valores según la Disposición DNRyRT 455/2026. El CCT 40/89 tiene{" "}
+          Valores según la {MES.homologacion}. El CCT 40/89 tiene{" "}
           <strong>una sola escala nacional</strong>: no cambia por zona ni por provincia.
         </p>
         <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
