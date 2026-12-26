@@ -8,7 +8,6 @@ import { PlanillaCamionerosCTA } from "@/components/camioneros/PlanillaCamionero
 import { ORGANIZACION, datasetSchema } from "@/lib/schema";
 import {
   CAMIONEROS_ANTIGUEDAD_POR_ANIO,
-  CAMIONEROS_BASE_MAYO,
   CAMIONEROS_FUENTES,
   CATEGORIAS_CAMIONEROS,
   MESES_CAMIONEROS,
@@ -120,16 +119,16 @@ export default async function CamionerosMesPage({
       <JsonLd data={jsonLd} />
 
       <header className="space-y-3">
-        <nav className="text-sm text-zinc-500">
-          <Link href="/convenios" className="hover:text-emerald-700">
+        <p className="text-sm font-medium text-emerald-700">
+          <Link href="/convenios" className="hover:underline">
             Convenios
           </Link>{" "}
-          /{" "}
-          <Link href="/convenios/camioneros" className="hover:text-emerald-700">
+          ·{" "}
+          <Link href="/convenios/camioneros" className="hover:underline">
             Camioneros
           </Link>{" "}
-          /
-        </nav>
+          · {mes.etiqueta}
+        </p>
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
           Escala de camioneros: {mes.etiqueta}
         </h1>

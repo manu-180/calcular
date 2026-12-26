@@ -5,7 +5,6 @@ import { CalculadoraCamioneros } from "@/components/CalculadoraCamioneros";
 import { datosOferta } from "@/lib/oferta";
 import { JsonLd } from "@/components/JsonLd";
 import {
-  CAMIONEROS_BASE_MAYO,
   CAMIONEROS_FUENTES,
   CAMIONEROS_HOMOLOGACION,
   CATEGORIAS_CAMIONEROS,
@@ -152,12 +151,12 @@ export default function CamionerosPage() {
       <JsonLd data={jsonLd} />
 
       <header className="space-y-3">
-        <nav className="text-sm text-zinc-500">
-          <Link href="/convenios" className="hover:text-emerald-700">
+        <p className="text-sm font-medium text-emerald-700">
+          <Link href="/convenios" className="hover:underline">
             Convenios
           </Link>{" "}
-          /
-        </nav>
+          · Camioneros
+        </p>
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
           Sueldo de camioneros {anioAR()}: calculadora CCT 40/89
         </h1>

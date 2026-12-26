@@ -70,28 +70,36 @@ Piso de Ganancias: los textos decían $2.800.000 de bruto y el motor da $3.000.0
 
 ## Estado al 26/12/2026, para retomar
 
-Hecho sobre `7a880c2d1`: controles, tipos, build completo y los cuatro ensayos (10/1, 15/2, 5/3 y 10/5/2027) en
-verde. Las páginas nuevas, las de venta y las de calcularya se vieron en celular y escritorio. Las mejoras del
-informe del 20/12 están hechas y anotadas en `docs/medicion/BITACORA.md`.
+Verificado sobre el último código de la rama:
 
-Después de eso entró `b79cd200c` (lo que marcaron dos revisiones del código: links viejos, avisos por correo,
-textos que envejecían en febrero). Tiene sus controles en verde acá, pero **falta el CI completo, el build y los
-ensayos sobre ese commit o el que quede último**.
+- Los 196 controles, corridos acá con `scripts/check_local.mjs` porque el CI no arranca. `check_seo_intl` revisó 20.784 páginas de
+  calcularya.
+- Los cuatro ensayos (10/1, 15/2, 5/3 y 10/5/2027), con las planillas regeneradas en cada fecha: 90 de 90 controles en
+  las cuatro. Son los que leen lo que cambió la rama; los 196 completos ya habían pasado en el CI sobre `7a880c2d1`.
+- Tipos de todo el proyecto y ESLint sobre los archivos que cambia la rama, sin errores.
+- Un build parcial en la PC con 32 páginas argentinas, probado en Chrome. El build completo de los dos sitios lo hace la vista
+  previa de Vercel de este commit.
+- Páginas nuevas, de venta y de calcularya vistas en celular y escritorio. Los links viejos (`#v=`) de las cuatro
+  calculadoras que pasaron a opciones abren con sus datos.
+
+Las mejoras del informe del 20/12 están hechas y anotadas en `docs/medicion/BITACORA.md`.
+
+**GitHub Actions no arranca desde la noche del 25/12: lo destraba Manuel en su cuenta.** Mientras siga así no hay CI
+ni carga diaria (`datos-vivos`, `datos-paises`). El rojo del PR es eso, no el código.
 
 Falta:
 
-1. **CI en verde y vista previa del último commit.** El build corre en el CI de cada PR (job `build`, gratis: en
-   esta PC no termina y en Vercel se paga). Para mirar el sitio armado: `ci.yml -f sitio=true` y
-   `scripts/ver_sitio.mjs`. La vista previa de Vercel es una sola, al final y creada a mano: las ramas
-   `claude/**` no construyen por push.
+1. **CI en verde**, cuando Actions vuelva: con un push o `gh run rerun`.
 2. **Mergear antes del 1/1/2027**, de noche y antes de las 20:50. Lo decide Manuel. Ese día, antes:
-   `git fetch origin main && node scripts/fechar_carga.mjs AAAA-MM-DD`, commit, push y CI en verde. Las novedades
-   de la rama dicen 23 y 24/12, y el resumen del lunes sólo mira los últimos siete días: con la fecha vieja la
-   corrección de Comercio no saldría en ninguno. Al mergear salen solos tres correos: a suscriptos de Comercio y
-   UOCRA (`suscripciones`), a estudios contables (`contadores`) y el resumen del lunes siguiente (`newsletter`).
+   `git fetch origin main && node scripts/fechar_carga.mjs AAAA-MM-DD`, commit y push. Las novedades de la rama dicen
+   23 y 24/12, y el resumen del lunes sólo mira los últimos siete días: con la fecha vieja la corrección de Comercio
+   no saldría en ninguno. Si Actions sigue sin arrancar, lo que cambia esa fecha se controla en un worktree aparte con
+   `node scripts/check_local.mjs --planillas "novedades|convenios|planilla_|paritarias|resumen|suscripcion|aviso|escalas"`.
+   Al mergear salen solos tres correos: a suscriptos de Comercio y UOCRA (`suscripciones`), a estudios contables
+   (`contadores`) y el resumen del lunes siguiente (`newsletter`).
 3. 28/12: evaluar la tarjeta de compra. Hasta entonces no tocar su estructura.
 4. Las visitas que la base rechaza por `ca_vistas_sitio_mercado_check` son de las ediciones con guion (`ca-fr`,
-   `us-es`): en producción falta la migración `20261014120000`. El código ya las guarda en el país; el arreglo
-   de fondo es de Manuel, pasos 1 y 2 de `docs/global/SQL-METRICAS.md`.
-5. Decide Manuel: prender `AVISO_COMPRADORES=1` y avisar o no a quienes compraron la planilla de Comercio desde
-   el 28/10.
+   `us-es`): en producción falta la migración `20261014120000`. El código ya las guarda en el país; el arreglo de fondo
+   es de Manuel, pasos 1 y 2 de `docs/global/SQL-METRICAS.md`.
+5. Decide Manuel: prender `AVISO_COMPRADORES=1` y avisar o no a quienes compraron la planilla de Comercio desde el
+   28/10.

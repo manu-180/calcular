@@ -45,7 +45,11 @@ Con 10.308 páginas prerenderizadas, `revalidate` manda el costo del sitio, no s
 - **Los previews son opt-in**: una rama sólo construye si el mensaje del commit lleva `[preview]`.
   Para probar un cambio alcanza con el CI, que es gratis: cada PR arma los dos sitios enteros (job
   `build`). Para mirarlo acá, `gh workflow run ci.yml --ref <rama> -f sitio=true` y después
-  `node scripts/ver_sitio.mjs <corrida>`. El build local no termina en la PC de Manuel. El preview es
-  para cuando hace falta una URL.
+  `node scripts/ver_sitio.mjs <corrida>`. El preview es para cuando hace falta una URL.
+- **El build local entero no termina en la PC de Manuel**: con `NEXT_PUBLIC_SITIO_INTL_URL`, `next.config.ts` carga con
+  tsx los 14.000 archivos de países. Sin esa variable se arman páginas sueltas de calcular.ar en un worktree aparte
+  (unas dos horas con la PC ocupada): `NEXT_PRIVATE_APP_PATHS='["/(ar)/paritarias/page.tsx"]' next build --webpack`.
+  `--debug-build-paths` en Windows no encuentra las rutas con corchetes y arma un sitio vacío sin avisar. Los controles,
+  si no hay CI, van con `node scripts/check_local.mjs`.
 
 Historia y números: `docs/decisiones/costo-vercel.md`.
