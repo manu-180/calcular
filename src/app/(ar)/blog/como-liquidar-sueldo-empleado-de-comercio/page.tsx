@@ -5,10 +5,11 @@ import { FirmaAutor } from "@/components/FirmaAutor";
 import { RespuestaPrimero } from "@/components/RespuestaPrimero";
 import { PlanillaComercioCTA } from "@/components/PlanillaComercioCTA";
 import { articleSchema, ORGANIZACION } from "@/lib/schema";
-import { COMERCIO_FUENTES, COMERCIO_PROXIMA_PARITARIA } from "@/data/convenios/comercio";
+import { COMERCIO_FUENTES } from "@/data/convenios/comercio";
+import { reunionDeComercio } from "@/lib/convenios";
 import { ejemploComercio } from "@/lib/ejemplo-comercio";
 import { formatARS } from "@/lib/formato";
-import { anioAR } from "@/lib/hoy";
+import { anioAR, hoyAR } from "@/lib/hoy";
 
 export function generateMetadata(): Metadata {
   return {
@@ -117,7 +118,7 @@ function contenido() {
     },
     {
       q: "¿Cada cuánto cambia la escala de comercio?",
-      a: `Suele cambiar cada 2 a 4 meses por las paritarias. En 2026 hubo tres acuerdos: marzo, julio y octubre. Las partes se vuelven a reunir en ${COMERCIO_PROXIMA_PARITARIA.cuando}. Por eso conviene usar siempre la escala del mes que estás liquidando, no una vieja.`,
+      a: `Suele cambiar cada 2 a 4 meses por las paritarias. En 2026 hubo tres acuerdos: marzo, julio y octubre. ${reunionDeComercio(hoyAR())}. Por eso conviene usar siempre la escala del mes que estás liquidando, no una vieja.`,
     },
   ];
 

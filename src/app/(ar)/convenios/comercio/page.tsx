@@ -17,8 +17,8 @@ import { formatARS } from "@/lib/formato";
 import { datasetSchema, ORGANIZACION } from "@/lib/schema";
 import { RespuestaPrimero } from "@/components/RespuestaPrimero";
 import { SelloVerificado } from "@/components/SelloVerificado";
-import { calcularComercio } from "@/lib/convenios";
-import { anioAR, periodoDeMes, vigenteEn } from "@/lib/hoy";
+import { calcularComercio, reunionDeComercio } from "@/lib/convenios";
+import { anioAR, hoyAR, periodoDeMes, vigenteEn } from "@/lib/hoy";
 
 // Title con la cifra de 8 horas del mes vigente: en Search Console la página sale para «cuánto
 // cobra un empleado de comercio por 8 / 4 horas» y casi nadie la elegía (bitácora 2026-10-24).
@@ -64,7 +64,7 @@ type DatosDelMes = ReturnType<typeof datosDelMes>;
 const crearFaqs = ({ MES, MES_TXT, VENDEDOR_B, BASICO_MIN, BASICO_MAX, $ }: DatosDelMes) => [
   {
     q: `¿Cuánto cobra un empleado de comercio en ${MES_TXT}?`,
-    a: `Tomemos la categoría más común en locales (Vendedor B), con jornada completa y sin antigüedad: ${$(MES.basicos["vendedor-b"])} de básico + ${$(MES.noRemunerativo)} no remunerativos${MES.asignacionExtraordinaria ? ` + ${$(MES.asignacionExtraordinaria)} de asignación extraordinaria por única vez` : ""} = ${$(MES.basicos["vendedor-b"] + MES.noRemunerativo + (MES.asignacionExtraordinaria ?? 0))} brutos. Con presentismo sube a ${$(VENDEDOR_B.bruto)}. En mano quedan unos ${$(VENDEDOR_B.neto)} (antes de la cuota sindical y Ganancias). Las demás categorías van de ${$(BASICO_MIN)} (Maestranza A) a ${$(BASICO_MAX)} (Vendedor D y Administrativo F) de básico, siempre más los ${$(MES.noRemunerativo)}.`,
+    a: `Tomemos la categoría más común en locales (Vendedor B), con jornada completa y sin antigüedad: ${$(MES.basicos["vendedor-b"])} de básico${MES.noRemunerativo ? ` + ${$(MES.noRemunerativo)} no remunerativos` : ""}${MES.asignacionExtraordinaria ? ` + ${$(MES.asignacionExtraordinaria)} de asignación extraordinaria por única vez` : ""} = ${$(MES.basicos["vendedor-b"] + MES.noRemunerativo + (MES.asignacionExtraordinaria ?? 0))} brutos. Con presentismo sube a ${$(VENDEDOR_B.bruto)}. En mano quedan unos ${$(VENDEDOR_B.neto)} (antes de la cuota sindical y Ganancias). Las demás categorías van de ${$(BASICO_MIN)} (Maestranza A) a ${$(BASICO_MAX)} (Vendedor D y Administrativo F) de básico${MES.noRemunerativo ? `, siempre más los ${$(MES.noRemunerativo)}` : ""}.`,
   },
   {
     q: "¿El bono de comercio es de $20.000, de $50.000 o de $120.000?",
@@ -92,7 +92,7 @@ const crearFaqs = ({ MES, MES_TXT, VENDEDOR_B, BASICO_MIN, BASICO_MAX, $ }: Dato
   },
   {
     q: "¿Cuándo es la próxima paritaria de comercio?",
-    a: `En ${COMERCIO_PROXIMA_PARITARIA.cuando}. El acuerdo del 27/10/2026 dice que ese mes las partes se reúnen a revisar las escalas. Hoy la escala ya está fijada hasta mayo de 2027, con el mismo total de diciembre. Si firman un aumento, esos meses suben. Actualizamos esta página apenas FAECYS publique la circular oficial, nunca con versiones que circulan en los medios.`,
+    a: `${hoyAR() <= COMERCIO_PROXIMA_PARITARIA.hastaISO ? `En ${COMERCIO_PROXIMA_PARITARIA.cuando}. El acuerdo del 27/10/2026 dice que ese mes las partes se reúnen a revisar las escalas.` : `${reunionDeComercio(hoyAR())}.`} Hoy la escala ya está fijada hasta mayo de 2027, con el mismo total de diciembre. Si firman un aumento, esos meses suben. Actualizamos esta página apenas FAECYS publique la circular oficial, nunca con versiones que circulan en los medios.`,
   },
   {
     q: "¿Me pueden pagar menos que la escala?",
@@ -331,8 +331,8 @@ export default function ComercioPage() {
             calendario del pase al básico: $20.000 por mes entre diciembre de 2026 y mayo de 2027.
           </p>
           <p>
-            Las partes se vuelven a reunir en <strong>{COMERCIO_PROXIMA_PARITARIA.cuando}</strong>. Si
-            firman un aumento, cambian las escalas de ese mes en adelante.
+            <strong>{reunionDeComercio(hoyAR())}</strong>. Si firman un aumento, cambian las escalas de ese
+            mes en adelante.
           </p>
           <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
             <table className="w-full text-sm">

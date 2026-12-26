@@ -93,7 +93,7 @@ const rango = (col: string) => `'${CAT}'!$${col}$${FILA_CAT_INI}:$${col}$${FILA_
 const MESES_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
 /** Los 12 meses que evalúa la próxima recategorización, según la misma función que usa el sitio. */
-export function mesesEvaluados(hoy = new Date()): string[] {
+export function mesesEvaluados(hoy?: Date): string[] {
   const v = ventanaRecategorizacion(hoy);
   const inicio = v.mes - 2; // 0-based: enero para la de febrero, julio para la de agosto (semestres calendario)
   return Array.from({ length: 12 }, (_, i) => {

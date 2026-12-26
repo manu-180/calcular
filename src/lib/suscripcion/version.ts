@@ -11,9 +11,12 @@ export type Version = { huella: string; ultimaEscala: string };
 
 // La huella sale de las escalas, no del .xlsx: el archivo se regenera en cada build y cambiar un
 // texto de la hoja «Fuentes» no es una escala nueva por la que valga escribirle a nadie. Por lo mismo
-// `cargadoISO` queda afuera: dice cuándo la cargamos nosotros, no cuánto se cobra.
+// quedan afuera los campos que no son plata: un dato descriptivo que se suma a meses ya cargados cambiaba
+// la huella y les mandaba «escala nueva» a los suscriptos de una planilla que no cambió.
+const NO_ES_PLATA = new Set(["cargadoISO", "aumentoPct"]);
+
 function huella(datos: unknown): string {
-  const escalas = JSON.stringify(datos, (campo, valor) => (campo === "cargadoISO" ? undefined : valor));
+  const escalas = JSON.stringify(datos, (campo, valor) => (NO_ES_PLATA.has(campo) ? undefined : valor));
   return createHash("sha256").update(escalas).digest("hex").slice(0, 24);
 }
 

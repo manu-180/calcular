@@ -53,10 +53,12 @@ const crearFaqs = ({ MES, MES_TXT }: DatosDelMes) => [
 ];
 
 export function generateMetadata(): Metadata {
+  const { MES, MES_TXT } = datosDelMes();
   return {
-    title: `Sueldo neto de Comercio ${datosDelMes().MES_TXT}: cuánto queda en mano`,
-    description:
-      "Neto por categoría del CCT 130/75. Los no remunerativos solo pagan obra social, así que el neto real es mayor que el bruto por 0,83. Calculadora y tabla.",
+    title: `Sueldo neto de Comercio ${MES_TXT}: cuánto queda en mano`,
+    description: MES.noRemunerativo
+      ? "Neto por categoría del CCT 130/75. Los no remunerativos solo pagan obra social, así que el neto real es mayor que el bruto por 0,83. Calculadora y tabla."
+      : "Neto por categoría del CCT 130/75, con los aportes ya descontados. Calculadora y tabla.",
     alternates: { canonical: "/sueldo-neto/comercio" },
   };
 }
@@ -130,9 +132,15 @@ export default function SueldoNetoComercioPage() {
           Sueldo neto de empleados de comercio en {MES_TXT}
         </h1>
         <p className="text-zinc-600">
-          Cuánto te queda en mano según la escala oficial del <strong>CCT 130/75</strong>. Con la
-          cuenta correcta de las <strong>sumas no remunerativas</strong>: solo pagan el 3% de obra
-          social, no el 17%.
+          Cuánto te queda en mano según la escala oficial del <strong>CCT 130/75</strong>
+          {MES.noRemunerativo ? (
+            <>
+              . Con la cuenta correcta de las <strong>sumas no remunerativas</strong>: solo pagan el 3% de
+              obra social, no el 17%.
+            </>
+          ) : (
+            ", con los aportes ya descontados."
+          )}
         </p>
       </header>
 

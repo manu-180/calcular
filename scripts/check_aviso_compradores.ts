@@ -32,6 +32,8 @@ const compras = [
   compra("7", "planilla-comercio", null, "2026-11-10T15:00:00Z"),
   compra("8", "informe-inflacion", "eva@x.com", "2026-11-10T15:00:00Z"),
   compra("9", "planilla-comercio", "fede@x.com", "2026-12-24T02:30:00Z"),
+  compra("10", "planilla-comercio", "gina@x.com", "2026-12-24T13:00:00Z"),
+  compra("11", "planilla-comercio", "hugo@x.com", "2026-12-25T13:00:00Z"),
 ];
 const a = elegirAvisos({ ...base, compras });
 const de = (email: string) => a.filter((x) => x.email.toLowerCase() === email).map((x) => `${x.slug}:${x.paymentId}`).sort();
@@ -41,6 +43,7 @@ check("pasados los 12 meses no", de("caro@x.com").length === 0, de("caro@x.com")
 check("una novedad vieja no se avisa", de("dani@x.com").length === 0 && novedadReciente("planilla-camioneros", HOY, novedades) === null);
 check("sin mail o sin escala, no", a.every((x) => x.paymentId !== "7" && x.paymentId !== "8"));
 check("la noche del 23 en Argentina es antes del 24 aunque en UTC ya sea 24", de("fede@x.com").length === 1, de("fede@x.com"));
+check("el que compró el mismo día del cambio entra, porque la escala nueva sube a la noche", de("gina@x.com").length === 1 && de("hugo@x.com").length === 0, a);
 check("el ya avisado no se repite", elegirAvisos({ ...base, compras, yaAvisados: new Set(["comercio-2026-12-24|ana@x.com"]) }).every((x) => !(x.slug === "planilla-comercio" && x.email.toLowerCase() === "ana@x.com")));
 check("el suscripto recibe el suyo, no éste", elegirAvisos({ ...base, compras, suscriptos: new Set(["planilla-uocra|ana@x.com"]) }).every((x) => x.slug !== "planilla-uocra"));
 

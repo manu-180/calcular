@@ -4,6 +4,7 @@ import { ESCALAS_POR_MES } from "../src/data/casas-particulares";
 import { CATEGORIAS_CAMIONEROS, MESES_CAMIONEROS, basicoCamioneros } from "../src/data/convenios/camioneros";
 import { MESES_COMERCIO } from "../src/data/convenios/comercio";
 import { MESES_UOCRA } from "../src/data/convenios/uocra";
+import { reunionDeComercio } from "../src/lib/convenios";
 import { periodoDeMes } from "../src/lib/hoy";
 import { productoPorSlug } from "../src/lib/mp";
 import { contraLosPrecios, mesesDeLaTira, paritarias, ultimoConAcuerdo } from "../src/lib/paritarias";
@@ -60,6 +61,13 @@ check("casas llega al último mes publicado", ultimoConAcuerdo(hoy.get("casas")!
 const enero = new Map(paritarias("2027-01-04").map((f) => [f.id, f]));
 check("en enero Comercio ya no promete la reunión como futura", !/^Se vuelven a reunir/.test(enero.get("comercio")!.proxima), enero.get("comercio")!.proxima);
 check("en enero casas dice que sigue la escala vieja", ESCALAS_POR_MES.at(-1)!.id >= "2027-01" || /se sigue pagando/.test(enero.get("casas")!.proxima), enero.get("casas")!.proxima);
+
+const febrero = new Map(paritarias("2027-02-23").map((f) => [f.id, f]));
+check("pasada la reunión de UOCRA no cita una comprobación anterior a la reunión", /se reunía el 22 de febrero de 2027/.test(febrero.get("uocra")!.proxima) && !/2026/.test(febrero.get("uocra")!.proxima), febrero.get("uocra")!.proxima);
+const mirado = new Map(paritarias("2027-02-25", "2027-02-24").map((f) => [f.id, f]));
+check("si la fuente se miró después, dice qué día", /al 24 de febrero de 2027 el acuerdo todavía no se publicó/.test(mirado.get("uocra")!.proxima), mirado.get("uocra")!.proxima);
+check("Comercio: la reunión se anuncia hasta fin de enero y después se dice que no hubo acuerdo", /vuelven a reunir/.test(reunionDeComercio("2027-01-31")) && /tenían que reunirse .*todavía no se publicó/.test(reunionDeComercio("2027-02-01")));
+check("Comercio dice sobre qué mes se cuentan sus aumentos", /sobre el total de septiembre de 2026/.test(hoy.get("comercio")!.sueldo), hoy.get("comercio")!.sueldo);
 
 const p = contraLosPrecios();
 check("la comparación tiene los tres gremios y números creíbles", p.gremios.length === 3 && p.inflacion > 0 && p.gremios.every((g) => g.aumento > 0 && g.aumento < 200), p);

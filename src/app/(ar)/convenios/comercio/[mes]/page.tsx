@@ -16,7 +16,8 @@ import { PlanillaComercioCTA } from "@/components/PlanillaComercioCTA";
 import { JsonLd } from "@/components/JsonLd";
 import { RespuestaPrimero } from "@/components/RespuestaPrimero";
 import { ORGANIZACION, datasetSchema } from "@/lib/schema";
-import { calcularComercio } from "@/lib/convenios";
+import { calcularComercio, reunionDeComercio } from "@/lib/convenios";
+import { hoyAR } from "@/lib/hoy";
 import {
   breadcrumbSchema,
   compararConIpc,
@@ -175,8 +176,8 @@ export default async function ComercioMesPage({
         )}
         {revisable && (
           <p className="text-sm text-zinc-600">
-            Es la escala ya firmada. Las partes se reúnen en {COMERCIO_PROXIMA_PARITARIA.cuando} para
-            revisarla: si acuerdan un aumento, estos valores suben y los cargamos acá.
+            Es la escala ya firmada. {reunionDeComercio(hoyAR())}. Si acuerdan un aumento, estos valores
+            suben y los cargamos acá.
           </p>
         )}
       </header>

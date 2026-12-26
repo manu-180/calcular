@@ -17,6 +17,7 @@ import {
   COMERCIO_APORTES_NO_REM,
   COMERCIO_APORTES_REMUNERATIVO,
   COMERCIO_PRESENTISMO_FRACCION,
+  COMERCIO_PROXIMA_PARITARIA,
   MESES_COMERCIO,
   type CategoriaComercioId,
 } from "@/data/convenios/comercio";
@@ -50,7 +51,18 @@ export function textoProximaParitaria(
   if (p.fechaISO > hoyISO) {
     return `La próxima definición es la reunión del ${fechaEnProsa(p.fechaISO)}, que fija ${p.define}.`;
   }
+  if (comprobadoEl < p.fechaISO) {
+    return `La Comisión Especial se reunía el ${fechaEnProsa(p.fechaISO)} para fijar ${p.define}. Todavía no hay un acuerdo nuevo cargado: la tabla llega hasta el último mes acordado.`;
+  }
   return `La Comisión Especial se reunió el ${fechaEnProsa(p.fechaISO)} para fijar ${p.define}, y al ${fechaEnProsa(comprobadoEl)} el acuerdo todavía no se publicó: la tabla llega hasta el último mes acordado.`;
+}
+
+/** Sin punto final. Pasado el mes de la reunión sin acuerdo publicado, no se la puede seguir anunciando. */
+export function reunionDeComercio(hoyISO: string): string {
+  const { cuando, hastaISO } = COMERCIO_PROXIMA_PARITARIA;
+  return hoyISO <= hastaISO
+    ? `Las partes se vuelven a reunir en ${cuando}`
+    : `Las partes tenían que reunirse en ${cuando} y todavía no se publicó un acuerdo nuevo`;
 }
 
 // ---------------------------------------------------------------------------

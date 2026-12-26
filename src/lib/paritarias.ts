@@ -37,8 +37,9 @@ function acuerdoDel(meses: readonly { cambios: string }[]): string {
 const aumentosDe = (meses: readonly { mes: number; anio: number; aumentoPct?: number }[]) =>
   new Map(meses.flatMap((m) => (m.aumentoPct === undefined ? [] : [[periodoDeMes(m), m.aumentoPct] as const])));
 
-// Los tramos de Comercio son acumulados sobre un mismo mes base (1,9, 3,8 y 5,7): lo que sube cada mes es
-// la diferencia con el tramo anterior del mismo acuerdo.
+// Los tramos de Comercio son acumulados sobre un mismo mes base (1,9, 3,8 y 5,7): lo que se firmó para cada
+// mes es la diferencia con el tramo anterior. Contra el mes pasado da un poco menos (1,8% en diciembre), y
+// por eso la frase del sueldo dice sobre qué mes se cuenta.
 function aumentosComercio(): Map<Periodo, number> {
   const r = new Map<Periodo, number>();
   for (const a of COMERCIO_ACUERDOS)
@@ -53,8 +54,9 @@ export function ultimoConAcuerdo(p: Paritaria): Periodo {
   return [...p.aumentos.keys()].sort().at(-1)!;
 }
 
-export function paritarias(hoyISO: string = hoyAR()): Paritaria[] {
+export function paritarias(hoyISO: string = hoyAR(), uocraComprobadoEl: string = UOCRA_PROXIMA_PARITARIA.comprobadoEl): Paritaria[] {
   const periodo = hoyISO.slice(0, 7);
+  const base = MESES_COMERCIO.find((m) => m.id === COMERCIO_ACUERDOS.at(-1)!.mesBase)!;
   const comercio = vigenteEn(MESES_COMERCIO, periodoDeMes, periodo);
   const uocra = vigenteEn(MESES_UOCRA, periodoDeMes, periodo);
   const camioneros = vigenteEn(MESES_CAMIONEROS, periodoDeMes, periodo);
@@ -75,7 +77,7 @@ export function paritarias(hoyISO: string = hoyAR()): Paritaria[] {
         hoyISO < COMERCIO_PROXIMA_PARITARIA.desdeISO
           ? `Se vuelven a reunir en ${COMERCIO_PROXIMA_PARITARIA.cuando}. Desde ese mes no hay aumento firmado, solo el pase de $20.000 no remunerativos al básico.`
           : `El acuerdo dice que se reúnen en ${COMERCIO_PROXIMA_PARITARIA.cuando} y todavía no se publicó uno nuevo. Mientras tanto, cada mes pasan $20.000 no remunerativos al básico.`,
-      sueldo: `Un Vendedor B de jornada completa cobra ${formatARS(comercio.basicos["vendedor-b"] + comercio.noRemunerativo, 0)} brutos en ${nombrePeriodo(periodoDeMes(comercio))}, sin contar antigüedad ni presentismo.`,
+      sueldo: `Un Vendedor B de jornada completa cobra ${formatARS(comercio.basicos["vendedor-b"] + comercio.noRemunerativo, 0)} brutos en ${nombrePeriodo(periodoDeMes(comercio))}, sin contar antigüedad ni presentismo. Cada aumento de su último acuerdo se cuenta sobre el total de ${nombrePeriodo(periodoDeMes(base))}, no sobre el mes anterior.`,
       calculadora: "/convenios/comercio",
       planilla: "planilla-comercio",
     },
@@ -86,7 +88,7 @@ export function paritarias(hoyISO: string = hoyAR()): Paritaria[] {
       acuerdo: acuerdoDel(MESES_UOCRA),
       fuente: respaldoUocraDe(MESES_UOCRA.at(-1)!).fuentes[0],
       aumentos: aumentosDe(MESES_UOCRA),
-      proxima: textoProximaParitaria(UOCRA_PROXIMA_PARITARIA, hoyISO),
+      proxima: textoProximaParitaria(UOCRA_PROXIMA_PARITARIA, hoyISO, uocraComprobadoEl),
       sueldo: `Un Oficial de la zona A cobra ${formatARS(uocra.jornales.oficial.a, 0)} la hora en ${nombrePeriodo(periodoDeMes(uocra))}.`,
       calculadora: "/convenios/uocra",
       planilla: "planilla-uocra",

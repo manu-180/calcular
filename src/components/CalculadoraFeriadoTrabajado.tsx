@@ -15,6 +15,8 @@ const FORMAS: { id: FormaDePago; boton: string; campo: string; ayuda: string; ej
 const claseInput =
   "mt-2 w-full rounded-lg border border-zinc-300 px-3 py-2.5 text-zinc-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200";
 
+const falta = (escrito: number, pedido: string) => (escrito > 0 ? null : pedido);
+
 export function CalculadoraFeriadoTrabajado() {
   const [forma, setForma] = useState<FormaDePago>("mes");
   const [montos, setMontos] = useState(() => Object.fromEntries(FORMAS.map((f) => [f.id, f.ejemplo])) as Record<FormaDePago, string>);
@@ -22,15 +24,15 @@ export function CalculadoraFeriadoTrabajado() {
   const [horas, setHoras] = useState("8");
 
   const elegida = FORMAS.find((f) => f.id === forma)!;
-  const error = primerError({
-    [elegida.campo]: errorMonto(montos[forma]),
-    "Feriados trabajados": errorCantidad(feriados, 31),
-    ...(forma === "hora" ? { "Horas de ese día": errorCantidad(horas, 24) } : {}),
-  });
-
   const monto = parseMonto(montos[forma]);
   const cantidad = parseDecimal(feriados);
-  const r = calcularFeriado({ forma, monto, feriados: cantidad, horasPorDia: parseDecimal(horas) });
+  const horasDelDia = parseDecimal(horas);
+  const error = primerError({
+    [elegida.campo]: errorMonto(montos[forma]) ?? falta(monto, "escribí cuánto es"),
+    "Feriados trabajados": errorCantidad(feriados, 31) ?? falta(cantidad, "escribí cuántos fueron"),
+    ...(forma === "hora" ? { "Horas de ese día": errorCantidad(horas, 24) ?? falta(horasDelDia, "escribí cuántas trabajaste") } : {}),
+  });
+  const r = calcularFeriado({ forma, monto, feriados: cantidad, horasPorDia: horasDelDia });
   const uno = cantidad === 1;
   const losTrabajados = uno ? "el feriado" : `los ${cantidad.toLocaleString("es-AR")} feriados`;
 

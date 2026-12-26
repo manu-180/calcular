@@ -22,6 +22,7 @@ import {
 } from "../src/data/monotributo";
 import { ESCALA_ANTERIOR, ESCALA_PROXIMA, ESCALA_VIGENTE } from "../src/data/monotributo-escala";
 import { categoriaParaFacturacion, cuotaMensual, calcular } from "../src/lib/monotributo";
+import { hoyAR } from "../src/lib/hoy";
 import { aumentoDeLaPagina, datosDelTramite, semestreDe } from "../src/lib/monotributo-aumento";
 import { compararTramite, moverEscala, type DatosDelTramite } from "../src/lib/monotributo-tramite";
 import { IMPORTES, decidir, leerTablas, problemasDe, renderizar, type Escalas } from "./gen_monotributo";
@@ -271,7 +272,7 @@ function enAR(iso: string): Date {
 
   // Anti-drift: la ventana derivada de HOY nunca puede estar vencida.
   const hoyV = ventanaRecategorizacion();
-  check("ventana de hoy no está vencida", new Date(`${hoyV.cierreISO}T23:59:00-03:00`).getTime() >= Date.now(), hoyV);
+  check("ventana de hoy no está vencida", hoyV.cierreISO >= hoyAR(), hoyV);
   check("ventana de hoy: mes válido (2 u 8)", hoyV.mes === 2 || hoyV.mes === 8, hoyV.mes);
 }
 

@@ -36,6 +36,25 @@ export function fechaEnElSitio(n: Novedad): string {
   return (n.cargadoEl ?? n.publicadoEl)!;
 }
 
+const DIA_MS = 86_400_000;
+
+/** El último cambio de una serie, si entró al sitio en los últimos `dias`. */
+export function cambioReciente(serie: string, hoyISO: string, dias = 10, novedades: readonly Novedad[] = NOVEDADES): Novedad | null {
+  const desde = new Date(Date.parse(`${hoyISO}T12:00:00Z`) - dias * DIA_MS).toISOString().slice(0, 10);
+  return (
+    novedades
+      .filter((n) => n.serie === serie && fechaEnElSitio(n) >= desde && fechaEnElSitio(n) <= hoyISO)
+      .sort((a, b) => fechaEnElSitio(b).localeCompare(fechaEnElSitio(a)))[0] ?? null
+  );
+}
+
+/** Qué estaba mal, si lo último que cambió fue una corrección: a quien ya liquidó con el valor viejo no alcanza
+ *  con decirle que hay una escala nueva. */
+export function correccionReciente(serie: string, hoyISO: string): string | null {
+  const n = cambioReciente(serie, hoyISO);
+  return n?.tipo === "correccion" ? n.detalle : null;
+}
+
 function partes(iso: string) {
   const [a, m, d] = iso.split("-").map(Number);
   return { a, m, d };

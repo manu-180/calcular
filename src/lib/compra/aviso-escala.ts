@@ -2,7 +2,7 @@ import { FROM, sendSingleConReintentos } from "@/lib/email";
 import { diaAR } from "@/lib/hora-argentina";
 import { hoyAR } from "@/lib/hoy";
 import { PRODUCTOS, rutaEntrega, type ProductoSlug } from "@/lib/mp";
-import { NOVEDADES, SITIO, fechaEnElSitio, type Novedad } from "@/lib/novedades";
+import { NOVEDADES, SITIO, cambioReciente, fechaEnElSitio, type Novedad } from "@/lib/novedades";
 import { servicio } from "@/lib/supabase/servicio";
 import { ofertaDe } from "@/lib/suscripcion/catalogo";
 import { mailEscalaParaComprador } from "@/lib/suscripcion/emails";
@@ -32,12 +32,21 @@ const menosDias = (iso: string, dias: number) => new Date(Date.parse(`${iso}T12:
 const claveDe = (a: string, email: string) => `${a}|${email.trim().toLowerCase()}`;
 
 export function novedadReciente(slug: ProductoSlug, hoy: string, novedades: readonly Novedad[] = NOVEDADES): Novedad | null {
-  const desde = menosDias(hoy, DIAS_DE_NOVEDAD);
-  return (
-    novedades
-      .filter((n) => n.serie === SERIE[slug] && fechaEnElSitio(n) >= desde && fechaEnElSitio(n) <= hoy)
-      .sort((a, b) => fechaEnElSitio(b).localeCompare(fechaEnElSitio(a)))[0] ?? null
-  );
+  const serie = SERIE[slug];
+  return serie ? cambioReciente(serie, hoy, DIAS_DE_NOVEDAD, novedades) : null;
+}
+
+const PAGINA = 1000;
+
+// PostgREST corta en mil filas sin avisar: pasado ese número habría gente sin aviso, y avisos repetidos.
+async function todas<T>(pagina: (desde: number, hasta: number) => PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>): Promise<T[]> {
+  const filas: T[] = [];
+  for (;;) {
+    const { data, error } = await pagina(filas.length, filas.length + PAGINA - 1);
+    if (error) throw new Error(`aviso a compradores: ${error.message}`);
+    filas.push(...((data ?? []) as T[]));
+    if (!data || data.length < PAGINA) return filas;
+  }
 }
 
 /** Un aviso por persona y por planilla: sólo al que la bajó antes del cambio y está dentro de los doce
@@ -62,7 +71,8 @@ export function elegirAvisos(e: {
     const novedad = novedadReciente(slug, e.hoy, e.novedades);
     if (!novedad) continue;
     const pago = diaAR(Date.parse(c.pagado_at));
-    if (pago < limite || pago >= fechaEnElSitio(novedad)) continue;
+    // El mismo día entra: los datos se publican a la noche y el que compró a la mañana bajó la escala vieja.
+    if (pago < limite || pago > fechaEnElSitio(novedad)) continue;
     if (e.suscriptos.has(clave) || e.yaAvisados.has(claveDe(novedad.id, c.email))) continue;
     avisos.push({ email: c.email.trim(), slug, paymentId: c.mp_payment_id, novedad });
   }
@@ -81,26 +91,33 @@ export async function avisarCompradores({ simular = false } = {}): Promise<Resul
 
   const db = servicio();
   const tope = () => AbortSignal.timeout(10_000);
+  const campanias = conNovedad.map((s) => novedadReciente(s, hoy)!.id);
   const [compras, envios, subs] = await Promise.all([
-    db
-      .from("ca_compras")
-      .select("mp_payment_id,producto,email,pagado_at")
-      .in("producto", conNovedad)
-      .eq("estado", "aprobado")
-      .not("email", "is", null)
-      .gte("pagado_at", `${menosDias(hoy, 366)}T00:00:00Z`)
-      .limit(5000)
-      .abortSignal(tope()),
-    db.from("email_sends").select("email,campaign_id").eq("type", TIPO).limit(10_000).abortSignal(tope()),
-    db.from("ca_suscripciones").select("producto,email").in("estado", ["activa", "pago_rechazado"]).limit(5000).abortSignal(tope()),
+    todas<CompraAvisable>((a, b) =>
+      db
+        .from("ca_compras")
+        .select("mp_payment_id,producto,email,pagado_at")
+        .in("producto", conNovedad)
+        .eq("estado", "aprobado")
+        .not("email", "is", null)
+        .gte("pagado_at", `${menosDias(hoy, 366)}T00:00:00Z`)
+        .order("mp_payment_id")
+        .range(a, b)
+        .abortSignal(tope()),
+    ),
+    todas<{ email: string; campaign_id: string }>((a, b) =>
+      db.from("email_sends").select("email,campaign_id").eq("type", TIPO).in("campaign_id", campanias).order("email").order("campaign_id").range(a, b).abortSignal(tope()),
+    ),
+    todas<{ producto: string; email: string }>((a, b) =>
+      db.from("ca_suscripciones").select("producto,email").in("estado", ["activa", "pago_rechazado"]).order("id").range(a, b).abortSignal(tope()),
+    ),
   ]);
-  for (const x of [compras, envios, subs]) if (x.error) throw new Error(`aviso a compradores: ${x.error.message}`);
 
   const avisos = elegirAvisos({
-    compras: (compras.data ?? []) as CompraAvisable[],
+    compras,
     hoy,
-    yaAvisados: new Set((envios.data ?? []).map((x) => claveDe(String(x.campaign_id), String(x.email)))),
-    suscriptos: new Set((subs.data ?? []).map((x) => claveDe(String(x.producto), String(x.email)))),
+    yaAvisados: new Set(envios.map((x) => claveDe(String(x.campaign_id), String(x.email)))),
+    suscriptos: new Set(subs.map((x) => claveDe(String(x.producto), String(x.email)))),
   });
   for (const a of avisos) r.elegidos[a.slug] = (r.elegidos[a.slug] ?? 0) + 1;
   if (simular || !process.env.RESEND_API_KEY) return r;

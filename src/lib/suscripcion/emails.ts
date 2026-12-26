@@ -57,15 +57,22 @@ ${boton(d.urlDescarga, "Descargar la planilla (.xlsx) →")}
   };
 }
 
-export function mailNuevaEscala(d: DatosMail): { asunto: string; html: string } {
+/** `correccion`: qué estaba mal, cuando lo que cambió no es un aumento sino un error nuestro. */
+export function mailNuevaEscala(d: DatosMail, correccion: string | null = null): { asunto: string; html: string } {
+  const parrafo = (html: string) => `<p style="margin:0 0 20px;font-size:15px;color:#374151;line-height:1.6;">${html}</p>`;
+  const planilla = `<strong>${esc(d.titulo)}</strong>`;
+  const hasta = `<strong>${esc(d.ultimaEscala.toLowerCase())}</strong>`;
   return {
-    asunto: `Escala nueva de ${d.nombre}: tu planilla ya está actualizada`,
+    asunto: correccion ? `Corregimos la planilla de ${d.nombre}: bajala de nuevo` : `Escala nueva de ${d.nombre}: tu planilla ya está actualizada`,
     html: shellTransaccional(
       `
-<h2 style="margin:0 0 12px;font-size:22px;color:#111827;">Hay una escala nueva de ${esc(d.nombre)}</h2>
-<p style="margin:0 0 20px;font-size:15px;color:#374151;line-height:1.6;">
-  Tu <strong>${esc(d.titulo)}</strong> ya la tiene cargada hasta <strong>${esc(d.ultimaEscala.toLowerCase())}</strong>. Bajala y liquidá con los números nuevos.
-</p>
+<h2 style="margin:0 0 12px;font-size:22px;color:#111827;">${correccion ? `Corregimos la planilla de ${esc(d.nombre)}` : `Hay una escala nueva de ${esc(d.nombre)}`}</h2>
+${
+  correccion
+    ? `${parrafo(esc(correccion))}
+${parrafo(`Tu ${planilla} ya está corregida y tiene la escala cargada hasta ${hasta}.`)}`
+    : parrafo(`Tu ${planilla} ya la tiene cargada hasta ${hasta}. Bajala y liquidá con los números nuevos.`)
+}
 ${boton(d.urlDescarga, "Descargar la planilla actualizada →")}
 <p style="margin:0;font-size:14px;color:#6b7280;line-height:1.6;">
   La fuente oficial y la fecha de cada escala están en la hoja «Fuentes» del archivo.

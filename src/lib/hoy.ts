@@ -33,6 +33,12 @@ export function hoyAR(): string {
   return build && FECHA.test(build) ? build : relojAR();
 }
 
+/** El mediodía argentino del día que vale para el sitio, para las cuentas que piden un Date: con `new Date()`
+ *  un ensayo con CALCULAR_HOY las deja en el día real y no las prueba. */
+export function mediodiaDeHoy(): Date {
+  return new Date(`${hoyAR()}T15:00:00Z`);
+}
+
 /** El día con el que se compiló este bundle (next.config.ts lo inlinea), o null fuera de Next. */
 export function hoyDelBuild(): string | null {
   const build = process.env.CALCULAR_HOY_BUILD;

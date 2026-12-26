@@ -51,7 +51,7 @@ export const COMERCIO_HOMOLOGACIONES = {
 // Cláusula TERCERO del acuerdo del 27/10/2026: «asumen el compromiso de reunirse en el mes de ENERO de
 // 2027». Lo que se firme ahí puede reemplazar los meses de 2027 ya cargados: la escala que llega hasta
 // mayo NO significa que no haya nada que revisar.
-export const COMERCIO_PROXIMA_PARITARIA = { cuando: "enero de 2027", desdeISO: "2027-01-01" };
+export const COMERCIO_PROXIMA_PARITARIA = { cuando: "enero de 2027", desdeISO: "2027-01-01", hastaISO: "2027-01-31" };
 
 export type CategoriaComercioId =
   | "maestranza-a"

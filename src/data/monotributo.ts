@@ -4,6 +4,7 @@
 // REGLA DE ORO: esos valores se actualizan SOLO desde la fuente oficial, nunca desde blogs.
 import { ESCALA_PROXIMA, ESCALA_VIGENTE } from "@/data/monotributo-escala";
 import { enHoraAR } from "@/lib/hora-argentina";
+import { mediodiaDeHoy } from "@/lib/hoy";
 
 export type Categoria = {
   cat: string;
@@ -122,7 +123,7 @@ const isoDe = (anio: number, mes: number, dia: number) =>
  * pasa sola a la siguiente.
  */
 export function ventanaRecategorizacion(
-  hoy: Date = new Date(),
+  hoy: Date = mediodiaDeHoy(),
   escala: Pick<EscalaMonotributo, "desde" | "consultadoEl"> = ESCALA_DEL_TRAMITE,
 ): VentanaRecategorizacion {
   const { anio, mes, dia } = fechaAR(hoy);

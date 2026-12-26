@@ -20,6 +20,7 @@ import {
   type Periodo,
 } from "@/lib/inflacion";
 import { diaAR } from "@/lib/hora-argentina";
+import { mediodiaDeHoy } from "@/lib/hoy";
 import { moverEscala, type DatosDelTramite, type EstadoEscala } from "@/lib/monotributo-tramite";
 
 /** Con menos meses de inflación publicados, proyectar la suba dice poco: se muestra la que ya rige. */
@@ -121,7 +122,7 @@ export function avisoDeAumento(): AvisoDeAumento | null {
   return { mes: nombreMes(periodo), cuando: nombrePeriodo(periodo), coeficiente: a.coeficiente, exacto: a.estado !== "estimado" };
 }
 
-export function datosDelTramite(hoy: Date = new Date()): DatosDelTramite {
+export function datosDelTramite(hoy: Date = mediodiaDeHoy()): DatosDelTramite {
   const v = ventanaRecategorizacion(hoy);
   const rigeDesde = `${v.cierreISO.slice(0, 8)}01`;
   const yaRige = ESCALA_VIGENTE.desde >= rigeDesde;
