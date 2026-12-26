@@ -54,7 +54,9 @@ export function ultimoConAcuerdo(p: Paritaria): Periodo {
   return [...p.aumentos.keys()].sort().at(-1)!;
 }
 
-export function paritarias(hoyISO: string = hoyAR(), uocraComprobadoEl: string = UOCRA_PROXIMA_PARITARIA.comprobadoEl): Paritaria[] {
+export const UOCRA_COMPROBADO_A_MANO = UOCRA_PROXIMA_PARITARIA.comprobadoEl;
+
+export function paritarias(hoyISO: string = hoyAR(), uocraComprobadoEl: string = UOCRA_COMPROBADO_A_MANO): Paritaria[] {
   const periodo = hoyISO.slice(0, 7);
   const base = MESES_COMERCIO.find((m) => m.id === COMERCIO_ACUERDOS.at(-1)!.mesBase)!;
   const comercio = vigenteEn(MESES_COMERCIO, periodoDeMes, periodo);

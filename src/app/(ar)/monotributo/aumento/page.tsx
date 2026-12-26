@@ -155,7 +155,8 @@ export default function AumentoMonotributoPage() {
   const v = ventanaRecategorizacion();
   const faqs = crearFaqs(a);
   const titulo = `Monotributo ${c.cuando}: cuánto ${c.yaRige ? "aumentó" : "aumenta"} y cuánto pagás en tu categoría`;
-  let acumulado = 1;
+  const acumulada = (hasta: number) =>
+    a.semestre.meses.slice(0, hasta + 1).reduce((t, m) => t * (1 + (m.variacion ?? 0) / 100), 1);
 
   return (
     <article className="space-y-10">
@@ -268,8 +269,7 @@ export default function AumentoMonotributoPage() {
               </tr>
             </thead>
             <tbody>
-              {a.semestre.meses.map((m) => {
-                if (m.variacion !== null) acumulado *= 1 + m.variacion / 100;
+              {a.semestre.meses.map((m, i) => {
                 return (
                   <tr key={m.periodo} className="border-b border-zinc-100 last:border-0">
                     <td className="px-4 py-2.5 text-zinc-800">{mayuscula(nombrePeriodo(m.periodo))}</td>
@@ -280,7 +280,7 @@ export default function AumentoMonotributoPage() {
                     ) : (
                       <>
                         <td className="px-4 py-2.5 tabular-nums">{formatPct(m.variacion, 1)}</td>
-                        <td className="px-4 py-2.5 font-medium tabular-nums text-zinc-900">{suba(acumulado)}</td>
+                        <td className="px-4 py-2.5 font-medium tabular-nums text-zinc-900">{suba(acumulada(i))}</td>
                       </>
                     )}
                   </tr>

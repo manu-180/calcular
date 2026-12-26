@@ -6,13 +6,12 @@ import { SelloVerificado } from "@/components/SelloVerificado";
 import { ContraLosPrecios } from "@/components/paritarias/ContraLosPrecios";
 import { TiraDeAumentos } from "@/components/paritarias/TiraDeAumentos";
 import { COMERCIO_FUENTES } from "@/data/convenios/comercio";
-import { UOCRA_PROXIMA_PARITARIA } from "@/data/convenios/uocra";
 import { comprobadoEnFuente } from "@/lib/datos-vivos/comprobado";
 import { formatARS } from "@/lib/formato";
 import { anioAR, hoyAR } from "@/lib/hoy";
 import { nombreMes, nombrePeriodo, sumarMeses, type Periodo } from "@/lib/inflacion";
 import { productoPorSlug } from "@/lib/mp";
-import { contraLosPrecios, mesesDeLaTira, paritarias, ultimoConAcuerdo, type Paritaria } from "@/lib/paritarias";
+import { contraLosPrecios, mesesDeLaTira, paritarias, ultimoConAcuerdo, UOCRA_COMPROBADO_A_MANO, type Paritaria } from "@/lib/paritarias";
 import { ORGANIZACION, datasetSchema } from "@/lib/schema";
 
 export const revalidate = 86400;
@@ -67,7 +66,7 @@ function crearFaqs(filas: Paritaria[], hoy: Periodo) {
 export default async function ParitariasPage() {
   const hoyISO = hoyAR();
   const hoy = hoyISO.slice(0, 7);
-  const filas = paritarias(hoyISO, await comprobadoEnFuente("convenio-uocra", UOCRA_PROXIMA_PARITARIA.comprobadoEl));
+  const filas = paritarias(hoyISO, await comprobadoEnFuente("convenio-uocra", UOCRA_COMPROBADO_A_MANO));
   const meses = mesesDeLaTira(hoyISO);
   const precios = contraLosPrecios();
   const faqs = crearFaqs(filas, hoy);

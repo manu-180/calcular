@@ -164,7 +164,16 @@ jobs:
           cat > eslint.config.mjs <<'EOF'
           import vitals from "eslint-config-next/core-web-vitals";
           import ts from "eslint-config-next/typescript";
-          export default [...vitals, ...ts, { settings: { react: { version: "19" } } }];
+          export default [...vitals, ...ts, { settings: { react: { version: "19" } } }, {
+            files: ["**/*.{ts,tsx}"],
+            rules: {
+              // Son del compilador de React, que el proyecto no usa. Leer la fecha o la URL recién al montar es a
+              // propósito: las páginas salen de una caché y al hidratar tienen que coincidir.
+              "react-hooks/set-state-in-effect": "off",
+              "react-hooks/preserve-manual-memoization": "off",
+              "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_", varsIgnorePattern: "^_", caughtErrorsIgnorePattern: "^_" }],
+            },
+          }];
           EOF
           npm init -y > /dev/null
           npm i --no-audit --no-fund eslint@9 eslint-config-next@16 next@16 typescript@5

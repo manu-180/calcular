@@ -178,7 +178,7 @@ export default function GananciasPage() {
             <p>
               Resultado: en los <strong>meses normales la retención es pareja</strong>, y en los
               meses de aguinaldo hay un pico, porque el aguinaldo agranda la base pero la cuenta lo
-              "reparte" entre menos meses.
+              «reparte» entre menos meses.
             </p>
           </div>
         </section>
