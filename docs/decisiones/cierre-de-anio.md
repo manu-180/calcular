@@ -68,18 +68,27 @@ cae sola después del 24/12.
 Piso de Ganancias: los textos decían $2.800.000 de bruto y el motor da $3.000.000. Ahora sale de
 `pisoBrutoGanancias()`, nunca escrito a mano.
 
-## Estado al 25/12/2026, para retomar
+## Estado al 26/12/2026, para retomar
 
-Hecho: el PR #456 tiene todo el trabajo y está al día con `main` (`3a1fb0853`). Su CI y los ensayos con fecha
-15/2, 5/3 y 10/5/2027 dieron verde; el del 10/1/2027 dio verde sobre `542ebc8aa`.
+Hecho sobre `7a880c2d1`: controles, tipos, build completo y los cuatro ensayos (10/1, 15/2, 5/3 y 10/5/2027) en
+verde. Las páginas nuevas, las de venta y las de calcularya se vieron en celular y escritorio. Las mejoras del
+informe del 20/12 están hechas y anotadas en `docs/medicion/BITACORA.md`.
+
+Después de eso entró `b79cd200c` (lo que marcaron dos revisiones del código: links viejos, avisos por correo,
+textos que envejecían en febrero). Tiene sus controles en verde acá, pero **falta el CI completo, el build y los
+ensayos sobre ese commit o el que quede último**.
 
 Falta:
 
-1. **Build completo y vista previa.** El build corre en el CI de cada PR (job `build`, gratis: en esta PC no
-   termina y en Vercel se paga). Para mirar el sitio armado: `ci.yml -f sitio=true` y `scripts/ver_sitio.mjs`.
-   La vista previa de Vercel es una sola, al final y creada a mano: las ramas `claude/**` no construyen por push.
-2. **Mergear antes del 1/1/2027**, de noche y antes de las 20:50. Lo decide Manuel. Al mergear, los crons
-   `suscripciones` y `contadores` avisan solos de las escalas nuevas.
+1. **CI en verde y vista previa del último commit.** El build corre en el CI de cada PR (job `build`, gratis: en
+   esta PC no termina y en Vercel se paga). Para mirar el sitio armado: `ci.yml -f sitio=true` y
+   `scripts/ver_sitio.mjs`. La vista previa de Vercel es una sola, al final y creada a mano: las ramas
+   `claude/**` no construyen por push.
+2. **Mergear antes del 1/1/2027**, de noche y antes de las 20:50. Lo decide Manuel. Ese día, antes:
+   `git fetch origin main && node scripts/fechar_carga.mjs AAAA-MM-DD`, commit, push y CI en verde. Las novedades
+   de la rama dicen 23 y 24/12, y el resumen del lunes sólo mira los últimos siete días: con la fecha vieja la
+   corrección de Comercio no saldría en ninguno. Al mergear salen solos tres correos: a suscriptos de Comercio y
+   UOCRA (`suscripciones`), a estudios contables (`contadores`) y el resumen del lunes siguiente (`newsletter`).
 3. 28/12: evaluar la tarjeta de compra. Hasta entonces no tocar su estructura.
 4. Las visitas que la base rechaza por `ca_vistas_sitio_mercado_check` son de las ediciones con guion (`ca-fr`,
    `us-es`): en producción falta la migración `20261014120000`. El código ya las guarda en el país; el arreglo

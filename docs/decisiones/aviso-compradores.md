@@ -9,15 +9,28 @@ sólo para los suscriptos: quien pagaba la planilla una vez tenía que acordarse
 
 ## Qué hace
 
-Corre dentro de `/api/cron/suscripciones` (dos veces por día, sin cron nuevo). Por cada escala de Comercio,
-UOCRA, Camioneros o casas particulares que entró al sitio en los últimos 10 días (`src/data/novedades.ts`),
-le escribe a cada persona que:
+Corre dentro de `/api/cron/suscripciones` (dos veces por día, sin cron nuevo). Por cada cambio de Comercio,
+UOCRA, Camioneros, casas particulares o monotributo que entró al sitio en los últimos 10 días
+(`src/data/novedades.ts`), le escribe a cada persona que:
 
-- compró esa planilla **antes** del cambio (la última compra decide) y hace menos de 12 meses;
+- compró esa planilla **antes** del cambio o ese mismo día (la última compra decide; los datos suben a la noche)
+  y hace menos de 12 meses;
 - no pidió la devolución ni está suscripta (el suscripto recibe el suyo);
 - no recibió ya ese aviso (`email_sends`, tipo `escala-comprador`, campaña = id de la novedad).
 
 El envío se anota antes de mandar. Si la anotación falla no sale ningún mail: sin ella se repetiría en cada corrida.
+
+## Hasta cuándo sirve encenderlo
+
+Una novedad se avisa hasta 10 días después de su `cargadoEl`. Pasado ese plazo no sale para nadie, aunque se
+encienda. Para las del PR #456 (la corrección de Comercio, la escala de UOCRA y los meses del monotributo):
+
+- si el día del merge se corre `node scripts/fechar_carga.mjs AAAA-MM-DD`, hay 10 días desde ese día y entran
+  también los que compraron entre el 23/12 y el merge, que bajaron la escala vieja;
+- si no se corre, el plazo vence el **2/1/2027** y esos compradores quedan afuera.
+
+A quien está suscripto y a los estudios contables el aviso les sale solo, sin encender nada, y si lo que cambió
+fue un error nuestro se lo dice.
 
 ## Antes de encenderlo
 
