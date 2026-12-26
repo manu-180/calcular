@@ -38,7 +38,11 @@ for (; l <= fin; l = lunes(l, 1)) {
 const desdeElPrimero = NOVEDADES.filter((n) => fechaEnElSitio(n) >= "2026-07-13").length;
 check("ninguna novedad se pierde ni se repite", contadas === desdeElPrimero, { contadas, desdeElPrimero });
 check("hay semanas en las que no se escribe", vacias > 0, vacias);
-const uocra = resumenDeLaSemana("2026-12-28");
+// El lunes sale de la novedad: scripts/fechar_carga.mjs le cambia la fecha el día del merge.
+const cargaUocra = fechaEnElSitio(NOVEDADES.find((n) => n.id === "uocra-acuerdo-2026-12-15")!);
+let lunesUocra = "2026-07-20";
+while (lunesUocra <= cargaUocra) lunesUocra = lunes(lunesUocra, 1);
+const uocra = resumenDeLaSemana(lunesUocra);
 check("primero lo que mueve un sueldo, con su planilla", Boolean(uocra && /UOCRA|Comercio/.test(uocra.asunto) && uocra.oferta), uocra?.asunto);
 
 console.log(`${ok} OK, ${mal} fallas`);
