@@ -14,6 +14,9 @@ name: ci
 # se paga, también el que falla. Para mirar un cambio en el navegador sin gastar una vista previa:
 #   gh workflow run ci.yml --ref <rama> -f sitio=true
 # y después scripts/ver_sitio.mjs, que baja el sitio armado y lo sirve acá.
+#
+# El proyecto no tiene ESLint entre sus dependencias. Para pasarlo sobre lo que cambió una rama:
+#   gh workflow run ci.yml --ref <rama> -f lint=true
 
 on:
   schedule:
@@ -28,6 +31,10 @@ on:
         description: "Guardar un día el sitio armado para verlo en la PC (sin fecha simulada)"
         required: false
         type: boolean
+      lint:
+        description: "Pasar ESLint sobre los archivos que cambió la rama, y nada más"
+        required: false
+        type: boolean
   pull_request:
     branches: [main]
     # Un PR que sólo toca docs no cambia lo que miden los controles.
@@ -35,10 +42,10 @@ on:
       - "**/*.md"
       - "docs/**"
 
-run-name: ${{ github.event_name == 'pull_request' && github.event.pull_request.title || inputs.sitio && 'Sitio armado para mirar' || format('Ensayo del calendario {0}', inputs.hoy) }}
+run-name: ${{ github.event_name == 'pull_request' && github.event.pull_request.title || inputs.sitio && 'Sitio armado para mirar' || inputs.lint && 'Lint de la rama' || format('Ensayo del calendario {0}', inputs.hoy) }}
 
 concurrency:
-  group: ci-${{ github.event.pull_request.number || (inputs.sitio && format('sitio-{0}', github.ref)) || format('ensayo-{0}', inputs.hoy) }}
+  group: ci-${{ github.event.pull_request.number || (inputs.sitio && format('sitio-{0}', github.ref)) || (inputs.lint && format('lint-{0}', github.ref)) || format('ensayo-{0}', inputs.hoy) }}
   cancel-in-progress: true
 
 permissions:
@@ -46,7 +53,7 @@ permissions:
 
 jobs:
   checks:
-    if: ${{ !inputs.sitio }}
+    if: ${{ !inputs.sitio && !inputs.lint }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -84,6 +91,7 @@ jobs:
         run: npx tsx scripts/check-all.ts --a-la-vez=4
 
   build:
+    if: ${{ !inputs.lint }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     # Las mismas que el proyecto de Vercel tiene en producción. Son públicas: viajan en el JS de la página.
@@ -135,3 +143,34 @@ jobs:
           path: sitio.tgz
           retention-days: 1
           compression-level: 0
+
+  lint:
+    if: ${{ inputs.lint }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: ESLint con las reglas de Next, fuera del proyecto
+        run: |
+          mkdir "$RUNNER_TEMP/lint" && cd "$RUNNER_TEMP/lint"
+          cat > eslint.config.mjs <<'EOF'
+          import vitals from "eslint-config-next/core-web-vitals";
+          import ts from "eslint-config-next/typescript";
+          export default [...vitals, ...ts, { settings: { react: { version: "19" } } }];
+          EOF
+          npm init -y > /dev/null
+          npm i --no-audit --no-fund eslint@9 eslint-config-next@16 typescript@5
+
+      - name: Lo que cambió la rama
+        run: |
+          git diff --name-only --diff-filter=d origin/main...HEAD -- '*.ts' '*.tsx' '*.mjs' '*.cjs' '*.js' > "$RUNNER_TEMP/cambios.txt"
+          wc -l < "$RUNNER_TEMP/cambios.txt"
+          xargs -d '\n' node "$RUNNER_TEMP/lint/node_modules/eslint/bin/eslint.js" -c "$RUNNER_TEMP/lint/eslint.config.mjs" < "$RUNNER_TEMP/cambios.txt"
