@@ -14,7 +14,17 @@ export type Experimento = {
   metrica: "usos" | "resultados" | "acciones" | "compras" | "rebotes";
 };
 
-export const EXPERIMENTOS: readonly Experimento[] = [];
+export const EXPERIMENTOS: readonly Experimento[] = [
+  {
+    id: "calculadora-arriba",
+    rutas: "^/empleada-domestica$",
+    variantes: ["a", "b"],
+    hasta: "2027-02-08",
+    hipotesis:
+      "En el celular la calculadora queda debajo de la primera pantalla. Con la respuesta en dos renglones, sin la bajada ni lo de septiembre (que ya está más abajo), más gente la ve y la usa.",
+    metrica: "usos",
+  },
+];
 
 export const ID_EXPERIMENTO = /^[a-z0-9-]{1,24}$/;
 export const VARIANTE = /^[a-z]$/;

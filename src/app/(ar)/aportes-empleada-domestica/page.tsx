@@ -301,7 +301,7 @@ export default function AportesEmpleadaDomesticaPage() {
         <h2 className="text-base font-semibold text-zinc-700">Fuentes</h2>
         <ul className="space-y-1">
           {APORTES_FUENTES.lista.map((f) => (
-            <li key={f.url}>
+            <li key={f.nombre}>
               <a
                 href={f.url}
                 target="_blank"

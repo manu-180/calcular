@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ANTIGUEDAD,
   escalaVigente,
@@ -12,6 +12,7 @@ import {
 import { calcularCasasParticulares, categoriaPorId, type Modalidad } from "@/lib/casas-particulares";
 import { formatARS, primerError, errorCantidad, parseDecimal } from "@/lib/formato";
 import { ErrorCalculo } from "@/components/ErrorCalculo";
+import { OpcionesRadio } from "@/components/OpcionesRadio";
 import { AtajoOferta } from "@/components/oferta/AtajoOferta";
 import { OfertaPlanilla } from "@/components/OfertaPlanilla";
 import { LiquidadorCTA } from "@/components/liquidador/LiquidadorCTA";
@@ -41,6 +42,8 @@ export function CalculadoraCasasParticulares({ oferta }: { oferta?: DatosOferta 
   const [categoriaId, setCategoriaId] = useState("tareas-generales");
   const [modalidad, setModalidad] = useState<Modalidad>("con-retiro");
   const [horasSemanales, setHorasSemanales] = useState(24);
+  const [horasTexto, setHorasTexto] = useState("24");
+  const horasAlEntrar = useRef("24");
   const [zona, setZona] = useState(false);
   const [extrasComunes, setExtrasComunes] = useState("");
   const [extrasFinde, setExtrasFinde] = useState("");
@@ -52,12 +55,28 @@ export function CalculadoraCasasParticulares({ oferta }: { oferta?: DatosOferta 
   const soloSinRetiro = categoria?.horaConRetiro === null;
   const modalidadEfectiva: Modalidad = soloSinRetiro ? "sin-retiro" : modalidad;
 
-  const error = primerError({
-    "Horas extras de día común": errorCantidad(extrasComunes),
-    "Horas extras de sábado, domingo o feriado": errorCantidad(extrasFinde),
-    "Años de antigüedad": errorCantidad(anios, 60),
-  });
+  // Mientras se borra y se vuelve a escribir, la cuenta sigue con las últimas horas válidas.
+  const escribirHoras = (texto: string) => {
+    setHorasTexto(texto);
+    const n = parseDecimal(texto);
+    if (n >= 1 && n <= JORNADA.horasSemanales) setHorasSemanales(n);
+  };
+  const horasDeMas = parseDecimal(horasTexto) > JORNADA.horasSemanales;
+
+  const error = horasDeMas
+    ? `La jornada máxima son ${JORNADA.horasSemanales} horas por semana. Las que pasan de ahí cargalas como horas extras del mes.`
+    : primerError({
+        "Horas extras de día común": errorCantidad(extrasComunes),
+        "Horas extras de sábado, domingo o feriado": errorCantidad(extrasFinde),
+        "Años de antigüedad": errorCantidad(anios, 60),
+      });
   const aniosAntiguedad = Math.floor(parseDecimal(anios));
+  const horasExtras = parseDecimal(extrasComunes) + parseDecimal(extrasFinde);
+  const sumados = [
+    aniosAntiguedad > 0 && `${aniosAntiguedad} ${aniosAntiguedad === 1 ? "año" : "años"}`,
+    zona && `zona +${ZONA_DESFAVORABLE.porcentaje}%`,
+    horasExtras > 0 && `${horasExtras.toLocaleString("es-AR")} ${horasExtras === 1 ? "hora extra" : "horas extras"}`,
+  ].filter(Boolean);
   const topeAnios = maxAniosAntiguedad(vigenciaCasas().periodo);
 
   const res = useMemo(
@@ -132,30 +151,17 @@ export function CalculadoraCasasParticulares({ oferta }: { oferta?: DatosOferta 
           </div>
 
           <div>
-            <span className="block text-sm font-semibold text-zinc-800">Modalidad</span>
-            <p className="mt-0.5 text-xs text-zinc-500">
-              «Sin retiro» es cuando vive en la casa donde trabaja.
-            </p>
-            <div className="mt-2 flex gap-2">
-              {(["con-retiro", "sin-retiro"] as const).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  disabled={soloSinRetiro && m === "con-retiro"}
-                  onClick={() => {
-                    setModalidad(m);
-                    setTocado(true);
-                  }}
-                  className={`flex-1 rounded-lg border px-3 py-2.5 text-sm font-medium transition ${
-                    modalidadEfectiva === m
-                      ? "border-emerald-500 bg-emerald-50 text-emerald-900"
-                      : "border-zinc-300 bg-white text-zinc-600 hover:border-zinc-400"
-                  } ${soloSinRetiro && m === "con-retiro" ? "cursor-not-allowed opacity-40" : ""}`}
-                >
-                  {m === "con-retiro" ? "Con retiro" : "Sin retiro"}
-                </button>
-              ))}
-            </div>
+            <OpcionesRadio
+              nombre="modalidad"
+              titulo="Modalidad"
+              ayuda="«Sin retiro» es cuando vive en la casa donde trabaja."
+              valor={modalidadEfectiva}
+              alCambiar={setModalidad}
+              opciones={[
+                { valor: "con-retiro", etiqueta: "Con retiro", deshabilitada: soloSinRetiro },
+                { valor: "sin-retiro", etiqueta: "Sin retiro" },
+              ]}
+            />
             {soloSinRetiro && (
               <p className="mt-1.5 text-xs text-amber-700">
                 La categoría de caseros existe sólo sin retiro: por definición vive en la vivienda que
@@ -166,91 +172,117 @@ export function CalculadoraCasasParticulares({ oferta }: { oferta?: DatosOferta 
 
           <div>
             <label htmlFor="hs" className="block text-sm font-semibold text-zinc-800">
-              Horas por semana: <span className="font-bold text-emerald-700">{horasSemanales}</span>
+              Horas por semana
             </label>
-            <p className="mt-0.5 text-xs text-zinc-500">
-              La jornada máxima son {JORNADA.horasSemanales} horas semanales y{" "}
-              {JORNADA.horasDiarias} diarias (art. 14).
+            <p id="hs-ayuda" className="mt-0.5 text-xs text-zinc-500">
+              Las que trabaja en esa casa. La jornada completa son {JORNADA.horasSemanales}.
             </p>
-            <input
-              id="hs"
-              type="range"
-              min={1}
-              max={JORNADA.horasSemanales}
-              value={horasSemanales}
-              onChange={(e) => setHorasSemanales(Number(e.target.value))}
-              className="mt-3 w-full accent-emerald-600"
-            />
-            <div className="flex justify-between text-xs text-zinc-400">
-              <span>1 h</span>
-              <span>{JORNADA.horasSemanales} h (jornada completa)</span>
+            <div className="mt-2 flex items-center gap-4">
+              <input
+                id="hs"
+                inputMode="decimal"
+                aria-describedby="hs-ayuda"
+                value={horasTexto}
+                onChange={(e) => escribirHoras(e.target.value)}
+                onFocus={() => {
+                  horasAlEntrar.current = horasTexto;
+                }}
+                onBlur={() => {
+                  if (!(parseDecimal(horasTexto) >= 1)) escribirHoras(horasAlEntrar.current);
+                }}
+                className="h-11 w-20 shrink-0 rounded-lg border border-zinc-300 px-3 text-center text-lg font-medium text-zinc-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200"
+              />
+              {/* Es el mismo dato que el campo: fuera del link compartido, o al abrirlo redondea las medias horas. */}
+              <input
+                data-sin-herramientas
+                type="range"
+                aria-label="Horas por semana"
+                min={1}
+                max={JORNADA.horasSemanales}
+                value={horasSemanales}
+                onChange={(e) => escribirHoras(e.target.value)}
+                className="h-11 min-w-0 flex-1 accent-emerald-600"
+              />
             </div>
           </div>
 
-          <div className="sm:col-span-2">
-            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-zinc-200 bg-zinc-50 p-3">
-              <input
-                type="checkbox"
-                checked={zona}
-                onChange={(e) => setZona(e.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-emerald-600"
-              />
-              <span className="text-sm text-zinc-700">
-                <strong className="text-zinc-900">Trabaja en zona desfavorable</strong>{" "}
-                <span className="text-zinc-500">
-                  ({ZONA_DESFAVORABLE.provincias.join(", ")} o el partido de{" "}
-                  {ZONA_DESFAVORABLE.partidoBonaerense}): suma {ZONA_DESFAVORABLE.porcentaje}%.
+          <details className="group rounded-lg border border-zinc-200 bg-zinc-50/70 sm:col-span-2">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 [&::-webkit-details-marker]:hidden">
+              <span className="min-w-0">
+                <span className="font-semibold text-zinc-800">Antigüedad, zona y horas extras</span>{" "}
+                <span className={sumados.length ? "font-medium text-emerald-700" : "text-zinc-500"}>
+                  {sumados.length ? sumados.join(" · ") : "(si corresponde)"}
                 </span>
               </span>
-            </label>
-          </div>
+              <svg aria-hidden viewBox="0 0 20 20" className="size-4 shrink-0 text-zinc-400 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="m5 8 5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </summary>
+            <div className="grid gap-5 border-t border-zinc-200 px-3 pb-4 pt-4 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <label htmlFor="ant" className="block text-sm font-semibold text-zinc-800">
+                  Años completos de antigüedad
+                </label>
+                <p className="mt-0.5 text-xs text-zinc-500">
+                  Suma {ANTIGUEDAD.porcentajePorAnio}% del básico por año. Se cuentan desde el{" "}
+                  {ANTIGUEDAD.cuentaDesdeTexto}, aunque haya entrado antes: hoy el máximo es {topeAnios}{" "}
+                  {topeAnios === 1 ? "año" : "años"}.
+                </p>
+                <input
+                  id="ant"
+                  inputMode="numeric"
+                  placeholder="0"
+                  value={anios}
+                  onChange={(e) => setAnios(e.target.value)}
+                  className="mt-2 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-zinc-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 sm:w-40"
+                />
+              </div>
 
-          <div className="sm:col-span-2">
-            <label htmlFor="ant" className="block text-sm font-semibold text-zinc-800">
-              Años completos de antigüedad
-            </label>
-            <p className="mt-0.5 text-xs text-zinc-500">
-              Suma {ANTIGUEDAD.porcentajePorAnio}% del básico por año. Se cuentan desde el{" "}
-              {ANTIGUEDAD.cuentaDesdeTexto}, aunque haya entrado antes: hoy el máximo es {topeAnios}{" "}
-              {topeAnios === 1 ? "año" : "años"}.
-            </p>
-            <input
-              id="ant"
-              inputMode="numeric"
-              placeholder="0"
-              value={anios}
-              onChange={(e) => setAnios(e.target.value)}
-              className="mt-2 w-full rounded-lg border border-zinc-300 px-3 py-2.5 text-zinc-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 sm:w-40"
-            />
-          </div>
+              <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-zinc-200 bg-white p-3 sm:col-span-2">
+                <input
+                  type="checkbox"
+                  checked={zona}
+                  onChange={(e) => setZona(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 accent-emerald-600"
+                />
+                <span className="text-sm text-zinc-700">
+                  <strong className="text-zinc-900">Trabaja en zona desfavorable</strong>{" "}
+                  <span className="text-zinc-500">
+                    ({ZONA_DESFAVORABLE.provincias.join(", ")} o el partido de{" "}
+                    {ZONA_DESFAVORABLE.partidoBonaerense}): suma {ZONA_DESFAVORABLE.porcentaje}%.
+                  </span>
+                </span>
+              </label>
 
-          <div>
-            <label htmlFor="ex1" className="block text-sm font-semibold text-zinc-800">
-              Horas extras del mes <span className="font-normal text-zinc-400">(día común)</span>
-            </label>
-            <input
-              id="ex1"
-              inputMode="numeric"
-              placeholder="0"
-              value={extrasComunes}
-              onChange={(e) => setExtrasComunes(e.target.value)}
-              className="mt-2 w-full rounded-lg border border-zinc-300 px-3 py-2.5 text-zinc-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200"
-            />
-          </div>
+              <div>
+                <label htmlFor="ex1" className="block text-sm font-semibold text-zinc-800">
+                  Horas extras del mes <span className="font-normal text-zinc-500">(día común)</span>
+                </label>
+                <input
+                  id="ex1"
+                  inputMode="numeric"
+                  placeholder="0"
+                  value={extrasComunes}
+                  onChange={(e) => setExtrasComunes(e.target.value)}
+                  className="mt-2 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-zinc-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200"
+                />
+              </div>
 
-          <div>
-            <label htmlFor="ex2" className="block text-sm font-semibold text-zinc-800">
-              Horas extras <span className="font-normal text-zinc-400">(sáb. 13h+, dom. o feriado)</span>
-            </label>
-            <input
-              id="ex2"
-              inputMode="numeric"
-              placeholder="0"
-              value={extrasFinde}
-              onChange={(e) => setExtrasFinde(e.target.value)}
-              className="mt-2 w-full rounded-lg border border-zinc-300 px-3 py-2.5 text-zinc-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200"
-            />
-          </div>
+              <div>
+                <label htmlFor="ex2" className="block text-sm font-semibold text-zinc-800">
+                  Horas extras <span className="font-normal text-zinc-500">(sáb. 13h+, dom. o feriado)</span>
+                </label>
+                <input
+                  id="ex2"
+                  inputMode="numeric"
+                  placeholder="0"
+                  value={extrasFinde}
+                  onChange={(e) => setExtrasFinde(e.target.value)}
+                  className="mt-2 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-zinc-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200"
+                />
+              </div>
+            </div>
+          </details>
         </div>
 
         {error ? (
@@ -265,7 +297,7 @@ export function CalculadoraCasasParticulares({ oferta }: { oferta?: DatosOferta 
             </p>
             <p className="mt-1 text-sm text-zinc-600">
               {res.categoria.nombre} · {res.modalidad === "con-retiro" ? "con retiro" : "sin retiro"} ·{" "}
-              {horasSemanales} h por semana
+              {horasSemanales.toLocaleString("es-AR")} h por semana
             </p>
 
             {oferta && previa && (

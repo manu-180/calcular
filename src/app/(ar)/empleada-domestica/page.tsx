@@ -4,6 +4,7 @@ import Link from "next/link";
 import { CalculadoraCasasParticulares } from "@/components/CalculadoraCasasParticulares";
 import { datosOferta } from "@/lib/oferta";
 import { JsonLd } from "@/components/JsonLd";
+import { Variante } from "@/components/Experimentos";
 import { RespuestaPrimero } from "@/components/RespuestaPrimero";
 import { articleSchema, ORGANIZACION } from "@/lib/schema";
 import {
@@ -172,33 +173,55 @@ export default function EmpleadaDomesticaPage() {
           Empleada doméstica: la escala {vigenciaCasas().sinEscalaNueva ? "que rige en" : "oficial de"}{" "}
           {vigenciaCasas().vigenteEn}, con las cinco categorías
         </h1>
-        <p className="text-zinc-600">
-          Casi todas las notas publican una sola fila de la tabla (tareas generales) y se olvidan de
-          las otras cuatro categorías, del adicional por zona y de que el valor hora y el mínimo
-          mensual son <strong>dos pisos distintos</strong>. Acá tenés el anexo oficial completo y una
-          calculadora que hace la cuenta con las horas que se trabajan de verdad.
-        </p>
+        <Variante exp="calculadora-arriba" v="a">
+          <p className="text-zinc-600">
+            Casi todas las notas publican una sola fila de la tabla (tareas generales) y se olvidan de
+            las otras cuatro categorías, del adicional por zona y de que el valor hora y el mínimo
+            mensual son <strong>dos pisos distintos</strong>. Acá tenés el anexo oficial completo y una
+            calculadora que hace la cuenta con las horas que se trabajan de verdad.
+          </p>
+        </Variante>
       </header>
 
-      <RespuestaPrimero actualizado={CASAS_PARTICULARES_FUENTES.consultadoEl}>
-        <p>
-          En {vigenciaCasas().vigenteEn} el mínimo para <strong>personal para tareas generales</strong> es
-          de <strong>{formatARS(GENERALES.horaConRetiro!, 2)} por hora</strong> y{" "}
-          <strong>{formatARS(GENERALES.mesConRetiro!, 0)} por mes</strong> con retiro, y de{" "}
-          {formatARS(GENERALES.horaSinRetiro, 2)} por hora y {formatARS(GENERALES.mesSinRetiro, 0)}{" "}
-          por mes sin retiro.{" "}
-          {vigenciaCasas().sinEscalaNueva
-            ? `Todavía no salió una escala nueva: se sigue pagando la de ${vigenciaCasas().desde}, que rige hasta que la Comisión publique otra. `
-            : ""}
-          Son los valores del {vigenciaCasas().anexo} de la {vigenciaCasas().resolucion} (
-          {vigenciaCasas().boletinOficial}), que publicó <strong>una escala por mes hasta{" "}
-          {vigenciaCasas().ultimoMesPublicado}</strong>, y las cinco están acá abajo. Ojo con la cuenta: el
-          aumento de septiembre <strong>no es solo el 1,8%</strong>, porque antes se suman al básico
-          $5.000 de la suma no remunerativa. En las provincias patagónicas y en el partido de{" "}
-          {ZONA_DESFAVORABLE.partidoBonaerense} se suma un{" "}
-          <strong>{ZONA_DESFAVORABLE.porcentaje}%</strong> por zona desfavorable.
-        </p>
-      </RespuestaPrimero>
+      {/* El margen va adentro: <Variante> no genera caja y el space-y de <article> no la separa. */}
+      <Variante exp="calculadora-arriba" v="b">
+        <div className="mb-8">
+          <RespuestaPrimero>
+            <p>
+              {vigenciaCasas().sinEscalaNueva
+                ? `Sigue rigiendo la escala de ${vigenciaCasas().desde}: todavía no salió otra. `
+                : ""}
+              El mínimo en tareas generales, con retiro, es de{" "}
+              <strong>{formatARS(GENERALES.horaConRetiro!, 2)} por hora</strong> o{" "}
+              <strong>{formatARS(GENERALES.mesConRetiro!, 0)} por mes</strong> de jornada completa. Para
+              otra tarea u otras horas, hacé la cuenta acá abajo.
+            </p>
+          </RespuestaPrimero>
+        </div>
+      </Variante>
+      <Variante exp="calculadora-arriba" v="a">
+        <div className="mb-10">
+          <RespuestaPrimero actualizado={CASAS_PARTICULARES_FUENTES.consultadoEl}>
+            <p>
+              En {vigenciaCasas().vigenteEn} el mínimo para <strong>personal para tareas generales</strong> es
+              de <strong>{formatARS(GENERALES.horaConRetiro!, 2)} por hora</strong> y{" "}
+              <strong>{formatARS(GENERALES.mesConRetiro!, 0)} por mes</strong> con retiro, y de{" "}
+              {formatARS(GENERALES.horaSinRetiro, 2)} por hora y {formatARS(GENERALES.mesSinRetiro, 0)}{" "}
+              por mes sin retiro.{" "}
+              {vigenciaCasas().sinEscalaNueva
+                ? `Todavía no salió una escala nueva: se sigue pagando la de ${vigenciaCasas().desde}, que rige hasta que la Comisión publique otra. `
+                : ""}
+              Son los valores del {vigenciaCasas().anexo} de la {vigenciaCasas().resolucion} (
+              {vigenciaCasas().boletinOficial}), que publicó <strong>una escala por mes hasta{" "}
+              {vigenciaCasas().ultimoMesPublicado}</strong>, y las cinco están acá abajo. Ojo con la cuenta: el
+              aumento de septiembre <strong>no es solo el 1,8%</strong>, porque antes se suman al básico
+              $5.000 de la suma no remunerativa. En las provincias patagónicas y en el partido de{" "}
+              {ZONA_DESFAVORABLE.partidoBonaerense} se suma un{" "}
+              <strong>{ZONA_DESFAVORABLE.porcentaje}%</strong> por zona desfavorable.
+            </p>
+          </RespuestaPrimero>
+        </div>
+      </Variante>
 
       <CalculadoraCasasParticulares oferta={datosOferta("planilla-casas-particulares")} />
 
@@ -403,7 +426,7 @@ export default function EmpleadaDomesticaPage() {
         <h2 className="text-base font-semibold text-zinc-700">Fuentes</h2>
         <ul className="space-y-1">
           {CASAS_PARTICULARES_FUENTES.lista.map((f) => (
-            <li key={f.url}>
+            <li key={f.nombre}>
               <a
                 href={f.url}
                 target="_blank"

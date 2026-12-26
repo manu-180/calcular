@@ -3,8 +3,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { formatARS, formatPct, parseMonto, errorMonto, primerError } from "@/lib/formato";
 import { ErrorCalculo } from "@/components/ErrorCalculo";
+import { OpcionesRadio } from "@/components/OpcionesRadio";
 import {
   ajustesAlquiler,
+  inflacionEntre,
   nombreMes,
   nombrePeriodo,
   sumarMeses,
@@ -18,17 +20,17 @@ import { AlquilerPlanillaCTA, type OfertaAlquileres } from "@/components/Alquile
 import { olvidarDatosCompra, recordarDatosCompra } from "@/lib/prefill/cliente";
 import { prefill } from "@/lib/prefill/alquileres";
 
-const ETIQUETAS: Record<number, string> = {
-  3: "Trimestral",
-  4: "Cuatrimestral",
-  6: "Semestral",
-  12: "Anual",
-};
-
 // El índice base es el del mes anterior al inicio → el contrato más viejo simulable
 // arranca en enero 2017; el más nuevo, un mes después del último IPC publicado.
 const INICIO_MIN: Periodo = "2017-01";
 const INICIO_MAX: Periodo = sumarMeses(ULTIMO_PERIODO, 1);
+
+// El último mes que ya tiene su aumento: se calcula con el IPC hasta el mes anterior.
+const ULTIMO_AJUSTE: Periodo = sumarMeses(ULTIMO_PERIODO, 1);
+const AUMENTOS_DEL_MES = PERIODICIDADES_ALQUILER.map((cada) => ({
+  cada,
+  pct: inflacionEntre(sumarMeses(ULTIMO_PERIODO, -cada), ULTIMO_PERIODO) ?? 0,
+}));
 
 export function CalculadoraAlquiler({ oferta }: { oferta?: OfertaAlquileres }) {
   const [alquilerInput, setAlquilerInput] = useState("");
@@ -59,6 +61,13 @@ export function CalculadoraAlquiler({ oferta }: { oferta?: OfertaAlquileres }) {
   const error = primerError({
     "Alquiler inicial": errorMonto(alquilerInput),
   });
+
+  // Los porcentajes no dependen del monto: con $ 100 alcanza para saber cuánto sube.
+  const sinMonto = useMemo(
+    () => (alquilerInicial > 0 ? null : ajustesAlquiler({ alquilerInicial: 100, periodoInicio: inicio, cadaMeses })),
+    [alquilerInicial, inicio, cadaMeses]
+  );
+  const ultimo = sinMonto?.ajustes.at(-1);
 
   return (
     <div className="space-y-6">
@@ -102,34 +111,52 @@ export function CalculadoraAlquiler({ oferta }: { oferta?: OfertaAlquileres }) {
             </div>
           </div>
 
-          <div>
-            <span className="block text-sm font-semibold text-zinc-800">
-              ¿Cada cuánto se ajusta?
-            </span>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {PERIODICIDADES_ALQUILER.map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => {
-                    setCadaMeses(n);
-                    setTocado(true);
-                  }}
-                  className={`rounded-full border px-3 py-1 text-sm font-medium transition ${
-                    cadaMeses === n
-                      ? "border-emerald-600 bg-emerald-600 text-white"
-                      : "border-zinc-300 text-zinc-600 hover:border-emerald-500 hover:text-emerald-700"
-                  }`}
-                >
-                  {ETIQUETAS[n]} ({n} meses)
-                </button>
-              ))}
-            </div>
-          </div>
+          <OpcionesRadio
+            nombre="cada-cuanto"
+            titulo="¿Cada cuánto se ajusta?"
+            valor={String(cadaMeses)}
+            alCambiar={(v) => setCadaMeses(Number(v))}
+            columnas="grid-cols-2 sm:grid-cols-4"
+            opciones={PERIODICIDADES_ALQUILER.map((n) => ({ valor: String(n), etiqueta: `Cada ${n} meses` }))}
+          />
         </div>
 
         {error ? (
           <ErrorCalculo mensaje={error} />
+        ) : sinMonto ? (
+          <div className="mt-6 space-y-5 border-t border-zinc-100 pt-5" aria-live="polite">
+            <div>
+              <p className="text-sm text-zinc-500">
+                {ultimo ? `Tu último aumento, desde ${nombrePeriodo(ultimo.periodoEfecto)}` : "Tu primer aumento"}
+              </p>
+              <p className="text-3xl font-bold text-emerald-700 sm:text-4xl">
+                {ultimo
+                  ? `+${formatPct(ultimo.variacionPct, 1)}`
+                  : sinMonto.proximo && nombrePeriodo(sinMonto.proximo.periodoEfecto)}
+              </p>
+              <p className="mt-1 text-sm text-zinc-600">
+                {ultimo && sinMonto.proximo && <>El próximo es en {nombrePeriodo(sinMonto.proximo.periodoEfecto)}. </>}
+                Poné el alquiler y te mostramos cuánto queda en pesos, aumento por aumento.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="text-sm font-semibold text-zinc-800">
+                Si el aumento te toca en {nombrePeriodo(ULTIMO_AJUSTE)}
+              </h3>
+              <dl className="mt-2 grid grid-cols-2 gap-x-6 text-sm sm:grid-cols-4">
+                {AUMENTOS_DEL_MES.map((a) => (
+                  <div key={a.cada} className="flex items-baseline justify-between gap-2 border-b border-zinc-200 py-1.5 sm:block">
+                    <dt className="text-zinc-500">Cada {a.cada} meses</dt>
+                    <dd className="font-semibold tabular-nums text-zinc-900">+{formatPct(a.pct, 1)}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-2 text-xs text-zinc-500">
+                Con el IPC del INDEC hasta {nombrePeriodo(ULTIMO_PERIODO)}, el último publicado.
+              </p>
+            </div>
+          </div>
         ) : resultado && (
           <div className="mt-6 space-y-5 border-t border-zinc-100 pt-5" aria-live="polite">
             <div>
