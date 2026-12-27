@@ -89,13 +89,16 @@ la PC con `node scripts/check_local.mjs --planillas`, en un worktree aparte porq
 
 Falta:
 
-1. **Mergear antes del 1/1/2027**, de noche y antes de las 20:50. Lo decide Manuel. Ese día, antes:
-   `git fetch origin main && git merge origin/main && node scripts/fechar_carga.mjs AAAA-MM-DD`, commit, push y CI en
-   verde. Las novedades de la rama dicen 23 y 24/12, y el resumen del lunes sólo mira los últimos siete días: con la
-   fecha vieja la corrección de Comercio no saldría en ninguno.
+1. **Mergear el PR 456 el 28/12 a la noche.** Lo decidió Manuel el 27/12. Lo hace solo un programa que corre en su PC:
+   a la 01:00 integra `main`, fecha las novedades al 28/12 y espera el CI; a las 19:10 repite lo mismo con lo que haya
+   entrado en el día; a las 20:15 mergea, sólo con el CI en verde y sin conflictos, y comprueba el deploy y ocho páginas.
+   Va a las 20:15 porque `suscripciones` corre a las 20:10: así los avisos salen a la mañana, con el sitio ya revisado.
+   Si el programa se corta, a mano: `git fetch origin main && git merge origin/main && node scripts/fechar_carga.mjs
+   AAAA-MM-DD`, commit, push, CI en verde y mergear antes de las 20:50. Las novedades de la rama dicen 23 y 24/12, y el
+   resumen del lunes sólo mira los últimos siete días: con la fecha vieja la corrección de Comercio no saldría en ninguno.
    Al mergear salen solos tres correos: a suscriptos de Comercio y UOCRA (`suscripciones`), a estudios contables
    (`contadores`) y el resumen del lunes siguiente (`newsletter`).
-2. 28/12: evaluar la tarjeta de compra. Hasta entonces no tocar su estructura.
+2. 28/12: evaluar la tarjeta de compra, con los datos hasta las 20:15 de ese día. Hasta entonces no tocar su estructura.
 3. Las visitas que la base rechaza por `ca_vistas_sitio_mercado_check` son de las ediciones con guion (`ca-fr`,
    `us-es`): en producción falta la migración `20261014120000`. El código ya las guarda en el país; el arreglo de fondo
    es de Manuel, pasos 1 y 2 de `docs/global/SQL-METRICAS.md`.
