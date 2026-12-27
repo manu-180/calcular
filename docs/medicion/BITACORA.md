@@ -14,6 +14,15 @@ Formato:
 - Evaluado: <cambio anterior> → <resultado con números> · <se queda | se revierte>
 ```
 
+## 2026-12-26 (a mano, PR #456: revisión del sitio armado, en celular y escritorio)
+- **/planillas/casas-particulares** · en el celular, la barra de compra escondida asomaba 41 píxeles con un botón que no
+  respondía
+  - Cambio: ya no asoma, y aparece entera cuando la compra del encabezado sale de la pantalla · directo. Es un defecto
+    corregido, no una hipótesis: no se evalúa. La tarjeta de compra sigue igual.
+- **Catálogo de planillas e informes de calcularya** · el precio quedaba tapado por un recorte en todas las tarjetas
+  - Cambio: el precio va en su propio renglón y las secciones dejan de estar pegadas · directo, todos los idiomas
+  - Se evalúa: cuando calcularya vuelva a Google. Hoy no hay visitas para medirlo.
+
 ## 2026-12-25 (a mano, PR #456: las fugas del informe del 20/12)
 Todo sale con el merge del #456: ese día es el cero de cada medición.
 
