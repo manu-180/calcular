@@ -336,7 +336,7 @@ export const MESES_UOCRA: MesUocra[] = [
     mes: 12,
     anio: 2026,
     aumentoPct: 2,
-    cargadoISO: "2026-12-23",
+    cargadoISO: "2026-12-27",
     cambios:
       "+2% sobre los básicos de noviembre: primer mes del acuerdo del 15/12/2026, el cuarto tramo de la paritaria. Sin suma no remunerativa: el aumento va entero al básico.",
     jornales: {
@@ -360,7 +360,7 @@ export const MESES_UOCRA: MesUocra[] = [
     mes: 1,
     anio: 2027,
     aumentoPct: 1.8,
-    cargadoISO: "2026-12-23",
+    cargadoISO: "2026-12-27",
     cambios:
       "+1,8% acumulativo sobre los básicos de diciembre, segundo mes del acuerdo del 15/12/2026. Sin suma no remunerativa.",
     jornales: {
@@ -384,7 +384,7 @@ export const MESES_UOCRA: MesUocra[] = [
     mes: 2,
     anio: 2027,
     aumentoPct: 1.8,
-    cargadoISO: "2026-12-23",
+    cargadoISO: "2026-12-27",
     cambios:
       "+1,8% acumulativo sobre los básicos de enero, último mes del acuerdo del 15/12/2026. Sin suma no remunerativa. La Comisión Especial se reúne el 22/2/2027 para definir marzo en adelante.",
     jornales: {

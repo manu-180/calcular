@@ -152,7 +152,7 @@ export const NO_REM_COMPOSICION = {
 // $18.750 (el 75% de $25.000). El total de cada acuerdo está en COMERCIO_ACUERDOS.
 
 const AVISO_CORRECCION_OCTUBRE =
-  "Corregimos esta escala el 23 de diciembre de 2026. Hasta ese día mostrábamos la del acuerdo de julio, que el acuerdo del 27/10/2026 reemplazó desde octubre con básicos más altos. Si calculaste este mes antes de esa fecha, volvé a hacerlo.";
+  "Corregimos esta escala el 27 de diciembre de 2026. Hasta ese día mostrábamos la del acuerdo de julio, que el acuerdo del 27/10/2026 reemplazó desde octubre con básicos más altos. Si calculaste este mes antes de esa fecha, volvé a hacerlo.";
 
 export const MESES_COMERCIO: MesComercio[] = [
   {
@@ -354,7 +354,7 @@ export const MESES_COMERCIO: MesComercio[] = [
     etiqueta: "Octubre 2026",
     mes: 10,
     anio: 2026,
-    cargadoISO: "2026-12-23",
+    cargadoISO: "2026-12-27",
     noRemunerativo: 120_000,
     asignacionExtraordinaria: 25_000,
     cambios:
@@ -389,7 +389,7 @@ export const MESES_COMERCIO: MesComercio[] = [
     etiqueta: "Noviembre 2026",
     mes: 11,
     anio: 2026,
-    cargadoISO: "2026-12-23",
+    cargadoISO: "2026-12-27",
     noRemunerativo: 120_000,
     asignacionExtraordinaria: 25_000,
     cambios:
@@ -424,7 +424,7 @@ export const MESES_COMERCIO: MesComercio[] = [
     etiqueta: "Diciembre 2026",
     mes: 12,
     anio: 2026,
-    cargadoISO: "2026-12-23",
+    cargadoISO: "2026-12-27",
     noRemunerativo: 100_000,
     cambios:
       "Tercer y último tramo: +5,7% sobre el total de septiembre, el aumento completo del acuerdo. Arranca además el pase de los no remunerativos al básico: $20.000 pasan al básico y quedan $100.000. Ya no hay bono por única vez.",
@@ -458,7 +458,7 @@ export const MESES_COMERCIO: MesComercio[] = [
     etiqueta: "Enero 2027",
     mes: 1,
     anio: 2027,
-    cargadoISO: "2026-12-23",
+    cargadoISO: "2026-12-27",
     noRemunerativo: 80_000,
     cambios:
       "El total no cambia. Pasan otros $20.000 al básico y quedan $80.000 no remunerativos: sube la parte que descuenta el 17% completo y también la base de vacaciones e indemnización.",
@@ -491,7 +491,7 @@ export const MESES_COMERCIO: MesComercio[] = [
     etiqueta: "Febrero 2027",
     mes: 2,
     anio: 2027,
-    cargadoISO: "2026-12-23",
+    cargadoISO: "2026-12-27",
     noRemunerativo: 60_000,
     cambios:
       "El total no cambia. Pasan otros $20.000 al básico y quedan $60.000 no remunerativos.",
@@ -524,7 +524,7 @@ export const MESES_COMERCIO: MesComercio[] = [
     etiqueta: "Marzo 2027",
     mes: 3,
     anio: 2027,
-    cargadoISO: "2026-12-23",
+    cargadoISO: "2026-12-27",
     noRemunerativo: 40_000,
     cambios:
       "El total no cambia. Pasan otros $20.000 al básico y quedan $40.000 no remunerativos.",
@@ -557,7 +557,7 @@ export const MESES_COMERCIO: MesComercio[] = [
     etiqueta: "Abril 2027",
     mes: 4,
     anio: 2027,
-    cargadoISO: "2026-12-23",
+    cargadoISO: "2026-12-27",
     noRemunerativo: 20_000,
     cambios:
       "El total no cambia. Pasan otros $20.000 al básico y quedan los últimos $20.000 no remunerativos.",
@@ -590,7 +590,7 @@ export const MESES_COMERCIO: MesComercio[] = [
     etiqueta: "Mayo 2027",
     mes: 5,
     anio: 2027,
-    cargadoISO: "2026-12-23",
+    cargadoISO: "2026-12-27",
     noRemunerativo: 0,
     cambios:
       "Termina el pase: los últimos $20.000 van al básico y el no remunerativo llega a cero. El total no cambia y desde ahora todo el sueldo descuenta el 17%.",
