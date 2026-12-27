@@ -57,9 +57,8 @@ export default async function CatalogoPlanillasIntl({ params }: Props) {
                     <li key={p.id}>
                       <a className="cy-tarjeta" href={rutaLandingIntl(p)}>
                         <span className="cy-tarjeta-titulo">{p.titulo}</span>
-                        <span className="cy-tarjeta-texto">
-                          {p.paraQuien}. {precioIntl(p, m.locale)}
-                        </span>
+                        <span className="cy-tarjeta-texto">{p.paraQuien}</span>
+                        <span className="cy-tarjeta-precio">{precioIntl(p, m.locale)}</span>
                         <span className="cy-boton-icono">
                           <IconoFlecha />
                         </span>

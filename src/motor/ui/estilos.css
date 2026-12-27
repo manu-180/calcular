@@ -787,6 +787,38 @@
   color: var(--cy-texto-suave);
 }
 
+.cy-tarjeta:has(.cy-tarjeta-precio) {
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    "titulo flecha"
+    "texto flecha"
+    "precio flecha";
+  align-items: start;
+}
+
+.cy-tarjeta:has(.cy-tarjeta-precio) .cy-tarjeta-texto {
+  display: block;
+}
+
+.cy-tarjeta:has(.cy-tarjeta-precio) .cy-boton-icono {
+  align-self: center;
+}
+
+.cy-tarjeta-precio {
+  grid-area: precio;
+  margin-top: 0.25rem;
+  font-weight: 600;
+  color: var(--cy-tinta);
+}
+
+.cy-relacionadas h2 {
+  margin-bottom: 0.875rem;
+}
+
+.cy-relacionadas + .cy-relacionadas {
+  margin-top: 2.5rem;
+}
+
 .cy-linea-tiempo {
   position: relative;
   display: grid;
