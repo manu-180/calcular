@@ -4,7 +4,6 @@ const PERMITIDOS = [
   /^scripts\/vigia\/circulares-gremios\.ts$/,
   /^scripts\/check_(escalas_vigentes|convenios|camioneros)\.ts$/,
   /^docs\/research\/[\w.-]+\.md$/,
-  /^private\/[\w.-]+\.xlsx$/,
 ];
 
 export const fueraDeLugar = (archivos) => archivos.filter((a) => !PERMITIDOS.some((p) => p.test(a)));
