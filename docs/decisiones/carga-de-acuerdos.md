@@ -14,7 +14,7 @@ Tarea de Windows «Calcular-Gremios», todos los días a las 17:00 (`scripts/gre
 5. Regenera las planillas y abre un PR. Con `-Publicar` lo mergea si el CI da verde. Si algo no coincide, el PR queda como
    «Revisar a mano» y no se publica.
 
-Dos intentos por acuerdo. El registro está en `%LOCALAPPDATA%\calcular-gremios\cargar.log`. Para frenarla:
+Dos intentos por acuerdo. El registro está en `%USERPROFILE%\.calcular-gremios\cargar.log`. Para frenarla:
 `Disable-ScheduledTask -TaskName Calcular-Gremios`. Si la sesión de Claude vence, no carga nada y el aviso de `datos-vivos`
 (issue y corrida en rojo) sigue funcionando.
 
