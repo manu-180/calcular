@@ -51,8 +51,10 @@ function datosDelMes() {
   }));
 
   const metadata: Metadata = {
-    title: `Comercio por 4 horas: ${$(VB4.bruto)} en ${MES_TXT}`,
-    description: `Cuánto cobra un empleado de comercio por 4, 6 y 8 horas en ${MES_TXT}, por categoría, en bruto y en mano. Escala oficial de FAECYS, proporcional a tu jornada.`,
+    // Corrida del 28/12/2026 (docs/medicion/BITACORA.md): el title pasa a ser la pregunta de la gente
+    // y el monto queda en la description, la misma forma que /pension-veteranos-malvinas.
+    title: `¿Cuánto cobra un empleado de comercio por 4 horas en ${MES_TXT}?`,
+    description: `Un empleado de comercio por 4 horas cobra ${$(VB4.bruto)} brutos en ${MES_TXT} (Vendedor B con presentismo), unos ${$(VB4.neto)} en mano. Y por 6 y 8 horas, en cada categoría, con la escala de FAECYS.`,
     alternates: { canonical: "/convenios/comercio/por-horas" },
     openGraph: {
       images: [

@@ -48,9 +48,11 @@ function datosDelMes() {
 
 type DatosDelMes = ReturnType<typeof datosDelMes>;
 
-const metadataDelMes = ({ MES, MES_CORTO }: DatosDelMes): Metadata => ({
-  title: `Seguro de desempleo ${MES_CORTO}: monto y duración`,
-  description: "La prestación por desempleo es el 75% de tu mejor sueldo neto con piso y techo, y baja desde el quinto mes. Mirá las 12 cuotas una por una.",
+// Title y description de la corrida del 28/12/2026 (docs/medicion/BITACORA.md): las consultas dicen
+// «fondo de desempleo» y piden la cifra del mes; el title decía «seguro» y no traía ningún monto.
+const metadataDelMes = ({ MES, MES_CORTO, PISO, TECHO }: DatosDelMes): Metadata => ({
+  title: `Fondo de desempleo ${MES_CORTO}: cuánto se cobra`,
+  description: `¿Cuánto es el fondo de desempleo en ${MES_CORTO}? El 75% de tu mejor sueldo neto, entre ${formatARS(PISO, 0)} y ${formatARS(TECHO, 0)} por mes, y baja desde el quinto mes. Calculá tus cuotas una por una.`,
   alternates: { canonical: "/desempleo" },
   openGraph: {
     images: [
