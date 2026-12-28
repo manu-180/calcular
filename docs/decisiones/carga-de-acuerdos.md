@@ -11,7 +11,7 @@ Tarea de Windows «Calcular-Gremios», todos los días a las 17:00 (`scripts/gre
 4. `controles.mjs` exige que las dos coincidan celda por celda, que no haya saltos raros ni meses borrados y que sólo hayan
    cambiado los archivos de escalas. Si falla, hay una segunda vuelta sin decirle los valores de la otra lectura.
    Sólo puede editar esos archivos, leer el repo y los PDF, y agregar datos: si lo agregado parece código, se descarta.
-5. Regenera las planillas y abre un PR. Con `-Publicar` lo mergea si el CI da verde. Si algo no coincide, el PR queda como
+5. Comprueba que las planillas salgan bien (las que se venden las arma cada build) y abre un PR. Con `-Publicar` lo mergea si el CI da verde. Si algo no coincide, el PR queda como
    «Revisar a mano» y no se publica.
 
 Dos intentos por acuerdo. El registro está en `%USERPROFILE%\.calcular-gremios\cargar.log`. Para frenarla:

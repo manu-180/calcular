@@ -34,7 +34,7 @@ for (const [gremio, despues] of Object.entries(actual)) {
   assert.ok(comparar({ antes: despues, despues: borrado, lectura: { meses: [] } }).length > 0, `${gremio}: no se puede borrar un mes publicado`);
 }
 
-assert.deepEqual(fueraDeLugar(["src/data/convenios/comercio.ts", "src/data/novedades.ts", "private/planilla-comercio-2026.xlsx"]), []);
+assert.deepEqual(fueraDeLugar(["src/data/convenios/comercio.ts", "src/data/novedades.ts"]), []);
 assert.deepEqual(
   fueraDeLugar(["package.json", ".github/workflows/ci.yml", "scripts/gremios/cargar.mjs", "scripts/check_gremios.ts", "src/lib/mp.ts"]).length,
   5,

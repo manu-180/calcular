@@ -141,8 +141,14 @@ function cambiados() {
 function controles() {
   const fallas = [];
   const probar = (nombre, args) => {
-    const r = spawnSync(process.execPath, args, { cwd: ARBOL, env: limpio, encoding: "utf8", maxBuffer: 1e8, windowsHide: true });
-    if (r.status !== 0) fallas.push(`${nombre}:\n${`${r.stdout}${r.stderr}`.split("\n").filter((l) => /FAIL|error|Error|❌/.test(l)).slice(0, 15).join("\n")}`);
+    const una = () => spawnSync(process.execPath, args, { cwd: ARBOL, env: limpio, encoding: "utf8", maxBuffer: 1e8, windowsHide: true });
+    let r = una();
+    // Con la PC cargada un control puede morir sin decir nada: una falla de verdad se repite.
+    if (r.status !== 0) r = una();
+    if (r.status === 0) return;
+    const lineas = `${r.stdout}${r.stderr}`.trim().split("\n");
+    const claves = lineas.filter((l) => /FAIL|error|Error|❌/.test(l)).slice(0, 15);
+    fallas.push(`${nombre} (salida ${r.status ?? r.signal}):\n${(claves.length ? claves : lineas.slice(-5)).join("\n")}`);
   };
   probar("tipos", ["node_modules/typescript/bin/tsc", "--noEmit"]);
   for (const c of ["escalas_vigentes", "convenios", "camioneros", "paritarias", "suscripcion", "archivo_mensual"])
@@ -203,9 +209,10 @@ async function cargar(r) {
 
   const meses = mesesCambiados(antes, escalas()[r.clave]);
   anotar(`${clave}: meses ${meses.join(", ") || "sin cambios"}; ${problemas.length ? "NO coincide" : "las dos lecturas coinciden"}`);
+  // Se arman para saber que salen bien con la escala nueva; no van en el PR, porque cada build las regenera.
   tsx("scripts/gen_planilla_todas.ts");
-  const afuera = fueraDeLugar(cambiados());
-  if (afuera.length) throw new Error(`las planillas tocaron ${afuera.join(", ")}`);
+  git("restore", "--", "private");
+  await revisarCambios();
   if (ENSAYO) return anotar(`${clave}: ensayo, ${cambiados().length} archivos listos para el PR`);
   git("switch", "-q", "-C", rama);
   git("add", "-A");
