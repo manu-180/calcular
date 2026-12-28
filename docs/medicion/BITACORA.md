@@ -14,6 +14,12 @@ Formato:
 - Evaluado: <cambio anterior> → <resultado con números> · <se queda | se revierte>
 ```
 
+## 2026-12-27 (a mano, PR #456 publicado: día cero)
+
+Mergeado a las 23:08 (hora argentina) por pedido de Manuel, un día antes de lo previsto. El deploy quedó listo a las
+23:24 y las ocho páginas de control respondieron bien; `/convenios/comercio` ya muestra la escala corregida.
+Todo lo que se mida de estos cambios cuenta desde el 28/12.
+
 ## 2026-12-26 (a mano, PR #456: revisión del sitio armado, en celular y escritorio)
 - **/planillas/casas-particulares** · en el celular, la barra de compra escondida asomaba 41 píxeles con un botón que no
   respondía
