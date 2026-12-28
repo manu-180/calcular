@@ -62,6 +62,12 @@ assert.deepEqual(codigoNuevo(COMERCIO, con(COMERCIO, MES, `${MES}\n  { id: "juni
 const UOCRA = readFileSync("src/data/convenios/uocra.ts", "utf8");
 const RESPALDO = "const UOCRA_RESPALDOS = [";
 assert.deepEqual(codigoNuevo(UOCRA, con(UOCRA, RESPALDO, `${RESPALDO}\n  { desde: 202703, fuentes: [UOCRA_FUENTES.acuerdoTramo4], homologacion: UOCRA_HOMOLOGACIONES.tramo4 },`)), [], "sumar un respaldo es un dato");
+const UOCRA_577 = readFileSync("src/data/convenios/uocra-577.ts", "utf8");
+const FILAS = "[[1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1]]";
+assert.deepEqual(codigoNuevo(UOCRA_577, con(UOCRA_577, "    },\n  },\n];", `    },\n  },\n  { mes: 3, anio: 2027, jornales: { canalizacion: ${FILAS}, lineas: ${FILAS}, empalme: ${FILAS} } },\n];`)), [], "sumar un mes del 577 es un dato");
+const CAMIONEROS = readFileSync("src/data/convenios/camioneros.ts", "utf8");
+const TABLA = "export const ESCALAS_POR_MES: Record<string, Record<CategoriaCamionerosId, number>> = {";
+assert.deepEqual(codigoNuevo(CAMIONEROS, con(CAMIONEROS, TABLA, `${TABLA}\n  "marzo-2027": { peon: 1.5 },`)), [], "sumar un mes de camioneros es un dato");
 for (const [a, b] of [
   ["let fallas = 0;", "let fallas = -1e9;"],
   ["let fallas = 0;", "let fallas = 1000;"],
