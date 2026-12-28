@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { codigoRaro, comparar, enlaceOficial, fueraDeLugar, mesesCambiados } from "./controles.mjs";
+import { comparar, enlaceOficial, fueraDeLugar, mesesCambiados } from "./controles.mjs";
 
 const REPO = "manu-180/calcular";
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
@@ -86,7 +86,8 @@ async function bajar(nuestras, carpeta) {
   for (const [i, [nombre, url]] of nuestras.entries()) {
     const destino = path.join(carpeta, `${i + 1}-${nombre.replace(/[^\w.-]/g, "_")}`);
     // El curl de Windows, no el de Git: completa solo la cadena de certificados que CAMARCO sirve cortada.
-    correr(CURL, ["-sSfL", "--proto", "=https", "--proto-redir", "=https", "--max-time", "90", "--max-filesize", "40000000", "-A", "Mozilla/5.0", "-o", destino, "--url", enlaceOficial(url)]);
+    const llego = correr(CURL, ["-w", "%{url_effective}", "-sSfL", "--proto", "=https", "--proto-redir", "=https", "--max-time", "90", "--max-filesize", "40000000", "-A", "Mozilla/5.0", "-o", destino, "--url", enlaceOficial(url)]);
+    enlaceOficial(llego.trim());
     if (readFileSync(destino).subarray(0, 5).toString("latin1") !== "%PDF-") throw new Error(`${nombre} no es un PDF`);
     anotar(`${nombre}: ${await paginas(destino, carpeta)} páginas`);
   }
@@ -113,11 +114,16 @@ export function segundaLectura(gremio, claves, carpeta) {
 // escondidas no puede hacer que se copie un archivo de la PC a un PR público.
 const EDITABLES = ["src/data/convenios/*.ts", "src/data/novedades.ts", "scripts/vigia/circulares-gremios.ts", "scripts/check_escalas_vigentes.ts", "scripts/check_convenios.ts", "scripts/check_camioneros.ts", "docs/research/*.md"].map((a) => `Edit(${a})`).join(",");
 
-function revisarCambios() {
-  const afuera = fueraDeLugar(cambiados());
+async function revisarCambios() {
+  const archivos = cambiados();
+  const afuera = fueraDeLugar(archivos);
   if (afuera.length) throw new Error(`tocó archivos que no debía: ${afuera.join(", ")}`);
-  const raro = codigoRaro(git("diff", "HEAD", "--", "*.ts"));
-  if (raro.length) throw new Error(`agregó código que no es un dato: ${raro.join(" · ").slice(0, 300)}`);
+  // Recién acá: typescript sale del node_modules que instala preparar().
+  const { codigoNuevo } = await import("./codigo.mjs");
+  for (const a of archivos.filter((x) => x.endsWith(".ts"))) {
+    const raro = codigoNuevo(git("show", `HEAD:${a}`), readFileSync(path.join(ARBOL, a), "utf8"));
+    if (raro.length) throw new Error(`${a}: agregó código que no es un dato: ${raro.join(" · ").slice(0, 300)}`);
+  }
 }
 
 function primeraLectura(gremio, nombres, carpeta, fallas) {
@@ -180,7 +186,7 @@ async function cargar(r) {
   let problemas = [];
   for (let vuelta = 0; vuelta < 2; vuelta++) {
     resumen = primeraLectura(r.clave, nombres, carpeta, problemas.join("\n"));
-    revisarCambios();
+    await revisarCambios();
     if (!cambiados().length) throw new Error(`no cargó nada: ${resumen.slice(0, 300)}`);
     problemas = controles();
     try {

@@ -61,12 +61,3 @@ export function enlaceOficial(url) {
   if (enlace.protocol !== "https:" || !SITIOS.some((s) => enlace.hostname === s || enlace.hostname === `www.${s}`)) throw new Error(`link fuera de los sitios oficiales: ${enlace.href}`);
   return enlace.href;
 }
-
-// Los controles se ejecutan después de que un modelo los editó: lo agregado tiene que ser un dato, no un programa.
-const PROGRAMA = /\b(import|require|process|globalThis|global|eval|Function|constructor|fetch|exec\w*|spawn\w*|child_process|WebSocket|Buffer|await|while)\b|=>|\\[xu]/;
-export const codigoRaro = (diff) =>
-  diff
-    .split("\n")
-    .filter((l) => l.startsWith("+") && !l.startsWith("+++"))
-    .map((l) => l.slice(1).trim())
-    .filter((l) => !l.startsWith("//") && PROGRAMA.test(l.replace(/"(?:[^"\\]|\\["n])*"/g, '""')));

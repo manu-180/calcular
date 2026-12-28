@@ -1,7 +1,9 @@
 // La carga automática de acuerdos (scripts/gremios) sólo publica si dos lecturas del PDF coinciden.
 // Correr con: npx tsx scripts/check_gremios.ts
 import assert from "node:assert/strict";
-import { codigoRaro, comparar, enlaceOficial, fueraDeLugar } from "./gremios/controles.mjs";
+import { readFileSync } from "node:fs";
+import { codigoNuevo } from "./gremios/codigo.mjs";
+import { comparar, enlaceOficial, fueraDeLugar } from "./gremios/controles.mjs";
 import { escalas } from "./gremios/escalas";
 
 const actual = escalas();
@@ -42,10 +44,28 @@ const PDF = "https://www.faecys.org.ar/x.pdf";
 assert.equal(enlaceOficial(`https://www.faecys.org.ar/viewer.html?file=${PDF}`), PDF);
 assert.equal(enlaceOficial(PDF), PDF);
 for (const malo of ["https://faecys.org.ar.malo.com/x.pdf", "http://www.faecys.org.ar/x.pdf", "https://www.faecys.org.ar/v?file=https://malo.com/x.pdf", "-o/tmp/x"])
-  assert.throws(() => enlaceOficial(malo), undefined, malo);
+  assert.throws(() => enlaceOficial(malo), Error, malo);
 
-const dato = '+++ b/x.ts\n+  { mesId: "enero-2027", etiqueta: "Enero 2027", porcentaje: 1.9 },\n+  // se importa del acuerdo\n+    cambios: "Se pagan $25.000: import",\n+    "vendedor-b": 1_343_091,';
-assert.deepEqual(codigoRaro(dato), []);
-for (const malo of ['+import fs from "node:fs";', "+const x = process.env;", "+  basicos: (() => 1)(),", '+  [].constructor("x")(),', "+  a: globalThis.x,"])
-  assert.equal(codigoRaro(malo).length, 1, malo);
+const ESCALAS = readFileSync("scripts/check_escalas_vigentes.ts", "utf8");
+const COMERCIO = readFileSync("src/data/convenios/comercio.ts", "utf8");
+const con = (texto: string, a: string, b: string) => {
+  assert.ok(texto.includes(a), `la prueba busca «${a}»`);
+  return texto.replace(a, b);
+};
+const TRAMO = '["febrero-2027", 1.018],';
+assert.deepEqual(codigoNuevo(ESCALAS, con(ESCALAS, TRAMO, `${TRAMO}\n  ["marzo-2027", 1.02],`)), [], "sumar un tramo es un dato");
+assert.deepEqual(codigoNuevo(ESCALAS, con(ESCALAS, 'id === "mayo-2027"', 'id === "agosto-2027"')), [], "cambiar un mes es un dato");
+const MES = "export const MESES_COMERCIO: MesComercio[] = [";
+assert.deepEqual(codigoNuevo(COMERCIO, con(COMERCIO, MES, `${MES}\n  { id: "junio-2027", basicos: { "vendedor-b": 1_400_000 }, cambios: "import de $1" },`)), [], "sumar un mes es un dato");
+for (const malo of [
+  'import fs from "node:fs";',
+  'import("node:fs");',
+  "const x = { a: (() => 1)() };",
+  'const x = [][("cons" + "tructor") as never];',
+  "const x = `${process.env.PATH}`;",
+  "// nada\u2028globalThis.eval(1);",
+  "check.call(null, 1);",
+  "const x = {",
+])
+  assert.ok(codigoNuevo(ESCALAS, `${ESCALAS}\n${malo}\n`).length > 0, malo);
 console.log("TODO OK");
