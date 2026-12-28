@@ -35,8 +35,7 @@ import { CUENTAS_ACTIVAS } from "@/lib/funciones";
 import { servicio } from "@/lib/supabase/servicio";
 import { FUENTE_BUMP, ofertaDelPago, packDelPago, rutaEntregaPack, type Pack } from "@/lib/pack";
 import { avisoDeSuscripcion } from "@/lib/liquidador/servidor";
-import { esReferenciaSuscripcion, idDeReferencia, ofertaDe } from "@/lib/suscripcion/catalogo";
-import { bloqueSuscripcionEntrega } from "@/lib/suscripcion/emails";
+import { esReferenciaSuscripcion, idDeReferencia } from "@/lib/suscripcion/catalogo";
 import { obtenerFactura } from "@/lib/suscripcion/mp";
 import { reconciliar, suscripcionPorId, suscripcionPorPreapproval } from "@/lib/suscripcion/servidor";
 
@@ -99,7 +98,6 @@ async function enviarEntrega(
               otras,
               pack: pack ? { titulo: pack.tituloCorto, url: `${SITE}${rutaEntregaPack(paymentId)}` } : null,
               urlOferta: `${SITE}/planillas/gracias?payment_id=${encodeURIComponent(paymentId)}#oferta`,
-              suscripcion: ofertaEnEntrega(producto),
             }),
     });
   } catch (e) {
@@ -125,11 +123,6 @@ async function entregarPorEmail(
 }
 
 const DIA_SEG = 24 * 60 * 60;
-
-function ofertaEnEntrega(producto: Producto): string | undefined {
-  const o = ofertaDe(producto.slug);
-  return o ? bloqueSuscripcionEntrega({ nombre: o.nombre, mensual: o.mensual, url: `${SITE}${producto.rutaLanding}?desde=mail-entrega#suscripcion` }) : undefined;
-}
 
 const TOPICOS_SUSCRIPCION = new Set(["subscription_preapproval", "subscription_authorized_payment", "preapproval", "authorized_payment"]);
 

@@ -48,7 +48,8 @@ export default async function Lista({ searchParams }: { searchParams: Promise<{ 
     return (
       <Marco titulo="Listo, ya estás suscripto" sello>
         <p className="text-lg text-zinc-600">
-          Tu planilla de {o?.nombre} con la escala de <strong className="text-zinc-900">{v?.ultimaEscala}</strong>. También
+          Tu planilla de {o?.nombre} con la escala cargada hasta{" "}
+          <strong className="text-zinc-900">{v?.ultimaEscala.toLowerCase()}</strong>. También
           te la mandamos a <strong className="text-zinc-900">{s.email}</strong>.
         </p>
         <a

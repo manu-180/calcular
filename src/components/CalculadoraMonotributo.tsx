@@ -1,7 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { calcular, type Actividad } from "@/lib/monotributo";
+import { calcular, cuotaMensual, type Actividad } from "@/lib/monotributo";
+import type { AvisoDeAumento } from "@/lib/monotributo-aumento";
+import { conAumento } from "@/lib/monotributo-tramite";
 import { formatARS, parseMonto } from "@/lib/formato";
 import { VIGENCIA } from "@/data/monotributo";
 import { OfertaMonotributo } from "@/components/oferta/OfertaMonotributo";
@@ -9,7 +12,7 @@ import { prefill } from "@/lib/prefill/monotributo";
 import { olvidarDatosCompra, recordarDatosCompra } from "@/lib/prefill/cliente";
 import type { DatosOferta } from "@/lib/oferta";
 
-export function CalculadoraMonotributo({ oferta }: { oferta?: DatosOferta }) {
+export function CalculadoraMonotributo({ oferta, aumento }: { oferta?: DatosOferta; aumento?: AvisoDeAumento | null }) {
   const [facturacionInput, setFacturacionInput] = useState("");
   const [tocado, setTocado] = useState(false);
   const [actividad, setActividad] = useState<Actividad>("servicios");
@@ -20,6 +23,8 @@ export function CalculadoraMonotributo({ oferta }: { oferta?: DatosOferta }) {
     () => (facturacion > 0 ? calcular(facturacion, actividad, relacionDependencia) : null),
     [facturacion, actividad, relacionDependencia]
   );
+  const categoriaNueva = aumento && resultado?.tipo === "ok" ? conAumento(resultado.categoria, aumento.coeficiente) : null;
+  const unos = aumento?.exacto ? "" : "unos ";
 
   // Sin la categoría de hoy, la planilla arranca con la que le dio la cuenta: «te mantenés».
   const datosCompra = useMemo(
@@ -176,6 +181,20 @@ export function CalculadoraMonotributo({ oferta }: { oferta?: DatosOferta }) {
                     • La cuota representa el{" "}
                     <strong>{resultado.porcentajeSobreFacturacion.toFixed(1)}%</strong> de tu
                     facturación mensual promedio.
+                  </li>
+                )}
+                {aumento && categoriaNueva && (
+                  <li>
+                    • En {aumento.mes} aumenta: la cuota pasa a{" "}
+                    <strong>
+                      {unos}
+                      {formatARS(cuotaMensual(categoriaNueva, actividad, relacionDependencia).total, 0)}
+                    </strong>{" "}
+                    y el tope a {unos}
+                    {formatARS(categoriaNueva.ingresosBrutosMax, 0)}.{" "}
+                    <Link href="/monotributo/aumento" className="text-emerald-700 underline underline-offset-2">
+                      Ver todas las categorías
+                    </Link>
                   </li>
                 )}
               </ul>

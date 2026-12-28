@@ -787,6 +787,38 @@
   color: var(--cy-texto-suave);
 }
 
+.cy-tarjeta:has(.cy-tarjeta-precio) {
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    "titulo flecha"
+    "texto flecha"
+    "precio flecha";
+  align-items: start;
+}
+
+.cy-tarjeta:has(.cy-tarjeta-precio) .cy-tarjeta-texto {
+  display: block;
+}
+
+.cy-tarjeta:has(.cy-tarjeta-precio) .cy-boton-icono {
+  align-self: center;
+}
+
+.cy-tarjeta-precio {
+  grid-area: precio;
+  margin-top: 0.25rem;
+  font-weight: 600;
+  color: var(--cy-tinta);
+}
+
+.cy-relacionadas h2 {
+  margin-bottom: 0.875rem;
+}
+
+.cy-relacionadas + .cy-relacionadas {
+  margin-top: 2.5rem;
+}
+
 .cy-linea-tiempo {
   position: relative;
   display: grid;
@@ -2065,6 +2097,15 @@
 .ca-pie {
   content-visibility: auto;
   contain-intrinsic-size: auto 32rem;
+}
+
+/* La lista de la portada de un país son ~600 elementos: dibujada entera, abrir el buscador (que deja
+   el fondo inerte) los recalcula todos. */
+.cy-grupo {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 60rem;
+  /* Sin margen de recorte, la sombra de las tarjetas al pasar el mouse sale cortada en los costados. */
+  overflow-clip-margin: 2rem;
 }
 
 /* ---------- Pantallas anchas ---------- */

@@ -4,6 +4,7 @@
 // no de aplicar el porcentaje a mano. Abril y mayo: acuerdo del 31/3/2026 (CAMARCO, scan con OCR,
 // leído como imagen). Junio a agosto: Anexo II del PDF de UOCRA del segundo tramo (scan sin OCR,
 // leído como imagen). Septiembre a noviembre: Anexo II del acuerdo del 21/9/2026 (CAMARCO, CI-067).
+// Diciembre a febrero de 2027: Anexo II del acuerdo del 15/12/2026 (CAMARCO, CI-091).
 // scripts/check_planilla_uocra_577.ts valida cada tabla contra su propia aritmética (Zona C Austral
 // = 2 × básico, Zona B ≈ +11 %, el % del acuerdo igual en las 12 filas de cada mes) y contra valores
 // testigo copiados del PDF: un dígito mal leído se pone rojo.
@@ -61,17 +62,18 @@ function snrDel7675(mesId: string): Record<CategoriaUocra577Id, PorZona> {
 }
 
 const MESES_ID: Record<number, string> = {
-  4: "abril", 5: "mayo", 6: "junio", 7: "julio", 8: "agosto", 9: "septiembre", 10: "octubre", 11: "noviembre",
+  1: "enero", 2: "febrero", 4: "abril", 5: "mayo", 6: "junio", 7: "julio", 8: "agosto", 9: "septiembre", 10: "octubre", 11: "noviembre",
+  12: "diciembre",
 };
 
-function mes(n: number, jornales: Record<RamaUocra577Id, Tabla>): MesUocra577 {
+function mes(n: number, jornales: Record<RamaUocra577Id, Tabla>, anio = 2026): MesUocra577 {
   const nombre = MESES_ID[n];
-  const id = `${nombre}-2026`;
+  const id = `${nombre}-${anio}`;
   return {
     id,
-    etiqueta: `${nombre[0].toUpperCase()}${nombre.slice(1)} 2026`,
+    etiqueta: `${nombre[0].toUpperCase()}${nombre.slice(1)} ${anio}`,
     mes: n,
-    anio: 2026,
+    anio,
     jornales,
     snr: snrDel7675(id),
   };
@@ -118,6 +120,21 @@ export const MESES_UOCRA_577: MesUocra577[] = [
     lineas: tabla([t(8811, 9777, 13568, 17621), t(7175, 7957, 12054, 14350), t(6359, 7053, 11192, 12719), t(5827, 6467, 10780, 11654)]),
     empalme: tabla([t(9058, 10051, 13949, 18116), t(7389, 8194, 12414, 14779), t(6630, 7353, 11669, 13260), t(6010, 6670, 11118, 12020)]),
   }),
+  mes(12, {
+    canalizacion: tabla([t(8756, 9716, 13484, 17511), t(7155, 7934, 12020, 14310), t(6427, 7128, 11311, 12853), t(5792, 6428, 10716, 11585)]),
+    lineas: tabla([t(8987, 9972, 13840, 17974), t(7319, 8116, 12295, 14637), t(6486, 7194, 11416, 12973), t(5943, 6596, 10995, 11887)]),
+    empalme: tabla([t(9239, 10252, 14228, 18478), t(7537, 8358, 12662, 15074), t(6763, 7500, 11902, 13525), t(6130, 6803, 11341, 12260)]),
+  }),
+  mes(1, {
+    canalizacion: tabla([t(8913, 9891, 13726, 17827), t(7283, 8077, 12236, 14567), t(6542, 7256, 11515, 13084), t(5897, 6544, 10909, 11793)]),
+    lineas: tabla([t(9149, 10152, 14089, 18297), t(7450, 8262, 12517, 14901), t(6603, 7324, 11622, 13206), t(6050, 6715, 11193, 12101)]),
+    empalme: tabla([t(9405, 10437, 14484, 18811), t(7673, 8509, 12890, 15345), t(6884, 7635, 12116, 13769), t(6240, 6925, 11545, 12481)]),
+  }, 2027),
+  mes(2, {
+    canalizacion: tabla([t(9074, 10069, 13973, 18148), t(7414, 8222, 12456, 14830), t(6660, 7387, 11722, 13320), t(6003, 6662, 11105, 12005)]),
+    lineas: tabla([t(9313, 10335, 14342, 18626), t(7585, 8411, 12742, 15169), t(6722, 7455, 11831, 13444), t(6159, 6836, 11395, 12319)]),
+    empalme: tabla([t(9574, 10625, 14745, 19150), t(7811, 8662, 13122, 15622), t(7008, 7773, 12335, 14017), t(6353, 7050, 11753, 12705)]),
+  }, 2027),
 ];
 
 // Art. 13 b): 0,50 % del jornal básico (sin adicional por zona) por año con el mismo empleador.
@@ -143,5 +160,18 @@ export const UOCRA_577_FUENTES = {
       "Acuerdo UOCRA-CAMARCO-FAEC 21/9/2026: Anexo II con las tablas del CCT 577/10 de septiembre, octubre y noviembre 2026",
     url: UOCRA_FUENTES.acuerdoTramo3.url,
   },
-  consultadoEl: "26 de noviembre de 2026",
+  diciembreFebrero: {
+    nombre:
+      "Acuerdo UOCRA-CAMARCO-FAEC 15/12/2026: Anexo II con las tablas del CCT 577/10 de diciembre 2026, enero y febrero 2027",
+    url: UOCRA_FUENTES.acuerdoTramo4.url,
+  },
+  consultadoEl: "23 de diciembre de 2026",
 };
+
+export function fuenteUocra577De({ anio, mes }: { anio: number; mes: number }): { nombre: string; url: string } {
+  const periodo = anio * 100 + mes;
+  if (periodo <= 202605) return UOCRA_577_FUENTES.abrilMayo;
+  if (periodo <= 202608) return UOCRA_577_FUENTES.junioAgosto;
+  if (periodo <= 202611) return UOCRA_577_FUENTES.septiembreNoviembre;
+  return UOCRA_577_FUENTES.diciembreFebrero;
+}

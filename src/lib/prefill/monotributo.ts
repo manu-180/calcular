@@ -1,7 +1,7 @@
 import type ExcelJS from "exceljs";
 import type { Prefill } from "./tipos";
 import { booleano, escribir, numero, objeto, opcion } from "./_campos";
-import { CATEGORIAS, TOPE_MAXIMO } from "@/data/monotributo";
+import { CATEGORIAS_DEL_TRAMITE } from "@/data/monotributo";
 import type { Actividad } from "@/lib/monotributo";
 
 export type Datos = {
@@ -34,7 +34,8 @@ export const ACTIVIDAD_EN_PLANILLA: Record<Actividad, string> = {
 };
 export const MESES = 12;
 
-const CATS = CATEGORIAS.map((c) => c.cat);
+const CATS = CATEGORIAS_DEL_TRAMITE.map((c) => c.cat);
+const TOPE_MAXIMO = CATEGORIAS_DEL_TRAMITE[CATEGORIAS_DEL_TRAMITE.length - 1].ingresosBrutosMax;
 const ACTIVIDADES = Object.keys(ACTIVIDAD_EN_PLANILLA) as Actividad[];
 const r2 = (n: number) => Math.round(n * 100) / 100;
 

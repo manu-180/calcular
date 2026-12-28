@@ -14,7 +14,7 @@ import { calcularCamioneros } from "@/lib/convenios";
 import { formatARS } from "@/lib/formato";
 import { ORGANIZACION, articleSchema, datasetSchema } from "@/lib/schema";
 
-import { fechaLarga, periodoDeMes, vigenteEn } from "@/lib/hoy";
+import { anioAR, fechaLarga, periodoDeMes, vigenteEn } from "@/lib/hoy";
 function datosDelMes() {
   const MES = vigenteEn(MESES_CAMIONEROS, periodoDeMes);
   const MES_ID = MES.id;
@@ -29,7 +29,7 @@ type DatosDelMes = ReturnType<typeof datosDelMes>;
 
 const crearFaqs = ({ MES_TXT, CP_REF, redondeo }: DatosDelMes) => [
   {
-    q: "¿Cuánto cobra un camionero en mano en 2026?",
+    q: `¿Cuánto cobra un camionero en mano en ${anioAR()}?`,
     a: `Depende de la categoría. Un Chofer de Primera (CCT 40/89), con la escala de ${MES_TXT} y sin antigüedad, tiene un básico de alrededor de ${formatARS(redondeo(CP_REF.totalRemunerativo), 0)} y le quedan en mano cerca de ${formatARS(redondeo(CP_REF.neto), 0)}: el 83% del bruto. A diferencia de Comercio, en el convenio de Camioneros casi todo el sueldo es remunerativo, así que el neto es directamente el 83% de siempre.`,
   },
   {
@@ -46,16 +46,18 @@ const crearFaqs = ({ MES_TXT, CP_REF, redondeo }: DatosDelMes) => [
   },
   {
     q: "¿De dónde salen estos valores?",
-    a: `De las planillas salariales firmadas que publica FADEEAC cada mes para el CCT 40/89, según el acuerdo del 13/3/2026 homologado por la Disposición DNRyRT 455/2026. No sacamos los básicos aplicando un porcentaje: cada mes sale de su planilla. El básico es el mismo en todo el país; los coeficientes 1,20 y 1,40 del sur se aplican a viáticos y recargos por zona, no al básico.`,
+    a: `De las planillas salariales firmadas que publica FADEEAC cada mes para el CCT 40/89, según los acuerdos del 13/3/2026 y del 18/9/2026, homologados por las Disposiciones DNRyRT 455/2026 y 1277/2026. No sacamos los básicos aplicando un porcentaje: cada mes sale de su planilla. El básico es el mismo en todo el país; los coeficientes 1,20 y 1,40 del sur se aplican a viáticos y recargos por zona, no al básico.`,
   },
 ];
 
-export const metadata: Metadata = {
-  title: "Sueldo neto de camioneros 2026 por categoría",
-  description:
-    "Cuánto cobra en mano un camionero según la escala del CCT 40/89: chofer de 1ª, 2ª y 3ª, peón y taller, con bruto, descuentos y neto.",
-  alternates: { canonical: "/sueldo-neto/camioneros" },
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Sueldo neto de camioneros ${anioAR()} por categoría`,
+    description:
+      "Cuánto cobra en mano un camionero según la escala del CCT 40/89: chofer de 1ª, 2ª y 3ª, peón y taller, con bruto, descuentos y neto.",
+    alternates: { canonical: "/sueldo-neto/camioneros" },
+  };
+}
 
 export default function SueldoNetoCamionerosPage() {
   const datos = datosDelMes();
@@ -80,7 +82,7 @@ export default function SueldoNetoCamionerosPage() {
     "@graph": [
       ORGANIZACION,
       articleSchema({
-        titulo: "Sueldo Neto Camioneros 2026",
+        titulo: `Sueldo Neto Camioneros ${anioAR()}`,
         descripcion:
           `Cuánto queda en mano según la escala CCT 40/89 por categoría. Bruto, aportes (17%) y neto estimado, ${MES_TXT}.`,
         url: "/sueldo-neto/camioneros",
@@ -121,7 +123,7 @@ export default function SueldoNetoCamionerosPage() {
           </Link>
         </nav>
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
-          Sueldo Neto Camioneros 2026
+          Sueldo Neto Camioneros {anioAR()}
         </h1>
         <p className="text-zinc-600">
           Cuánto te queda en mano según la escala oficial del{" "}

@@ -46,9 +46,10 @@ export function AlquilerPlanillaCTA({
 
   return (
     <section
+      id="planilla-alquileres"
       data-oferta="planilla-alquileres"
       aria-labelledby="oferta-alquileres-titulo"
-      className="rounded-[1.75rem] bg-zinc-900/[0.035] p-1.5 ring-1 ring-zinc-900/[0.06]"
+      className="scroll-mt-24 rounded-[1.75rem] bg-zinc-900/[0.035] p-1.5 ring-1 ring-zinc-900/[0.06]"
     >
       <div className="grid gap-6 rounded-[calc(1.75rem-0.375rem)] bg-white p-5 shadow-alzada sm:p-7 md:grid-cols-[1.05fr_1fr] md:items-center md:gap-8">
         <div>

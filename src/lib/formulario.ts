@@ -389,10 +389,39 @@ export async function restaurar(raiz: HTMLElement | null, campos: Campos): Promi
   if (!valido) return 0;
   document.documentElement.dataset[MARCA_RESTAURANDO] = "1";
   try {
-    return await aplicar(raiz, valido);
+    const hoy = mapa(entradasControles(raiz));
+    return await aplicar(raiz, traducirClavesViejas(valido, (clave) => hoy.has(clave)));
   } finally {
     delete document.documentElement.dataset[MARCA_RESTAURANDO];
   }
+}
+
+// Estos controles pasaron a ser opciones (OpcionesRadio) el 25/12/2026. Los links compartidos y los cálculos
+// guardados antes traen la clave vieja: sin traducirla abren con la opción por defecto y nadie se entera.
+const CLAVES_VIEJAS = new Map<string, (v: ValorCampo) => [clave: string, valor: string]>([
+  ["b:Trimestral (3 meses)", () => ["r:cada-cuanto", "3"]],
+  ["b:Cuatrimestral (4 meses)", () => ["r:cada-cuanto", "4"]],
+  ["b:Semestral (6 meses)", () => ["r:cada-cuanto", "6"]],
+  ["b:Anual (12 meses)", () => ["r:cada-cuanto", "12"]],
+  ["b:Con retiro", () => ["r:modalidad", "con-retiro"]],
+  ["b:Sin retiro", () => ["r:modalidad", "sin-retiro"]],
+  ["s:#vet-quien", (v) => ["r:vet-quien", String(v)]],
+  ["#hs", (v) => ["r:horas-aportes", Number(v) < 12 ? "menos-12" : Number(v) < 16 ? "12-a-16" : "16-o-mas"]],
+]);
+
+/** `hay`: si la página tiene hoy ese control. `#hs` sigue siendo un campo en /empleada-domestica. */
+export function traducirClavesViejas(campos: Campos, hay: (clave: string) => boolean): Campos {
+  const c: Campos["c"] = {};
+  const nuevas: Campos["c"] = {};
+  const traducida = (k: string, v: ValorCampo) => {
+    const par = CLAVES_VIEJAS.get(k)?.(v);
+    if (!par || !hay(par[0])) return false;
+    nuevas[par[0]] = par[1];
+    return true;
+  };
+  for (const [k, v] of Object.entries(campos.c)) if (!traducida(k, v)) c[k] = v;
+  const a = campos.a?.filter((k) => !traducida(k, true));
+  return { v: campos.v, c: { ...nuevas, ...c }, ...(a?.length ? { a } : {}) };
 }
 
 async function aplicar(raiz: HTMLElement, valido: NonNullable<ReturnType<typeof validarCampos>>): Promise<number> {

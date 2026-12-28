@@ -12,7 +12,7 @@ export const VACACIONES_FUENTES = {
     nombre: "Ley 27.802: nuevo art. 154 LCT (B.O. 6/3/2026)",
     url: "https://servicios.infoleg.gob.ar/infolegInternet/verNorma.do?id=423680",
   },
-  consultadoEl: "11 de junio de 2026",
+  consultadoEl: "24 de diciembre de 2026",
 };
 
 // Año al que corresponden las vacaciones: la antigüedad se mide al 31/12 (art. 150, último párrafo).

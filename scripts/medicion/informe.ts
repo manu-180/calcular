@@ -103,6 +103,8 @@ export interface SaludBuscador {
   clics: number;
   clicsAntes: number;
   alarma: boolean;
+  pico: number;
+  diagnostico?: string[];
 }
 const PISO_ALARMA = 500;
 async function saludBuscador(sitio: string, propiedad: string, antes: Date, desde: Date, hasta: Date, token: string): Promise<SaludBuscador | null> {
@@ -117,9 +119,43 @@ async function saludBuscador(sitio: string, propiedad: string, antes: Date, desd
     const j = (await r.json()) as { rows?: Array<{ clicks: number; impressions: number }> };
     return { clics: j.rows?.[0]?.clicks ?? 0, impresiones: j.rows?.[0]?.impressions ?? 0 };
   };
+  // Contra el mejor período de los últimos 180 días y no sólo contra el anterior: a las cuatro semanas
+  // de una caída los dos períodos son bajos y la alarma se callaba con el sitio todavía afuera.
+  const largo = hasta.getTime() - desde.getTime();
+  const corridos = Math.floor((180 * DIA) / largo);
+  const viejos = await Promise.all(Array.from({ length: corridos - 1 }, (_, i) => total(new Date(antes.getTime() - (i + 1) * largo), new Date(antes.getTime() - i * largo))));
   const [ahora, previo] = await Promise.all([total(desde, hasta), total(antes, desde)]);
   if (!ahora || !previo) return null;
-  return { sitio, impresiones: ahora.impresiones, antes: previo.impresiones, clics: ahora.clics, clicsAntes: previo.clics, alarma: previo.impresiones >= PISO_ALARMA && ahora.impresiones < previo.impresiones / 2 };
+  const pico = Math.max(previo.impresiones, ...viejos.map((x) => x?.impresiones ?? 0));
+  const alarma = (previo.impresiones >= PISO_ALARMA && ahora.impresiones < previo.impresiones / 2) || (pico >= PISO_ALARMA && ahora.impresiones < pico / 10);
+  return { sitio, impresiones: ahora.impresiones, antes: previo.impresiones, clics: ahora.clics, clicsAntes: previo.clics, pico, alarma, ...(alarma ? { diagnostico: await diagnostico(propiedad, antes, hasta, token) } : {}) };
+}
+
+// El agente no tiene la credencial de Search Console a propósito: lo que necesita para cumplir la regla
+// de la alarma (docs/medicion/AGENTE.md § 0) se lo deja escrito el informe.
+async function diagnostico(propiedad: string, desde: Date, hasta: Date, token: string): Promise<string[]> {
+  const f = (d: Date) => d.toISOString().slice(0, 10);
+  const headers = { Authorization: `Bearer ${token}`, "content-type": "application/json" };
+  const consulta = async (dimension: string, rowLimit: number) => {
+    const r = await fetch(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(propiedad)}/searchAnalytics/query`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ startDate: f(new Date(desde.getTime() - 3 * DIA)), endDate: f(hasta), dimensions: [dimension], rowLimit }),
+    });
+    return r.ok ? (((await r.json()) as { rows?: Array<{ keys: string[]; clicks: number; impressions: number }> }).rows ?? []) : [];
+  };
+  const [dias, paginas] = await Promise.all([consulta("date", 60), consulta("page", 5)]);
+  const l = [`Impresiones por día: ${dias.map((d) => `${d.keys[0].slice(5)} ${d.impressions}`).join(" · ") || "sin datos"}.`];
+  for (const p of paginas) {
+    const r = await fetch("https://searchconsole.googleapis.com/v1/urlInspection/index:inspect", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ inspectionUrl: p.keys[0], siteUrl: propiedad, languageCode: "es" }),
+    });
+    const e = r.ok ? ((await r.json()) as { inspectionResult?: { indexStatusResult?: { coverageState?: string; lastCrawlTime?: string } } }).inspectionResult?.indexStatusResult : undefined;
+    l.push(`${p.keys[0]}: ${e?.coverageState ?? `inspección no disponible (${r.status})`}${e?.lastCrawlTime ? `, rastreada el ${e.lastCrawlTime.slice(0, 10)}` : ""}.`);
+  }
+  return l;
 }
 
 const pct = (x: number) => `${(x * 100).toFixed(x < 0.1 ? 1 : 0)} %`;
@@ -136,7 +172,8 @@ function markdown(d: DatosFugas, a: Analisis, gsc: boolean, fecha: string, salud
   const l: string[] = [];
   l.push(`# Informe de fugas · ${fecha}`, "");
   for (const s of salud.filter((x) => x.alarma)) {
-    l.push(`> **ALARMA: ${s.sitio} perdió el ${Math.round((1 - s.impresiones / s.antes) * 100)} % de sus impresiones en Google** (${s.impresiones} contra ${s.antes} del período anterior; clics ${s.clics} contra ${s.clicsAntes}). Antes que cualquier otra cosa: Search Console → Acciones manuales, Indexación de páginas e inspección de las URLs que más traían. No publicar páginas nuevas en ese sitio hasta entenderlo.`, "");
+    l.push(`> **ALARMA: ${s.sitio} perdió el ${Math.round((1 - s.impresiones / s.pico) * 100)} % de sus impresiones en Google** (${s.impresiones}; ${s.antes} en el período anterior y ${s.pico} en el mejor de los últimos seis meses; clics ${s.clics} contra ${s.clicsAntes}). Antes que cualquier otra cosa: Search Console → Acciones manuales, Indexación de páginas e inspección de las URLs que más traían. No publicar páginas nuevas en ese sitio hasta entenderlo.`, "");
+    if (s.diagnostico?.length) l.push(...s.diagnostico.map((x) => `- ${x}`), "");
   }
   l.push(`Ventana: ${d.desde.slice(0, 10)} → ${d.hasta.slice(0, 10)} (${VENTANA} días), comparada con los ${VENTANA} anteriores. Search Console: ${gsc ? "sí" : "no"}.`);
   l.push(`Una tasa con * tiene menos de ${MIN_VISTAS} casos: es orientativa, no entra en el ranking.`, "");

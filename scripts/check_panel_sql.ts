@@ -888,7 +888,7 @@ async function probarPanel(db: Db, mods: { datos: ModDatos; lecturas: ModLectura
     "fuente-whatsapp",
   ], "máximo 6, ordenadas por plata en juego");
   ok(lecturas.every((x) => ["oportunidad", "alerta", "logro", "dato"].includes(x.tono) && x.titulo && x.detalle), "tono y textos presentes");
-  igual(lecturas[0].titulo, "75 de cada 100 que abren la compra de la Planilla Comercio 2026 no llegan a Mercado Pago", "título del embudo");
+  igual(lecturas[0].titulo, "75 de cada 100 que abren la compra de la Planilla Comercio no llegan a Mercado Pago", "título del embudo");
   igual(lecturas.find((x) => x.id === "fuente-whatsapp")?.titulo, "WhatsApp trae 21 de cada 100 visitas", "el porcentaje por fuente se calcula sobre la suma de fuentes");
   const sumaMayor = mods.lecturas.generarLecturas({
     ...conSenal,

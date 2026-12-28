@@ -1,6 +1,6 @@
 import { formatARS, formatPctFijo } from "@/lib/formato";
 import { fuenteInforme } from "@/components/InformeCuotaFuente";
-import { FICHAS, principales, type Informe } from "@/app/(ar)/informes/ganancias/_modelo";
+import { ANIO_FISCAL, FICHAS, principales, type Informe } from "@/app/(ar)/informes/ganancias/_modelo";
 
 const SERIF = "[font-family:var(--font-informe),Georgia,serif]";
 
@@ -22,10 +22,10 @@ export function InformeGananciasMiniatura({ informe }: { informe: Informe }) {
           </svg>
           <span className="font-semibold text-zinc-800">CalculAR</span>
         </span>
-        <span>Escala ARCA 2026</span>
+        <span>Escala ARCA {ANIO_FISCAL}</span>
       </div>
       <p className="mt-3 text-[8px] font-semibold uppercase tracking-[0.16em] text-emerald-700">Informe personal</p>
-      <p className={`${SERIF} text-[17px] leading-tight text-zinc-900`}>Ganancias 2026</p>
+      <p className={`${SERIF} text-[17px] leading-tight text-zinc-900`}>Ganancias {ANIO_FISCAL}</p>
 
       <div className="mt-2.5 rounded-md bg-emerald-50/80 px-2.5 py-2">
         <p className="text-[8px] font-semibold uppercase tracking-[0.14em] text-emerald-800">Ganancias del año</p>

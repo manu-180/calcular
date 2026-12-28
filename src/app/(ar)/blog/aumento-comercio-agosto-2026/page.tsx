@@ -7,9 +7,9 @@ import { PlanillaComercioCTA } from "@/components/PlanillaComercioCTA";
 import { articleSchema, ORGANIZACION } from "@/lib/schema";
 import {
   CATEGORIAS_COMERCIO,
+  COMERCIO_ACUERDOS,
   COMERCIO_FUENTES,
   COMERCIO_INCORPORACION,
-  COMERCIO_TRAMOS_ACUERDO_2026,
   MESES_COMERCIO,
 } from "@/data/convenios/comercio";
 import { calcularComercio } from "@/lib/convenios";
@@ -23,6 +23,8 @@ const pct = (n: number) =>
   n.toLocaleString("es-AR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 // ── Todo lo numérico sale de la escala oficial, nunca escrito a mano ────────────
+const ACUERDO_JULIO = COMERCIO_ACUERDOS.find((a) => a.id === "2026-07")!;
+const TRAMOS = ACUERDO_JULIO.tramos;
 const JUNIO = MESES_COMERCIO.find((m) => m.id === "junio-2026")!;
 const JULIO = MESES_COMERCIO.find((m) => m.id === "julio-2026")!;
 const AGOSTO = MESES_COMERCIO.find((m) => m.id === "agosto-2026")!;
@@ -43,7 +45,7 @@ const agostoRef = calcularComercio({
 })!;
 
 // Tabla de tramos: qué total de convenio deja cada mes para la categoría de referencia.
-const tramos = COMERCIO_TRAMOS_ACUERDO_2026.map((t) => {
+const tramos = TRAMOS.map((t) => {
   const mes = MESES_COMERCIO.find((m) => m.id === t.mesId)!;
   const total = mes.basicos[CAT_REF] + mes.noRemunerativo;
   return {
@@ -64,7 +66,7 @@ const totalSeptiembre = SEPTIEMBRE.basicos[CAT_REF] + SEPTIEMBRE.noRemunerativo;
 const totalSiFueraAcumulativo = totalJunio * Math.pow(1.019, 3);
 const diferenciaAcumulativo = totalSiFueraAcumulativo - totalSeptiembre;
 
-const bonoTotal = MESES_COMERCIO.reduce((a, m) => a + (m.asignacionExtraordinaria ?? 0), 0);
+const bonoTotal = ACUERDO_JULIO.bono.total;
 
 // Escala completa de agosto por categoría (jornada completa, sin antigüedad).
 const escalaAgosto = CATEGORIAS_COMERCIO.map((cat) => ({
@@ -75,7 +77,7 @@ const escalaAgosto = CATEGORIAS_COMERCIO.map((cat) => ({
 
 export const metadata: Metadata = {
   title: "Aumento de Comercio agosto 2026: escala y bono de $50.000",
-  description: `El acuerdo del 22/7/2026 da ${pct(COMERCIO_TRAMOS_ACUERDO_2026[2].porcentaje)}% en tres tramos que no se acumulan y un bono de ${$(bonoTotal)} en dos cuotas. La escala oficial de agosto por categoría.`,
+  description: `El acuerdo del 22/7/2026 da ${pct(TRAMOS[2].porcentaje)}% en tres tramos que no se acumulan y un bono de ${$(bonoTotal)} en dos cuotas. La escala oficial de agosto por categoría.`,
   alternates: { canonical: SLUG },
   openGraph: {
     type: "article",
@@ -92,7 +94,7 @@ export const metadata: Metadata = {
 const faqs = [
   {
     q: "¿De cuánto es el aumento de comercio en agosto de 2026?",
-    a: `El acuerdo del 22/7/2026 entre FAECYS y las cámaras (CAC, CAME y UDECA) da un ${pct(COMERCIO_TRAMOS_ACUERDO_2026[2].porcentaje)}% para el trimestre, en tres tramos. Los tres se calculan sobre el mismo total de junio y NO se acumulan entre sí: +${pct(COMERCIO_TRAMOS_ACUERDO_2026[0].porcentaje)}% en julio, +${pct(COMERCIO_TRAMOS_ACUERDO_2026[1].porcentaje)}% en agosto y +${pct(COMERCIO_TRAMOS_ACUERDO_2026[2].porcentaje)}% en septiembre. Para un ${CAT_REF_NOMBRE}, el total de convenio pasa de ${$(totalJunio)} en junio a ${$(tramos[1].total)} en agosto.`,
+    a: `El acuerdo del 22/7/2026 entre FAECYS y las cámaras (CAC, CAME y UDECA) da un ${pct(TRAMOS[2].porcentaje)}% para el trimestre, en tres tramos. Los tres se calculan sobre el mismo total de junio y NO se acumulan entre sí: +${pct(TRAMOS[0].porcentaje)}% en julio, +${pct(TRAMOS[1].porcentaje)}% en agosto y +${pct(TRAMOS[2].porcentaje)}% en septiembre. Para un ${CAT_REF_NOMBRE}, el total de convenio pasa de ${$(totalJunio)} en junio a ${$(tramos[1].total)} en agosto.`,
   },
   {
     q: "¿Cuándo se cobra el bono de $50.000 de comercio?",
@@ -100,7 +102,7 @@ const faqs = [
   },
   {
     q: "¿El aumento del 1,9% de julio, agosto y septiembre se acumula?",
-    a: `No, y es el error más repetido. Los tres tramos se calculan siempre sobre la MISMA base (el total de junio de 2026), así que el efecto final es ${pct(COMERCIO_TRAMOS_ACUERDO_2026[2].porcentaje)}%, no ${pct(acumuladoTeorico)}%. Se ve en la misma escala de FAECYS: si se acumularan, en septiembre un ${CAT_REF_NOMBRE} tendría que cobrar ${$(Math.round(totalSiFueraAcumulativo))}, y la tabla oficial dice ${$(totalSeptiembre)}. Son ${$(Math.round(diferenciaAcumulativo))} de diferencia.`,
+    a: `No, y es el error más repetido. Los tres tramos se calculan siempre sobre la MISMA base (el total de junio de 2026), así que el efecto final es ${pct(TRAMOS[2].porcentaje)}%, no ${pct(acumuladoTeorico)}%. Se ve en la misma escala de FAECYS: si se acumularan, en septiembre un ${CAT_REF_NOMBRE} tendría que cobrar ${$(Math.round(totalSiFueraAcumulativo))}, y la tabla oficial dice ${$(totalSeptiembre)}. Son ${$(Math.round(diferenciaAcumulativo))} de diferencia.`,
   },
   {
     q: "¿Los $120.000 no remunerativos se incorporaron al básico en julio?",
@@ -112,11 +114,11 @@ const faqs = [
   },
   {
     q: "¿La escala de septiembre vale también para octubre y noviembre?",
-    a: "Sí: la circular publica una sola fila para «SEPT.-NOV./2026», así que los tres meses tienen los mismos valores. El próximo cambio es en diciembre y no cambia cuánto cobrás: cambia cómo se compone, porque $20.000 pasan del no remunerativo al básico.",
+    a: "No. Eso decía la circular de julio, que publicaba una sola fila para septiembre, octubre y noviembre. El acuerdo del 27 de octubre de 2026 la reemplazó: octubre subió un 1,9%, noviembre un 3,8% y diciembre un 5,7%, siempre sobre el total de septiembre. Los valores que rigen hoy están en la página de Comercio.",
   },
   {
     q: "¿De dónde salen estos números?",
-    a: `De la circular oficial «ACUERDO 07/2026» que FAECYS publicó el 28 de julio de 2026, con las escalas de julio de 2026 a mayo de 2027. Verificamos las 21 categorías contra la escala de junio (que venía de la circular anterior): en todas, los tres tramos dan exactamente +${pct(COMERCIO_TRAMOS_ACUERDO_2026[0].porcentaje)}%, +${pct(COMERCIO_TRAMOS_ACUERDO_2026[1].porcentaje)}% y +${pct(COMERCIO_TRAMOS_ACUERDO_2026[2].porcentaje)}%. No usamos versiones publicadas en medios.`,
+    a: `De la circular oficial «ACUERDO 07/2026» que FAECYS publicó el 28 de julio de 2026. Traía escalas hasta mayo de 2027, pero desde octubre las reemplaza el acuerdo del 27/10/2026. Verificamos las 21 categorías contra la escala de junio (que venía de la circular anterior): en todas, los tres tramos dan exactamente +${pct(TRAMOS[0].porcentaje)}%, +${pct(TRAMOS[1].porcentaje)}% y +${pct(TRAMOS[2].porcentaje)}%. No usamos versiones publicadas en medios.`,
   },
 ];
 
@@ -130,7 +132,7 @@ export default function Post() {
         descripcion:
           "El acuerdo paritario del 22/7/2026 de Empleados de Comercio (CCT 130/75): los tres tramos no acumulativos, el bono de $50.000 en dos cuotas, la escala oficial de agosto por categoría y el nuevo cronograma de incorporación de los $120.000 al básico.",
         url: SLUG,
-        modificado: "2026-07-30",
+        modificado: "2026-12-23",
         publicado: "2026-07-30",
       }),
       {
@@ -164,14 +166,23 @@ export default function Post() {
         </p>
       </header>
 
+      <p className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+        <strong>Esta nota explica el acuerdo de julio.</strong> Desde octubre de 2026 rige otro, firmado el 27 de
+        octubre, con sueldos más altos. Lo que se cobra hoy está en{" "}
+        <Link href="/convenios/comercio" className="font-semibold underline underline-offset-2">
+          la escala de Comercio vigente
+        </Link>
+        .
+      </p>
+
       <RespuestaPrimero actualizado={COMERCIO_FUENTES.consultadoEl}>
         <p>
           El acuerdo da un{" "}
-          <strong>{pct(COMERCIO_TRAMOS_ACUERDO_2026[2].porcentaje)}% para el trimestre</strong>{" "}
+          <strong>{pct(TRAMOS[2].porcentaje)}% para el trimestre</strong>{" "}
           en tres tramos que se calculan sobre el <strong>mismo total de junio</strong> y no se
-          acumulan: +{pct(COMERCIO_TRAMOS_ACUERDO_2026[0].porcentaje)}% en julio, +
-          {pct(COMERCIO_TRAMOS_ACUERDO_2026[1].porcentaje)}% en agosto y +
-          {pct(COMERCIO_TRAMOS_ACUERDO_2026[2].porcentaje)}% de septiembre a noviembre. Más un{" "}
+          acumulan: +{pct(TRAMOS[0].porcentaje)}% en julio, +
+          {pct(TRAMOS[1].porcentaje)}% en agosto y +
+          {pct(TRAMOS[2].porcentaje)}% en septiembre. Más un{" "}
           <strong>bono de {$(bonoTotal)}</strong> en dos cuotas de{" "}
           {$(JULIO.asignacionExtraordinaria ?? 0)}, con los sueldos de julio y agosto. En agosto,
           un {CAT_REF_NOMBRE} de jornada completa, sin antigüedad y con presentismo cobra{" "}
@@ -204,11 +215,11 @@ export default function Post() {
         </h2>
         <p className="text-zinc-600">
           Casi todas las notas cuentan el aumento como «tres subas del{" "}
-          {pct(COMERCIO_TRAMOS_ACUERDO_2026[0].porcentaje)}%». Es cierto, pero lleva al error de
+          {pct(TRAMOS[0].porcentaje)}%». Es cierto, pero lleva al error de
           multiplicarlas. En la escala oficial, cada tramo se aplica sobre el{" "}
           <strong>total de junio de 2026</strong> (básico + los {$(JUNIO.noRemunerativo)} no
           remunerativos), no sobre el mes anterior. Por eso el efecto acumulado del trimestre es{" "}
-          {pct(COMERCIO_TRAMOS_ACUERDO_2026[2].porcentaje)}% y no{" "}
+          {pct(TRAMOS[2].porcentaje)}% y no{" "}
           {pct(acumuladoTeorico)}%.
         </p>
         <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
@@ -264,7 +275,7 @@ export default function Post() {
         </div>
         <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
           <strong>La prueba de que no se acumulan:</strong> si los tres{" "}
-          {pct(COMERCIO_TRAMOS_ACUERDO_2026[0].porcentaje)}% se aplicaran uno sobre otro, en
+          {pct(TRAMOS[0].porcentaje)}% se aplicaran uno sobre otro, en
           septiembre un {CAT_REF_NOMBRE} tendría que cobrar{" "}
           {$(Math.round(totalSiFueraAcumulativo))} de convenio. La tabla oficial de FAECYS dice{" "}
           {$(totalSeptiembre)}: {$(Math.round(diferenciaAcumulativo))} menos. La columna «sobre
@@ -410,7 +421,7 @@ export default function Post() {
       <section className="space-y-3 rounded-xl bg-white p-5 shadow-sm">
         <h2 className="text-base font-semibold text-zinc-900">Fuentes oficiales</h2>
         <ul className="space-y-1.5 text-sm text-zinc-600">
-          {[COMERCIO_FUENTES.escalas, COMERCIO_FUENTES.acuerdo, COMERCIO_FUENTES.cct].map((f) => (
+          {[COMERCIO_FUENTES.escalasJulio, COMERCIO_FUENTES.acuerdoJulio, COMERCIO_FUENTES.cct].map((f) => (
             <li key={f.url}>
               •{" "}
               <a

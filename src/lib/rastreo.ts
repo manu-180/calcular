@@ -81,6 +81,7 @@ let abierta = 0;
 let resultadoMs: number | null = null;
 let base = "";
 let pendiente = false;
+let antesDelClick = "";
 let mo: MutationObserver | undefined;
 let revisar: ReturnType<typeof setTimeout> | undefined;
 let campoUlt = "";
@@ -228,9 +229,17 @@ function selector(el: Element | null): string {
   return partes.join(">").slice(-80);
 }
 
+// Un control deslizante suele mostrar su valor en la etiqueta («Horas por semana: 10»). El valor no se manda,
+// y con él pegado el informe veía un campo distinto por cada número.
+export function sinValor(etiqueta: string): string {
+  return etiqueta.replace(/\s+/g, " ").trim().replace(/([:?])\s*\d[\d.,]*\s*%?$/, (_, signo) => (signo === "?" ? "?" : ""));
+}
+
 // El texto del label es lo que el informe necesita para decir «se traban en "Sueldo bruto"».
-function claveCampo(t: HTMLInputElement): string {
-  const l = (t.labels?.[0]?.textContent || t.getAttribute("aria-label") || "").replace(/\s+/g, " ").trim();
+export function claveCampo(t: HTMLInputElement): string {
+  // En un radio la etiqueta es la opción elegida, o sea el valor: el nombre del campo es el <legend>.
+  const grupo = t.type === "radio" ? t.closest("fieldset")?.querySelector("legend")?.textContent : "";
+  const l = sinValor(grupo || t.labels?.[0]?.textContent || t.getAttribute("aria-label") || "");
   if (l) return l.slice(0, 40);
   if (/^[A-Za-z][\w-]{0,39}$/.test(t.name || "")) return t.name;
   return t.id && !/[:«»]/.test(t.id) ? t.id.slice(0, 40) : t.tagName.toLowerCase();
@@ -264,10 +273,10 @@ function alMutar() {
 }
 
 // Corre en la fase de captura de window, antes que React: el DOM todavía muestra el resultado anterior.
-function esperarResultado() {
+function esperarResultado(previa?: string) {
   if (resultadoMs !== null) return;
   if (!pendiente) {
-    base = huella();
+    base = previa ?? huella();
     pendiente = true;
   }
   if (!mo && typeof MutationObserver !== "undefined") mo = new MutationObserver(alMutar);
@@ -277,10 +286,15 @@ function esperarResultado() {
 }
 
 // Tres toques en menos de 800 ms en el mismo lugar = algo que la persona espera que responda y no
-// responde. Los campos y los botones de sumar/restar se tocan seguido a propósito: no cuentan.
+// responde. Los campos y los botones de sumar/restar se tocan seguido a propósito: no cuentan. La barra
+// de desplazamiento del navegador tampoco: llega con <html> de destino y era casi la mitad de los casos.
+export function cuentaComoRabia(el: Element | null): el is Element {
+  return !!el?.closest && el.tagName !== "HTML" && !el.closest("input,select,textarea,label,[data-repetible]");
+}
+
 function alPulsar(e: PointerEvent) {
   const el = e.target as Element | null;
-  if (!e.isTrusted || !el?.closest || el.closest("input,select,textarea,label,[data-repetible]")) return;
+  if (!e.isTrusted || !cuentaComoRabia(el)) return;
   const t = performance.now();
   clics = clics.filter((c) => t - c.t < 800 && Math.abs(c.x - e.clientX) < 30 && Math.abs(c.y - e.clientY) < 30);
   clics.push({ t, x: e.clientX, y: e.clientY });
@@ -318,13 +332,15 @@ function alEditar(e: Event) {
   if (/^(email|search|hidden|password)$/.test(t.type)) return;
   uso = true;
   campoUlt = claveCampo(t);
-  esperarResultado();
+  // React atiende un radio o una casilla en el click, antes de «input»: acá el resultado ya cambió.
+  esperarResultado(/^(radio|checkbox)$/.test(t.type) ? antesDelClick : undefined);
   if (t !== campo) n++;
   campo = t;
   actividad();
 }
 
 function alClick(e: Event) {
+  if (!pendiente && resultadoMs === null && (e.target as Element).closest?.("main label, main input")) antesDelClick = huella();
   const el = (e.target as Element).closest?.<HTMLElement>("[data-evento]");
   const d = el?.dataset;
   if (!d || !esTipoEvento(d.evento)) return;

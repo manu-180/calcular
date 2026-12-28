@@ -67,7 +67,7 @@ export default function PlanillaGananciasJubiladosPage() {
           <span className="text-emerald-600">mes por mes, contra tu recibo</span>
         </>
       }
-      bajada="La planilla de Excel y Google Sheets para jubilados y pensionados a los que les retienen Ganancias. Cargás los doce haberes del año y lo que dice cada recibo, y te muestra cuánto correspondía en cada mes y cuánto de más o de menos te retuvieron."
+      bajada="Cargás tus haberes del año y lo que dice cada recibo, y te muestra cuánto correspondía retener en cada mes y cuánto te retuvieron de más o de menos."
       respuestaPrimero={
         <p>
           Es un archivo de <strong>Excel y Google Sheets</strong> que hace la cuenta que de verdad hace tu caja: el{" "}
@@ -79,7 +79,7 @@ export default function PlanillaGananciasJubiladosPage() {
           en enero son {formatARS(EJEMPLO.primerMes, 0)}, en {EJEMPLO.mesMasAlto.nombre}{" "}
           <strong>{formatARS(EJEMPLO.mesMasAlto.monto, 0)}</strong> y en {MAS_BAJO.nombreMes}{" "}
           {formatARS(MAS_BAJO.retencionMes, 0)}. Cargás lo que te retuvieron y ves la diferencia. Pago único de{" "}
-          <strong>${PRECIO}</strong>, con las actualizaciones del año y 7 días para pedir la devolución.
+          <strong>${PRECIO}</strong>, con 12 meses de actualizaciones y 7 días para pedir la devolución.
         </p>
       }
       previewTitulo={`Haber de ${HABER} por mes · sin cargas de familia · con la deducción específica`}

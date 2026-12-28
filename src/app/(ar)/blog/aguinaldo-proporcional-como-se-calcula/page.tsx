@@ -6,61 +6,49 @@ import { FirmaAutor } from "@/components/FirmaAutor";
 import { RespuestaPrimero } from "@/components/RespuestaPrimero";
 import { articleSchema, ORGANIZACION } from "@/lib/schema";
 import { calcularAguinaldo } from "@/lib/aguinaldo";
-import { SEMESTRES_2026 } from "@/data/aguinaldo";
+import { semestresDe } from "@/data/aguinaldo";
 import { formatARS } from "@/lib/formato";
+import { anioAR } from "@/lib/hoy";
 
 const PUBLICADO = "23 de junio de 2026";
 const PUBLICADO_ISO = "2026-06-23";
 
-const titulo = "Aguinaldo proporcional 2026: cómo se calcula por días";
+const titulo = () => `Aguinaldo proporcional ${anioAR()}: cómo se calcula por días`;
 const descripcion =
   "Si entraste o saliste a mitad de semestre, el aguinaldo es proporcional a los días trabajados. La fórmula de la LCT con ejemplos reales y calculadora.";
 
-export const metadata: Metadata = {
-  title: titulo,
+export const generateMetadata = (): Metadata => ({
+  title: titulo(),
   description: descripcion,
   alternates: { canonical: "/blog/aguinaldo-proporcional-como-se-calcula" },
   openGraph: {
     type: "article",
     images: [
       {
-        url: `/og?t=${encodeURIComponent("Aguinaldo proporcional 2026")}&s=${encodeURIComponent("Cómo se calcula si no trabajaste todo el semestre")}`,
+        url: `/og?t=${encodeURIComponent(`Aguinaldo proporcional ${anioAR()}`)}&s=${encodeURIComponent("Cómo se calcula si no trabajaste todo el semestre")}`,
         width: 1200,
         height: 630,
       },
     ],
   },
-};
+});
 
-// Semestre de referencia: enero–junio 2026 (181 días).
-const SEM = SEMESTRES_2026[0];
-// Sueldo de ejemplo para la tabla de escenarios (el lector reemplaza por el suyo).
 const SUELDO_EJEMPLO = 900_000;
 
-// Escenarios computados con el MISMO motor testeado que la calculadora (never-drift).
-const escenarios = [
-  { etiqueta: "Entró el 1 de febrero", ingresoISO: "2026-02-01" },
-  { etiqueta: "Entró el 1 de marzo", ingresoISO: "2026-03-01" },
-  { etiqueta: "Entró el 1 de abril", ingresoISO: "2026-04-01" },
-  { etiqueta: "Entró el 16 de mayo", ingresoISO: "2026-05-16" },
-].map((e) => {
-  const r = calcularAguinaldo({
-    mejorSueldo: SUELDO_EJEMPLO,
-    semestre: SEM,
-    ingresoISO: e.ingresoISO,
-  });
-  return { ...e, r };
-});
-
-// Caso completo (semestre entero) para contrastar.
-const completo = calcularAguinaldo({ mejorSueldo: SUELDO_EJEMPLO, semestre: SEM });
-
-// Ejemplo desarrollado: ingreso el 1 de marzo.
-const ej = calcularAguinaldo({
-  mejorSueldo: SUELDO_EJEMPLO,
-  semestre: SEM,
-  ingresoISO: "2026-03-01",
-});
+function ejemplos(anio: number) {
+  const semestre = semestresDe(anio)[0];
+  const entrando = (ingresoISO?: string) => calcularAguinaldo({ mejorSueldo: SUELDO_EJEMPLO, semestre, ingresoISO });
+  return {
+    escenarios: [
+      { etiqueta: "Entró el 1 de febrero", ingresoISO: `${anio}-02-01` },
+      { etiqueta: "Entró el 1 de marzo", ingresoISO: `${anio}-03-01` },
+      { etiqueta: "Entró el 1 de abril", ingresoISO: `${anio}-04-01` },
+      { etiqueta: "Entró el 16 de mayo", ingresoISO: `${anio}-05-16` },
+    ].map((e) => ({ ...e, r: entrando(e.ingresoISO) })),
+    completo: entrando(),
+    ej: entrando(`${anio}-03-01`),
+  };
+}
 // Comparación con la fórmula simplificada "por meses" (la que usan los medios).
 const porMeses = (SUELDO_EJEMPLO / 12) * 4; // marzo, abril, mayo, junio
 
@@ -88,12 +76,14 @@ const faqs = [
 ];
 
 export default function Post() {
+  const anio = anioAR();
+  const { escenarios, completo, ej } = ejemplos(anio);
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
       ORGANIZACION,
       articleSchema({
-        titulo,
+        titulo: titulo(),
         descripcion,
         url: "/blog/aguinaldo-proporcional-como-se-calcula",
         modificado: PUBLICADO_ISO,
@@ -144,7 +134,7 @@ export default function Post() {
           meses trabajados. Sirve como aproximación, pero redondea. La Ley de Contrato de Trabajo
           manda calcular sobre el <strong>tiempo trabajado de verdad</strong>, que se mide en días.
           Mirá la diferencia con un sueldo de {formatARS(SUELDO_EJEMPLO, 0)} y un ingreso el 1 de
-          marzo de 2026:
+          marzo de {anio}:
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-xl border border-zinc-200 bg-white p-4">
@@ -174,7 +164,7 @@ export default function Post() {
           Cuánto cobrás según cuándo entraste (sueldo de {formatARS(SUELDO_EJEMPLO, 0)})
         </h2>
         <p className="text-sm text-zinc-600">
-          Aguinaldo del 1er semestre 2026 (enero a junio, {completo.diasTotales} días), con un mejor
+          Aguinaldo del 1er semestre {anio} (enero a junio, {completo.diasTotales} días), con un mejor
           sueldo de {formatARS(SUELDO_EJEMPLO, 0)}. El bruto es lo que se calcula; el neto es lo que
           cobrás en mano después de los aportes de ley (17%).
         </p>
@@ -320,12 +310,12 @@ export default function Post() {
         </ul>
         <p className="text-xs text-zinc-400">
           Esta guía es informativa. Para tu caso puntual, consultá con tu empleador, tu sindicato o
-          un profesional. Los aportes son los de ley vigentes en 2026.
+          un profesional. Los aportes son los de ley vigentes.
         </p>
         <p className="text-sm text-zinc-600">
           ¿El aguinaldo paga Ganancias? Leé{" "}
           <Link href="/blog/aguinaldo-paga-ganancias" className="text-emerald-700 underline">
-            si el aguinaldo paga impuesto a las Ganancias en 2026
+            si el aguinaldo paga impuesto a las Ganancias
           </Link>
           .
         </p>

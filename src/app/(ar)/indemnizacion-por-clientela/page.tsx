@@ -16,28 +16,35 @@ import {
   ULTIMO_DIA_VIGENTE_TEXTO,
   VIAJANTES_FUENTES,
 } from "@/data/viajantes";
+import { hoyAR } from "@/lib/hoy";
 
-export const metadata: Metadata = {
-  title: "Indemnización por clientela del viajante de comercio",
-  description:
-    "El art. 14 de la Ley 14.546 paga el 25% de un despido injustificado, también si el viajante renuncia, y el estatuto cae el 1/1/2027. Calculá el monto.",
-  alternates: { canonical: "/indemnizacion-por-clientela" },
-  openGraph: {
-    title: "Indemnización por clientela: el 25% que se termina el 1/1/2027",
+export function generateMetadata(): Metadata {
+  const rige = hoyAR() < "2027-01-01";
+  return {
+    title: "Indemnización por clientela del viajante de comercio",
     description:
-      "Cuánto cobra un viajante de comercio por clientela, por qué también se cobra habiendo renunciado, y qué pierde exactamente cuando la Ley 14.546 se deroga.",
-    url: "https://calcular.ar/indemnizacion-por-clientela",
-    images: [
-      {
-        url: "/og?t=Indemnizaci%C3%B3n%20por%20clientela&s=El%2025%25%20del%20art.%2014%20y%20la%20fecha%20en%20que%20se%20termina",
-        width: 1200,
-        height: 630,
-      },
-    ],
-  },
-};
+      rige
+        ? "El art. 14 de la Ley 14.546 paga el 25% de un despido injustificado, también si el viajante renuncia, y el estatuto cae el 1/1/2027. Calculá el monto."
+        : "El 25% del art. 14 de la Ley 14.546 corresponde si el contrato terminó hasta el 31/12/2026, también si el viajante renunció. Calculá el monto.",
+    alternates: { canonical: "/indemnizacion-por-clientela" },
+    openGraph: {
+      title: rige ? "Indemnización por clientela: el 25% que se termina el 1/1/2027" : "Indemnización por clientela: el 25% que rigió hasta el 31/12/2026",
+      description:
+        "Cuánto cobra un viajante de comercio por clientela, por qué también se cobra habiendo renunciado, y qué se pierde con la derogación de la Ley 14.546.",
+      url: "https://calcular.ar/indemnizacion-por-clientela",
+      images: [
+        {
+          url: "/og?t=Indemnizaci%C3%B3n%20por%20clientela&s=El%2025%25%20del%20art.%2014%20y%20la%20fecha%20en%20que%20se%20termina",
+          width: 1200,
+          height: 630,
+        },
+      ],
+    },
+  };
+}
 
 export default function IndemnizacionPorClientelaPage() {
+  const rige = hoyAR() < "2027-01-01";
   const faqs = [
     {
       q: "¿Cuánto es la indemnización por clientela de un viajante de comercio?",
@@ -49,7 +56,7 @@ export default function IndemnizacionPorClientelaPage() {
     },
     {
       q: "¿Hasta cuándo se puede reclamar la indemnización por clientela?",
-      a: `Todo el régimen se termina el ${DEROGACION_TEXTO}. El art. 198 de la Ley 27.802 dice, completo: «Derógase la ley 14.546 y sus modificatorias, a partir del 1º de enero de 2027». Si el contrato termina hasta el ${ULTIMO_DIA_VIGENTE_TEXTO} inclusive, se aplica el estatuto. Desde el 1/1/2027, el viajante queda bajo la Ley de Contrato de Trabajo, que no tiene nada parecido.`,
+      a: `Todo el régimen ${rige ? "se termina" : "se terminó"} el ${DEROGACION_TEXTO}. El art. 198 de la Ley 27.802 dice, completo: «Derógase la ley 14.546 y sus modificatorias, a partir del 1º de enero de 2027». Si el contrato ${rige ? "termina" : "terminó"} hasta el ${ULTIMO_DIA_VIGENTE_TEXTO} inclusive, se aplica el estatuto. Desde el 1/1/2027, el viajante queda bajo la Ley de Contrato de Trabajo, que no tiene nada parecido.`,
     },
     {
       q: "¿La ley ya está sancionada o es un proyecto?",
@@ -64,7 +71,7 @@ export default function IndemnizacionPorClientelaPage() {
       a: "Más de un año. El art. 14 exige que el contrato termine «una vez transcurrido un año de vigencia». Con menos de doce meses no hay clientela, aunque sí cobrás el resto de la liquidación.",
     },
     {
-      q: "¿Qué otras cosas pierde un viajante el 1/1/2027?",
+      q: rige ? "¿Qué otras cosas pierde un viajante el 1/1/2027?" : "¿Qué otras cosas perdió el viajante el 1/1/2027?",
       a: `Bastante más que la clientela, y esto casi no se publicó. La comisión indirecta del art. 6: las ventas a clientes de tu zona hechas sin vos se pagan igual («la tasa o por ciento de la comisión indirecta será igual a la directa»). La aceptación tácita de la nota de venta del art. 5 inc. b), a los ${DIAS_ACEPTACION_NOTA.mismaZona} o ${DIAS_ACEPTACION_NOTA.otrasZonas} días. Tu conformidad expresa para cambiarte de zona, con garantía del mismo nivel de ingresos (art. 9). El libro especial del art. 10, con la carga de la prueba para el empleador (art. 11). Y el día y medio de descanso por semana de gira del art. 13.`,
     },
     {
@@ -77,7 +84,7 @@ export default function IndemnizacionPorClientelaPage() {
     },
     {
       q: "¿La derogación también alcanza al convenio colectivo de viajantes?",
-      a: "El art. 198 deroga la ley y sus modificatorias. Los convenios colectivos son otra fuente de derechos y esta página no los analiza. Lo que se termina el 1/1/2027 es el piso legal del estatuto. Conviene mirar qué dice tu convenio, porque desde esa fecha va a ser el único lugar donde quede escrito lo que la ley ya no dice.",
+      a: "El art. 198 deroga la ley y sus modificatorias. Los convenios colectivos son otra fuente de derechos y esta página no los analiza. El corte del 1/1/2027 alcanza al piso legal del estatuto. Conviene mirar qué dice tu convenio, porque desde esa fecha es el único lugar donde queda escrito lo que la ley ya no dice.",
     },
   ];
 
@@ -139,10 +146,10 @@ export default function IndemnizacionPorClientelaPage() {
           injustificado</strong> (art. 14, Ley 14.546). Se cobra{" "}
           <strong>cualquiera sea el motivo por el que terminó el contrato</strong>: también si
           renunció, si hubo mutuo acuerdo o si se jubiló. Pero el art. 198 de la Ley 27.802{" "}
-          <strong>deroga toda la ley a partir del {DEROGACION_TEXTO}</strong>. Si el contrato
-          termina hasta el {ULTIMO_DIA_VIGENTE_TEXTO} inclusive, todavía se cobra. Desde el
-          1/1/2027 queda solo la liquidación de la Ley de Contrato de Trabajo, que no tiene nada
-          parecido.
+          <strong>{rige ? "deroga" : "derogó"} toda la ley a partir del {DEROGACION_TEXTO}</strong>. Si el
+          contrato {rige ? "termina" : "terminó"} hasta el {ULTIMO_DIA_VIGENTE_TEXTO} inclusive, se liquida
+          con el estatuto. Desde el 1/1/2027 queda solo la liquidación de la Ley de Contrato de Trabajo,
+          que no tiene nada parecido.
         </p>
       </RespuestaPrimero>
 
@@ -204,8 +211,8 @@ export default function IndemnizacionPorClientelaPage() {
         <p className="text-sm text-zinc-600">
           El Título XXVI de la Ley 27.802 no reescribe artículos: deroga leyes enteras. Su art. 198
           dice, completo: «{TEXTOS.art198Ley27802}». No queda un texto nuevo que contradiga al
-          viejo: queda un vacío con fecha. Esto es lo que el estatuto da hoy y lo que después va a
-          depender de otra fuente. Las demás leyes que caen el mismo día están en{" "}
+          viejo: queda un vacío con fecha. Esto es lo que da el estatuto y lo que desde esa fecha
+          depende de otra fuente. Las demás leyes que caen el mismo día están en{" "}
           <Link
             href="/blog/estatutos-laborales-derogados-2027"
             className="font-medium text-emerald-700 hover:underline"
@@ -220,7 +227,7 @@ export default function IndemnizacionPorClientelaPage() {
               <tr className="border-b border-zinc-300 text-left text-xs uppercase tracking-wide text-zinc-500">
                 <th className="py-2 pr-3">Artículo</th>
                 <th className="py-2 pr-3">Qué es</th>
-                <th className="py-2 pr-3">Hoy</th>
+                <th className="py-2 pr-3">Hasta el 31/12/2026</th>
                 <th className="py-2">Desde el 1/1/2027</th>
               </tr>
             </thead>

@@ -3,18 +3,22 @@ import Link from "next/link";
 import { EmailCapture } from "@/components/EmailCapture";
 import { JsonLd } from "@/components/JsonLd";
 import { RespuestaPrimero } from "@/components/RespuestaPrimero";
-import { CATEGORIAS, VIGENCIA } from "@/data/monotributo";
+import { AvisoAumento } from "@/components/monotributo/AvisoAumento";
+import { CATEGORIAS, RECATEGORIZACION, VIGENCIA } from "@/data/monotributo";
 import { formatARS } from "@/lib/monotributo";
 import { ORGANIZACION, articleSchema, datasetSchema } from "@/lib/schema";
 import { OfertaMonotributo } from "@/components/oferta/OfertaMonotributo";
 import { datosOferta } from "@/lib/oferta";
+import { anioAR } from "@/lib/hoy";
 
-export const metadata: Metadata = {
-  title: "Categorías del monotributo 2026: tabla de ARCA",
-  description:
-    "Tabla oficial de categorías del monotributo 2026, de la A a la K: topes de facturación, cuota mensual, superficie, energía y alquileres vigentes.",
-  alternates: { canonical: "/monotributo/categorias" },
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Categorías del monotributo ${anioAR()}: tabla de ARCA`,
+    description:
+      `Tabla oficial de categorías del monotributo ${anioAR()}, de la A a la K: topes de facturación, cuota mensual, superficie, energía y alquileres vigentes.`,
+    alternates: { canonical: "/monotributo/categorias" },
+  };
+}
 
 export default function CategoriasPage() {
   const catA = CATEGORIAS[0];
@@ -24,18 +28,18 @@ export default function CategoriasPage() {
     "@graph": [
       ORGANIZACION,
       articleSchema({
-        titulo: "Categorías del monotributo 2026: tabla de ARCA",
+        titulo: `Categorías del monotributo ${anioAR()}: tabla de ARCA`,
         descripcion:
           "Topes de facturación, cuota mensual, superficie, energía y alquileres de las 11 categorías (A a K) del monotributo, con los valores oficiales de ARCA.",
         url: "/monotributo/categorias",
-        modificado: "2026-06-18",
+        modificado: "2026-12-24",
       }),
       datasetSchema({
-        nombre: "Categorías del monotributo 2026 (A a K)",
+        nombre: `Categorías del monotributo ${anioAR()} (A a K)`,
         descripcion:
-          "Tabla oficial de las 11 categorías del monotributo argentino vigentes desde febrero 2026: tope de ingresos brutos anuales, cuota mensual total (servicios y venta), superficie, energía eléctrica y alquileres devengados.",
+          `Tabla oficial de las 11 categorías del monotributo argentino vigentes desde el ${VIGENCIA.desde}: tope de ingresos brutos anuales, cuota mensual total (servicios y venta), superficie, energía eléctrica y alquileres devengados.`,
         url: "/monotributo/categorias",
-        modificado: "2026-06-18",
+        modificado: "2026-12-24",
         fuenteNombre: "ARCA: categorías del monotributo",
         fuenteUrl: VIGENCIA.fuenteUrl,
       }),
@@ -48,7 +52,7 @@ export default function CategoriasPage() {
 
       <header className="space-y-3">
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
-          Categorías del monotributo 2026: tabla completa
+          Categorías del monotributo {anioAR()}: tabla completa
         </h1>
         <p className="text-zinc-600">
           Todos los datos oficiales de las 11 categorías (A a K) que publicó ARCA, vigentes desde el{" "}
@@ -63,7 +67,7 @@ export default function CategoriasPage() {
 
       <RespuestaPrimero actualizado={VIGENCIA.consultadoEl}>
         <p>
-          El monotributo 2026 tiene <strong>11 categorías (A a K)</strong>, vigentes desde el{" "}
+          El monotributo {anioAR()} tiene <strong>11 categorías (A a K)</strong>, vigentes desde el{" "}
           {VIGENCIA.desde}. Tu categoría sale de lo que facturaste en los últimos 12 meses (y, si
           tenés local, también de la superficie, la luz y el alquiler). La{" "}
           <strong>categoría A</strong> llega hasta{" "}
@@ -75,6 +79,8 @@ export default function CategoriasPage() {
           inflación dos veces al año.
         </p>
       </RespuestaPrimero>
+
+      <AvisoAumento />
 
       <section className="space-y-3">
         <h2 className="text-xl font-bold text-zinc-900">Topes y cuota mensual total</h2>
@@ -191,7 +197,7 @@ export default function CategoriasPage() {
             <Link href="/monotributo/recategorizacion" className="text-emerald-700 underline">
               recategorización
             </Link>{" "}
-            (próxima ventana: hasta el 5 de agosto de 2026).
+            (el próximo trámite se hace {RECATEGORIZACION.proximaVentana}).
           </li>
           <li>
             • Fuente oficial:{" "}

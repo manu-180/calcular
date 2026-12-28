@@ -7,9 +7,7 @@
 
 import {
   CATEGORIAS_COMERCIO,
-  COMERCIO_ASIGNACION_EXTRAORDINARIA_TOTAL,
   COMERCIO_INCORPORACION,
-  COMERCIO_TRAMOS_ACUERDO_2026,
   MESES_COMERCIO,
 } from "../src/data/convenios/comercio";
 import {
@@ -54,8 +52,8 @@ for (const mes of MESES_COMERCIO) {
     b["vendedor-c"] === b["administrativo-e"] && b["vendedor-d"] === b["administrativo-f"]
   );
   check(
-    `comercio ${mes.id}: Vendedor A = Cajeros A = Auxiliar A`,
-    b["vendedor-a"] === b["cajeros-a"] && b["cajeros-a"] === b["auxiliar-a"]
+    `comercio ${mes.id}: Vendedor A = Cajeros A = Auxiliar A (±$2: la circular de octubre redondea distinto noviembre)`,
+    Math.abs(b["vendedor-a"] - b["cajeros-a"]) <= 2 && b["cajeros-a"] === b["auxiliar-a"]
   );
 }
 
@@ -84,86 +82,8 @@ check(
     aprox(1_155_795 * 0.015, 17_336.93, 0.01)
 );
 
-// Acuerdo del 22/7/2026 (circular ACUERDO 07/2026): +1,9% julio, +3,8% agosto y +5,7%
-// septiembre, NO acumulativos, sobre el total de junio (básico + $120.000). Este check no
-// está anclado al calendario: sale de COMERCIO_TRAMOS_ACUERDO_2026 y de la escala de junio,
-// que se verificó contra la circular anterior. Si algún básico se carga mal, no cierra.
-{
-  let exacto = true;
-  for (const tramo of COMERCIO_TRAMOS_ACUERDO_2026) {
-    const mes = MESES_COMERCIO.find((m) => m.id === tramo.mesId);
-    if (!mes) {
-      check(`comercio: falta el mes ${tramo.mesId} del acuerdo 07/2026`, false);
-      exacto = false;
-      continue;
-    }
-    for (const cat of CATEGORIAS_COMERCIO) {
-      const baseJunio = junio.basicos[cat.id] + junio.noRemunerativo;
-      const esperado = baseJunio * (1 + tramo.porcentaje / 100);
-      const real = mes.basicos[cat.id] + mes.noRemunerativo;
-      if (Math.abs(real - esperado) > 1) {
-        exacto = false;
-        check(`comercio ${tramo.mesId} = junio × ${tramo.porcentaje}% — ${cat.id}`, false, {
-          esperado: Math.round(esperado),
-          real,
-        });
-      }
-    }
-  }
-  check(
-    "comercio: los tramos +1,9% / +3,8% / +5,7% del acuerdo 07/2026 cierran en las 21 categorías (±$1)",
-    exacto
-  );
-}
-
-// La asignación extraordinaria por única vez: $25.000 en julio y agosto, y en ningún otro
-// mes. Las dos cuotas tienen que sumar el bono de $50.000 que anunció el acuerdo.
-{
-  const conAsignacion = MESES_COMERCIO.filter((m) => (m.asignacionExtraordinaria ?? 0) > 0);
-  const suma = conAsignacion.reduce((a, m) => a + (m.asignacionExtraordinaria ?? 0), 0);
-  check(
-    "comercio: la asignación extraordinaria está solo en julio y agosto de 2026",
-    conAsignacion.length === 2 &&
-      conAsignacion[0].id === "julio-2026" &&
-      conAsignacion[1].id === "agosto-2026",
-    { meses: conAsignacion.map((m) => m.id) }
-  );
-  check(
-    `comercio: las dos cuotas suman el bono de ${COMERCIO_ASIGNACION_EXTRAORDINARIA_TOTAL}`,
-    suma === COMERCIO_ASIGNACION_EXTRAORDINARIA_TOTAL,
-    { suma }
-  );
-}
-
-// Septiembre a noviembre: la circular publica UNA sola escala para los tres meses.
-{
-  const sep = MESES_COMERCIO.find((m) => m.id === "septiembre-2026")!;
-  let iguales = true;
-  for (const id of ["octubre-2026", "noviembre-2026"]) {
-    const mes = MESES_COMERCIO.find((m) => m.id === id)!;
-    for (const cat of CATEGORIAS_COMERCIO) {
-      if (mes.basicos[cat.id] !== sep.basicos[cat.id]) iguales = false;
-    }
-    if (mes.noRemunerativo !== sep.noRemunerativo) iguales = false;
-  }
-  check("comercio: octubre y noviembre = septiembre (fila «SEPT.-NOV./2026»)", iguales);
-}
-
-// Diciembre: primer tramo de incorporación. $20.000 pasan al básico y el TOTAL no cambia.
-{
-  const sep = MESES_COMERCIO.find((m) => m.id === "septiembre-2026")!;
-  const dic = MESES_COMERCIO.find((m) => m.id === "diciembre-2026")!;
-  let ok = dic.noRemunerativo === sep.noRemunerativo - 20_000;
-  for (const cat of CATEGORIAS_COMERCIO) {
-    if (dic.basicos[cat.id] !== sep.basicos[cat.id] + 20_000) ok = false;
-    if (
-      dic.basicos[cat.id] + dic.noRemunerativo !==
-      sep.basicos[cat.id] + sep.noRemunerativo
-    )
-      ok = false;
-  }
-  check("comercio: diciembre incorpora $20.000 al básico sin mover el total", ok);
-}
+// Los tramos de cada acuerdo, el bono en cuotas y el pase del no remunerativo al básico se recalculan en
+// check_escalas_vigentes.ts, acuerdo por acuerdo.
 
 // El cronograma de incorporación baja de a $20.000 hasta cero, sin saltos.
 {

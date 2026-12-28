@@ -22,7 +22,7 @@
 // personales del art. 30. Es una base más grande que la «ganancia neta» del recibo.
 
 import { IPC_SERIE } from "./ipc-serie";
-import { GANANCIAS_VIGENCIA } from "./ganancias";
+import { GANANCIAS_ANIO, GANANCIAS_VIGENCIA } from "./ganancias";
 
 export const PORCENTAJE_TOPE_GANANCIA_NETA = 0.05;
 export const PORCENTAJE_HONORARIOS_FACTURADOS = 0.4;
@@ -85,7 +85,7 @@ export function topesSegurosDerivados(): TopeSeguros[] {
 
 const DERIVADOS = topesSegurosDerivados();
 
-export const ANIO_FISCAL_VIGENTE = 2026;
+export const ANIO_FISCAL_VIGENTE = GANANCIAS_ANIO;
 
 export function topeSegurosDe(anio: number): number | undefined {
   return (

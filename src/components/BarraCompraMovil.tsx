@@ -6,6 +6,7 @@ import { PlanillaComprarBtn } from "@/components/PlanillaComprarBtn";
 // En mobile la sidebar de compra queda al fondo de la página: pasado el hero, el único botón
 // de compra estaba a 6 pantallas de distancia. La barra aparece recién cuando el CTA del hero
 // salió por arriba, y se va cuando el CTA de cierre entra en pantalla (no compite con él).
+// m-0: adentro de un space-y, el margen de abajo la levanta y escondida asoma igual.
 export function BarraCompraMovil({
   slug,
   tituloCorto,
@@ -43,7 +44,7 @@ export function BarraCompraMovil({
       data-visible={visible}
       aria-hidden={!visible}
       inert={!visible}
-      className="ca-barra fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200 bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_-12px_rgba(0,0,0,0.22)] backdrop-blur lg:hidden"
+      className="ca-barra fixed inset-x-0 bottom-0 z-40 m-0 border-t border-zinc-200 bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_-12px_rgba(0,0,0,0.22)] backdrop-blur lg:hidden"
     >
       <div className="mx-auto flex max-w-4xl items-center justify-between gap-3">
         <div className="min-w-0">

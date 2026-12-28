@@ -4,6 +4,9 @@ Migración: `supabase/migrations/20261014120000_ca_metricas_mundo.sql` (ADR 0002
 La base no es accesible desde las herramientas de esta máquina: la corre Manuel. Es
 re-ejecutable y no rompe nada si se corre dos veces.
 
+**Al 25/12/2026 no está aplicada en producción.** Comprobado leyendo la API de la base: no existen
+`ca_eventos.pais`, `ca_compras.monto_usd`, `ca_resumen_mercado` ni `ca_tipo_cambio`.
+
 ## Antes
 
 - Tienen que estar aplicadas las de antes, en orden. La última que exige es
@@ -18,7 +21,13 @@ re-ejecutable y no rompe nada si se corre dos veces.
   si falta `proveedor`, primero `20261009120000_ca_pagos_proveedor.sql`.
 
 - Hasta que se corra, el panel sigue andando: los ingresos salen en pesos, la tabla de países no
-  tiene embudo y no hay país de compra. Nada se rompe.
+  tiene embudo y no hay país de compra.
+- El CHECK viejo de `mercado` no acepta el guion, así que la base tira entera cualquier fila de una
+  edición: `be-fr`, `ca-fr`, `ch-fr`, `ch-it`, `cm-en`, `cy-en`, `dz-ar`, `lu-de`, `om-en`, `qa-ar` y
+  `us-es`. Hasta el PR #456 se perdían sus visitas y eventos (`ca_vistas_sitio_mercado_check` en los
+  registros) y también fallaban el alta de una cuenta y el registro de un pago. Desde ese PR la fila va
+  al país (`ca-fr` cuenta como `ca`): no se pierde nada, pero el panel no distingue la edición. Lo
+  cuida `scripts/check_ediciones_en_la_base.ts`.
 
 ## Paso 1: la migración
 
@@ -116,7 +125,7 @@ país» tiene buscador, orden por columna y el embudo del país elegido.
 
 ## Volver atrás
 
-No hace falta para que el sitio ande: el código degrada solo. Si igual se quiere sacar, alcanza con
+No hace falta para que el sitio ande: el código funciona con la base vieja y con la nueva. Si igual se quiere sacar, alcanza con
 volver a correr `20261008120000_ca_medicion_mercado.sql` (recrea el `ca_panel` anterior) y
 `20260930120100_ca_resumen.sql` (el `ca_mantenimiento` anterior). Las columnas y tablas nuevas
 pueden quedar: no molestan.

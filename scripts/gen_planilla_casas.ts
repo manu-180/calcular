@@ -16,7 +16,6 @@ import { existsSync, mkdirSync } from "node:fs";
 import {
   ANTIGUEDAD,
   CASAS_PARTICULARES_FUENTES,
-  ESCALAS_POR_MES,
   HORAS_EXTRAS,
   JORNADA,
   VACACIONES,
@@ -24,8 +23,10 @@ import {
   ZONA_DESFAVORABLE,
   escalaDe,
   maxAniosAntiguedad,
-  mesVigente,
+  mesesLiquidables,
+  vigenciaCasas,
 } from "../src/data/casas-particulares";
+import { anioAR, mesSiguiente, periodoActualAR } from "../src/lib/hoy";
 import {
   APORTES_FUENTES,
   CONDICIONES,
@@ -59,7 +60,7 @@ export const HOJAS = {
   liquidador: "Liquidador",
   anual: "Pagos del año",
   recibo: "Recibo",
-  escala: "Escala 2026",
+  escala: "Escala por mes",
   aportes: "Aportes ARCA",
 } as const;
 
@@ -107,7 +108,10 @@ const APO = HOJAS.aportes;
 const FILA_HEADER = 2;
 const FILA_INI = 3;
 const COL_MES_INI = 5; // E
-const MESES = ESCALAS_POR_MES;
+// Con el mes que viene incluido: la que se compra el 28 de diciembre se usa para pagar enero.
+const MESES = mesesLiquidables(mesSiguiente(periodoActualAR()));
+const SIN_ESCALA = MESES.filter((m) => m.sinEscala);
+const ANIO = anioAR();
 const CATEGORIAS = escalaDe(MESES[0].id);
 
 function letraCol(n: number): string {
@@ -154,7 +158,7 @@ function buildInstrucciones(wb: ExcelJS.Workbook) {
     ["2", "Las celdas verdes se calculan solas: el sueldo del mes, el aguinaldo que va generando y lo que tenés que pagarle a ARCA. No escribas encima de ellas."],
     ["3", "En «Pagos del año» anotá lo que pagaste cada mes. Te calcula el aguinaldo de junio y de diciembre con la regla de la ley (50% del mejor sueldo del semestre) y los días de vacaciones."],
     ["4", "La hoja «Recibo» se completa sola con el mes que liquidaste. Cargá los nombres una vez, imprimila por duplicado y que cada parte se quede con una copia firmada."],
-    ["5", "«Escala 2026» y «Aportes ARCA» son las tablas oficiales de donde salen los números. «Fuentes» tiene el link a cada documento y la fecha en que se verificó."],
+    ["5", "«Escala por mes» y «Aportes ARCA» son las tablas oficiales de donde salen los números. «Fuentes» tiene el link a cada documento y la fecha en que se verificó."],
   ];
   pasos.forEach(([n, t], i) => {
     const r = 3 + i;
@@ -176,12 +180,13 @@ function buildInstrucciones(wb: ExcelJS.Workbook) {
     `Hay DOS pisos que conviven: un valor por hora y un mínimo mensual. Si trabaja la jornada completa (${JORNADA.horasSemanales} horas semanales), no puede cobrar menos que el mínimo mensual de su categoría. Con menos horas, se paga por hora. La planilla aplica el que corresponde.`,
     `Las horas extras se pagan con ${HORAS_EXTRAS.comunes}% de recargo en días comunes y ${HORAS_EXTRAS.finDeSemanaYFeriados}% los sábados después de las 13, los domingos y los feriados (${HORAS_EXTRAS.articulo}).`,
     `Zona desfavorable: ${ZONA_DESFAVORABLE.porcentaje}% sobre el mínimo de cada categoría desde el ${ZONA_DESFAVORABLE.desde}, en ${ZONA_DESFAVORABLE.provincias.join(", ")} y el partido de ${ZONA_DESFAVORABLE.partidoBonaerense}.`,
-    `Antigüedad: ${ANTIGUEDAD.porcentajePorAnio}% del básico por cada año (${ANTIGUEDAD.articulo}). Los años se cuentan desde el ${ANTIGUEDAD.cuentaDesdeTexto}, sin efecto retroactivo: aunque haya entrado antes, en ${mesVigente().etiqueta} suma como máximo ${maxAniosAntiguedad(mesVigente().id)} años. La planilla aplica ese tope sola.`,
+    `Antigüedad: ${ANTIGUEDAD.porcentajePorAnio}% del básico por cada año (${ANTIGUEDAD.articulo}). Los años se cuentan desde el ${ANTIGUEDAD.cuentaDesdeTexto}, sin efecto retroactivo: aunque haya entrado antes, en ${vigenciaCasas().vigenteEn} suma como máximo ${maxAniosAntiguedad(vigenciaCasas().periodo)} años. La planilla aplica ese tope sola.`,
     "Aguinaldo: 50% de la mayor remuneración mensual del semestre (Ley 26.844, art. 26). Se paga en junio y en diciembre.",
     `Vacaciones según antigüedad al 31 de diciembre: ${VACACIONES.map((v) => `${v.dias} días (${v.detalle})`).join("; ")}. Con menos de 6 meses, un día de descanso cada ${VACACIONES_PROPORCIONAL.diasTrabajadosPorDiaDeDescanso} días trabajados.`,
     `${REGLAS_APORTES.cuandoSePaga}`,
     `Con menos de 16 horas semanales pagás en regla, pero la trabajadora puede quedar sin obra social y sin cómputo jubilatorio: la planilla te muestra cuánto falta para llegar al piso. ${REGLAS_APORTES.pisoJubilacion.split(". ").at(-1)}`,
     "Los importes de la escala son el MÍNIMO legal, no un tope: podés pagar más. Si pactaron un sueldo mayor, usá ese.",
+    "¿Todavía no salió la escala del mes que pagás? Elegí el mes igual: la planilla usa la última publicada, que rige hasta que haya otra, y te lo avisa en «Chequeo». Cuando salga, el mismo enlace de descarga trae la planilla actualizada.",
     "Si la relación termina (renuncia o despido), la liquidación final tiene reglas propias: usá la calculadora gratis de calcular.ar/despido-empleada-domestica.",
   ];
   for (const t of claves) {
@@ -200,18 +205,18 @@ function buildInstrucciones(wb: ExcelJS.Workbook) {
   ws.getRow(r).height = 44;
 }
 
-// ─── Escala 2026 ─────────────────────────────────────────────────────────────
+// ─── Escala por mes ─────────────────────────────────────────────────────────────
 
 function buildEscala(wb: ExcelJS.Workbook) {
   const ws = wb.addWorksheet(ESC, { properties: { tabColor: { argb: "FF1565C0" } } });
   ws.columns = [{ width: 44 }, { width: 34 }, { width: 13 }, { width: 10 }, ...MESES.map(() => ({ width: 16 }))];
-  titulo(ws, `A1:${L_MES_FIN}1`, "Escala oficial — Personal de Casas Particulares 2026 (Resolución CNTCP 6/2026)", "FF1565C0");
+  titulo(ws, `A1:${L_MES_FIN}1`, "Escala oficial de Casas Particulares (Resolución CNTCP 6/2026)", "FF1565C0");
 
   ["Clave", "Categoría", "Modalidad", "Valor", ...MESES.map((m) => m.etiqueta)].forEach((h, i) => {
     const c = ws.getCell(FILA_HEADER, i + 1);
     c.value = h;
     c.font = { bold: true, color: { argb: "FFFFFFFF" } };
-    c.fill = relleno("FF1976D2");
+    c.fill = relleno(MESES[i - 4]?.sinEscala ? "FF78909C" : "FF1976D2");
     c.border = BORDE;
     c.alignment = { horizontal: "center" };
   });
@@ -253,6 +258,11 @@ function buildEscala(wb: ExcelJS.Workbook) {
   nota(ws, `A${r}:${L_MES_FIN}${r}`, `Valores sin zona desfavorable. El adicional del ${ZONA_DESFAVORABLE.porcentaje}% lo aplica el Liquidador. Los caseros solo existen en la modalidad sin retiro (el anexo trae un guion en «con retiro»).`);
   r++;
   nota(ws, `A${r}:${L_MES_FIN}${r}`, `Importes transcriptos de los Anexos 1 a 5 de la Resolución CNTCP 6/2026 (B.O. 3/9/2026), verificados el ${CASAS_PARTICULARES_FUENTES.consultadoEl}. La columna «Clave» la usa el Liquidador: no la borres.`);
+  if (SIN_ESCALA.length) {
+    r++;
+    nota(ws, `A${r}:${L_MES_FIN}${r}`, `${SIN_ESCALA.map((m) => m.etiqueta).join(" y ")} (en gris): todavía no hay escala publicada. Se paga la de ${vigenciaCasas().ultimoMesPublicado}, que rige hasta que salga otra. Cuando salga, el mismo enlace de descarga trae la planilla actualizada.`);
+    ws.getRow(r).height = 30;
+  }
   ws.views = [{ state: "frozen", xSplit: 4, ySplit: FILA_HEADER }];
 }
 
@@ -261,7 +271,7 @@ function buildEscala(wb: ExcelJS.Workbook) {
 function buildAportes(wb: ExcelJS.Workbook) {
   const ws = wb.addWorksheet(APO, { properties: { tabColor: { argb: "FF6A1B9A" } } });
   ws.columns = [{ width: 70 }, { width: 38 }, { width: 38 }, { width: 16 }, { width: 16 }, { width: 16 }, { width: 16 }];
-  titulo(ws, "A1:G1", `Aportes, contribuciones y ART — valores de ${VIGENCIA_APORTES.mesVigente} (se pagan en ${VIGENCIA_APORTES.mesDeVencimiento})`, "FF6A1B9A");
+  titulo(ws, "A1:G1", `Aportes, contribuciones y ART: valores de ${VIGENCIA_APORTES.mesVigente} (se pagan en ${VIGENCIA_APORTES.mesDeVencimiento})`, "FF6A1B9A");
 
   ["Clave", "Condición", "Horas semanales", "Total a pagar", "Obra social", "Jubilación (SIPA)", "ART"].forEach((h, i) => {
     const c = ws.getCell(FILA_HEADER, i + 1);
@@ -318,7 +328,7 @@ function rangoApo(col: string) {
 function buildLiquidador(wb: ExcelJS.Workbook) {
   const ws = wb.addWorksheet(HOJAS.liquidador, { properties: { tabColor: { argb: "FF1B5E20" } } });
   ws.columns = [{ width: 46 }, { width: 40 }, { width: 4 }, { width: 18 }, { width: 18 }];
-  titulo(ws, "A1:B1", "Sueldo del mes — Personal de Casas Particulares", "FF1B5E20");
+  titulo(ws, "A1:B1", "Sueldo del mes: personal de casas particulares", "FF1B5E20");
   ws.mergeCells("A2:B2");
   const sub = ws.getCell("A2");
   sub.value = `Ley 26.844 · Resolución CNTCP 6/2026 · Verificado el ${CASAS_PARTICULARES_FUENTES.consultadoEl}`;
@@ -329,7 +339,7 @@ function buildLiquidador(wb: ExcelJS.Workbook) {
   bandaSeccion(ws, "A4:B4", "DATOS DEL MES");
   const tareasGenerales = CATEGORIAS.find((c) => c.id === "tareas-generales")!;
   const inputs: [string, string, string | number, ExcelJS.DataValidation][] = [
-    [CELDAS.mes, "Mes a liquidar", mesVigente().etiqueta, desplegable(MESES.map((m) => m.etiqueta), "Elegí un mes de la lista.")],
+    [CELDAS.mes, "Mes a liquidar", vigenciaCasas().vigenteEn, desplegable(MESES.map((m) => m.etiqueta), "Elegí un mes de la lista.")],
     [CELDAS.categoria, "Categoría", tareasGenerales.nombre, desplegable(CATEGORIAS.map((c) => c.nombre), "Elegí una categoría de la lista.")],
     [CELDAS.modalidad, "Modalidad", MODALIDADES["con-retiro"], desplegable(Object.values(MODALIDADES), "Elegí Con retiro o Sin retiro.")],
     [CELDAS.horasSemanales, "Horas que trabaja por semana (en tu casa)", 20, {
@@ -385,7 +395,12 @@ function buildLiquidador(wb: ExcelJS.Workbook) {
 
   celdaEtiqueta(ws, "A14", "Chequeo");
   const chk = ws.getCell(CELDAS.chequeo);
-  chk.value = { formula: `IF(D7=0,"Esa combinación no existe en la escala oficial: los caseros son siempre sin retiro.","OK")` };
+  const avisoMes = SIN_ESCALA.length
+    ? `IF(OR(${SIN_ESCALA.map((m) => `D5=${MESES.indexOf(m) + 1}`).join(",")}),"Todavía no salió la escala de "&${CELDAS.mes}&": se paga la última publicada, que sigue vigente.","OK")`
+    : `"OK"`;
+  chk.value = { formula: `IF(D7=0,"Esa combinación no existe en la escala oficial: los caseros son siempre sin retiro.",${avisoMes})` };
+  chk.alignment = { wrapText: true, vertical: "middle" };
+  ws.getRow(14).height = 32;
   chk.border = BORDE;
   chk.font = { italic: true, color: { argb: "FF555555" } };
 
@@ -434,7 +449,7 @@ export const ANUAL = {
 function buildAnual(wb: ExcelJS.Workbook) {
   const ws = wb.addWorksheet(HOJAS.anual, { properties: { tabColor: { argb: "FF00838F" } } });
   ws.columns = [{ width: 42 }, { width: 22 }, { width: 22 }, { width: 40 }];
-  titulo(ws, "A1:D1", "Pagos del año 2026 — aguinaldo y vacaciones", "FF00838F");
+  titulo(ws, "A1:D1", `Pagos del año ${ANIO}: aguinaldo y vacaciones`, "FF00838F");
 
   ["Mes", "Sueldo pagado", "Pagado a ARCA", "Notas"].forEach((h, i) => {
     const c = ws.getCell(3, i + 1);
@@ -445,7 +460,7 @@ function buildAnual(wb: ExcelJS.Workbook) {
   });
   MESES_ANIO.forEach((m, i) => {
     const r = ANUAL.primeraFila + i;
-    celdaEtiqueta(ws, `A${r}`, `${m} 2026`);
+    celdaEtiqueta(ws, `A${r}`, `${m} ${ANIO}`);
     for (const col of ["B", "C"]) {
       const c = ws.getCell(`${col}${r}`);
       c.fill = S.input;
@@ -490,7 +505,7 @@ function buildRecibo(wb: ExcelJS.Workbook) {
   });
   ws.columns = [{ width: 40 }, { width: 44 }];
   const L = `'${HOJAS.liquidador}'!`;
-  titulo(ws, "A1:B1", "Recibo de sueldo — Personal de Casas Particulares", "FF455A64");
+  titulo(ws, "A1:B1", "Recibo de sueldo: personal de casas particulares", "FF455A64");
   nota(ws, "A2:B2", "Modelo para imprimir por duplicado: una copia firmada queda para cada parte. Las celdas amarillas se completan una sola vez.");
 
   const filas: [string, { input?: string | number; formula?: string; formato?: string }][] = [
@@ -540,7 +555,7 @@ function buildRecibo(wb: ExcelJS.Workbook) {
 export async function generarPlanillaCasas(): Promise<string> {
   const wb = new ExcelJS.Workbook();
   wb.creator = "CalculAR (calcular.ar)";
-  wb.title = "Planilla de sueldo de Casas Particulares 2026";
+  wb.title = "Planilla de sueldo de Casas Particulares";
   wb.subject = "Sueldo, aguinaldo, vacaciones y aportes de personal de casas particulares (Ley 26.844)";
   wb.keywords = "empleada doméstica, casas particulares, sueldo, aguinaldo, ARCA, planilla";
 

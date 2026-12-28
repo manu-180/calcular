@@ -11,7 +11,8 @@ mercados, `cargarPaises()` importa más de 8.000 módulos y el proceso pasa el t
 todo check que lee el registro (`check_paises`, `check_paises_casos`, `check_motor`,
 `check_medicion_mercados`...) muere con `EMFILE: too many open files`, aunque el código esté bien.
 
-- `scripts/check-all.ts` ya lo pasa a cada suite.
+- `scripts/check-all.ts` ya lo pasa a cada suite en Windows. En Linux deja la caché prendida: sin ella cada
+  suite recompila los miles de archivos de países.
 - A mano: `TSX_DISABLE_CACHE=1 npx tsx scripts/<check>.ts` (en PowerShell, `$env:TSX_DISABLE_CACHE='1'`).
 - Linux (CI, Vercel) no tiene ese tope; el build de Next no usa tsx.
 

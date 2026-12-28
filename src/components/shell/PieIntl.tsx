@@ -82,7 +82,7 @@ export function PieIntl({ ctx }: { ctx: ContextoSitio }) {
               <p id="ca-mapa-titulo" className="ca-pie-titulo">
                 {t.shell.pie.todas}
               </p>
-              <div className="ca-mapa" style={{ "--ca-mapa-cols": Math.max(3, secciones.length) } as CSSProperties}>
+              <div className="ca-mapa" style={{ "--ca-mapa-cols": Math.min(5, Math.max(3, secciones.length)) } as CSSProperties}>
                 {secciones.map((s) => (
                   <details key={s.id} className="ca-mapa-tema">
                     <summary>

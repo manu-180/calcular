@@ -233,6 +233,7 @@ const nextConfig: NextConfig = {
       // y el proyecto quedó archivado el 11/8. La landing prometía una ventana ya vencida, así que
       // sale de producción y su intent ("¿me recategorizaron?") va a la calculadora de monotributo,
       // que sí tiene la respuesta viva. Veredicto: radar-monotributo/VEREDICTO.md.
+      { source: "/planillas/comercio", destination: "/planillas", permanent: true },
       { source: "/radar", destination: "/monotributo/recategorizacion", permanent: true },
       // Dominio canónico: https://calcular.ar
       {

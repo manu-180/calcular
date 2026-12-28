@@ -10,21 +10,24 @@ import {
 } from "@/data/casas-particulares";
 import { PRODUCTOS } from "@/lib/mp";
 import { openGraphDe } from "@/lib/seo";
+import { anioAR } from "@/lib/hoy";
 
 const PRODUCTO = PRODUCTOS["planilla-casas-particulares"];
 const PRECIO = PRODUCTO.precio.toLocaleString("es-AR");
 
-export const metadata: Metadata = {
-  title: "Planilla de sueldo de empleada doméstica 2026 (Excel)",
-  description:
-    "Excel y Google Sheets para liquidar casas particulares: escala de la CNTCP, horas extras, zona, antigüedad, aguinaldo, lo que se paga a ARCA y recibo. Pago único.",
-  alternates: { canonical: "/planillas/casas-particulares" },
-  openGraph: openGraphDe({
-    ruta: "/planillas/casas-particulares",
-    titulo: "Planilla de sueldo de Casas Particulares 2026",
-    bajada: "Sueldo, aguinaldo, ARCA y recibo · Ley 26.844",
-  }),
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Planilla de sueldo de empleada doméstica ${anioAR()} (Excel)`,
+    description:
+      "Excel y Google Sheets para liquidar casas particulares: escala de la CNTCP, horas extras, zona, antigüedad, aguinaldo, lo que se paga a ARCA y recibo. Pago único.",
+    alternates: { canonical: "/planillas/casas-particulares" },
+    openGraph: openGraphDe({
+      ruta: "/planillas/casas-particulares",
+      titulo: "Planilla de sueldo de Casas Particulares",
+      bajada: "Sueldo, aguinaldo, ARCA y recibo · Ley 26.844",
+    }),
+  };
+}
 
 const fechaLarga = (iso: string) => {
   const [a, m, d] = iso.split("-").map(Number);
@@ -40,7 +43,7 @@ function datosDelMes() {
   const CATEGORIA = escalaVigente().find((c) => c.id === "tareas-generales")!;
   const HORAS = 20;
   const EJEMPLO = hojaCasas(datosOferta("planilla-casas-particulares").archivo, {
-    mesId: vigenciaCasas().mesId,
+    mesId: vigenciaCasas().periodo,
     categoriaId: CATEGORIA.id,
     modalidad: "con-retiro",
     horasSemanales: HORAS,
@@ -75,8 +78,8 @@ export default function PlanillaCasasPage() {
           si es con o sin retiro y cuántas horas trabaja por semana. Te calcula el{" "}
           <strong>sueldo del mes con horas extras, zona desfavorable y antigüedad</strong>, el aguinaldo, las vacaciones y{" "}
           <strong>lo que tenés que pagarle a ARCA</strong>. Si trabaja menos de 16 horas, también te dice cuánto
-          falta para que tenga obra social. Pago único de <strong>${PRECIO}</strong>, con las actualizaciones del
-          año incluidas y 7 días para pedir la devolución si no te sirve.
+          falta para que tenga obra social. Pago único de <strong>${PRECIO}</strong>, con 12 meses de
+          actualizaciones y 7 días para pedir la devolución si no te sirve.
         </p>
       }
       previewTitulo={`${CATEGORIA.nombre} · con retiro · ${HORAS} h por semana · ${vigenciaCasas().vigenteEn}`}
@@ -108,9 +111,12 @@ export default function PlanillaCasasPage() {
         nombre: CASAS_PARTICULARES_FUENTES.lista[0].nombre,
         url: CASAS_PARTICULARES_FUENTES.lista[0].url,
         verificadoEl: fechaLarga(CASAS_PARTICULARES_FUENTES.consultadoEl),
+        cobertura: vigenciaCasas().sinEscalaNueva
+          ? `Con la escala que rige en ${vigenciaCasas().vigenteEn}`
+          : `Escala oficial cargada hasta ${vigenciaCasas().ultimoMesPublicado}`,
       }}
       tituloActualizacion="Qué pasa cuando cambia la escala"
-      actualizacion={`La escala de casas particulares la fija la Comisión Nacional de Trabajo en Casas Particulares, y la vigente llega hasta ${vigenciaCasas().ultimoMesPublicado}. Cuando sale la resolución siguiente (y cada mes, cuando ARCA publica la tabla de aportes), la cargamos, regeneramos la planilla y te llega la versión nueva por mail, sin costo.`}
+      actualizacion={`La escala de casas particulares la fija la Comisión Nacional de Trabajo en Casas Particulares, y la última publicada es la de ${vigenciaCasas().ultimoMesPublicado}. Rige hasta que salga otra, así que la planilla te deja liquidar los meses siguientes con esos valores. Cuando sale la resolución nueva (y cada mes, cuando ARCA publica la tabla de aportes), la cargamos, regeneramos la planilla y te llega la versión nueva por mail, sin costo.`}
       faqs={[
         {
           q: "¿Cómo la recibo?",

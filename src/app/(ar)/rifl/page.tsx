@@ -24,7 +24,7 @@ import { formatARS } from "@/lib/formato";
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: "RIFL: cuánto baja el costo de contratar en 2026",
+  title: "RIFL: cuánto baja el costo de contratar un empleado",
   description:
     "El régimen de incentivo a la formalización de la Ley 27.802 baja las contribuciones patronales a un 5% por 48 meses por cada alta nueva. Calculá el ahorro.",
   alternates: { canonical: "/rifl" },

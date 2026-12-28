@@ -18,39 +18,46 @@ import {
   TEXTOS,
   ULTIMO_DIA_VIGENTE_TEXTO,
 } from "@/data/periodistas";
+import { hoyAR } from "@/lib/hoy";
 
-export const metadata: Metadata = {
-  title: "Indemnización de periodistas: el estatuto hasta 2027",
-  description:
-    "El Estatuto del Periodista suma indemnizaciones que la LCT no tiene, y la Ley 27.802 lo deroga el 1/1/2027. Calculá cuánto es hoy y cuánto desde 2027.",
-  alternates: { canonical: "/indemnizacion-periodista" },
-  openGraph: {
-    title: "Indemnización del periodista: los seis meses que se terminan el 1/1/2027",
+export function generateMetadata(): Metadata {
+  const rige = hoyAR() < "2027-01-01";
+  return {
+    title: "Indemnización de periodistas: el estatuto hasta 2027",
     description:
-      "Los tres rubros del art. 43 de la Ley 12.908, la comparación en pesos contra la LCT y la fecha exacta en que el estatuto deja de existir.",
-    url: "https://calcular.ar/indemnizacion-periodista",
-    images: [
-      {
-        url: "/og?t=Indemnizaci%C3%B3n%20del%20periodista&s=El%20art.%2043%20del%20estatuto%20y%20el%20corte%20del%201%2F1%2F2027",
-        width: 1200,
-        height: 630,
-      },
-    ],
-  },
-};
+      rige
+        ? "El Estatuto del Periodista suma indemnizaciones que la LCT no tiene, y la Ley 27.802 lo deroga el 1/1/2027. Calculá cuánto es hoy y cuánto desde 2027."
+        : "Cuánto cobra un periodista despedido hasta el 31/12/2026 con el estatuto y cuánto desde el 1/1/2027, cuando la Ley 27.802 lo derogó. Calculalo.",
+    alternates: { canonical: "/indemnizacion-periodista" },
+    openGraph: {
+      title: `Indemnización del periodista: los seis meses que ${rige ? "se terminan" : "se terminaron"} el 1/1/2027`,
+      description:
+        "Los tres rubros del art. 43 de la Ley 12.908, la comparación en pesos contra la LCT y la fecha exacta en que el estatuto deja de existir.",
+      url: "https://calcular.ar/indemnizacion-periodista",
+      images: [
+        {
+          url: "/og?t=Indemnizaci%C3%B3n%20del%20periodista&s=El%20art.%2043%20del%20estatuto%20y%20el%20corte%20del%201%2F1%2F2027",
+          width: 1200,
+          height: 630,
+        },
+      ],
+    },
+  };
+}
 
 export default function IndemnizacionPeriodistaPage() {
+  const rige = hoyAR() < "2027-01-01";
   const faqs = [
     {
       q: "¿Cuánto cobra un periodista despedido sin causa?",
-      a: `Mientras rija el estatuto, tres rubros que se suman (art. 43 de la Ley 12.908). La indemnización por antigüedad del inc. c): un mes de sueldo por año o fracción de más de tres meses, «en ningún caso inferior a dos meses». La que reemplaza al preaviso, del inc. b): dos meses hasta los tres años de antigüedad, cuatro si son más. Y la indemnización especial del inc. d), de ${MESES_ESPECIAL} meses de sueldo. Un periodista con diez años y un sueldo promedio de $1.000.000 cobra 20 sueldos: 10 + 4 + 6.`,
+      a: `${rige ? "Mientras rija el estatuto" : `Si el despido fue hasta el ${ULTIMO_DIA_VIGENTE_TEXTO}`}, tres rubros que se suman (art. 43 de la Ley 12.908). La indemnización por antigüedad del inc. c): un mes de sueldo por año o fracción de más de tres meses, «en ningún caso inferior a dos meses». La que reemplaza al preaviso, del inc. b): dos meses hasta los tres años de antigüedad, cuatro si son más. Y la indemnización especial del inc. d), de ${MESES_ESPECIAL} meses de sueldo. Un periodista con diez años y un sueldo promedio de $1.000.000 cobra 20 sueldos: 10 + 4 + 6.`,
     },
     {
       q: "¿Qué es la indemnización especial de seis meses?",
       a: "Es el inc. d) del art. 43, y no existe en la Ley de Contrato de Trabajo: «Sin perjuicio del pago de las indemnizaciones establecidas en los incisos b) y c) que anteceden, el empleador abonará además a su dependiente, en los casos de despido injustificado, haya o no mediado preaviso, una indemnización especial equivalente a seis meses de sueldo». Se paga aunque el empleador haya avisado bien.",
     },
     {
-      q: "¿Hasta cuándo rige el Estatuto del Periodista?",
+      q: `¿Hasta cuándo ${rige ? "rige" : "rigió"} el Estatuto del Periodista?`,
       a: `Hasta el ${ULTIMO_DIA_VIGENTE_TEXTO} inclusive. El art. 197 de la Ley 27.802 dice, completo: «Derógase la ley 12.908 y sus modificatorias, a partir del 1º de enero de 2027». La ley está aprobada y publicada desde el ${REFORMA_PUBLICADA}: no es un proyecto. Desde el 1/1/2027, un periodista despedido cobra lo mismo que cualquier trabajador de la LCT.`,
     },
     {
@@ -79,7 +86,7 @@ export default function IndemnizacionPeriodistaPage() {
     },
     {
       q: "¿Y los convenios colectivos de prensa?",
-      a: "El art. 197 deroga la ley y sus modificatorias. Los convenios colectivos son otra fuente de derechos y esta página no los analiza. Lo que se termina el 1/1/2027 es el piso legal del estatuto. Desde esa fecha, lo que diga tu convenio pasa a importar mucho más.",
+      a: "El art. 197 deroga la ley y sus modificatorias. Los convenios colectivos son otra fuente de derechos y esta página no los analiza. El corte del 1/1/2027 alcanza al piso legal del estatuto. Desde esa fecha, lo que diga tu convenio pasa a importar mucho más.",
     },
   ];
 
@@ -122,11 +129,13 @@ export default function IndemnizacionPeriodistaPage() {
 
       <header className="space-y-3">
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
-          Indemnización de un periodista: cuánto es hoy y cuánto desde 2027
+          {rige
+            ? "Indemnización de un periodista: cuánto es hoy y cuánto desde 2027"
+            : "Indemnización de un periodista: con el estatuto y desde 2027"}
         </h1>
         <p className="text-zinc-600">
           El artículo 43 del Estatuto del Periodista Profesional está escrito igual desde{" "}
-          {ART43_VIGENTE_DESDE} y paga <strong>tres indemnizaciones</strong>. Una de ellas, la
+          {ART43_VIGENTE_DESDE} y {rige ? "paga" : "pagó"} <strong>tres indemnizaciones</strong>. Una de ellas, la
           especial de {MESES_ESPECIAL} meses de sueldo, no existe en la Ley de Contrato de Trabajo.
           El {REFORMA_PUBLICADA}, la Ley 27.802 le puso fecha de vencimiento:{" "}
           <strong>{DEROGACION_TEXTO}</strong>.
@@ -135,7 +144,8 @@ export default function IndemnizacionPeriodistaPage() {
 
       <RespuestaPrimero actualizado={PERIODISTAS_FUENTES.consultadoEnTexto}>
         <p>
-          Un periodista despedido sin causa cobra hoy, por el art. 43 de la Ley 12.908,{" "}
+          Un periodista despedido sin causa {rige ? "cobra hoy" : `hasta el ${ULTIMO_DIA_VIGENTE_TEXTO} cobra`}, por
+          el art. 43 de la Ley 12.908,{" "}
           <strong>tres rubros que se suman</strong>: la <strong>antigüedad</strong> (un mes por año
           o fracción de más de tres meses, nunca menos de dos meses), el{" "}
           <strong>pago por falta de preaviso</strong> (dos meses hasta los tres años de antigüedad,
@@ -183,8 +193,8 @@ export default function IndemnizacionPeriodistaPage() {
         </h2>
         <p className="text-sm text-zinc-600">
           El Título XXVI de la Ley 27.802 no reescribe artículos: deroga leyes enteras. Su art. 197
-          dice, completo: «{TEXTOS.art197Ley27802}». Esto es lo que el estatuto da hoy y lo que
-          queda en su lugar. Las otras leyes que se van el mismo día están en{" "}
+          dice, completo: «{TEXTOS.art197Ley27802}». Esto es lo que da el estatuto y lo que
+          queda en su lugar. Las otras leyes derogadas el mismo día están en{" "}
           <Link
             href="/blog/estatutos-laborales-derogados-2027"
             className="font-medium text-emerald-700 hover:underline"

@@ -170,3 +170,18 @@ export function estimarGananciasAnual(opts: {
     pagaGanancias: impuestoAnual > 0,
   };
 }
+
+/**
+ * El sueldo bruto mensual desde el que hay retención en el año, redondeado a $50.000. Los textos del
+ * sitio lo toman de acá: escrito a mano quedó en $2.800.000 cuando la rotación de julio lo llevó a $3.000.000.
+ */
+export function pisoBrutoGanancias(familia: { conyuge?: boolean; hijos?: number } = {}): number {
+  let libre = 0;
+  let paga = 50_000_000;
+  while (paga - libre > 1_000) {
+    const medio = (libre + paga) / 2;
+    if (calcularRetencionMensual({ brutoMensual: medio, ...familia }).some((f) => f.retencionMes > 0)) paga = medio;
+    else libre = medio;
+  }
+  return Math.round(paga / 50_000) * 50_000;
+}

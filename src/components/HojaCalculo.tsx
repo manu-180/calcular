@@ -1,4 +1,5 @@
 import { formatARS } from "@/lib/formato";
+import { nombreDescarga } from "@/lib/nombre-archivo";
 
 // Vista previa de una hoja de la planilla paga, dibujada con los mismos colores que pone el
 // generador (verde oscuro en los títulos, amarillo en lo que se completa, verde claro en lo que
@@ -38,7 +39,7 @@ export function HojaCalculo({ hoja, className = "" }: { hoja: HojaPrevia; classN
   return (
     <figure
       className={`overflow-hidden rounded-xl bg-white text-[13px] leading-tight shadow-[var(--shadow-alzada)] ring-1 ring-zinc-900/10 ${className}`}
-      aria-label={`Vista previa de la hoja «${hoja.hoja}» de ${hoja.archivo}`}
+      aria-label={`Vista previa de la hoja «${hoja.hoja}» de ${nombreDescarga(hoja.archivo)}`}
     >
       <div className="flex items-center gap-2 border-b border-zinc-200 bg-zinc-50 px-3 py-2">
         <span aria-hidden className="flex gap-1">
@@ -50,7 +51,7 @@ export function HojaCalculo({ hoja, className = "" }: { hoja: HojaPrevia; classN
           <rect x="1.5" y="1.5" width="13" height="13" rx="2" fill="none" stroke="currentColor" strokeWidth="1.2" />
           <path d="M1.5 6h13M1.5 10.5h13M6 6v8.5" stroke="currentColor" strokeWidth="1.2" />
         </svg>
-        <span className="truncate font-medium text-zinc-700">{hoja.archivo}</span>
+        <span className="truncate font-medium text-zinc-700">{nombreDescarga(hoja.archivo)}</span>
       </div>
 
       <table className="w-full table-fixed border-collapse">

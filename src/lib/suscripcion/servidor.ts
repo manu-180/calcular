@@ -1,6 +1,8 @@
 import "server-only";
 import { randomBytes, timingSafeEqual } from "node:crypto";
+import { novedadReciente } from "@/lib/compra/aviso-escala";
 import { FROM, sendSingleConReintentos } from "@/lib/email";
+import { hoyAR } from "@/lib/hoy";
 import { asentarUnaVez, enmascararEmail, idsConLaMarca, type DepsVenta } from "@/lib/mp-webhook";
 import type { ProductoSlug } from "@/lib/mp";
 import { claveServicio, servicio } from "@/lib/supabase/servicio";
@@ -252,7 +254,8 @@ export async function enviarVersionesNuevas(): Promise<{ enviados: number; falli
     const { data: tomada } = await q.select("id").abortSignal(tope());
     if (!tomada?.length) continue;
     const d = datosMail(s);
-    if (d && (await mandar(s, mailNuevaEscala(d), "escala nueva"))) enviados++;
+    const cambio = novedadReciente(s.producto, hoyAR());
+    if (d && (await mandar(s, mailNuevaEscala(d, cambio?.tipo === "correccion" ? cambio.detalle : null), "escala nueva"))) enviados++;
     else {
       fallidos++;
       await db.from("ca_suscripciones").update({ huella_enviada: s.huella_enviada }).eq("id", s.id).abortSignal(tope());

@@ -9,7 +9,7 @@
 // No es un check (no empieza con check_): lo importan los check_planilla_*.ts.
 
 import ExcelJS from "exceljs";
-import { HyperFormula } from "hyperformula";
+import { FunctionArgumentType, FunctionPlugin, HyperFormula } from "hyperformula";
 
 type Celda = string | number | boolean | null;
 
@@ -35,6 +35,30 @@ function aCoordenadas(ref: string): { row: number; col: number } {
   let col = 0;
   for (const ch of m[1]) col = col * 26 + (ch.charCodeAt(0) - 64);
   return { row: Number(m[2]) - 1, col: col - 1 };
+}
+
+// 90 × 41.750,95 da 3757585,4999999995 en coma flotante. Excel redondea sobre 15 cifras y muestra 3.757.586;
+// el ROUND de HyperFormula, 3.757.585. El motor de calcularya (src/motor/formato.ts) redondea como Excel, así
+// que su planilla estaba bien y el check salía rojo por un peso, según la UF del día.
+class RedondeoComoExcel extends FunctionPlugin {
+  static implementedFunctions = {
+    ROUND: {
+      method: "redondearComoExcel",
+      parameters: [{ argumentType: FunctionArgumentType.NUMBER }, { argumentType: FunctionArgumentType.NUMBER, defaultValue: 0 }],
+    },
+  };
+
+  redondearComoExcel(ast: { args: never[] }, estado: never) {
+    return this.runFunction(ast.args, estado, this.metadata("ROUND"), (n: number, lugares: number) => {
+      const escala = 10 ** lugares;
+      return (Math.sign(n) * Math.round(Number((Math.abs(n) * escala).toPrecision(15)))) / escala;
+    });
+  }
+}
+
+/** Para los libros de calcularya. Los de calcular.ar no lo usan: su motor redondea con Math.round, como HyperFormula. */
+export function redondearComoExcel(): void {
+  HyperFormula.registerFunctionPlugin(RedondeoComoExcel);
 }
 
 export type LibroEvaluable = {

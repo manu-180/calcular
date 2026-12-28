@@ -11,11 +11,12 @@ import {
   UOCRA_FUENTES,
   UOCRA_HORAS_MES_PROMEDIO,
   ZONAS_UOCRA,
+  respaldoUocraDe,
 } from "@/data/convenios/uocra";
 import { calcularUocra } from "@/lib/convenios";
 import { formatARS } from "@/lib/formato";
 import { ORGANIZACION, articleSchema, datasetSchema } from "@/lib/schema";
-import { periodoDeMes, vigenteEn } from "@/lib/hoy";
+import { anioAR, periodoDeMes, vigenteEn } from "@/lib/hoy";
 
 function datosDelMes() {
   const ACTUALIZADO_EL = UOCRA_FUENTES.consultadoEl;
@@ -40,12 +41,12 @@ type DatosDelMes = ReturnType<typeof datosDelMes>;
 
 const crearFaqs = ({ MES_TXT, HORAS_REF, OFICIAL_REF, redondeo }: DatosDelMes) => [
   {
-    q: "¿Cuánto cobra un obrero de la construcción en mano en 2026?",
+    q: `¿Cuánto cobra un obrero de la construcción en mano en ${anioAR()}?`,
     a: `Depende de la categoría, la zona y las horas trabajadas. Un Oficial de Zona A, con jornada completa (≈${HORAS_REF} horas/mes) y asistencia perfecta, tiene en ${MES_TXT} un bruto cercano a ${formatARS(redondeo(OFICIAL_REF.bruto), 0)} y le quedan en mano alrededor de ${formatARS(redondeo(OFICIAL_REF.neto), 0)}. El jornal es por hora, así que el sueldo final cambia según las horas que trabajaste en el mes.`,
   },
   {
     q: "¿Por qué el neto de la construcción puede ser más del 83% del bruto?",
-    a: "Solo en los meses con Suma No Remunerativa (SNR): la SNR aporta el 3% de obra social y no el 17% completo, y eso deja el neto un poco arriba del 83%. En 2026 la hubo de abril a julio. Desde agosto pasó al básico y el tramo de septiembre a noviembre no la trae, así que el neto vuelve al 83% de lo remunerativo. La asistencia perfecta (20% del básico) siempre es remunerativa y descuenta el 17%.",
+    a: "Solo en los meses con Suma No Remunerativa (SNR): la SNR aporta el 3% de obra social y no el 17% completo, y eso deja el neto un poco arriba del 83%. En 2026 la hubo de abril a julio. Desde agosto pasó al básico y los acuerdos que siguieron no la traen, así que el neto vuelve al 83% de lo remunerativo. La asistencia perfecta (20% del básico) siempre es remunerativa y descuenta el 17%.",
   },
   {
     q: "¿Qué es la asistencia perfecta?",
@@ -61,12 +62,14 @@ const crearFaqs = ({ MES_TXT, HORAS_REF, OFICIAL_REF, redondeo }: DatosDelMes) =
   },
 ];
 
-export const metadata: Metadata = {
-  title: "Sueldo neto UOCRA 2026: cuánto cobra en mano",
-  description:
-    "Cuánto cobra en mano un obrero de la construcción según el CCT 76/75 por categoría y zona: oficial, medio oficial, ayudante y sereno.",
-  alternates: { canonical: "/sueldo-neto/construccion" },
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Sueldo neto UOCRA ${anioAR()}: cuánto cobra en mano`,
+    description:
+      "Cuánto cobra en mano un obrero de la construcción según el CCT 76/75 por categoría y zona: oficial, medio oficial, ayudante y sereno.",
+    alternates: { canonical: "/sueldo-neto/construccion" },
+  };
+}
 
 export default function SueldoNetoConstruccionPage() {
   const datos = datosDelMes();
@@ -90,26 +93,27 @@ export default function SueldoNetoConstruccionPage() {
   }));
 
   const oficial = filas.find((x) => x.cat.id === "oficial")?.r;
+  const fuente = respaldoUocraDe(MES).fuentes[0];
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
       ORGANIZACION,
       articleSchema({
-        titulo: "Sueldo Neto Construcción (UOCRA) 2026",
+        titulo: `Sueldo Neto Construcción (UOCRA) ${anioAR()}`,
         descripcion:
           `Cuánto queda en mano según la escala CCT 76/75 por categoría y zona. Bruto, aportes y neto estimado, ${MES_TXT}.`,
         url: "/sueldo-neto/construccion",
-        modificado: "2026-09-28",
+        modificado: "2026-12-23",
       }),
       datasetSchema({
         nombre: `Tabla neto por categoría: Construcción UOCRA CCT 76/75 ${MES_TXT} (Zona A)`,
         descripcion:
           "Bruto, descuentos y neto estimado para las categorías del CCT 76/75 en Zona A, jornada completa con asistencia perfecta.",
         url: "/sueldo-neto/construccion",
-        modificado: "2026-09-28",
-        fuenteNombre: UOCRA_FUENTES.acuerdoTramo3.nombre,
-        fuenteUrl: UOCRA_FUENTES.acuerdoTramo3.url,
+        modificado: "2026-12-23",
+        fuenteNombre: fuente.nombre,
+        fuenteUrl: fuente.url,
       }),
       {
         "@type": "FAQPage",
@@ -137,7 +141,7 @@ export default function SueldoNetoConstruccionPage() {
           </Link>
         </nav>
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
-          Sueldo Neto Construcción (UOCRA) 2026
+          Sueldo Neto Construcción (UOCRA) {anioAR()}
         </h1>
         <p className="text-zinc-600">
           Cuánto te queda en mano según la escala oficial del{" "}
@@ -157,7 +161,8 @@ export default function SueldoNetoConstruccionPage() {
             Un <strong>Oficial</strong> de <strong>Zona A</strong> con jornada completa (≈
             {horasMes} horas) y asistencia perfecta tiene{" "}
             <strong>{formatARS(oficial.bruto, 0)}</strong> de bruto en {MES_TXT} y le quedan en
-            mano <strong>{formatARS(oficial.neto, 0)}</strong>.{" "}
+            mano <strong>{formatARS(oficial.neto, 0)}</strong>, antes del 2% de aporte solidario que
+            la calculadora también descuenta.{" "}
             {oficial.snr > 0 ? (
               <>
                 Es un poco más del 83% porque la <strong>suma no remunerativa</strong> solo
@@ -276,12 +281,12 @@ export default function SueldoNetoConstruccionPage() {
         <p>
           Fuente:{" "}
           <a
-            href={UOCRA_FUENTES.acuerdoTramo2.url}
+            href={fuente.url}
             target="_blank"
             rel="noopener noreferrer"
             className="underline hover:text-emerald-600"
           >
-            {UOCRA_FUENTES.acuerdoTramo2.nombre}
+            {fuente.nombre}
           </a>
           . Consultado el {UOCRA_FUENTES.consultadoEl}.
         </p>

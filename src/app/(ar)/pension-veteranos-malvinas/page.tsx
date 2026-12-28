@@ -30,10 +30,12 @@ function datosDelMes() {
 
 type DatosDelMes = ReturnType<typeof datosDelMes>;
 
+// Lo que ve Google (bitácora 2026-12-21): la gente busca «cuanto cobra un veterano / ex combatiente de
+// Malvinas» y casi nadie entraba (1,0 % en posición 3,9). El title pasa a ser la pregunta y la
+// description trae el monto y lo que la página suma (la familia, la jubilación). H1 y schema, igual.
 const metadataDelMes = ({ MES, MONTO }: DatosDelMes): Metadata => ({
-  title: `Pensión veteranos de Malvinas ${MES}: ${formatARS(MONTO, 0)}`,
-  description:
-    "La pensión honorífica de veteranos de Malvinas equivale a tres haberes mínimos (Decreto 1357/2004) y se cobra además de cualquier jubilación.",
+  title: `¿Cuánto cobra un veterano de Malvinas en ${MES}?`,
+  description: `La pensión de veteranos y ex combatientes de Malvinas es de ${formatARS(MONTO, 0)} en ${MES}: tres haberes mínimos, aparte de la jubilación. Y cuánto cobra la familia.`,
   alternates: { canonical: "/pension-veteranos-malvinas" },
   openGraph: {
     ...openGraphDe({

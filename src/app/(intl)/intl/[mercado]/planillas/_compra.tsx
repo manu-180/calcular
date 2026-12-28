@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { ventaIntlActiva } from "@/lib/pagos";
 import { productoIntlDe } from "@/lib/pagos/catalogo-intl";
 import { rutaLandingIntl } from "@/lib/pagos/flujo-intl";
-import { resumenCalculos } from "@/lib/pagos/ofertas-servidor";
+import { resumenCalculos, vendibleHoy } from "@/lib/pagos/ofertas-servidor";
 import { textosTarjeta } from "@/lib/pagos/textos";
 import { rutaIntl } from "@/motor/seo";
 import type { CodigoMercado } from "@/motor/tipos";
@@ -33,7 +33,7 @@ export async function PaginaCompra({ params, searchParams, tipo }: ParamsCompra 
   const t = textosPlanillas(m);
   const clave = uno(sp.error) || uno(sp.pago);
   const aviso = Object.prototype.hasOwnProperty.call(t.errores, clave) ? t.errores[clave as keyof typeof t.errores] : null;
-  const activa = ventaIntlActiva();
+  const activa = ventaIntlActiva() && vendibleHoy(p);
   return (
     <div className="cy-pagina">
       <Migas

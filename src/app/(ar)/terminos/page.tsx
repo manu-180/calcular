@@ -69,7 +69,7 @@ export default function TerminosPage() {
         <p>
           Las planillas se pagan una sola vez, a través de MercadoPago, y se entregan por mail al que
           indicaste al comprar (y en tu cuenta, si tenés una con ese mail confirmado). Incluyen las
-          actualizaciones del año que figura en su nombre. Si no te sirve, tenés 7 días desde la compra
+          actualizaciones de los 12 meses siguientes a la compra. Si no te sirve, tenés 7 días desde la compra
           para pedirnos la devolución escribiéndonos.
         </p>
       </Seccion>

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { fechaLarga } from "@/lib/hoy";
 
 // Bloque "respuesta-primero": la respuesta directa a la intención de la página,
 // en 50-120 palabras, arriba de todo el contenido largo. Es lo que los motores de
@@ -31,7 +32,7 @@ export function RespuestaPrimero({
       </div>
       {actualizado ? (
         <p className="mt-4 border-t border-emerald-200/60 pt-3 text-xs text-emerald-800/70">
-          Actualizado: <strong className="font-medium">{actualizado}</strong>
+          Actualizado: <strong className="font-medium">{/^\d{4}-\d\d-\d\d$/.test(actualizado) ? fechaLarga(actualizado) : actualizado}</strong>
         </p>
       ) : null}
     </aside>

@@ -17,6 +17,8 @@ import {
   type Hallazgo,
 } from "@/lib/datos-vivos";
 import { revisarPaises } from "@/lib/datos-vivos-paises";
+import type { FilaFrescura } from "@/lib/datos-vivos/frescura-panel";
+import { hallazgosDelSemaforo } from "@/lib/datos-vivos/vencidos";
 import { hoyAR, hoyDelBuild } from "@/lib/hoy";
 import { FROM, sendSingle } from "@/lib/email";
 import { emailsAdmin } from "@/lib/auth/admin";
@@ -33,6 +35,8 @@ export const maxDuration = 60;
 const TIMEOUT_TNA_MS = 8_000;
 const TIMEOUT_INDEC_MS = 15_000;
 const TIMEOUT_PAISES_MS = 25_000;
+const TIMEOUT_SEMAFORO_MS = 8_000;
+const DIAS_ENTRE_AVISOS = 3;
 
 function supabase(): { url: string; key: string } {
   const url = process.env.SUPABASE_URL?.replace(/\/$/, "");
@@ -61,14 +65,48 @@ function hoyISO(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+// Un aviso sin leer se repite cada tres días: sin el corte por fecha, el primero que nadie abría callaba al resto.
 async function yaAvisado(subject: string): Promise<boolean> {
+  const desde = new Date(Date.now() - DIAS_ENTRE_AVISOS * 86_400_000).toISOString();
   const res = await sb(
-    `/messages?sender=eq.claude&read_at=is.null&subject=eq.${encodeURIComponent(subject)}&select=id&limit=1`,
+    `/messages?sender=eq.claude&read_at=is.null&subject=eq.${encodeURIComponent(subject)}&ts=gte.${encodeURIComponent(desde)}&select=id&limit=1`,
     { headers: { Prefer: "return=representation" } },
   );
   // Antes asumía "ya avisado" si la consulta fallaba, y una tabla caída silenciaba todos los avisos.
   if (!res.ok) throw new Error(`no pude consultar si el aviso ya estaba dado: messages respondió HTTP ${res.status}`);
   return ((await res.json()) as unknown[]).length > 0;
+}
+
+type FilaCaFrescura = {
+  campo: string;
+  valor_actual: string;
+  vence: string | null;
+  vence_texto: string;
+  accion: string;
+  esperando_fuente: string | null;
+  visto_el: string;
+};
+
+async function fotoDelSemaforo(): Promise<FilaFrescura[]> {
+  try {
+    const res = await sb("/ca_frescura?select=campo,valor_actual,vence,vence_texto,accion,esperando_fuente,visto_el", {
+      headers: { Prefer: "return=representation" },
+      signal: AbortSignal.timeout(TIMEOUT_SEMAFORO_MS),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return ((await res.json()) as FilaCaFrescura[]).map((f) => ({
+      campo: f.campo,
+      valorActual: f.valor_actual,
+      vence: f.vence,
+      venceTexto: f.vence_texto,
+      accion: f.accion,
+      esperandoFuente: f.esperando_fuente,
+      vistoEl: f.visto_el,
+    }));
+  } catch (e) {
+    console.error("[datos-vivos] no pude leer la foto del semáforo (ca_frescura)", e instanceof Error ? e.message : e);
+    return [];
+  }
 }
 
 async function registrar(categoria: string, titulo: string, detalle: string): Promise<void> {
@@ -138,11 +176,12 @@ export async function GET(req: NextRequest) {
 
   try {
     const ahora = new Date();
-    const [tna, ipc, canasta, paises] = await Promise.all([
+    const [tna, ipc, canasta, paises, semaforo] = await Promise.all([
       traerTna(TIMEOUT_TNA_MS),
       traerIpc(TIMEOUT_INDEC_MS),
       traerCanasta(TIMEOUT_INDEC_MS),
       revisarPaises({ ahora, timeoutMs: TIMEOUT_PAISES_MS }),
+      fotoDelSemaforo(),
     ]);
 
     const ultimoIpc = IPC_SERIE[IPC_SERIE.length - 1]?.[0] ?? "0000-00";
@@ -167,6 +206,7 @@ export async function GET(req: NextRequest) {
         vencidoPorCalendario("Canasta básica", CANASTA_BASICA_ULTIMO.periodo, canasta ? canasta.periodo : null, ahora),
       ].filter((h): h is Hallazgo => h !== null),
       mes,
+      ...hallazgosDelSemaforo(semaforo, hoyAR()),
       ...paises,
     ];
     const { severidadMax, linea } = resumir(hallazgos);

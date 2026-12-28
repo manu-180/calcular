@@ -22,6 +22,12 @@ const SUAVE = "#5B606B";
 
 type Props = { params: Promise<{ mercado: string; slug?: string[] }> };
 
+// Satori lanza con la tipografía árabe («lookupType: 5») cuando el 200 ya salió: quien comparte ve la
+// imagen rota y el error se repite en cada pedido. Esos países llevan su nombre en inglés.
+const ARABE = /[\u0600-\u06ff]/;
+const enLatino = (texto: string, reserva: string) => (ARABE.test(texto) ? reserva : texto);
+const nombreEnIngles = (pais: string) => new Intl.DisplayNames(["en"], { type: "region" }).of(pais.toUpperCase()) ?? pais;
+
 function Marca({ tam }: { tam: number }) {
   return (
     <svg width={tam} height={tam} viewBox="0 0 32 32">
@@ -67,7 +73,7 @@ function Tarjeta({ ctx, titulo, pie, ruta }: { ctx: ContextoSitio; titulo: strin
             <div style={{ display: "flex", borderRadius: 5, overflow: "hidden" }}>
               <BanderaPlana pais={m.pais} ancho={48} />
             </div>
-            <div style={{ display: "flex", fontSize: 30 }}>{m.nombre}</div>
+            <div style={{ display: "flex", fontSize: 30 }}>{enLatino(m.nombre, m.pais.toUpperCase())}</div>
           </div>
         )}
       </div>
@@ -133,5 +139,7 @@ export async function GET(_req: Request, { params }: Props) {
   const host = new URL(origenPublicoIntl()).host;
   const ruta = `${host}${rutaIntl(ctx.mercado.codigo, slug[0])}`.replace(/\/$/, "");
 
-  return new ImageResponse(<Tarjeta ctx={ctx} titulo={tituloDe(ctx, r)} pie={pie} ruta={ruta} />, { width: 1200, height: 630, headers: CABECERAS });
+  const titulo = enLatino(tituloDe(ctx, r), nombreEnIngles(ctx.mercado.pais));
+
+  return new ImageResponse(<Tarjeta ctx={ctx} titulo={titulo} pie={enLatino(pie, host)} ruta={ruta} />, { width: 1200, height: 630, headers: CABECERAS });
 }

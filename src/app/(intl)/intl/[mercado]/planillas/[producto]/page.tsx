@@ -4,7 +4,7 @@ import { ventaIntlActiva } from "@/lib/pagos";
 import { catalogoIntl, productoIntlDe } from "@/lib/pagos/catalogo-intl";
 import { leyendaDeCobro } from "@/lib/pagos/ofertas-intl";
 import { textosTarjeta } from "@/lib/pagos/textos";
-import { referenciaLocalDe } from "@/lib/pagos/ofertas-servidor";
+import { referenciaLocalDe, vendibleHoy } from "@/lib/pagos/ofertas-servidor";
 import { rutaIntl, urlIntl } from "@/motor/seo";
 import { intlActivo, modoPublicacion } from "@/motor/sitio";
 import type { CodigoMercado } from "@/motor/tipos";
@@ -57,7 +57,7 @@ export default async function LandingPlanillaIntl({ params }: Props) {
   const cobro = leyendaDeCobro(p.precioCentavos, referencia, tarjeta);
   const muestra = muestraDePlanilla(ctx, p);
   const faq = t.faq(p, referencia !== null);
-  const ventaActiva = ventaIntlActiva();
+  const ventaActiva = ventaIntlActiva() && vendibleHoy(p);
   const botonCompra = ventaActiva ? (
     <div className="cy-producto-cta">
       <p>

@@ -210,7 +210,7 @@ export default function EstatutosDerogados2027Post() {
           Guía · <FirmaAutor prefijo="por" /> · {PUBLICADO}
         </p>
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
-          Los estatutos laborales que se derogan el 1 de enero de 2027
+          Los estatutos laborales derogados desde el 1 de enero de 2027
         </h1>
         <p className="text-zinc-600">
           El Título XXVI de la Ley 27.802 hace algo distinto del resto de la reforma: no cambia

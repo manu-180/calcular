@@ -3,7 +3,7 @@ import { MESES_COMERCIO } from '@/data/convenios/comercio'
 import { MESES_UOCRA } from '@/data/convenios/uocra'
 import { MESES_CAMIONEROS } from '@/data/convenios/camioneros'
 import { MESES_CUOTA, slugDeMes } from '@/lib/canasta-meses'
-import { esPeriodoIndexable } from '@/lib/archivo-mensual'
+import { esPeriodoIndexable, mesLejano, modificadoDelMes } from '@/lib/archivo-mensual'
 import { MESES_CANASTA, slugDeMesCanasta } from '@/lib/canasta-basica-meses'
 import { aniosDisponibles, ULTIMO_PERIODO } from '@/lib/inflacion'
 import { hoyAR } from '@/lib/hoy'
@@ -34,19 +34,20 @@ const PAGINAS: readonly (readonly [string, string])[] = [
   [`${BASE}/contadores/widget`, '2026-12-01'],
   [`${BASE}/aguinaldo`, '2026-06-13'],
   [`${BASE}/aguinaldo/neto`, '2026-06-19'],
-  [`${BASE}/aguinaldo/fechas`, '2026-06-19'],
+  [`${BASE}/aguinaldo/fechas`, '2026-12-15'],
   [`${BASE}/indemnizacion`, '2026-09-21'],
   [`${BASE}/sueldo-neto`, '2026-06-13'],
-  [`${BASE}/sueldo-neto/comercio`, '2026-06-15'],
-  [`${BASE}/convenios/comercio/por-horas`, '2026-10-16'],
+  [`${BASE}/sueldo-neto/comercio`, '2026-12-23'],
+  [`${BASE}/convenios/comercio/por-horas`, '2026-12-23'],
   [`${BASE}/sueldo-neto/camioneros`, '2026-09-28'],
-  [`${BASE}/sueldo-neto/construccion`, '2026-09-28'],
+  [`${BASE}/sueldo-neto/construccion`, '2026-12-23'],
   [`${BASE}${RUTA_MUNDO_AR}`, '2026-10-25'],
   [`${BASE}/cuantas-horas-de-trabajo`, '2026-10-25'],
   [`${BASE}/ganancias`, '2026-06-15'],
-  [`${BASE}/monotributo`, '2026-06-13'],
-  [`${BASE}/monotributo/categorias`, '2026-06-18'],
-  [`${BASE}/monotributo/recategorizacion`, '2026-08-05'],
+  [`${BASE}/monotributo`, '2026-12-24'],
+  [`${BASE}/monotributo/aumento`, '2026-12-24'],
+  [`${BASE}/monotributo/categorias`, '2026-12-24'],
+  [`${BASE}/monotributo/recategorizacion`, '2026-12-24'],
   [`${BASE}/obra-social-monotributo`, '2026-09-06'],
   [`${BASE}/indemnizacion-art`, '2026-09-06'],
   [`${BASE}/empleador-sin-art`, '2026-09-08'],
@@ -89,7 +90,8 @@ const PAGINAS: readonly (readonly [string, string])[] = [
   [`${BASE}/certificado-de-trabajo`, '2026-08-17'],
   [`${BASE}/tiempo-parcial`, '2026-08-18'],
   [`${BASE}/reingreso`, '2026-08-18'],
-  [`${BASE}/horas-extras`, '2026-08-20'],
+  [`${BASE}/horas-extras`, '2026-12-24'],
+  [`${BASE}/feriado-trabajado`, '2026-12-24'],
   [`${BASE}/periodo-de-prueba`, '2026-08-19'],
   [`${BASE}/descuentos-del-sueldo`, '2026-08-20'],
   [`${BASE}/despido-empleada-domestica`, '2026-08-20'],
@@ -119,7 +121,7 @@ const PAGINAS: readonly (readonly [string, string])[] = [
   [`${BASE}/actualizacion-de-quebrantos`, '2026-09-01'],
   [`${BASE}/salario-minimo`, '2026-09-02'],
   [`${BASE}/82-por-ciento-movil`, '2026-09-03'],
-  [`${BASE}/dia-del-empleado-de-comercio`, '2026-09-20'],
+  [`${BASE}/dia-del-empleado-de-comercio`, '2026-12-24'],
   [`${BASE}/descuento-pami`, '2026-09-14'],
   [`${BASE}/pension-veteranos-malvinas`, '2026-09-03'],
   [`${BASE}/contratar-persona-con-discapacidad`, '2026-09-04'],
@@ -141,9 +143,10 @@ const PAGINAS: readonly (readonly [string, string])[] = [
   [`${BASE}/deducciones-generales-ganancias`, '2026-09-16'],
   [`${BASE}/ganancias-sociedades`, '2026-09-17'],
   [`${BASE}/deduccion-alquiler`, '2026-08-14'],
-  [`${BASE}/convenios/comercio`, '2026-07-30'],
-  [`${BASE}/convenios/uocra`, '2026-09-28'],
+  [`${BASE}/convenios/comercio`, '2026-12-23'],
+  [`${BASE}/convenios/uocra`, '2026-12-23'],
   [`${BASE}/convenios/camioneros`, '2026-06-13'],
+  [`${BASE}/paritarias`, '2026-12-24'],
   [`${BASE}/sobre`, '2026-09-30'],
   [`${BASE}/abogados`, '2026-12-01'],
 ]
@@ -152,17 +155,17 @@ const BLOG_POSTS: readonly (readonly [string, string])[] = [
   ['estatutos-laborales-derogados-2027', '2026-08-23'],
   ['tope-de-ingresos-asignaciones-familiares', '2026-09-28'],
   ['cuanto-cuesta-criar-un-hijo-argentina', '2026-09-28'],
-  ['aumento-comercio-agosto-2026', '2026-07-30'],
+  ['aumento-comercio-agosto-2026', '2026-12-23'],
   ['cuanto-se-cobra-de-vacaciones-plus-vacacional-2026', '2026-06-25'],
   ['como-se-calcula-la-indemnizacion-por-despido-2026', '2026-06-25'],
   ['aguinaldo-monotributista', '2026-06-24'],
   ['aguinaldo-proporcional-como-se-calcula', '2026-06-23'],
   ['que-incluye-la-cuota-del-monotributo', '2026-06-22'],
   ['que-pasa-si-me-paso-del-limite-de-facturacion-del-monotributo', '2026-06-22'],
-  ['como-calcular-aguinaldo-empleado-de-comercio', '2026-06-15'],
+  ['como-calcular-aguinaldo-empleado-de-comercio', '2026-12-23'],
   ['nuevo-recibo-de-sueldo-2026', '2026-06-15'],
-  ['modelo-recibo-de-sueldo-empleado-de-comercio', '2026-06-15'],
-  ['como-liquidar-sueldo-empleado-de-comercio', '2026-06-15'],
+  ['modelo-recibo-de-sueldo-empleado-de-comercio', '2026-12-23'],
+  ['como-liquidar-sueldo-empleado-de-comercio', '2026-12-23'],
   ['aguinaldo-paga-ganancias', '2026-06-20'],
   ['que-hacer-con-el-aguinaldo-2026', '2026-06-20'],
 ]
@@ -172,11 +175,15 @@ type Entrada = { ruta: string; fecha?: string }
 const mayor = (fechas: (string | undefined)[]) =>
   fechas.filter((f): f is string => Boolean(f)).sort().pop()
 
-// Un mes de escala que todavía no empezó ya tiene página (la paritaria se firma antes), pero su
-// "1° del mes" está en el futuro: un lastmod futuro es inválido, así que va sin fecha hasta que llegue.
-function delMes(ruta: string, anio: number, mes: number, hoy: string): Entrada {
-  const fecha = `${anio}-${String(mes).padStart(2, '0')}-01`
-  return fecha <= hoy ? { ruta, fecha } : { ruta }
+// Un mes de escala que todavía no empezó ya tiene página (la paritaria se firma antes). Si no dice cuándo se
+// cargó, su "1° del mes" está en el futuro: un lastmod futuro es inválido, así que va sin fecha hasta que llegue.
+function mesesDe(ruta: string, meses: readonly { id: string; anio: number; mes: number; cargadoISO?: string }[], hoy: string): Entrada[] {
+  return meses
+    .filter((m) => !mesLejano(m, hoy))
+    .map((m) => {
+      const fecha = modificadoDelMes(m)
+      return fecha <= hoy ? { ruta: `${ruta}/${m.id}`, fecha } : { ruta: `${ruta}/${m.id}` }
+    })
 }
 
 // El clúster de «Tu sueldo en el mundo» pasa de MAX_HREFLANG_HEAD: con el flag de hreflang AR prendido va
@@ -203,9 +210,9 @@ export function armarSitemap(conSueldos = false): MetadataRoute.Sitemap {
   // Los ids salen de los DATOS, no de una lista a mano: es la única forma de que el sitemap y
   // `generateStaticParams` no se separen (hasta el 30/7/2026 se declararon 24 URLs que daban 404).
   const convenios: Entrada[] = [
-    ...MESES_COMERCIO.map((m) => delMes(`/convenios/comercio/${m.id}`, m.anio, m.mes, hoy)),
-    ...MESES_UOCRA.map((m) => delMes(`/convenios/uocra/${m.id}`, m.anio, m.mes, hoy)),
-    ...MESES_CAMIONEROS.map((m) => delMes(`/convenios/camioneros/${m.id}`, m.anio, m.mes, hoy)),
+    ...mesesDe('/convenios/comercio', MESES_COMERCIO, hoy),
+    ...mesesDe('/convenios/uocra', MESES_UOCRA, hoy),
+    ...mesesDe('/convenios/camioneros', MESES_CAMIONEROS, hoy),
   ]
 
   // Fuera de la ventana indexable la página sigue viva y enlazada desde el hub, pero no va al

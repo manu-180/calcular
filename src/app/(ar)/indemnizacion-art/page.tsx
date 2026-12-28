@@ -15,29 +15,32 @@ import {
   VALORES_2009,
   VIGENCIA_ART,
 } from "@/data/riesgos-trabajo";
+import { anioAR } from "@/lib/hoy";
 
 const pesos = (n: number) =>
   n.toLocaleString("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
 
-export const metadata: Metadata = {
-  title: "Indemnización por accidente de trabajo (ART) 2026",
-  description:
-    "Calculá la indemnización por incapacidad laboral con los pisos vigentes de la SRT. El viejo tope de $180.000 hoy es un piso actualizado.",
-  alternates: { canonical: "/indemnizacion-art" },
-  openGraph: {
-    title: "Indemnización por accidente de trabajo (ART)",
+export function generateMetadata(): Metadata {
+  return {
+    title: `Indemnización por accidente de trabajo (ART) ${anioAR()}`,
     description:
-      "Los $180.000 de la ley no son un techo: son un piso, y hoy valen $114.354.110. Calculalo con la resolución SRT vigente.",
-    url: "https://calcular.ar/indemnizacion-art",
-    images: [
-      {
-        url: `/og?t=${encodeURIComponent("Indemnización por accidente de trabajo")}&s=${encodeURIComponent("Los pisos vigentes de la Res. SRT 39/2026")}`,
-        width: 1200,
-        height: 630,
-      },
-    ],
-  },
-};
+      "Calculá la indemnización por incapacidad laboral con los pisos vigentes de la SRT. El viejo tope de $180.000 hoy es un piso actualizado.",
+    alternates: { canonical: "/indemnizacion-art" },
+    openGraph: {
+      title: "Indemnización por accidente de trabajo (ART)",
+      description:
+        "Los $180.000 de la ley no son un techo: son un piso, y hoy valen $114.354.110. Calculalo con la resolución SRT vigente.",
+      url: "https://calcular.ar/indemnizacion-art",
+      images: [
+        {
+          url: `/og?t=${encodeURIComponent("Indemnización por accidente de trabajo")}&s=${encodeURIComponent("Los pisos vigentes de la Res. SRT 39/2026")}`,
+          width: 1200,
+          height: 630,
+        },
+      ],
+    },
+  };
+}
 
 const faqs = [
   {

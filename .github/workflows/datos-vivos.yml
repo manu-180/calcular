@@ -122,3 +122,14 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: npx tsx scripts/datos-vivos/frescura.ts .datos-vivos/frescura.json
+
+      # Con una circular publicada y sin cargar, el sitio muestra y vende una escala vieja. El issue solo no alcanzó
+      # (la de Comercio de octubre de 2026 estuvo 57 días): una corrida en rojo le llega por mail al dueño del repo.
+      # Va última para no frenar la publicación ni los avisos de arriba.
+      - name: Escala oficial sin cargar
+        if: always()
+        run: |
+          if grep -q "circular sin cargar" .datos-vivos/alerta.md 2>/dev/null; then
+            grep "circular sin cargar" .datos-vivos/alerta.md
+            exit 1
+          fi

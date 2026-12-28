@@ -13,42 +13,46 @@ import {
 import { MESES_UOCRA_HISTORICO } from "@/data/convenios/uocra-historico";
 import { MESES_UOCRA_577 } from "@/data/convenios/uocra-577";
 import { textoProximaParitaria } from "@/lib/convenios";
+import { comprobadoEnFuente } from "@/lib/datos-vivos/comprobado";
 import { PRODUCTOS } from "@/lib/mp";
 import { openGraphDe } from "@/lib/seo";
-import { hoyAR } from "@/lib/hoy";
+import { anioAR, hoyAR, periodoDeMes, vigenteEn } from "@/lib/hoy";
 
-export const metadata: Metadata = {
-  title: "Planilla de sueldos UOCRA 2026 en Excel (CCT 76/75 y 577/10)",
-  description:
-    "Excel y Google Sheets para la construcción: jornales de UOCRA por categoría y zona del CCT 76/75 (desde junio 2024) y del CCT 577/10 de obras de redes, liquidación del mes y diferencias salariales. Pago único.",
-  alternates: { canonical: "/planillas/uocra" },
-  openGraph: openGraphDe({
-    ruta: "/planillas/uocra",
-    titulo: "Planilla de sueldos UOCRA 2026",
-    bajada: "CCT 76/75 y 577/10 · jornales por categoría y zona",
-  }),
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Planilla de sueldos UOCRA ${anioAR()} en Excel (CCT 76/75 y 577/10)`,
+    description:
+      "Excel y Google Sheets para la construcción: jornales de UOCRA por categoría y zona del CCT 76/75 (desde junio 2024) y del CCT 577/10 de obras de redes, liquidación del mes y diferencias salariales. Pago único.",
+    alternates: { canonical: "/planillas/uocra" },
+    openGraph: openGraphDe({
+      ruta: "/planillas/uocra",
+      titulo: "Planilla de sueldos UOCRA",
+      bajada: "CCT 76/75 y 577/10 · jornales por categoría y zona",
+    }),
+  };
+}
 
 // Caso de la vista previa: Oficial en Zona A (la categoría y la zona más frecuentes), mes
 // completo, con asistencia perfecta. Sale del mismo armado que la oferta de la calculadora (motor
 // de /convenios/uocra): la previa no puede mostrar un número que la planilla no dé. Quien viene de
 // la calculadora ve su propio caso en lugar de éste.
-const MES = MESES_UOCRA.at(-1)!;
 const MESES_ARCHIVO = [...MESES_UOCRA_HISTORICO, ...MESES_UOCRA];
 const DESDE = MESES_ARCHIVO[0].etiqueta.toLowerCase();
 const DESDE_577 = MESES_UOCRA_577[0].etiqueta.toLowerCase();
 const CATEGORIA = CATEGORIAS_UOCRA.find((c) => c.id === "oficial")!;
 const ZONA = ZONAS_UOCRA.find((z) => z.id === "a")!;
-const EJEMPLO = hojaUocra(datosOferta("planilla-uocra").archivo, {
-  mesId: MES.id,
-  categoriaId: CATEGORIA.id,
-  zonaId: ZONA.id,
-  horas: UOCRA_HORAS_MES_PROMEDIO,
-  asistencia: true,
-  aporteSolidario: true,
-})!;
 
-export default function PlanillaUocraPage() {
+export default async function PlanillaUocraPage() {
+  const mes = vigenteEn(MESES_UOCRA, periodoDeMes);
+  const ejemplo = hojaUocra(datosOferta("planilla-uocra").archivo, {
+    mesId: mes.id,
+    categoriaId: CATEGORIA.id,
+    zonaId: ZONA.id,
+    horas: UOCRA_HORAS_MES_PROMEDIO,
+    asistencia: true,
+    aporteSolidario: true,
+  })!;
+  const comprobadoEl = await comprobadoEnFuente("convenio-uocra", UOCRA_PROXIMA_PARITARIA.comprobadoEl);
   return (
     <PlanillaLanding
       producto={PRODUCTOS["planilla-uocra"]}
@@ -60,7 +64,7 @@ export default function PlanillaUocraPage() {
           <span className="text-emerald-600">de las cuatro zonas, ya cargados</span>
         </>
       }
-      bajada={`La planilla de Excel y Google Sheets para la construcción. Elegís categoría, zona, mes y horas, y te da el básico, la asistencia perfecta del 20%, la suma no remunerativa y el neto. Y si a alguien lo registraron en una categoría más baja, calcula lo que le deben desde ${DESDE}. Los jornales salen de los acuerdos firmados por UOCRA y CAMARCO, no de un resumen.`}
+      bajada="Elegís categoría, zona, mes y horas, y te da el básico, la asistencia perfecta, la suma no remunerativa y el neto. También calcula lo que se debe si alguien está mal categorizado."
       respuestaPrimero={
         <p>
           La planilla de sueldos de UOCRA (CCT 76/75) es una hoja de{" "}
@@ -74,7 +78,7 @@ export default function PlanillaUocraPage() {
           hoja que calcula las <strong>diferencias salariales</strong> de quien está mal registrado:
           sueldo, no remunerativo, aguinaldo y fondo de cese, mes por mes. Verificamos los valores el{" "}
           {UOCRA_FUENTES.consultadoEl} contra los acuerdos paritarios firmados por UOCRA y CAMARCO.
-          Pago único de <strong>$14.900</strong>, con las actualizaciones del año incluidas y 7 días
+          Pago único de <strong>$14.900</strong>, con 12 meses de actualizaciones y 7 días
           para pedir la devolución si no te sirve.
         </p>
       }
@@ -89,9 +93,9 @@ export default function PlanillaUocraPage() {
           tiene.
         </p>
       }
-      previewTitulo={`${CATEGORIA.nombre} · ${ZONA.nombre} · ${MES.etiqueta} · mes completo`}
+      previewTitulo={`${CATEGORIA.nombre} · ${ZONA.nombre} · ${mes.etiqueta} · mes completo`}
       previewSubtitulo="Cambiás la categoría, la zona, el mes o las horas y todo lo demás se recalcula solo."
-      hoja={EJEMPLO.hoja}
+      hoja={ejemplo.hoja}
       calculadoraGratis={{
         href: "/convenios/uocra",
         texto: "Probar la calculadora gratis de UOCRA",
@@ -126,11 +130,12 @@ export default function PlanillaUocraPage() {
         },
       ]}
       fuente={{
-        nombre: UOCRA_FUENTES.anexoTramo2.nombre,
-        url: UOCRA_FUENTES.anexoTramo2.url,
+        nombre: UOCRA_FUENTES.acuerdoTramo4.nombre,
+        url: UOCRA_FUENTES.acuerdoTramo4.url,
         verificadoEl: UOCRA_FUENTES.consultadoEl,
+        cobertura: `Escala oficial cargada hasta ${MESES_UOCRA.at(-1)!.etiqueta.toLowerCase()}`,
       }}
-      actualizacion={`En la construcción las escalas se renegocian por tramos, así que la tabla cambia varias veces al año. ${textoProximaParitaria(UOCRA_PROXIMA_PARITARIA, hoyAR())} Cuando se firme y se publique el anexo con las tablas, las cargamos, regeneramos la planilla y te llega la versión nueva por mail, sin costo.`}
+      actualizacion={`En la construcción las escalas se renegocian por tramos, así que la tabla cambia varias veces al año. ${textoProximaParitaria(UOCRA_PROXIMA_PARITARIA, hoyAR(), comprobadoEl)} Cuando se firme y se publique el anexo con las tablas, las cargamos, regeneramos la planilla y te llega la versión nueva por mail, sin costo.`}
       faqs={[
         {
           q: "¿Sirve si mi convenio es el CCT 577/10?",

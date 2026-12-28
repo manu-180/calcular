@@ -22,10 +22,9 @@ export function PlanillaComercioCTA() {
           </p>
           <p className="mt-1 font-semibold text-emerald-900">¿Liquidás sueldos de comercio?</p>
           <p className="mt-1 text-sm text-emerald-800">
-            La planilla de Excel y Sheets con la escala oficial embebida: las 21 categorías con
-            antigüedad, presentismo y jornada parcial, y el recibo del mes listo para imprimir. Da
-            los mismos números que la calculadora gratis del sitio, y cuando FAECYS publica una
-            circular nueva te llega actualizada sin costo. Nunca más buscar la circular.
+            La planilla de Excel y Sheets con la escala oficial cargada: las 21 categorías con
+            antigüedad, presentismo, horas extras y feriados, y el recibo del mes listo para
+            imprimir. Cuando FAECYS publica una circular nueva, te llega actualizada sin costo.
           </p>
           <p className="mt-2 text-sm font-semibold text-emerald-900">
             $14.900 pago único · devolución dentro de los 7 días

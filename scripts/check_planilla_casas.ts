@@ -7,7 +7,8 @@
 
 import path from "node:path";
 import { existsSync } from "node:fs";
-import { ESCALAS_POR_MES, escalaDe, maxAniosAntiguedad } from "../src/data/casas-particulares";
+import { ESCALAS_POR_MES, escalaDe, maxAniosAntiguedad, mesesLiquidables } from "../src/data/casas-particulares";
+import { mesSiguiente, periodoActualAR } from "../src/lib/hoy";
 import { CONDICIONES, TABLA_APORTES } from "../src/data/aportes-casas-particulares";
 import { calcularCasasParticulares, diasDeVacaciones } from "../src/lib/casas-particulares";
 import { calcularAportes } from "../src/lib/aportes-casas-particulares";
@@ -27,6 +28,8 @@ function check(nombre: string, cond: boolean, detalle?: unknown) {
 }
 
 const igual = (a: number, b: number) => Math.abs(a - b) < 0.005;
+// Los publicados más los que la planilla deja elegir sin escala propia (hasta el mes que viene).
+const MESES = mesesLiquidables(mesSiguiente(periodoActualAR()));
 
 async function main() {
   check("el archivo entregable existe", existsSync(ARCHIVO), ARCHIVO);
@@ -43,7 +46,7 @@ async function main() {
   // 1. ESCALA: cada importe de la hoja == el dato vivo, mes por mes.
   let malEscala = 0;
   const categorias = escalaDe(ESCALAS_POR_MES[0].id);
-  ESCALAS_POR_MES.forEach((mes, j) => {
+  MESES.forEach((mes, j) => {
     const col = String.fromCharCode(69 + j); // E, F, …
     const escala = escalaDe(mes.id);
     let fila = 3;
@@ -63,7 +66,7 @@ async function main() {
       }
     }
   });
-  check(`escala del archivo == src/data/casas-particulares.ts (${ESCALAS_POR_MES.length} meses)`, malEscala === 0);
+  check(`escala del archivo == src/data/casas-particulares.ts (${MESES.length} meses)`, malEscala === 0);
 
   let malAportes = 0;
   let fila = 3;
@@ -83,7 +86,7 @@ async function main() {
   const horasProbadas = [0, 8, 11.5, 12, 15.5, 16, 20, 30, 47.5, 48];
   const extrasProbados: [number, number][] = [[0, 0], [3, 2.5]];
   let malLiq = 0;
-  for (const mes of ESCALAS_POR_MES) {
+  for (const mes of MESES) {
     for (const cat of categorias) {
       for (const mod of ["con-retiro", "sin-retiro"] as const) {
         for (const horas of horasProbadas) {
@@ -123,6 +126,7 @@ async function main() {
                 : [["total (combinación inexistente → 0)", libro.numero(L, CELDAS.total), 0]];
               const chequeo = String(libro.valor(L, CELDAS.chequeo));
               if (r === null && chequeo === "OK") pares.push(["chequeo avisa la combinación inexistente", 1, 0]);
+              if (r !== null && (chequeo === "OK") === mes.sinEscala) pares.push(["chequeo avisa sólo el mes sin escala propia", 1, 0]);
               for (const [campo, archivo, motor] of pares) {
                 if (!igual(archivo, motor)) {
                   malLiq++;
@@ -141,7 +145,7 @@ async function main() {
   // 2b. ANTIGÜEDAD (Res. CNTCP 2/2021, art. 3): 1% del básico por año, con el tope del mes (desde 1/9/2020).
   let malAnt = 0;
   let casosAnt = 0;
-  for (const mes of ESCALAS_POR_MES) {
+  for (const mes of MESES) {
     for (const [cat, mod, horas, zona] of [[categorias[4], "con-retiro", 20, false], [categorias[3], "sin-retiro", 48, true], [categorias[0], "con-retiro", 48, false]] as const) {
       for (const anios of [0, 1, 3, 4.7, 6, 7, 15]) {
         casosAnt++;
@@ -171,7 +175,7 @@ async function main() {
       }
     }
   }
-  check(`antigüedad del Liquidador == calcularCasasParticulares() en ${casosAnt} casos (tope ${ESCALAS_POR_MES.map((m) => `${m.id}: ${maxAniosAntiguedad(m.id)}`).join(", ")})`, malAnt === 0);
+  check(`antigüedad del Liquidador == calcularCasasParticulares() en ${casosAnt} casos (tope ${MESES.map((m) => `${m.id}: ${maxAniosAntiguedad(m.id)}`).join(", ")})`, malAnt === 0);
   check("tope de antigüedad: agosto 2026 = 5 años, septiembre 2026 = 6 (desde el 1/9/2020)", maxAniosAntiguedad("2026-08") === 5 && maxAniosAntiguedad("2026-09") === 6);
   libro.cargar(L, { [CELDAS.antiguedad]: 0 });
 

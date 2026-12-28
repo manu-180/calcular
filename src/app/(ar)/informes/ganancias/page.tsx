@@ -1,4 +1,4 @@
-// Landing del Informe de Ganancias 2026.
+// Landing del Informe de Ganancias.
 //
 // QUIÉN LLEGA ACÁ: un empleado que acaba de ver en la calculadora cuánto le retienen y siente que es
 // mucho. No quiere volverse contador: quiere saber qué puede hacer, legalmente, y hacerlo. La página
@@ -27,7 +27,7 @@ import {
   armarInforme,
 } from "./_modelo";
 
-const TITULO = "Informe de Ganancias 2026: cuánto pagás y cómo bajarlo";
+const TITULO = `Informe de Ganancias ${ANIO_FISCAL}: cuánto pagás y cómo bajarlo`;
 const DESCRIPCION =
   "Informe en PDF con tu retención de Ganancias mes a mes, tu tramo, cuánto te devuelve cada deducción y cómo cargarlas en el SiRADIG. Pago único.";
 
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     url: RUTA_LANDING_INFORME,
     images: [
       {
-        url: `/og?t=${encodeURIComponent("Informe de Ganancias 2026")}&s=${encodeURIComponent(
+        url: `/og?t=${encodeURIComponent(`Informe de Ganancias ${ANIO_FISCAL}`)}&s=${encodeURIComponent(
           "Cuánto pagás en el año y qué deducciones te devuelven plata",
         )}`,
         width: 1200,
@@ -56,7 +56,7 @@ const CONTENIDO = [
   ["Lo que vale una deducción para vos", "Cuánto te devuelven $100.000 deducidos, calculado con tu sueldo y no con un porcentaje genérico."],
   ["Las deducciones que te pueden tocar", "Alquiler, prepaga, médicos, colegio, empleada, seguros, donaciones e hipotecario: el máximo de cada una y lo que te devolvería."],
   ["Tu número exacto", "Cargás lo que pagás y el informe recalcula al instante: cuánto recuperás en el año y cómo queda cada mes."],
-  ["El paso a paso del SiRADIG", "Con los nombres reales de cada botón, los papeles que te piden y el plazo para el año 2026."],
+  ["El paso a paso del SiRADIG", `Con los nombres reales de cada botón, los papeles que te piden y el plazo para el año ${ANIO_FISCAL}.`],
   ["Lo que podés hacer esta semana", "Una lista corta para tildar, armada con tus deducciones."],
 ];
 
@@ -70,7 +70,7 @@ const FAQS = [
     a: "Tu sueldo bruto mensual y tus cargas de familia. Si venís de la calculadora, el informe ya sale con eso. Después, si querés tu número exacto, cargás cuánto pagás de alquiler, prepaga, colegio o médicos.",
   },
   {
-    q: "¿Ya es tarde para el 2026?",
+    q: `¿Ya es tarde para el ${ANIO_FISCAL}?`,
     a: `No. El SiRADIG se puede presentar todos los meses, y para el año ${ANIO_FISCAL} lo que cargues hasta el ${fechaLarga(FECHA_TOPE_SIRADIG)} entra en la liquidación anual de tu empleador. Como la retención es acumulada, lo de meses anteriores corrige el año entero.`,
   },
   {
@@ -111,7 +111,7 @@ export default function InformeGananciasLanding() {
   const producto: Producto | null = productoPorSlug(SLUG_INFORME);
   const precio = producto?.precio ?? PRECIO_INFORME_REFERENCIA;
   const precioTxt = formatARS(precio, 0);
-  const tituloCorto = producto?.tituloCorto ?? "Informe de Ganancias 2026";
+  const tituloCorto = producto?.tituloCorto ?? "Informe de Ganancias";
 
   const ej = armarInforme(CASO_EJEMPLO, GASTOS_EJEMPLO);
   const alquilerEj = ej?.oportunidades.find((o) => o.id === "alquiler");
@@ -119,7 +119,7 @@ export default function InformeGananciasLanding() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: "Informe de Ganancias 2026: proyección anual y deducciones para empleados",
+    name: `Informe de Ganancias ${ANIO_FISCAL}: proyección anual y deducciones para empleados`,
     description: DESCRIPCION,
     brand: { "@type": "Brand", name: "CalculAR" },
     offers: {

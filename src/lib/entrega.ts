@@ -8,6 +8,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { habilitaDescarga, leerArchivoProducto, obtenerPagoSiExiste, type MpPayment, type Producto } from "@/lib/mp";
 import { datosDelPago, personalizable, xlsxConDatos } from "@/lib/prefill/servidor";
 import { ID_PAGO, dentroDelCupoEntrega, ipDelPedido } from "@/lib/acceso-entrega";
+import { nombreDescarga } from "@/lib/nombre-archivo";
 
 export async function servirPlanilla(req: NextRequest, producto: Producto): Promise<NextResponse> {
   const sp = req.nextUrl.searchParams;
@@ -88,7 +89,7 @@ export async function servirArchivoProducto(producto: Producto, pago?: MpPayment
     status: 200,
     headers: {
       "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      "Content-Disposition": `attachment; filename="${producto.archivo}"`,
+      "Content-Disposition": `attachment; filename="${nombreDescarga(producto.archivo)}"`,
       "Content-Length": String(bytes.length),
       "Cache-Control": "private, no-store",
     },

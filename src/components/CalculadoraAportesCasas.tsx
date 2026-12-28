@@ -3,12 +3,15 @@
 import { useMemo, useState } from "react";
 import {
   CONDICIONES,
+  RANGOS,
   VIGENCIA_APORTES,
   type CondicionTrabajador,
+  type RangoHoras,
 } from "@/data/aportes-casas-particulares";
-import { calcularAportes } from "@/lib/aportes-casas-particulares";
+import { calcularAportes, filaDe } from "@/lib/aportes-casas-particulares";
 import { formatARS, errorMonto, primerError, CANTIDAD_MAXIMA, parseMonto } from "@/lib/formato";
 import { ErrorCalculo } from "@/components/ErrorCalculo";
+import { OpcionesRadio } from "@/components/OpcionesRadio";
 
 const TONOS = {
   ok: "border-emerald-200 bg-emerald-50/70 text-emerald-900",
@@ -16,8 +19,14 @@ const TONOS = {
   bloqueante: "border-rose-200 bg-rose-50/70 text-rose-900",
 } as const;
 
+const EN_CORTO: Record<RangoHoras, string> = {
+  "menos-12": "Menos de 12 horas",
+  "12-a-16": "De 12 a menos de 16",
+  "16-o-mas": "16 horas o más",
+};
+
 export function CalculadoraAportesCasas() {
-  const [horasSemanales, setHorasSemanales] = useState(12);
+  const [rango, setRango] = useState<RangoHoras>("12-a-16");
   const [condicion, setCondicion] = useState<CondicionTrabajador>("activo-mayor-18");
   const [cantidad, setCantidad] = useState("1");
 
@@ -28,8 +37,13 @@ export function CalculadoraAportesCasas() {
   });
 
   const res = useMemo(
-    () => calcularAportes({ horasSemanales, condicion, cantidadTrabajadores: cantidadNum }),
-    [horasSemanales, condicion, cantidadNum],
+    () =>
+      calcularAportes({
+        horasSemanales: RANGOS.find((r) => r.id === rango)!.desde,
+        condicion,
+        cantidadTrabajadores: cantidadNum,
+      }),
+    [rango, condicion, cantidadNum],
   );
 
   const condicionSeleccionada = CONDICIONES.find((c) => c.id === condicion)!;
@@ -38,28 +52,19 @@ export function CalculadoraAportesCasas() {
     <div className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm sm:p-6">
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="sm:col-span-2">
-          <label htmlFor="hs" className="block text-sm font-semibold text-zinc-800">
-            Horas por semana en tu casa:{" "}
-            <span className="font-bold text-emerald-700">{horasSemanales}</span>
-          </label>
-          <p className="mt-0.5 text-xs text-zinc-500">
-            Son las horas que te trabaja a vos. Si además trabaja en otras casas, cada empleador paga
-            su propio aporte por sus propias horas.
-          </p>
-          <input
-            id="hs"
-            type="range"
-            min={1}
-            max={48}
-            value={horasSemanales}
-            onChange={(e) => setHorasSemanales(Number(e.target.value))}
-            className="mt-3 w-full accent-emerald-600"
+          <OpcionesRadio
+            nombre="horas-aportes"
+            titulo="¿Cuántas horas por semana trabaja en tu casa?"
+            ayuda="Sólo las tuyas: si trabaja en otras casas, cada empleador paga lo suyo. Desde 16 horas tiene obra social y le cuenta para la jubilación."
+            valor={rango}
+            alCambiar={setRango}
+            columnas="sm:grid-cols-3"
+            opciones={RANGOS.map((r) => ({
+              valor: r.id,
+              etiqueta: EN_CORTO[r.id],
+              detalle: formatARS(filaDe(condicion, r.id).total, 2),
+            }))}
           />
-          <div className="flex justify-between text-xs text-zinc-400">
-            <span>1 h</span>
-            <span className="text-emerald-700">16 h = el piso de derechos</span>
-            <span>48 h</span>
-          </div>
         </div>
 
         <div>

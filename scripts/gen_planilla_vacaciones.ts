@@ -194,7 +194,7 @@ export const EJEMPLOS = [
 function buildInstrucciones(wb: ExcelJS.Workbook) {
   const ws = wb.addWorksheet(HOJAS.instrucciones, { properties: { tabColor: { argb: NARANJA } } });
   ws.columns = [{ width: 4 }, { width: 108 }];
-  titulo(ws, "A1:B1", `Vacaciones ${ANIO_VACACIONES} de tu equipo — cómo usar esta planilla`, NARANJA);
+  titulo(ws, "A1:B1", `Vacaciones ${ANIO_VACACIONES} de tu equipo: cómo usar esta planilla`, NARANJA);
 
   const pasos: [string, string][] = [
     ["1", `En «Equipo» cargá a cada persona: nombre, fecha de ingreso y sueldo bruto mensual (hasta ${N_EMPLEADOS}). Te dice cuántos días le corresponden y cuánto le tenés que pagar. Las celdas amarillas son las tuyas; las verdes se calculan solas.`],
@@ -258,7 +258,7 @@ function buildEquipo(wb: ExcelJS.Workbook) {
     { width: 14 }, { width: 14 }, { width: 16 }, { width: 14 }, { width: 50 },
     { width: 4 }, { width: 4 }, { width: 4 }, { width: 4 }, { width: 4 },
   ];
-  titulo(ws, "A1:S1", `Vacaciones ${ANIO_VACACIONES} del equipo — días, fechas, aviso y pago`, VERDE);
+  titulo(ws, "A1:S1", `Vacaciones ${ANIO_VACACIONES} del equipo: días, fechas, aviso y pago`, VERDE);
   ws.mergeCells("A2:S2");
   const sub = ws.getCell("A2");
   sub.value = `LCT arts. 150 a 157 · art. 154 según Ley 27.802 · Verificado el ${VACACIONES_FUENTES.consultadoEl}`;
@@ -394,7 +394,7 @@ function buildEquipo(wb: ExcelJS.Workbook) {
 function buildLiquidacion(wb: ExcelJS.Workbook) {
   const ws = wb.addWorksheet(HOJAS.liquidacion, { properties: { tabColor: { argb: TEAL } } });
   ws.columns = [{ width: 46 }, { width: 38 }];
-  titulo(ws, "A1:B1", "Vacaciones de una persona — detalle del pago", TEAL);
+  titulo(ws, "A1:B1", "Vacaciones de una persona: detalle del pago", TEAL);
   nota(ws, "A2:B2", "Elegí el número de empleado de la hoja «Equipo». Todo lo demás se completa solo.");
 
   const idx = `$${LIQ.numero[0]}$${LIQ.numero.slice(1)}`;
@@ -445,7 +445,7 @@ function buildLiquidacion(wb: ExcelJS.Workbook) {
 function buildNotificacion(wb: ExcelJS.Workbook) {
   const ws = wb.addWorksheet(HOJAS.notificacion, { properties: { tabColor: { argb: PIZARRA } } });
   ws.columns = [{ width: 26 }, { width: 22 }, { width: 22 }, { width: 22 }];
-  titulo(ws, "A1:D1", "Notificación de vacaciones — lista para imprimir y firmar", PIZARRA);
+  titulo(ws, "A1:D1", "Notificación de vacaciones, lista para imprimir y firmar", PIZARRA);
 
   const idx = `$${NOTIF.numero[0]}$${NOTIF.numero.slice(1)}`;
   const t = (col: string) => `IFERROR(INDEX(${rango(col)},${idx}),"")`;
@@ -560,7 +560,7 @@ function buildNotificacion(wb: ExcelJS.Workbook) {
 function buildTemporada(wb: ExcelJS.Workbook) {
   const ws = wb.addWorksheet(HOJAS.temporada, { properties: { tabColor: { argb: "FF1565C0" } } });
   ws.columns = [{ width: 40 }, { width: 18 }, { width: 18 }, { width: 22 }];
-  titulo(ws, "A1:D1", "La temporada en números — cuánto pagás y cuándo", "FF1565C0");
+  titulo(ws, "A1:D1", "La temporada en números: cuánto pagás y cuándo", "FF1565C0");
 
   bandaSeccion(ws, "A3:D3", "RESUMEN DEL EQUIPO");
   const fila = (ref: string, etiqueta: string, formula: string, opts: Parameters<typeof calc>[3] = {}) => {
@@ -623,7 +623,7 @@ function buildTemporada(wb: ExcelJS.Workbook) {
 function buildEgresos(wb: ExcelJS.Workbook) {
   const ws = wb.addWorksheet(HOJAS.egresos, { properties: { tabColor: { argb: "FF6A1B9A" } } });
   ws.columns = [{ width: 8 }, { width: 24 }, { width: 13 }, { width: 15 }, { width: 13 }, { width: 13 }, { width: 14 }, { width: 18 }, { width: 15 }, { width: 18 }];
-  titulo(ws, "A1:J1", "Si alguien se va — vacaciones no gozadas (art. 156 LCT)", "FF6A1B9A");
+  titulo(ws, "A1:J1", "Si alguien se va: vacaciones no gozadas (art. 156 LCT)", "FF6A1B9A");
   nota(ws, "A2:J2", "Corresponde por cualquier causa de egreso (renuncia, despido, acuerdo). Se paga en la liquidación final: días de la escala × días trabajados en el año ÷ 365, a sueldo ÷ 25, más el aguinaldo sobre ese importe.");
   ws.getRow(2).height = 30;
   nota(ws, "A3:J3", "Si ya se tomó a cuenta vacaciones de este mismo año, o le quedó sin gozar un período anterior, ajustalo con quien liquida: esta hoja calcula el proporcional del año del egreso.");

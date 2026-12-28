@@ -18,6 +18,7 @@ import { servirArchivoProducto, servirPlanilla } from "../src/lib/entrega";
 import { personalizable } from "../src/lib/prefill/servidor";
 import { datosOferta } from "../src/lib/oferta";
 import { informeEntregaHtml } from "../src/lib/email";
+import { nombreDescarga } from "../src/lib/nombre-archivo";
 import {
   CATALOGO,
   buscarPago,
@@ -196,7 +197,7 @@ async function main() {
   };
   let { res, cuerpo } = await pedir();
   check("casas: pago aprobado → 200 con el .xlsx", res.status === 200 && cuerpo[0] === 0x50 && cuerpo[1] === 0x4b, res.status);
-  check("casas: el adjunto se llama como el producto", res.headers.get("content-disposition") === `attachment; filename="${casas.archivo}"`);
+  check("casas: el adjunto se llama como el producto", res.headers.get("content-disposition") === `attachment; filename="${nombreDescarga(casas.archivo!)}"`);
 
   respuesta = pago({ external_reference: "planilla-monotributo:x", transaction_amount: 9900 });
   ({ res, cuerpo } = await pedir());

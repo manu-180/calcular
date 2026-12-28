@@ -12,26 +12,29 @@ import {
   TIEMPO_PARCIAL_TEXTOS,
   VIGENCIA_REFORMA,
 } from "@/data/tiempo-parcial";
+import { anioAR } from "@/lib/hoy";
 
-export const metadata: Metadata = {
-  title: "Media jornada 2026: cuánto te tienen que pagar",
-  description:
-    "La Ley 27.802 eliminó el tope de dos tercios del art. 92 ter y permitió horas suplementarias. Calculá tu sueldo proporcional, extras y obra social.",
-  alternates: { canonical: "/tiempo-parcial" },
-  openGraph: {
-    title: "Contrato a tiempo parcial: qué cambió el 6/3/2026",
+export function generateMetadata(): Metadata {
+  return {
+    title: `Media jornada ${anioAR()}: cuánto te tienen que pagar`,
     description:
-      "Se cayó el tope de 2/3 de la jornada y con él la obligación de pagar jornada completa. Las horas extra pasaron de prohibidas a permitidas. Cuánto te corresponde, con el texto vigente.",
-    url: "https://calcular.ar/tiempo-parcial",
-    images: [
-      {
-        url: "/og?t=Media%20jornada%3A%20cu%C3%A1nto%20te%20tienen%20que%20pagar&s=LCT%20art.%2092%20ter%20seg%C3%BAn%20la%20Ley%2027.802",
-        width: 1200,
-        height: 630,
-      },
-    ],
-  },
-};
+      "La Ley 27.802 eliminó el tope de dos tercios del art. 92 ter y permitió horas suplementarias. Calculá tu sueldo proporcional, extras y obra social.",
+    alternates: { canonical: "/tiempo-parcial" },
+    openGraph: {
+      title: "Contrato a tiempo parcial: qué cambió el 6/3/2026",
+      description:
+        "Se cayó el tope de 2/3 de la jornada y con él la obligación de pagar jornada completa. Las horas extra pasaron de prohibidas a permitidas. Cuánto te corresponde, con el texto vigente.",
+      url: "https://calcular.ar/tiempo-parcial",
+      images: [
+        {
+          url: "/og?t=Media%20jornada%3A%20cu%C3%A1nto%20te%20tienen%20que%20pagar&s=LCT%20art.%2092%20ter%20seg%C3%BAn%20la%20Ley%2027.802",
+          width: 1200,
+          height: 630,
+        },
+      ],
+    },
+  };
+}
 
 const faqs = [
   {

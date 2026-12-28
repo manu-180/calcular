@@ -28,14 +28,19 @@ function datosDelMes() {
 
   const MES_CORTO = MES.replace(" de ", " ");
   const TITULO = `Asignaciones familiares ${MES_CORTO}: cuánto por hijo`;
-  return { V, MES, AUH, P, AUH_PROXIMA, HIJO_PROXIMO, ESCALON_1_2, MES_CORTO, TITULO };
+  // Lo que ve Google (bitácora 2026-12-15): la gente busca «cuanto es la asignacion por hijo» y el
+  // título sin cifra no la contestaba (0 clics de 189 en posición 8). El H1 y el schema siguen con TITULO.
+  const $ = (n: number) => formatARS(n, 0);
+  const TITULO_BUSCADOR = `Asignaciones familiares ${MES_CORTO}: ${$(V.hijo[0].montos.general)} por hijo`;
+  const DESCRIPCION = `¿Cuánto es la asignación por hijo en ${MES_CORTO}? ${$(V.hijo[0].montos.general)} con un ingreso familiar de hasta ${$(V.hijo[0].hasta ?? 0)}; la AUH, ${$(V.universales.hijo.general)} (${$(AUH.mensual)} por mes). Calculá tu tramo y tu zona.`;
+  return { V, MES, AUH, P, AUH_PROXIMA, HIJO_PROXIMO, ESCALON_1_2, MES_CORTO, TITULO, TITULO_BUSCADOR, DESCRIPCION };
 }
 
 type DatosDelMes = ReturnType<typeof datosDelMes>;
 
-const metadataDelMes = ({ MES, MES_CORTO, TITULO }: DatosDelMes): Metadata => ({
-  title: TITULO,
-  description: `Montos por hijo de ${MES_CORTO} según el ingreso del grupo familiar. Cargá los sueldos de tu casa y mirá tu tramo, tu zona y el tope.`,
+const metadataDelMes = ({ MES, TITULO_BUSCADOR, DESCRIPCION }: DatosDelMes): Metadata => ({
+  title: TITULO_BUSCADOR,
+  description: DESCRIPCION,
   alternates: { canonical: "/asignaciones-familiares" },
   openGraph: {
     images: [

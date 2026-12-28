@@ -180,9 +180,9 @@ export default function DeduccionEmpleadaDomesticaPage() {
       </RespuestaPrimero>
 
       <CalculadoraDeduccionDomestica />
-      <LiquidadorCTA desde="deduccion-empleada-domestica" />
-
       <PlanillaCTA producto="planilla-casas-particulares" desde="deduccion-empleada-domestica" />
+
+      <LiquidadorCTA desde="deduccion-empleada-domestica" />
 
       <section className="space-y-3">
         <h2 className="text-xl font-bold text-zinc-900">

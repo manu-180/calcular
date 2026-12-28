@@ -69,8 +69,8 @@ const faqs = [
     a: `Casi nunca por el cónyuge o los hijos, que es lo que suele creerse. El adicional del ${pct(APORTE_ADICIONAL_FAMILIAR)} del artículo 16 inciso b) corre por las personas del último apartado del artículo 9: «otros ascendientes o descendientes por consanguinidad» a cargo del titular, y solo si la Superintendencia de Servicios de Salud autoriza sumarlos. La familia directa del inciso a) (cónyuge, hijos hasta 21 años, hijos estudiantes hasta 25, hijos con discapacidad) entra sin aporte extra.`,
   },
   {
-    q: "¿Cambia algo en 2027?",
-    a: "El número no, el control sí. El artículo 165 de la Ley 27.802 reemplaza el inciso a) del artículo 16 para las contribuciones que correspondan desde el 1° de enero de 2027. Deja escrito en el mismo inciso el 6% que hoy se liquida por el artículo 80 de la Ley 25.565. Y suma algo nuevo: la Superintendencia de Servicios de Salud podrá auditar adónde va esa plata.",
+    q: "¿Qué cambia desde enero de 2027?",
+    a: "El número no, el control sí. El artículo 165 de la Ley 27.802 reemplaza el inciso a) del artículo 16 para las contribuciones que correspondan desde el 1° de enero de 2027. Deja escrito en el mismo inciso el 6% que hasta entonces salía del artículo 80 de la Ley 25.565. Y suma algo nuevo: la Superintendencia de Servicios de Salud podrá auditar adónde va esa plata.",
   },
 ];
 

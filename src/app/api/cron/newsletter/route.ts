@@ -3,6 +3,8 @@ import { cronAutorizado } from "@/lib/cron";
 import { FROM, newsletterEmailHtml } from "@/lib/email";
 import { IPC_SERIE } from "@/data/ipc-serie";
 import { TNA_FALLBACK } from "@/data/plazofijo";
+import { hoyAR } from "@/lib/hoy";
+import { resumenDeLaSemana } from "@/lib/resumen-semanal";
 
 // Vercel cron llama este endpoint cada lunes a las 12:00 UTC (= 09:00 AR).
 // Usa CRON_SECRET para autenticar. Límite: ~10s en plan gratuito.
@@ -57,6 +59,11 @@ export async function GET(req: NextRequest) {
 
   const campaignId = isoWeek(new Date());
 
+  // El pie del formulario promete «si no cambió nada, no te escribimos». Mandar cada lunes el mismo IPC
+  // gasta la reputación del dominio, que es el mismo que entrega las planillas pagas.
+  const resumen = resumenDeLaSemana(hoyAR());
+  if (!resumen) return NextResponse.json({ ok: true, sent: 0, campaign: campaignId, motivo: "sin novedades" });
+
   // IPC: variación mensual del último período de la serie
   const lastIpc = IPC_SERIE[IPC_SERIE.length - 1]; // ["YYYY-MM", índice]
   const prevIpc = IPC_SERIE[IPC_SERIE.length - 2];
@@ -87,7 +94,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ ok: true, sent: 0, campaign: campaignId });
   }
 
-  const subject = `CalculAR: novedades de la semana | IPC ${ipcMes} ${ipcPct}%`;
+  const subject = resumen.asunto;
 
   // Envío en lotes de 100 (límite de Resend batch)
   let totalSent = 0;
@@ -99,7 +106,7 @@ export async function GET(req: NextRequest) {
       to: [sub.email],
       subject,
       html: newsletterEmailHtml({
-        weekLabel: campaignId,
+        resumen,
         ipcMes,
         ipcPct,
         tnaPct: TNA_FALLBACK.valor.toFixed(2),

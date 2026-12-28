@@ -3,6 +3,7 @@
 
 import { CUENTAS_ACTIVAS } from "@/lib/funciones";
 import { origenIntl } from "@/motor/sitio";
+import type { ResumenSemanal } from "@/lib/resumen-semanal";
 
 const RESEND_API = "https://api.resend.com";
 export const FROM = "CalculAR <soporte@calcular.ar>";
@@ -83,7 +84,7 @@ export function welcomeEmailHtml(token: string): string {
 </table>
 <p style="margin:0 0 10px;font-size:14px;color:#374151;font-weight:600;">Calculadoras disponibles:</p>
 <ul style="margin:0;padding-left:20px;font-size:14px;color:#374151;line-height:2.2;">
-  <li><a href="${BASE}/monotributo" style="color:#059669;">Monotributo 2026</a>: categoría y cuota mensual</li>
+  <li><a href="${BASE}/monotributo" style="color:#059669;">Monotributo</a>: categoría y cuota mensual</li>
   <li><a href="${BASE}/aguinaldo" style="color:#059669;">Aguinaldo</a>: monto, fechas de pago y neto</li>
   <li><a href="${BASE}/indemnizacion" style="color:#059669;">Indemnización por despido</a>: todos los rubros</li>
   <li><a href="${BASE}/vacaciones" style="color:#059669;">Vacaciones</a>: días y cuánto cobrás</li>
@@ -95,65 +96,51 @@ export function welcomeEmailHtml(token: string): string {
 }
 
 export function newsletterEmailHtml(opts: {
-  weekLabel: string;
+  resumen: ResumenSemanal;
   ipcMes: string;
   ipcPct: string;
   tnaPct: string;
   unsubToken: string;
 }): string {
   const unsub = `${BASE}/api/unsubscribe?t=${opts.unsubToken}`;
+  const { items, quedan, oferta } = opts.resumen;
   return shell(`
-<p style="margin:0 0 4px;font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:.06em;">Semana ${opts.weekLabel}</p>
-<h2 style="margin:0 0 24px;font-size:20px;color:#111827;">Números de la semana</h2>
-
-<table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 28px;">
+<h2 style="margin:0 0 20px;font-size:20px;color:#111827;">Lo que cambió esta semana</h2>
+${items
+  .map(
+    (n) => `<table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;"><tr><td style="border-left:3px solid #059669;padding:0 0 0 14px;">
+  <p style="margin:0 0 4px;font-size:16px;font-weight:600;color:#111827;line-height:1.4;">${n.titulo}</p>
+  <p style="margin:0 0 6px;font-size:14px;color:#374151;line-height:1.6;">${n.detalle}</p>
+  <a href="${n.url}" style="color:#059669;font-size:14px;font-weight:600;text-decoration:none;">Hacer la cuenta →</a>
+</td></tr></table>`,
+  )
+  .join("\n")}
+${quedan > 0 ? `<p style="margin:0 0 24px;font-size:14px;"><a href="${BASE}/novedades" style="color:#059669;font-weight:600;">Ver ${quedan === 1 ? "la otra novedad" : `las otras ${quedan} novedades`} →</a></p>` : ""}
+${
+  oferta
+    ? `<table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;"><tr><td style="padding:16px;">
+  <p style="margin:0 0 8px;font-size:15px;font-weight:600;color:#111827;line-height:1.5;">${oferta.frase}</p>
+  <a href="${oferta.url}" style="color:#b45309;font-size:14px;font-weight:600;">Ver la planilla →</a>
+  <p style="margin:8px 0 0;font-size:12px;color:#6b7280;">Pago único, con 12 meses de actualizaciones y 7 días para pedir la devolución.</p>
+</td></tr></table>`
+    : ""
+}
+<table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">
   <tr>
-    <td width="48%" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:16px;vertical-align:top;">
-      <p style="margin:0 0 4px;font-size:11px;color:#6b7280;text-transform:uppercase;">IPC ${opts.ipcMes}</p>
-      <p style="margin:0;font-size:30px;font-weight:700;color:#059669;">${opts.ipcPct}%</p>
-      <p style="margin:4px 0 0;font-size:12px;color:#6b7280;">inflación mensual</p>
+    <td width="48%" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:14px;vertical-align:top;">
+      <p style="margin:0 0 4px;font-size:12px;color:#6b7280;">Inflación de ${opts.ipcMes}</p>
+      <p style="margin:0;font-size:24px;font-weight:700;color:#065f46;">${opts.ipcPct}%</p>
     </td>
     <td width="4%"></td>
-    <td width="48%" style="background:#fafafa;border:1px solid #e5e7eb;border-radius:8px;padding:16px;vertical-align:top;">
-      <p style="margin:0 0 4px;font-size:11px;color:#6b7280;text-transform:uppercase;">TNA plazo fijo</p>
-      <p style="margin:0;font-size:30px;font-weight:700;color:#374151;">${opts.tnaPct}%</p>
-      <p style="margin:4px 0 0;font-size:12px;color:#6b7280;">tasa nominal anual BCRA</p>
+    <td width="48%" style="background:#fafafa;border:1px solid #e5e7eb;border-radius:8px;padding:14px;vertical-align:top;">
+      <p style="margin:0 0 4px;font-size:12px;color:#6b7280;">Tasa de plazo fijo (TNA)</p>
+      <p style="margin:0;font-size:24px;font-weight:700;color:#374151;">${opts.tnaPct}%</p>
     </td>
   </tr>
 </table>
 
-<p style="margin:0 0 12px;font-size:14px;color:#374151;font-weight:600;">Calculadoras útiles esta semana:</p>
-<table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">
-  <tr><td style="padding:8px 0;border-bottom:1px solid #f3f4f6;">
-    <a href="${BASE}/inflacion" style="color:#059669;font-size:14px;font-weight:500;text-decoration:none;">→ Actualizá un monto por inflación</a>
-  </td></tr>
-  <tr><td style="padding:8px 0;border-bottom:1px solid #f3f4f6;">
-    <a href="${BASE}/plazo-fijo" style="color:#059669;font-size:14px;font-weight:500;text-decoration:none;">→ Calculá tu plazo fijo con TNA actual</a>
-  </td></tr>
-  <tr><td style="padding:8px 0;border-bottom:1px solid #f3f4f6;">
-    <a href="${BASE}/convenios" style="color:#059669;font-size:14px;font-weight:500;text-decoration:none;">→ Escala salarial de convenios (Comercio, UOCRA)</a>
-  </td></tr>
-  <tr><td style="padding:8px 0;">
-    <a href="${BASE}/aguinaldo" style="color:#059669;font-size:14px;font-weight:500;text-decoration:none;">→ Calculá tu aguinaldo 2026</a>
-  </td></tr>
-</table>
-
-<table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;">
-  <tr><td style="padding:16px;">
-    <p style="margin:0 0 4px;font-size:11px;color:#92400e;text-transform:uppercase;letter-spacing:.06em;">Planillas de calcular.ar</p>
-    <p style="margin:0 0 8px;font-size:15px;font-weight:600;color:#111827;">La misma cuenta, en Excel y actualizada todo el año</p>
-    <p style="margin:0 0 12px;font-size:13px;color:#374151;line-height:1.7;">
-      <a href="${BASE}/planillas/casas-particulares" style="color:#b45309;">Sueldo de empleada doméstica</a> ·
-      <a href="${BASE}/planillas/monotributo" style="color:#b45309;">Control de monotributo</a> ·
-      <a href="${BASE}/planillas" style="color:#b45309;">Sueldos de Comercio</a> ·
-      <a href="${BASE}/planillas/uocra" style="color:#b45309;">Jornales UOCRA</a>
-    </p>
-    <p style="margin:0;font-size:12px;color:#6b7280;">Pago único, con las actualizaciones del año y 7 días para pedir la devolución.</p>
-  </td></tr>
-</table>
-
 <p style="margin:0;font-size:12px;color:#9ca3af;line-height:1.5;">
-  Todos los datos de calcular.ar vienen de fuentes oficiales verificadas (INDEC, ARCA, BCRA).
+  Cada dato sale de su fuente oficial. La lista completa está en <a href="${BASE}/novedades" style="color:#6b7280;">novedades</a>.
 </p>
   `, unsub);
 }
@@ -236,8 +223,6 @@ export function planillaEntregaHtml(opts: {
   pack?: { titulo: string; url: string } | null;
   /** Página de gracias del pago, donde vive la oferta post-compra con descuento. */
   urlOferta?: string | null;
-  /** HTML ya armado de la oferta de suscripción (lib/suscripcion/emails.ts), sólo en las planillas que la tienen. */
-  suscripcion?: string;
 }): string {
   const pack = opts.pack
     ? `<table cellpadding="0" cellspacing="0" style="margin:-8px 0 20px;">
@@ -292,7 +277,6 @@ ${pack}
     </p>
   </td></tr>
 </table>
-${opts.suscripcion ?? ""}
 ${bloqueCuenta(opts.checkoutId)}
 <p style="margin:0 0 8px;font-size:14px;color:#374151;line-height:1.6;">
   Los números de la planilla son los mismos que los de la
@@ -382,7 +366,7 @@ export function recordatorioCompraHtml(opts: {
   const articulo = opts.informe ? "el" : "la";
   const incluye = opts.informe
     ? "Es un pago único, lo ves apenas se acredita y tenés 7 días para pedir la devolución si no te sirve."
-    : `Es un pago único, con las actualizaciones del año incluidas y 7 días para pedir la devolución
+    : `Es un pago único, con 12 meses de actualizaciones y 7 días para pedir la devolución
   si no te sirve.`;
   return shellTransaccional(
     `

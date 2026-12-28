@@ -34,7 +34,7 @@ export const metadata: Metadata = {
 
 const faqs = [
   {
-    q: "¿Las propinas son remunerativas en 2026?",
+    q: "¿Las propinas son remunerativas?",
     a: `No. El artículo 104 de la Ley de Contrato de Trabajo, con el texto que le dio el artículo 32 de la Ley 27.802 (B.O. ${VIGENCIA_REFORMA}), dice textualmente que «en ningún caso las propinas podrán ser consideradas como remuneración aun cuando por los usos y costumbres de determinadas actividades sean habituales». La misma ley, en su artículo ${ARTICULO_DEROGATORIO}, derogó el artículo ${ARTICULO_DEROGADO} de la LCT, que regulaba las propinas y del que salía la respuesta anterior. Por eso la mayoría de las notas que circulan (escritas antes de marzo de 2026 o copiadas de otras) siguen diciendo lo contrario.`,
   },
   {

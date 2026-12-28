@@ -6,24 +6,26 @@ import { CalculadoraGanancias } from "@/components/CalculadoraGanancias";
 import { JsonLd } from "@/components/JsonLd";
 import { RespuestaPrimero } from "@/components/RespuestaPrimero";
 import { articleSchema, datasetSchema, ORGANIZACION } from "@/lib/schema";
-import { ESCALA_GANANCIAS, GANANCIAS_FUENTES, GANANCIAS_VIGENCIA, DEDUCCIONES } from "@/data/ganancias";
+import { pisoBrutoGanancias } from "@/lib/ganancias";
+import { ESCALA_GANANCIAS, GANANCIAS_ANIO, GANANCIAS_FUENTES, GANANCIAS_SEMESTRE, GANANCIAS_VIGENCIA, DEDUCCIONES } from "@/data/ganancias";
 import { formatARS } from "@/lib/formato";
 import { productoPorSlug } from "@/lib/mp";
 import { OtrosPaises } from "@/components/OtrosPaises";
+import { anioAR } from "@/lib/hoy";
 
-const ACTUALIZADO_EL = "15 de junio de 2026";
+const ACTUALIZADO_EL = GANANCIAS_FUENTES.consultadoEl;
 
 // Función y no constante: el clúster hreflang se evalúa con la fecha del día (check_mes_en_render).
 export function generateMetadata(): Metadata {
   return {
-    title: "Calculadora de Ganancias 2026: retención mes a mes",
+    title: `Calculadora de Ganancias ${GANANCIAS_ANIO}: retención mes a mes`,
     description:
-      "Calculá cuánto te retiene tu empleador de Ganancias 4ª categoría cada mes con el método acumulado de ARCA y la escala del segundo semestre 2026.",
+      `Calculá cuánto te retiene tu empleador de Ganancias 4ª categoría cada mes con el método acumulado de ARCA y la escala del ${GANANCIAS_SEMESTRE}.`,
     alternates: { canonical: "/ganancias", languages: hreflangHeadAR("/ganancias") },
     openGraph: {
       images: [
         {
-          url: `/og?t=${encodeURIComponent("Calculadora Ganancias 4ta Categoría 2026")}&s=${encodeURIComponent("Retención mensual real con el método acumulado de ARCA. Gratis.")}`,
+          url: `/og?t=${encodeURIComponent(`Calculadora Ganancias 4ta Categoría ${GANANCIAS_ANIO}`)}&s=${encodeURIComponent("Retención mensual real con el método acumulado de ARCA. Gratis.")}`,
           width: 1200,
           height: 630,
         },
@@ -32,10 +34,10 @@ export function generateMetadata(): Metadata {
   };
 }
 
-const faqs = [
+const crearFaqs = (pisoGanancias: string) => [
   {
-    q: "¿Desde qué sueldo pago Ganancias en 2026?",
-    a: `Con las deducciones del segundo semestre 2026, un empleado soltero y sin hijos empieza a pagar con un sueldo bruto de entre $2.800.000 y $3.000.000 por mes. Ese piso sube si tenés cónyuge, hijos u otras deducciones (prepaga, alquiler). El mínimo no imponible vigente es de ${formatARS(DEDUCCIONES.mni, 0)} por año y la deducción especial para empleados, de ${formatARS(DEDUCCIONES.deduccionEspecialDependencia, 0)} por año (2do semestre 2026).`,
+    q: `¿Desde qué sueldo pago Ganancias en ${GANANCIAS_ANIO}?`,
+    a: `Con las deducciones del ${GANANCIAS_SEMESTRE}, un empleado soltero y sin hijos empieza a pagar con un sueldo bruto de unos ${pisoGanancias} por mes. Ese piso sube si tenés cónyuge, hijos u otras deducciones (prepaga, alquiler). El mínimo no imponible vigente es de ${formatARS(DEDUCCIONES.mni, 0)} por año y la deducción especial para empleados, de ${formatARS(DEDUCCIONES.deduccionEspecialDependencia, 0)} por año (2do semestre 2026).`,
   },
   {
     q: "¿Por qué me retienen más en junio y diciembre?",
@@ -46,7 +48,7 @@ const faqs = [
     a: "Es el sistema que usa el empleador (RG ARCA 5008). En vez de retener lo mismo todos los meses, cada mes suma todo lo que ganaste y todas tus deducciones desde enero, lo lleva a un año completo, aplica la escala y retiene la diferencia con lo que ya te retuvo. Así el impuesto se ajusta mes a mes y en diciembre queda justo, sin retenciones extra ni devoluciones grandes.",
   },
   {
-    q: "¿Cuáles son las alícuotas de Ganancias 4ta categoría en 2026?",
+    q: `¿Cuáles son las alícuotas de Ganancias 4ta categoría en ${GANANCIAS_ANIO}?`,
     a: `La escala tiene 9 tramos, del 5% al 35%, que se aplican sobre la ganancia neta imponible del año. Los primeros ${formatARS(ESCALA_GANANCIAS[0].hasta ?? 0, 0)} pagan el 5%. Desde ${formatARS(ESCALA_GANANCIAS[4].desde, 0)} la alícuota es 19%. Y desde ${formatARS(ESCALA_GANANCIAS[8].desde, 0)} se paga el 35% sobre lo que pase de ahí. Las deducciones (mínimo no imponible, especial y por familia) bajan la base antes de aplicar los tramos.`,
   },
   {
@@ -60,13 +62,15 @@ const faqs = [
 ];
 
 export default function GananciasPage() {
+  const pisoGanancias = formatARS(pisoBrutoGanancias(), 0);
+  const faqs = crearFaqs(pisoGanancias);
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
       ORGANIZACION,
       {
         "@type": "WebApplication",
-        name: "Calculadora de Ganancias 4ta Categoría 2026",
+        name: `Calculadora de Ganancias 4ta Categoría ${GANANCIAS_ANIO}`,
         url: "https://calcular.ar/ganancias",
         applicationCategory: "FinanceApplication",
         operatingSystem: "Web",
@@ -77,21 +81,21 @@ export default function GananciasPage() {
           "Tabla de 12 meses con SAC en junio y diciembre",
           "Cargas de familia: cónyuge e hijos",
           "Cuota sindical y otras deducciones",
-          "Escala art. 94 LIG, 2do semestre 2026",
+          `Escala art. 94 LIG, ${GANANCIAS_SEMESTRE}`,
         ],
       },
       articleSchema({
-        titulo: "Calculadora de Ganancias 4ta Categoría 2026: retención mes a mes",
+        titulo: `Calculadora de Ganancias 4ta Categoría ${GANANCIAS_ANIO}: retención mes a mes`,
         descripcion:
-          "Herramienta gratuita que calcula la retención mensual de Ganancias 4ta categoría usando el método acumulado oficial (RG ARCA 5008), con la escala y deducciones del 2do semestre 2026.",
+          `Herramienta gratuita que calcula la retención mensual de Ganancias 4ta categoría usando el método acumulado oficial (RG ARCA 5008), con la escala y deducciones del ${GANANCIAS_SEMESTRE}.`,
         url: "/ganancias",
         modificado: "2026-06-15",
         publicado: "2026-06-15",
       }),
       datasetSchema({
-        nombre: "Escala art. 94 LIG: Ganancias 4ta categoría, 2do semestre 2026",
+        nombre: `Escala art. 94 LIG: Ganancias 4ta categoría, ${GANANCIAS_SEMESTRE}`,
         descripcion:
-          "Tabla de 9 tramos de la escala progresiva del impuesto a las Ganancias 4ta categoría para el segundo semestre 2026, con alícuotas del 5% al 35% y montos fijos por tramo.",
+          `Tabla de 9 tramos de la escala progresiva del impuesto a las Ganancias 4ta categoría para el ${GANANCIAS_SEMESTRE}, con alícuotas del 5% al 35% y montos fijos por tramo.`,
         url: "/ganancias",
         modificado: "2026-06-15",
         fuenteNombre: GANANCIAS_FUENTES.escala.nombre,
@@ -115,7 +119,7 @@ export default function GananciasPage() {
       <article className="space-y-8">
         <header className="space-y-3">
           <h1 className="text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl">
-            Calculadora de Ganancias 4ª categoría 2026
+            Calculadora de Ganancias 4ª categoría {GANANCIAS_ANIO}
           </h1>
           <p className="text-lg text-zinc-600">
             Cuánto te retienen de verdad cada mes, con el método acumulado oficial (RG ARCA 5008)
@@ -124,14 +128,14 @@ export default function GananciasPage() {
 
         <RespuestaPrimero actualizado={ACTUALIZADO_EL}>
           <p>
-            Si tu sueldo bruto pasa de <strong>unos $2.800.000</strong> por mes (soltero sin
+            Si tu sueldo bruto pasa de <strong>unos {pisoGanancias}</strong> por mes (soltero sin
             hijos), tu empleador te retiene Ganancias con el <strong>método acumulado</strong>:
             suma lo que ganaste desde enero, aplica la escala del <strong>5% al 35%</strong> y
             retiene la diferencia con los meses anteriores. Por eso en{" "}
             <strong>junio y diciembre</strong> el descuento sube: se suma el aguinaldo (SAC).
           </p>
           <p>
-            Con la escala del 2do semestre 2026, un empleado soltero sin hijos con $5.000.000 de
+            Con la escala del {GANANCIAS_SEMESTRE}, un empleado soltero sin hijos con $5.000.000 de
             bruto paga <strong>unos $283.000</strong> de Ganancias en los meses sin aguinaldo y{" "}
             <strong>unos $760.000</strong> en junio y diciembre. En el año son{" "}
             <strong>unos $4.350.000</strong>: cerca del 6,7% de todo lo que cobra en el año, aguinaldo
@@ -174,7 +178,7 @@ export default function GananciasPage() {
             <p>
               Resultado: en los <strong>meses normales la retención es pareja</strong>, y en los
               meses de aguinaldo hay un pico, porque el aguinaldo agranda la base pero la cuenta lo
-              "reparte" entre menos meses.
+              «reparte» entre menos meses.
             </p>
           </div>
         </section>
@@ -245,7 +249,7 @@ export default function GananciasPage() {
         <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
           <h2 className="font-semibold text-zinc-900">¿Liquidás sueldos de empleados de comercio?</h2>
           <p className="mt-2 text-sm text-zinc-700">
-            La <strong>Planilla de Sueldos Comercio 2026</strong> trae la escala del CCT 130/75
+            La <strong>Planilla de sueldos de Comercio</strong> trae la escala del CCT 130/75
             adentro y calcula la retención de Ganancias, las horas extras y la jornada parcial. Todo
             en Excel, con actualización automática por paritaria.
           </p>
@@ -253,7 +257,7 @@ export default function GananciasPage() {
             href="/planillas"
             className="mt-4 inline-block rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
           >
-            Ver Planilla de Sueldos Comercio 2026 →
+            Ver la planilla de Comercio →
           </Link>
         </section>
 
@@ -290,7 +294,7 @@ export default function GananciasPage() {
               className="group rounded-xl border border-zinc-200 bg-white p-4 hover:border-emerald-400 hover:shadow-sm"
             >
               <p className="font-semibold text-zinc-900 group-hover:text-emerald-700">
-                Escala Salarial Comercio 2026
+                Escala Salarial Comercio {anioAR()}
               </p>
               <p className="mt-1 text-sm text-zinc-600">
                 CCT 130/75 con antigüedad y jornada reducida: todos los valores de la paritaria.
@@ -326,7 +330,7 @@ export default function GananciasPage() {
                 Calculadora de Monotributo
               </p>
               <p className="mt-1 text-sm text-zinc-600">
-                Qué categoría te corresponde y cuánto pagás, con las escalas 2026 actualizadas.
+                Qué categoría te corresponde y cuánto pagás, con las escalas {anioAR()} actualizadas.
               </p>
             </Link>
             <Link

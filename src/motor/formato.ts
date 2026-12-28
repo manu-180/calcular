@@ -27,7 +27,9 @@ function fechaFmt(locale: string, opciones: Intl.DateTimeFormatOptions): Intl.Da
 // Monedas cuyo uso real no coincide con Intl. El dram tiene dos decimales en CLDR, pero nóminas, facturas y
 // precios no llevan luma: sin esto la tabla y las universales de Armenia decían «75 000,00 ֏». Va por moneda
 // y no por mercado.redondeo porque ese camino también cambiaría pk (PKR) y uz (UZS), hoy publicados.
-const DECIMALES_DE_USO: Readonly<Partial<Record<Moneda, number>>> = { AMD: 0 };
+// El forint va fijo porque CLDR 47 (Node 22.17) le puso dos decimales y otras versiones no: sin esto el servidor y
+// el navegador podían mostrar distinto el mismo precio.
+const DECIMALES_DE_USO: Readonly<Partial<Record<Moneda, number>>> = { AMD: 0, HUF: 0 };
 
 export function decimalesDeMoneda(moneda: Moneda, locale: string): number {
   return DECIMALES_DE_USO[moneda] ?? numero(locale, { style: "currency", currency: moneda }).resolvedOptions().maximumFractionDigits ?? 2;

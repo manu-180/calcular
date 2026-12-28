@@ -14,24 +14,27 @@ import {
   MESES_PISO_ART22,
   VIGENCIA_REFORMA,
 } from "@/data/trabajo-agrario";
+import { anioAR } from "@/lib/hoy";
 
-export const metadata: Metadata = {
-  title: "Despido de trabajador rural: liquidación 2026",
-  description: `El período de prueba rural pasó a ${MESES_PERIODO_PRUEBA_AGRARIO} meses y desapareció el permanente discontinuo. Calculá la liquidación del peón rural con el régimen agrario vigente.`,
-  alternates: { canonical: "/despido-trabajador-rural" },
-  openGraph: {
-    title: "Trabajo rural: el período de prueba pasó de cero a ocho meses",
-    description: `El art. ${ARTICULOS_REFORMA.art16} de la Ley 27.802 fijó el período de prueba agrario en ${MESES_PERIODO_PRUEBA_AGRARIO} meses y el art. ${ARTICULOS_REFORMA.derogatorio} derogó la figura del trabajador permanente discontinuo. Lo que quedó intacto: el piso de ${MESES_PISO_ART22} meses del art. 22.`,
-    url: "https://calcular.ar/despido-trabajador-rural",
-    images: [
-      {
-        url: "/og?t=Despido%20del%20trabajador%20rural&s=8%20meses%20de%20prueba%20y%20un%20piso%20de%202%20sueldos",
-        width: 1200,
-        height: 630,
-      },
-    ],
-  },
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Despido de trabajador rural: liquidación ${anioAR()}`,
+    description: `El período de prueba rural pasó a ${MESES_PERIODO_PRUEBA_AGRARIO} meses y desapareció el permanente discontinuo. Calculá la liquidación del peón rural con el régimen agrario vigente.`,
+    alternates: { canonical: "/despido-trabajador-rural" },
+    openGraph: {
+      title: "Trabajo rural: el período de prueba pasó de cero a ocho meses",
+      description: `El art. ${ARTICULOS_REFORMA.art16} de la Ley 27.802 fijó el período de prueba agrario en ${MESES_PERIODO_PRUEBA_AGRARIO} meses y el art. ${ARTICULOS_REFORMA.derogatorio} derogó la figura del trabajador permanente discontinuo. Lo que quedó intacto: el piso de ${MESES_PISO_ART22} meses del art. 22.`,
+      url: "https://calcular.ar/despido-trabajador-rural",
+      images: [
+        {
+          url: "/og?t=Despido%20del%20trabajador%20rural&s=8%20meses%20de%20prueba%20y%20un%20piso%20de%202%20sueldos",
+          width: 1200,
+          height: 630,
+        },
+      ],
+    },
+  };
+}
 
 const faqs = [
   {

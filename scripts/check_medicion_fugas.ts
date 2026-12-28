@@ -19,6 +19,7 @@ import {
   type Experimento,
 } from "../src/lib/experimentos";
 import { analizar, betaBinomial, wilson } from "../src/lib/medicion/fugas";
+import { claveCampo, cuentaComoRabia, sinValor } from "../src/lib/rastreo";
 
 let fallas = 0;
 let total = 0;
@@ -165,6 +166,41 @@ prueba("analizar ordena fugas por gente perdida y no alarma con muestras chicas"
   const uso = r.fugas.filter((f) => f.paso === "uso");
   assert.equal(uso[0]?.path, "/a");
   assert.ok(!r.fugas.some((f) => f.path === "/chica"), "una página con 8 vistas no genera fuga");
+});
+
+// El 25/12/2026, 55 de los 119 casos de rabia del sitio eran la barra de desplazamiento: en Chrome sus
+// clics llegan con <html> de destino. En /inflacion/alquiler eran 22 de 29.
+prueba("la barra de desplazamiento y los campos no cuentan como rabia", () => {
+  const elemento = (tagName: string, dentroDe: string[] = []) =>
+    ({ tagName, closest: (s: string) => (s.split(",").some((x) => dentroDe.includes(x)) ? {} : null) }) as unknown as Element;
+  assert.equal(cuentaComoRabia(elemento("HTML")), false);
+  assert.equal(cuentaComoRabia(elemento("SPAN", ["label"])), false);
+  assert.equal(cuentaComoRabia(elemento("BUTTON", ["[data-repetible]"])), false);
+  assert.equal(cuentaComoRabia(null), false);
+  assert.equal(cuentaComoRabia(elemento("BUTTON")), true);
+  assert.equal(cuentaComoRabia(elemento("BODY")), true);
+});
+
+prueba("el nombre del campo sale sin el valor que muestra al lado", () => {
+  assert.equal(sinValor("Horas por semana:  10"), "Horas por semana");
+  assert.equal(sinValor("¿Cuántos días querés tomarte antes del parto? 45"), "¿Cuántos días querés tomarte antes del parto?");
+  assert.equal(sinValor("Aumento: 12,5 %"), "Aumento");
+  for (const igual of ["Sueldo bruto", "Hijo 1", "Horas extras al 50%", "Sueldo de enero 2027"]) assert.equal(sinValor(igual), igual);
+});
+
+prueba("de una lista de opciones se guarda la pregunta, no la respuesta elegida", () => {
+  const opcion = (grupo: string | null) =>
+    ({
+      type: "radio",
+      name: "modalidad",
+      id: "",
+      tagName: "INPUT",
+      labels: [{ textContent: "Sin retiro" }],
+      getAttribute: () => null,
+      closest: (s: string) => (s === "fieldset" && grupo ? { querySelector: () => ({ textContent: grupo }) } : null),
+    }) as unknown as HTMLInputElement;
+  assert.equal(claveCampo(opcion("Modalidad")), "Modalidad");
+  assert.equal(claveCampo(opcion(null)), "Sin retiro");
 });
 
 // El paso «resultado» se detecta en la región aria-live de <main> (src/lib/rastreo.ts). Una calculadora

@@ -89,7 +89,7 @@ export function calcularAportes(entrada: EntradaAportes): ResultadoAportes {
     if (faltaParaObraSocial > 0) {
       avisos.push({
         tono: "atencion",
-        texto: `El empleador paga lo que corresponde por ${horas} horas semanales, pero con este rango el aporte de obra social NO alcanza el piso: faltan ${pesos(faltaParaObraSocial)} por mes para llegar a la cuota de la categoría de 16 o más horas, que es la que habilita las prestaciones. ${REGLAS_APORTES.pisoObraSocial}`,
+        texto: `Con ${rango === "menos-12" ? "menos de 12" : "menos de 16"} horas por semana el empleador está en regla, pero el aporte de obra social no alcanza el piso: faltan ${pesos(faltaParaObraSocial)} por mes para llegar a la cuota de la categoría de 16 o más horas, que es la que habilita las prestaciones. ${REGLAS_APORTES.pisoObraSocial}`,
       });
     }
     if (faltaParaJubilacion > 0) {

@@ -13,6 +13,8 @@ import { MESES_PREVISIONALES } from "../data/prestaciones";
 import { ASIGNACIONES_ULTIMA_CARGADA } from "../data/asignaciones";
 import { APORTES_FUENTES, TABLA_APORTES, VIGENCIA_APORTES } from "../data/aportes-casas-particulares";
 import { UMA_VIGENTE } from "../data/uma";
+import { VIGENCIA } from "../data/monotributo";
+import { ESCALA_ANTERIOR, ESCALA_PROXIMA, ESCALA_VIGENTE } from "../data/monotributo-escala";
 import { formatARS, formatPct } from "./formato";
 import { mesConAnio, nombreDeMes, type Novedad } from "./novedades";
 
@@ -155,6 +157,24 @@ function uma(): Candidata[] {
   }];
 }
 
+function monotributo(): Candidata[] {
+  const [antes, nueva] = ESCALA_PROXIMA ? [ESCALA_VIGENTE, ESCALA_PROXIMA] : [ESCALA_ANTERIOR, ESCALA_VIGENTE];
+  const periodo = nueva.desde.slice(0, 7);
+  const [a, k] = [nueva.categorias[0], nueva.categorias[nueva.categorias.length - 1]];
+  const suba = (k.ingresosBrutosMax / antes.categorias[antes.categorias.length - 1].ingresosBrutosMax - 1) * 100;
+  return [{
+    id: `monotributo-${periodo}`,
+    serie: "monotributo",
+    organismo: "ARCA",
+    tipo: "dato",
+    rigeDesde: nueva.desde,
+    titulo: `Monotributo de ${nombreDeMes(periodo)}: sube ${formatPct(suba, 2)}`,
+    detalle: `ARCA publicó las cuotas y los topes que rigen desde ${mesConAnio(periodo)}. En servicios, la categoría A paga ${pesosRedondos(a.totalServicios)} por mes y puede facturar hasta ${pesosRedondos(a.ingresosBrutosMax)} en doce meses.`,
+    fuente: { nombre: "ARCA · Categorías del monotributo", url: VIGENCIA.fuenteUrl },
+    rutas: ["/monotributo/aumento", "/monotributo", "/monotributo/categorias", "/monotributo/recategorizacion"],
+  }];
+}
+
 export function novedadesDeLosDatos(): Candidata[] {
-  return [...ipc(), ...canastaBasica(), ...canastaCrianza(), ...previsional(), ...asignaciones(), ...aportesCasas(), ...uma()];
+  return [...ipc(), ...canastaBasica(), ...canastaCrianza(), ...previsional(), ...asignaciones(), ...aportesCasas(), ...uma(), ...monotributo()];
 }

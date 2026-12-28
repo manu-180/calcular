@@ -13,6 +13,7 @@ import {
 } from "@/data/canasta-crianza";
 import { IPC_SERIE } from "@/data/ipc-serie";
 import { formatARS } from "@/lib/formato";
+import { anioAR } from "@/lib/hoy";
 
 const PUBLICADO = "1 de agosto de 2026";
 const SLUG = "/blog/cuanto-cuesta-criar-un-hijo-argentina";
@@ -132,22 +133,24 @@ const crianzaAtrasoVsIpc =
 const bolsilloPromedio =
   filasUltimo.reduce((a, f) => a + f.bienes, 0) / filasUltimo.length;
 
-export const metadata: Metadata = {
-  title: "Cuánto cuesta criar un hijo en Argentina 2026 (INDEC)",
-  description:
-    "La canasta de crianza del INDEC tramo por tramo: qué parte es gasto y qué parte es tiempo de cuidado, con la serie completa desde 2020.",
-  alternates: { canonical: SLUG },
-  openGraph: {
-    type: "article",
-    images: [
-      {
-        url: `/og?t=${encodeURIComponent("Cuánto cuesta criar un hijo")}&s=${encodeURIComponent(`Canasta de crianza del INDEC · ${ULT.etiqueta}`)}`,
-        width: 1200,
-        height: 630,
-      },
-    ],
-  },
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Cuánto cuesta criar un hijo en Argentina ${anioAR()} (INDEC)`,
+    description:
+      "La canasta de crianza del INDEC tramo por tramo: qué parte es gasto y qué parte es tiempo de cuidado, con la serie completa desde 2020.",
+    alternates: { canonical: SLUG },
+    openGraph: {
+      type: "article",
+      images: [
+        {
+          url: `/og?t=${encodeURIComponent("Cuánto cuesta criar un hijo")}&s=${encodeURIComponent(`Canasta de crianza del INDEC · ${ULT.etiqueta}`)}`,
+          width: 1200,
+          height: 630,
+        },
+      ],
+    },
+  };
+}
 
 const faqs = [
   {
@@ -193,7 +196,7 @@ export default function Post() {
     "@graph": [
       ORGANIZACION,
       articleSchema({
-        titulo: "Cuánto cuesta criar un hijo en Argentina 2026 (INDEC)",
+        titulo: `Cuánto cuesta criar un hijo en Argentina ${anioAR()} (INDEC)`,
         descripcion:
           "La canasta de crianza del INDEC por tramo de edad, separada en bienes y servicios (lo que se paga) y tiempo de cuidado (lo que se aporta), con la serie completa desde 2020 comparada contra el IPC.",
         url: SLUG,

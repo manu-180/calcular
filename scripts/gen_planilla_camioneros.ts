@@ -21,8 +21,9 @@ import {
   ESCALAS_POR_MES,
   MESES_CAMIONEROS,
 } from "../src/data/convenios/camioneros";
-import { AGUINALDO_FUENTES, APORTES_PERSONALES, SEMESTRES_2026 } from "../src/data/aguinaldo";
+import { AGUINALDO_FUENTES, APORTES_PERSONALES, semestresDe } from "../src/data/aguinaldo";
 import { diasInclusivos } from "../src/lib/aguinaldo";
+import { anioAR, periodoActualAR, periodoDeMes, vigenteEn } from "../src/lib/hoy";
 import { VIATICOS_CAMIONEROS, ZONAS_CAMIONEROS } from "../src/components/camioneros/viaticos";
 import {
   ARS_FMT,
@@ -47,7 +48,7 @@ export const HOJAS_CAMIONEROS = {
   nomina: "Nómina",
   recibo: "Recibo",
   sac: "SAC (Aguinaldo)",
-  escala: "Escala 2026",
+  escala: "Escala por mes",
   fuentes: "Fuentes",
 } as const;
 
@@ -172,7 +173,7 @@ function referencia(ws: ExcelJS.Worksheet, ref: string, texto: string): void {
 function buildInstrucciones(wb: ExcelJS.Workbook) {
   const ws = wb.addWorksheet(HOJAS_CAMIONEROS.instrucciones, { properties: { tabColor: { argb: "FFEF6C00" } } });
   ws.columns = [{ width: 4 }, { width: 108 }];
-  titulo(ws, "A1:B1", "Planilla de sueldos Camioneros 2026 — cómo usarla", "FFEF6C00");
+  titulo(ws, "A1:B1", "Planilla de sueldos Camioneros: cómo usarla", "FFEF6C00");
 
   const pasos: [string, string][] = [
     ["1", "En «Liquidador» elegí categoría, mes, años de antigüedad y zona. Si el chofer viajó, cargá los kilómetros, las comidas, los viáticos especiales y las pernoctadas del mes."],
@@ -180,7 +181,7 @@ function buildInstrucciones(wb: ExcelJS.Workbook) {
     ["3", "«Nómina» liquida a toda la flota en una sola hoja: un trabajador por fila, con el mismo mes del Liquidador. Abajo tenés los totales del mes."],
     ["4", "«Recibo» toma lo del Liquidador y queda listo para imprimir en A4. Los datos de la empresa y del trabajador se escriben acá y no salen de tu computadora."],
     ["5", "«SAC (Aguinaldo)» calcula el medio aguinaldo con el mejor mes del semestre, proporcional si trabajó menos tiempo."],
-    ["6", "«Escala 2026» tiene los básicos firmados mes por mes y «Fuentes» el PDF oficial de cada uno. Si alguien te discute un número, ahí está el documento."],
+    ["6", "«Escala por mes» tiene los básicos firmados mes por mes y «Fuentes» el PDF oficial de cada uno. Si alguien te discute un número, ahí está el documento."],
   ];
   pasos.forEach(([n, t], i) => {
     const r = 3 + i;
@@ -231,12 +232,12 @@ function buildInstrucciones(wb: ExcelJS.Workbook) {
   ws.getRow(r).height = 30;
 }
 
-// ─── Escala 2026 ─────────────────────────────────────────────────────────────
+// ─── Escala por mes ─────────────────────────────────────────────────────────────
 
 function buildEscala(wb: ExcelJS.Workbook) {
   const ws = wb.addWorksheet(ESC, { properties: { tabColor: { argb: "FF1565C0" } } });
   ws.columns = [{ width: 32 }, ...MESES_CAMIONEROS.map(() => ({ width: 16 }))];
-  titulo(ws, `A1:${L_MES_FIN}1`, "Básicos mensuales oficiales — CCT 40/89 (planillas firmadas FADEEAC)", "FF1565C0");
+  titulo(ws, `A1:${L_MES_FIN}1`, "Básicos mensuales oficiales, CCT 40/89 (planillas firmadas FADEEAC)", "FF1565C0");
 
   ["Categoría", ...MESES_CAMIONEROS.map((m) => m.etiqueta)].forEach((h, i) => {
     const c = ws.getCell(FILA_ESC_HEADER, i + 1);
@@ -281,7 +282,7 @@ function buildEscala(wb: ExcelJS.Workbook) {
 function buildLiquidador(wb: ExcelJS.Workbook) {
   const ws = wb.addWorksheet(HOJAS_CAMIONEROS.liquidador, { properties: { tabColor: { argb: "FF1B5E20" } } });
   ws.columns = [{ width: 46 }, { width: 22 }, { width: 46 }, { width: 14 }];
-  titulo(ws, "A1:C1", "Liquidación de sueldo — Camioneros (CCT 40/89)", "FF1B5E20");
+  titulo(ws, "A1:C1", "Liquidación de sueldo: Camioneros (CCT 40/89)", "FF1B5E20");
 
   ws.mergeCells("A2:C2");
   const sub = ws.getCell("A2");
@@ -301,7 +302,7 @@ function buildLiquidador(wb: ExcelJS.Workbook) {
     "Elegí una categoría de la lista.",
   );
   celdaEtiqueta(ws, "A6", "Mes a liquidar");
-  celdaInput(ws, C.mes, ULTIMO_MES.etiqueta).dataValidation = desplegable(
+  celdaInput(ws, C.mes, vigenteEn(MESES_CAMIONEROS, periodoDeMes).etiqueta).dataValidation = desplegable(
     MESES_CAMIONEROS.map((m) => m.etiqueta),
     "Elegí un mes de la lista.",
   );
@@ -318,8 +319,8 @@ function buildLiquidador(wb: ExcelJS.Workbook) {
   ws.getRow(9).height = 6;
   bandaSeccion(ws, "A10:B10", "VIAJES Y ADICIONALES DEL MES (en cero si no viajó)");
   const entradas: [string, string, string, ExcelJS.DataValidation, string][] = [
-    [V.kmHorasExtra, "Km recorridos — horas extra por km", "Ítem 4.2.3 · remunerativo", rangoNum(0, 100000, false, "Kilómetros del mes, de 0 a 100.000."), "#,##0"],
-    [V.kmViatico, "Km recorridos — viático por km", `Ítem 4.2.4 · no remunerativo · mínimo ${VIATICOS_CAMIONEROS.kmMinimoPorDia} km por día de viaje`, rangoNum(0, 100000, false, "Kilómetros del mes, de 0 a 100.000."), "#,##0"],
+    [V.kmHorasExtra, "Km recorridos: horas extra por km", "Ítem 4.2.3 · remunerativo", rangoNum(0, 100000, false, "Kilómetros del mes, de 0 a 100.000."), "#,##0"],
+    [V.kmViatico, "Km recorridos: viático por km", `Ítem 4.2.4 · no remunerativo · mínimo ${VIATICOS_CAMIONEROS.kmMinimoPorDia} km por día de viaje`, rangoNum(0, 100000, false, "Kilómetros del mes, de 0 a 100.000."), "#,##0"],
     [V.comidas, "Comidas", "Ítem 4.1.12 · no remunerativo", rangoNum(0, 100, true, "Cantidad de comidas del mes, de 0 a 100."), "0"],
     [V.viaticosEspeciales, "Viáticos especiales", "Ítem 4.1.13 · no remunerativo", rangoNum(0, 100, true, "Cantidad del mes, de 0 a 100."), "0"],
     [V.pernoctadas, "Pernoctadas", "Ítem 4.1.14 · no remunerativo", rangoNum(0, 31, true, "Noches del mes, de 0 a 31."), "0"],
@@ -347,7 +348,7 @@ function buildLiquidador(wb: ExcelJS.Workbook) {
   celdaResultado(ws, 22, "Antigüedad", `(${L.basico}+${L.horasExtraKm}+${L.otrosRem})*${TASA_ANTIG}*${C.antiguedad}`, { formato: ARS_FMT_DEC });
   celdaResultado(ws, 23, "TOTAL REMUNERATIVO (bruto)", `${L.basico}+${L.horasExtraKm}+${L.otrosRem}+${L.antiguedad}`, { total: true, formato: ARS_FMT_DEC });
   celdaResultado(ws, 24, `Jubilación (${T_JUB * 100}%)`, `-${C.bruto}*${T_JUB}`, { formato: ARS_FMT_DEC });
-  celdaResultado(ws, 25, `PAMI — Ley 19.032 (${T_PAMI * 100}%)`, `-${C.bruto}*${T_PAMI}`, { formato: ARS_FMT_DEC });
+  celdaResultado(ws, 25, `PAMI (Ley 19.032, ${T_PAMI * 100}%)`, `-${C.bruto}*${T_PAMI}`, { formato: ARS_FMT_DEC });
   celdaResultado(ws, 26, `Obra social (${T_OS * 100}%)`, `-${C.bruto}*${T_OS}`, { formato: ARS_FMT_DEC });
   celdaResultado(ws, 27, "NETO DE HABERES", `${C.bruto}+${L.jubilacion}+${L.pami}+${L.obraSocial}`, { total: true, formato: ARS_FMT_DEC });
   celdaResultado(
@@ -418,7 +419,7 @@ function buildNomina(wb: ExcelJS.Workbook) {
     [K.coef, "coef", 6],
   ];
   ws.columns = encabezados.map(([, , w]) => ({ width: w }));
-  titulo(ws, `A1:${K.aCobrar}1`, "Nómina del mes — toda la flota en una hoja", "FF2E7D32");
+  titulo(ws, `A1:${K.aCobrar}1`, "Nómina del mes: toda la flota en una hoja", "FF2E7D32");
 
   celdaEtiqueta(ws, "A2", "Mes liquidado");
   const mes = ws.getCell("B2");
@@ -514,7 +515,7 @@ function buildRecibo(wb: ExcelJS.Workbook) {
     pageSetup: { paperSize: 9, orientation: "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 1 },
   });
   ws.columns = [{ width: 40 }, { width: 12 }, { width: 18 }, { width: 18 }, { width: 18 }];
-  titulo(ws, "A1:E1", "Recibo de haberes — CCT 40/89 Camioneros", "FF455A64");
+  titulo(ws, "A1:E1", "Recibo de haberes: CCT 40/89 Camioneros", "FF455A64");
   nota(ws, "A2:E2", "Se completa solo con el Liquidador. Los datos de la empresa y del trabajador se escriben una vez acá: no salen de tu computadora.");
 
   const C = CELDAS_CAMIONEROS;
@@ -634,7 +635,7 @@ function buildRecibo(wb: ExcelJS.Workbook) {
 
 // ─── SAC ─────────────────────────────────────────────────────────────────────
 
-export const SEMESTRES_PLANILLA = SEMESTRES_2026.map((s) => ({
+export const SEMESTRES_PLANILLA = semestresDe(anioAR()).map((s) => ({
   id: s.id,
   etiqueta: s.etiqueta,
   dias: diasInclusivos(s.inicioISO, s.finISO),
@@ -645,16 +646,16 @@ export const SEMESTRES_PLANILLA = SEMESTRES_2026.map((s) => ({
 function buildSac(wb: ExcelJS.Workbook) {
   const ws = wb.addWorksheet(HOJAS_CAMIONEROS.sac, { properties: { tabColor: { argb: "FF6A1B9A" } } });
   ws.columns = [{ width: 50 }, { width: 22 }, { width: 44 }];
-  titulo(ws, "A1:C1", "Aguinaldo (SAC) — Ley 23.041 y arts. 121 a 123 LCT", "FF6A1B9A");
+  titulo(ws, "A1:C1", "Aguinaldo (SAC): Ley 23.041 y arts. 121 a 123 LCT", "FF6A1B9A");
 
   const [p, s] = SEMESTRES_PLANILLA;
   bandaSeccion(ws, "A3:B3", "DATOS DEL SEMESTRE");
   celdaEtiqueta(ws, "A4", "Semestre");
-  celdaInput(ws, SAC.semestre, s.etiqueta).dataValidation = desplegable([p.etiqueta, s.etiqueta], "Elegí el semestre.");
+  celdaInput(ws, SAC.semestre, (periodoActualAR().slice(5) <= "06" ? p : s).etiqueta).dataValidation = desplegable([p.etiqueta, s.etiqueta], "Elegí el semestre.");
   for (let i = 0; i < 6; i++) {
     const r = SAC.primerMes + i;
     const etq = ws.getCell(`A${r}`);
-    etq.value = { formula: `IF(${SAC.semestre}="${p.etiqueta}","${p.meses[i]}","${s.meses[i]}")&" — total remunerativo"` };
+    etq.value = { formula: `IF(${SAC.semestre}="${p.etiqueta}","${p.meses[i]}","${s.meses[i]}")&": total remunerativo"` };
     etq.fill = S.label;
     etq.border = BORDE;
     etq.alignment = { horizontal: "left", indent: 1 };
@@ -696,7 +697,7 @@ function buildSac(wb: ExcelJS.Workbook) {
 export async function generarPlanillaCamioneros(): Promise<string> {
   const wb = new ExcelJS.Workbook();
   wb.creator = "CalculAR (calcular.ar)";
-  wb.title = "Planilla de sueldos Camioneros 2026 — CCT 40/89";
+  wb.title = "Planilla de sueldos Camioneros, CCT 40/89";
   wb.subject = "Liquidación de sueldos del transporte de cargas con las planillas firmadas de FADEEAC";
   wb.keywords = "camioneros, cct 40/89, fadeeac, sueldo, viáticos, kilómetros, planilla, liquidación";
 
@@ -710,8 +711,8 @@ export async function generarPlanillaCamioneros(): Promise<string> {
   hojaFuentes(
     wb,
     [
-      ...MESES_CAMIONEROS.map((m) => ({ nombre: `FADEEAC — planilla salarial firmada de ${m.etiqueta.toLowerCase()} (CCT 40/89)`, url: m.planillaOficial })),
-      { nombre: `Viáticos y adicionales (hoja 2 de la planilla de ${VIATICOS_CAMIONEROS.etiquetaMes.toLowerCase()}) — verificado el ${fechaDMA(VIATICOS_CAMIONEROS.consultadoEl)}`, url: VIATICOS_CAMIONEROS.planilla },
+      ...MESES_CAMIONEROS.map((m) => ({ nombre: `FADEEAC: planilla salarial firmada de ${m.etiqueta.toLowerCase()} (CCT 40/89)`, url: m.planillaOficial })),
+      { nombre: `Viáticos y adicionales (hoja 2 de la planilla de ${VIATICOS_CAMIONEROS.etiquetaMes.toLowerCase()}), verificado el ${fechaDMA(VIATICOS_CAMIONEROS.consultadoEl)}`, url: VIATICOS_CAMIONEROS.planilla },
       CAMIONEROS_FUENTES.acuerdo,
       CAMIONEROS_FUENTES.homologacion,
       CAMIONEROS_FUENTES.revision,

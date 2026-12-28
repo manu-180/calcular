@@ -10,15 +10,17 @@ import {
   UOCRA_HOMOLOGACIONES,
   UOCRA_PROXIMA_PARITARIA,
   ZONAS_UOCRA,
+  respaldoUocraDe,
 } from "@/data/convenios/uocra";
 import { formatARS } from "@/lib/formato";
 import { textoProximaParitaria } from "@/lib/convenios";
+import { comprobadoEnFuente } from "@/lib/datos-vivos/comprobado";
 import { datasetSchema, ORGANIZACION } from "@/lib/schema";
 import { RespuestaPrimero } from "@/components/RespuestaPrimero";
 import { SelloVerificado } from "@/components/SelloVerificado";
 import { EmailCapture } from "@/components/EmailCapture";
 import { calcularUocra } from "@/lib/convenios";
-import { hoyAR, periodoDeMes, vigenteEn } from "@/lib/hoy";
+import { anioAR, hoyAR, periodoDeMes, vigenteEn } from "@/lib/hoy";
 
 // El mes que se muestra es el que se liquida hoy (o el último cargado si la escala no llegó): así
 // la página no se queda anclada en un mes viejo cuando entra una escala nueva.
@@ -32,7 +34,8 @@ function datosDelMes() {
     zonaId: "a",
     horasMes: 190.67,
     conAsistencia: true,
-    conAporteSindical: false,
+    // Con el 2%, igual que la calculadora de esta página y la planilla: el afiliado también lo paga, dentro de su cuota.
+    conAporteSindical: true,
   })!;
   const SNR_OFICIAL_A = MES.snr.oficial.a;
   const TIENE_SNR = SNR_OFICIAL_A > 0;
@@ -41,23 +44,25 @@ function datosDelMes() {
 
 type DatosDelMes = ReturnType<typeof datosDelMes>;
 
-export const metadata: Metadata = {
-  title: "Sueldos UOCRA 2026: jornales por categoría y zona",
-  description:
-    "Jornales oficiales de UOCRA (CCT 76/75) por categoría y zona, de jornal a sueldo mensual con asistencia perfecta y suma no remunerativa.",
-  alternates: { canonical: "/convenios/uocra" },
-  openGraph: {
-    images: [
-      {
-        url: `/og?t=${encodeURIComponent("Sueldos UOCRA 2026")}&s=${encodeURIComponent("Jornales por zona y categoría (CCT 76/75)")}`,
-        width: 1200,
-        height: 630,
-      },
-    ],
-  },
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: `Sueldos UOCRA ${anioAR()}: jornales por categoría y zona`,
+    description:
+      "Jornales oficiales de UOCRA (CCT 76/75) por categoría y zona, de jornal a sueldo mensual con asistencia perfecta y suma no remunerativa.",
+    alternates: { canonical: "/convenios/uocra" },
+    openGraph: {
+      images: [
+        {
+          url: `/og?t=${encodeURIComponent(`Sueldos UOCRA ${anioAR()}`)}&s=${encodeURIComponent("Jornales por zona y categoría (CCT 76/75)")}`,
+          width: 1200,
+          height: 630,
+        },
+      ],
+    },
+  };
+}
 
-const crearFaqs = ({ MES, MES_TXT, ULTIMO, OFICIAL_A, SNR_OFICIAL_A, TIENE_SNR }: DatosDelMes) => [
+const crearFaqs = ({ MES, MES_TXT, ULTIMO, OFICIAL_A, SNR_OFICIAL_A, TIENE_SNR }: DatosDelMes, comprobadoEl: string) => [
   {
     q: `¿Cuánto cobra un oficial de la construcción en ${MES_TXT}?`,
     a:
@@ -82,7 +87,7 @@ const crearFaqs = ({ MES, MES_TXT, ULTIMO, OFICIAL_A, SNR_OFICIAL_A, TIENE_SNR }
   },
   {
     q: "¿Qué es la suma no remunerativa (SNR) que figura en los acuerdos?",
-    a: "Es un monto fijo por categoría y zona que vino con los aumentos de abril a julio de 2026. Se paga la mitad con cada quincena y solo descuenta el aporte a la obra social (3%). Es transitoria: en agosto de 2026 pasó al básico, y el tramo de septiembre a noviembre ya no la trae.",
+    a: "Es un monto fijo por categoría y zona que vino con los aumentos de abril a julio de 2026. Se paga la mitad con cada quincena y solo descuenta el aporte a la obra social (3%). Fue transitoria: en agosto de 2026 pasó al básico, y desde entonces los acuerdos ya no la traen.",
   },
   {
     q: "¿En la construcción se cobra antigüedad?",
@@ -95,8 +100,8 @@ const crearFaqs = ({ MES, MES_TXT, ULTIMO, OFICIAL_A, SNR_OFICIAL_A, TIENE_SNR }
   {
     q: "¿Cuándo es el próximo aumento de UOCRA?",
     a:
-      `El acuerdo del 21/9/2026 (tercer tramo de la paritaria de abril 2026 a marzo 2027) fija +1,9% en septiembre, +1,8% en octubre y +1,7% en noviembre, acumulativos y sin suma no remunerativa. La escala está cargada hasta ${ULTIMO.etiqueta.toLowerCase()}. ` +
-      `${textoProximaParitaria(UOCRA_PROXIMA_PARITARIA, hoyAR())} Cuando se firme y se publique la tabla, la cargamos acá.`,
+      `El último acuerdo se firmó el 15/12/2026 (cuarto tramo de la paritaria de abril 2026 a marzo 2027): +2% en diciembre, +1,8% en enero y +1,8% en febrero, acumulativos y sin suma no remunerativa. La escala está cargada hasta ${ULTIMO.etiqueta.toLowerCase()}. ` +
+      `${textoProximaParitaria(UOCRA_PROXIMA_PARITARIA, hoyAR(), comprobadoEl)} Cuando se firme y se publique la tabla, la cargamos acá.`,
   },
   {
     q: "¿El sereno cómo cobra?",
@@ -112,10 +117,12 @@ const crearFaqs = ({ MES, MES_TXT, ULTIMO, OFICIAL_A, SNR_OFICIAL_A, TIENE_SNR }
   },
 ];
 
-export default function UocraPage() {
+export default async function UocraPage() {
+  const comprobadoEl = await comprobadoEnFuente("convenio-uocra", UOCRA_PROXIMA_PARITARIA.comprobadoEl);
   const datos = datosDelMes();
   const { MES, MES_TXT, ULTIMO, OFICIAL_A, TIENE_SNR } = datos;
-  const faqs = crearFaqs(datos);
+  const respaldo = respaldoUocraDe(MES);
+  const faqs = crearFaqs(datos, comprobadoEl);
   const catsJornal = CATEGORIAS_UOCRA.filter((c) => !c.mensual);
   const sereno = CATEGORIAS_UOCRA.find((c) => c.mensual)!;
 
@@ -124,16 +131,17 @@ export default function UocraPage() {
     "@graph": [
       ORGANIZACION,
       datasetSchema({
-        nombre: "Escala salarial UOCRA 2026 (CCT 76/75)",
+        nombre: `Escala salarial UOCRA ${anioAR()} (CCT 76/75)`,
         descripcion:
           `Jornales por categoría y zona del CCT 76/75 (construcción), de ${MESES_UOCRA[0].etiqueta.toLowerCase()} a ${ULTIMO.etiqueta.toLowerCase()}, con asistencia perfecta y suma no remunerativa, verificados contra los acuerdos firmados UOCRA-CAMARCO.`,
         url: "/convenios/uocra",
-        modificado: "2026-09-28",
-        fuenteNombre: UOCRA_HOMOLOGACIONES.tramo3,
+        modificado: "2026-12-23",
+        fuenteNombre: respaldo.fuentes[0].nombre,
+        fuenteUrl: respaldo.fuentes[0].url,
       }),
       {
         "@type": "WebApplication",
-        name: "Calculadora de sueldo UOCRA 2026",
+        name: `Calculadora de sueldo UOCRA ${anioAR()}`,
         url: "https://calcular.ar/convenios/uocra",
         applicationCategory: "FinanceApplication",
         operatingSystem: "Web",
@@ -164,7 +172,7 @@ export default function UocraPage() {
           · UOCRA
         </p>
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
-          Sueldos de UOCRA 2026: jornales por categoría y zona (CCT 76/75)
+          Sueldos de UOCRA {anioAR()}: jornales por categoría y zona (CCT 76/75)
         </h1>
         <p className="text-zinc-600">
           Elegí tu categoría y tu zona y pasá del <strong>jornal por hora</strong> al{" "}
@@ -177,19 +185,19 @@ export default function UocraPage() {
 
       <SelloVerificado
         verificadoEl={UOCRA_FUENTES.consultadoEl}
-        fuente={UOCRA_FUENTES.acuerdoTramo3}
-        norma={`CCT 76/75 · ${UOCRA_HOMOLOGACIONES.tramo3}`}
+        fuente={respaldo.fuentes[0]}
+        norma={`CCT 76/75 · ${respaldo.homologacion}`}
       />
 
       <RespuestaPrimero actualizado={UOCRA_FUENTES.consultadoEl}>
         <p>
-          Un <strong>Oficial</strong> de la construcción (UOCRA, CCT 76/75) en Zona A cobra en
+          Un <strong>Oficial</strong> de la construcción (UOCRA, CCT 76/75) en Zona A cobra en{" "}
           {MES_TXT} un jornal de <strong>{formatARS(MES.jornales.oficial.a, 0)}/hora</strong>.
           Con jornada completa (190,67 hs por mes) y asistencia perfecta (+20%)
           {TIENE_SNR ? ", más la suma no remunerativa del mes," : ""} son{" "}
           <strong>unos {formatARS(OFICIAL_A.bruto, 0)} brutos</strong> y{" "}
           <strong>unos {formatARS(OFICIAL_A.neto, 0)} en mano</strong>. Los jornales cambian por
-          zona (de la A a la C Austral) y salen de los acuerdos homologados entre UOCRA y CAMARCO.
+          zona (de la A a la C Austral) y salen de los acuerdos firmados entre UOCRA y CAMARCO.
           En la construcción no hay antigüedad como porcentaje del sueldo: en su lugar está el
           fondo de cese laboral (Ley 22.250).
         </p>
@@ -310,16 +318,21 @@ export default function UocraPage() {
             <strong>+2,1% en junio, +2% en julio y +1,9% en agosto</strong>. Todos son
             acumulativos y vinieron con una SNR mensual, que en agosto pasó al básico. Los dos
             están homologados ({UOCRA_HOMOLOGACIONES.tramo1}; {UOCRA_HOMOLOGACIONES.tramo2}).
-            El tercer tramo, firmado el 21/9/2026 por UOCRA, CAMARCO y FAEC, da{" "}
-            <strong>+1,9% en septiembre, +1,8% en octubre y +1,7% en noviembre</strong>, sin SNR.
-            Mantiene el aporte solidario del 2% para los no afiliados.
+            El tercer tramo, firmado el 21/9/2026 por UOCRA, CAMARCO y FAEC, dio +1,9% en
+            septiembre, +1,8% en octubre y +1,7% en noviembre, ya sin SNR ({UOCRA_HOMOLOGACIONES.tramo3}).
+          </p>
+          <p>
+            El cuarto, firmado el <strong>15/12/2026</strong>, da{" "}
+            <strong>+2% en diciembre, +1,8% en enero y +1,8% en febrero de 2027</strong>. También es
+            acumulativo, no trae SNR y mantiene el aporte solidario del 2% para los no afiliados. Ya está
+            homologado ({UOCRA_HOMOLOGACIONES.tramo4}).
           </p>
           <p className="rounded-xl bg-white p-4 font-medium text-zinc-800 shadow-sm">
             Sueldo mensual ≈ jornal × horas del mes (190,67 hs la jornada completa) + 20% de
             asistencia perfecta + SNR del mes.
           </p>
           <p>
-            {textoProximaParitaria(UOCRA_PROXIMA_PARITARIA, hoyAR())} Cuando salga, cargamos
+            {textoProximaParitaria(UOCRA_PROXIMA_PARITARIA, hoyAR(), comprobadoEl)} Cuando salga, cargamos
             la escala acá desde el documento firmado.
           </p>
         </div>
@@ -328,8 +341,16 @@ export default function UocraPage() {
       <EmailCapture
         source="convenio-uocra"
         headline="Avisame cuando UOCRA firme la próxima paritaria"
-        subtext="Los jornales cambian varias veces por año. Esta página se actualiza el mismo día que sale el acuerdo con CAMARCO y te mandamos un mail, así no liquidás con la escala vieja. Sin spam."
+        subtext="Los jornales cambian varias veces por año. Cuando sale una escala nueva, te llega en el resumen de los lunes, así no liquidás con la vieja. Sin spam."
       />
+
+      <p className="text-sm text-zinc-600">
+        ¿Y los otros gremios? Mirá{" "}
+        <Link href="/paritarias" className="font-medium text-emerald-700 underline underline-offset-2">
+          qué aumento tiene cada uno, mes por mes
+        </Link>
+        .
+      </p>
 
       <section className="space-y-4">
         <h2 className="text-xl font-bold text-zinc-900">Preguntas frecuentes</h2>
@@ -352,6 +373,7 @@ export default function UocraPage() {
         <h2 className="text-base font-semibold text-zinc-900">Fuentes oficiales</h2>
         <ul className="space-y-1.5 text-sm text-zinc-600">
           {[
+            UOCRA_FUENTES.acuerdoTramo4,
             UOCRA_FUENTES.acuerdoTramo3,
             UOCRA_FUENTES.acuerdoTramo2,
             UOCRA_FUENTES.acuerdoTramo1,

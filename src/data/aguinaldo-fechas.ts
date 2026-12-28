@@ -1,46 +1,48 @@
-// Fechas de pago del medio aguinaldo (SAC 1ª cuota) 2026, por jurisdicción.
-// REGLA DE ORO: cada fila lleva su fuente y su estado. "oficial" = sitio del gobierno;
-// "anunciada" = medios de junio 2026 citando el anuncio oficial; "sin-anuncio" = nada al 12/6.
-// OJO con las trampas detectadas en el research: notas de gobiernos provinciales de 2024/2025
-// siguen rankeando (prensa.cba.gov.ar, rionegro.gov.ar, santafe.gob.ar) — NO usarlas.
-// Research completo: docs/research del repo (verificación 2026-06-12).
+// Fechas de pago del medio aguinaldo (SAC 2ª cuota) 2026, por jurisdicción.
+// Cada fila lleva su fuente y su estado. "oficial" = sitio del gobierno u organismo público;
+// "anunciada" = medios de diciembre 2026 citando el anuncio; "sin-anuncio" = no se encontró al 15/12.
+// Trampa: las notas de diciembre de 2024 y 2025 siguen rankeando con días parecidos (San Juan
+// "sábado 21" es de 2024, Entre Ríos y Catamarca "20" son de 2025). Mirar el año de la nota antes
+// de cargar una fecha.
 
-export const FECHAS_ACTUALIZADO_EL = "12 de junio de 2026";
+export const FECHAS_ACTUALIZADO_EL = "15 de diciembre de 2026";
 
-// Privados: art. 122 LCT (texto Ley 27.073) + tolerancia de 4 días hábiles (art. 128).
-// Conteo verificado con el calendario real: mié 1/7, jue 2/7, vie 3/7 y lun 6/7 son hábiles
-// (el feriado del 9/7 cae después) → tope efectivo lunes 6/7/2026.
+/** A qué cuota corresponden los cronogramas de ANSES y de las provincias de este archivo. */
+export const CRONOGRAMAS_DE = { anio: 2026, mes: "diciembre" } as const;
+
+// Privados: art. 122 LCT (texto Ley 27.073) + 4 días hábiles (art. 128): lun 21, mar 22, mié 23 y
+// jue 24 son hábiles.
 export const PRIVADOS_2026 = {
-  vencimientoLegal: "martes 30 de junio de 2026",
-  topeConTolerancia: "lunes 6 de julio de 2026",
+  vencimientoLegal: "viernes 18 de diciembre de 2026",
+  topeConTolerancia: "jueves 24 de diciembre de 2026",
 };
 
-// ANSES: el SAC se acredita junto con la mensualidad de junio, por terminación de DNI.
-// Mínima junio 2026: $403.317,99 + SAC $201.659 + bono $70.000 (Decreto 399/2026) = $674.976,99.
+// ANSES: el SAC se acredita con la mensualidad de diciembre, por terminación de DNI. Calendario
+// cotejado en Infobae (30/11 y 1/12) y A24 (10/12): las tres coinciden.
+// Mínima: $453.796,70 + SAC $226.898,35 + bono $70.000 (Decreto 1432/2026) = $750.695,05 brutos.
 export const ANSES_2026 = {
+  fuenteUrl:
+    "https://www.infobae.com/economia/2026/12/01/cuando-cobran-jubilados-y-pensionados-de-anses-en-diciembre-2026-con-aguinaldo-y-bono/",
   minimas: [
-    ["DNI terminados en 0", "8 de junio"],
-    ["DNI terminados en 1", "9 de junio"],
-    ["DNI terminados en 2", "10 de junio"],
-    ["DNI terminados en 3", "11 de junio"],
-    ["DNI terminados en 4", "12 de junio"],
-    ["DNI terminados en 5", "16 de junio"],
-    ["DNI terminados en 6", "17 de junio"],
-    ["DNI terminados en 7", "18 de junio"],
-    ["DNI terminados en 8", "19 de junio"],
-    ["DNI terminados en 9", "22 de junio"],
+    ["DNI terminados en 0", "9 de diciembre"],
+    ["DNI terminados en 1", "10 de diciembre"],
+    ["DNI terminados en 2", "11 de diciembre"],
+    ["DNI terminados en 3", "14 de diciembre"],
+    ["DNI terminados en 4, 5 y 6", "15 de diciembre"],
+    ["DNI terminados en 7, 8 y 9", "16 de diciembre"],
   ],
   superiores: [
-    ["DNI terminados en 0 y 1", "23 de junio"],
-    ["DNI terminados en 2 y 3", "24 de junio"],
-    ["DNI terminados en 4 y 5", "25 de junio"],
-    ["DNI terminados en 6 y 7", "26 de junio"],
-    ["DNI terminados en 8 y 9", "29 de junio"],
+    ["DNI terminados en 0 y 1", "17 de diciembre"],
+    ["DNI terminados en 2 y 3", "18 de diciembre"],
+    ["DNI terminados en 4 y 5", "21 de diciembre"],
+    ["DNI terminados en 6 y 7", "22 de diciembre"],
+    ["DNI terminados en 8 y 9", "23 de diciembre"],
   ],
-  minimaJunio: "$403.318",
-  sacMinima: "$201.659",
-  bono: "$70.000 (Decreto 399/2026: mínimas del SIPA, PUAM y PNC)",
-  totalMinima: "$674.977",
+  minima: "$453.797",
+  sacMinima: "$226.898",
+  bono: "$70.000",
+  totalMinima: "$750.695",
+  netoMinima: "$730.274",
 };
 
 export type EstadoFecha = "oficial" | "anunciada" | "sin-anuncio";
@@ -55,170 +57,126 @@ export type FechaJurisdiccion = {
 
 export const FECHAS_PROVINCIAS_2026: FechaJurisdiccion[] = [
   {
-    jurisdiccion: "Chaco",
-    fecha: "16 de junio (en cajeros desde las 21 h)",
-    estado: "oficial",
-    fuenteNombre: "Gobierno del Chaco (2/6/2026)",
-    fuenteUrl:
-      "https://chaco.gob.ar/noticia-el-gobierno-provincial-anuncio-el-pago-del-aguinaldo-para-el-16-de-junio-2026-06-02-10-59",
-  },
-  {
-    jurisdiccion: "Santiago del Estero",
-    fecha: "16 de junio (+ bono provincial de $600.000 en dos cuotas: 23/6 y 23/7)",
-    estado: "oficial",
-    fuenteNombre: "Gobierno de Santiago del Estero (8/6/2026)",
-    fuenteUrl:
-      "https://sde.gob.ar/2026/06/08/el-gobernador-suarez-anuncio-el-cronograma-de-pagos-de-aguinaldo-bono-extraordinario-y-haberes/",
-  },
-  {
-    jurisdiccion: "Salta",
-    fecha: "16 de junio",
-    estado: "anunciada",
-    fuenteNombre: "Ministerio de Economía de Salta (cronograma oficial 06/2026)",
-    fuenteUrl: "https://www.salta.gob.ar/cronograma-de-pagos",
-  },
-  {
-    jurisdiccion: "Corrientes",
-    fecha: "desde el 16 de junio, por terminación de DNI",
-    estado: "anunciada",
-    fuenteNombre: "El Litoral, citando al ministro de Hacienda (29/5/2026)",
-    fuenteUrl:
-      "https://www.ellitoral.com.ar/actualidad/2026-5-29-9-49-0-aguinaldo-en-corrientes-grachot-confirmo-la-fecha-de-pago-a-empleados-estatales",
-  },
-  {
-    jurisdiccion: "Tucumán",
-    fecha: "escalonado del 17 al 20 de junio (17: Salud e IPV · 18: Seguridad, Educación y Adm. Central · 19: Judicial y Legislatura · 20: municipios y jubilados)",
-    estado: "oficial",
-    fuenteNombre: "Comunicación Tucumán (6/6/2026)",
-    fuenteUrl:
-      "https://www.comunicaciontucuman.gob.ar/noticia/economia-produccion/241451/ya-tiene-fecha-pago-primer-aguinaldo-2026-tucuman",
-  },
-  {
-    jurisdiccion: "Santa Fe",
-    fecha: "19 de junio (un solo día: activos, jubilados, docentes públicos y privados)",
-    estado: "anunciada",
-    fuenteNombre: "Rosario3, citando al Ministerio de Economía provincial (11/6/2026)",
-    fuenteUrl:
-      "https://www.rosario3.com/informaciongeneral/aguinaldo-en-santa-fe-cuando-se-paga-la-primera-cuota-y-quienes-lo-cobran-20260611-0019.html",
-  },
-  {
-    jurisdiccion: "Mendoza",
-    fecha: "19 de junio",
-    estado: "anunciada",
-    fuenteNombre: "MendoVoz / Los Andes, citando el anuncio del Ejecutivo (8/6/2026)",
-    fuenteUrl:
-      "https://www.mendovoz.com/actualidad/provinciales/2026/6/8/confirman-la-fecha-de-pago-del-aguinaldo-para-los-empleados-estatales-172786.html",
-  },
-  {
-    jurisdiccion: "Misiones",
-    fecha: "19 de junio (activos, pasivos, pensionados y retirados)",
-    estado: "anunciada",
-    fuenteNombre: "MisionesOnline, citando al gobernador (10/6/2026)",
-    fuenteUrl: "https://misionesonline.net/2026/06/10/fecha-de-pago-del-aguinaldo/",
-  },
-  {
-    jurisdiccion: "San Juan",
-    fecha: "19 de junio",
-    estado: "oficial",
-    fuenteNombre: "Gobierno de San Juan (20/5/2026)",
-    fuenteUrl:
-      "https://sisanjuan.gob.ar/23-economia/2026-05-20/67603-el-gobierno-de-san-juan-informa-la-fecha-de-pago-del-medio-aguinaldo-a-estatales",
-  },
-  {
-    jurisdiccion: "San Luis",
-    fecha: "19 de junio",
-    estado: "anunciada",
-    fuenteNombre: "Relevamientos de Infobae (10/6) y MDZ (11/6)",
-    fuenteUrl:
-      "https://www.infobae.com/economia/2026/06/10/aguinaldo-de-junio-2026-para-estatales-cuando-se-cobra-provincia-por-provincia/",
-  },
-  {
-    jurisdiccion: "Catamarca",
-    fecha: "19 y 20 de junio",
-    estado: "anunciada",
-    fuenteNombre: "Relevamientos de Infobae (10/6) y MDZ (11/6)",
-    fuenteUrl:
-      "https://www.infobae.com/economia/2026/06/10/aguinaldo-de-junio-2026-para-estatales-cuando-se-cobra-provincia-por-provincia/",
-  },
-  {
-    jurisdiccion: "Jujuy",
-    fecha: "19 y 20 de junio",
-    estado: "anunciada",
-    fuenteNombre: "Relevamientos de Infobae (10/6) y MDZ (11/6)",
-    fuenteUrl:
-      "https://www.infobae.com/economia/2026/06/10/aguinaldo-de-junio-2026-para-estatales-cuando-se-cobra-provincia-por-provincia/",
-  },
-  {
-    jurisdiccion: "Río Negro",
-    fecha: "19-20 de junio (rango reportado; sin cronograma oficial 2026 publicado)",
-    estado: "anunciada",
-    fuenteNombre: "Infobae (10/6) y MDZ (11/6)",
-    fuenteUrl:
-      "https://www.infobae.com/economia/2026/06/10/aguinaldo-de-junio-2026-para-estatales-cuando-se-cobra-provincia-por-provincia/",
-  },
-  {
-    jurisdiccion: "Entre Ríos",
-    fecha: "20 de junio",
-    estado: "anunciada",
-    fuenteNombre: "El Cronista (9/6) y MDZ (11/6)",
-    fuenteUrl:
-      "https://www.cronista.com/economia-politica/aguinaldo-para-estatales-2026-cuando-cobro-todo-el-calendario-provincia-por-provincia/",
-  },
-  {
-    jurisdiccion: "La Pampa",
-    fecha: "23 de junio",
-    estado: "anunciada",
-    fuenteNombre: "Relevamientos de Infobae (10/6) y MDZ (11/6)",
-    fuenteUrl:
-      "https://www.infobae.com/economia/2026/06/10/aguinaldo-de-junio-2026-para-estatales-cuando-se-cobra-provincia-por-provincia/",
-  },
-  {
-    jurisdiccion: "La Rioja",
-    fecha: "entre el 18 y el 23 de junio",
-    estado: "anunciada",
-    fuenteNombre: "Relevamientos de Infobae (10/6) y MDZ (11/6)",
-    fuenteUrl:
-      "https://www.infobae.com/economia/2026/06/10/aguinaldo-de-junio-2026-para-estatales-cuando-se-cobra-provincia-por-provincia/",
-  },
-  {
     jurisdiccion: "Córdoba",
-    fecha: "26 de junio (activos + jubilados de la Caja)",
+    fecha: "miércoles 16 de diciembre (activos y pasivos; estaba previsto para el 22 y se adelantó)",
     estado: "anunciada",
-    fuenteNombre: "El Diario de Carlos Paz / Cadena 3, citando confirmación oficial (11/6/2026)",
+    fuenteNombre: "Cadena 3, citando al gobernador (14/12/2026)",
     fuenteUrl:
-      "https://www.eldiariodecarlospaz.com.ar/provincial/2026/6/11/cuando-cobraran-los-aguinaldos-los-empleados-publicos-de-cordoba-263624.html",
+      "https://www.cadena3.com/noticia/sociedad/cordoba-adelantara-el-pago-del-aguinaldo-a-los-estatales-para-impulsar-el-consumo-de-fin-de-ano_621766",
   },
   {
     jurisdiccion: "Neuquén",
-    fecha: "última semana de junio (sin día oficial; los medios proyectan el 26/6)",
+    fecha: "miércoles 16 de diciembre (estatales, jubilados y pensionados provinciales)",
     estado: "anunciada",
-    fuenteNombre: "LM Neuquén, citando al gobernador (9/6/2026)",
+    fuenteNombre: "Diario Río Negro, citando al gobernador",
     fuenteUrl:
-      "https://www.lmneuquen.com/neuquen/aguinaldo-estatales-neuquen-que-dijo-rolando-figueroa-la-fecha-pago-n1241426",
+      "https://www.rionegro.com.ar/economia/se-acerca-el-aguinaldo-de-diciembre-2026-cuando-le-depositan-a-los-estatales-de-neuquen-y-rio-negro-4834595/",
+  },
+  {
+    jurisdiccion: "Tucumán",
+    fecha: "escalonado del 16 al 19 de diciembre (16: Salud e IPV · 17: Seguridad y Administración Central · 18: Judicial, Legislatura y Vialidad · 19: municipios, comunas y escuelas privadas)",
+    estado: "anunciada",
+    fuenteNombre: "El Monterizo, con el cronograma provincial",
+    fuenteUrl:
+      "https://elmonterizo.com/aguinaldo-en-el-noa-estas-son-las-fechas-de-pago-para-estatales-de-cuatro-provincias",
+  },
+  {
+    jurisdiccion: "Salta",
+    fecha: "jueves 17 de diciembre",
+    estado: "anunciada",
+    fuenteNombre: "El Destape (10/12/2026)",
+    fuenteUrl:
+      "https://www.eldestapeweb.com/economia/cuando-cobran-aguinaldo-empleados-publicos-diciembre-2026-provincia-provincia-lista-20261210153920",
+  },
+  {
+    jurisdiccion: "Chaco",
+    fecha: "viernes 18 de diciembre (activos y pasivos, en cajeros desde las 21 h)",
+    estado: "anunciada",
+    fuenteNombre: "El Destape (10/12/2026)",
+    fuenteUrl:
+      "https://www.eldestapeweb.com/economia/cuando-cobran-aguinaldo-empleados-publicos-diciembre-2026-provincia-provincia-lista-20261210153920",
+  },
+  {
+    jurisdiccion: "Mendoza",
+    fecha: "viernes 18 de diciembre (un solo día para todos)",
+    estado: "anunciada",
+    fuenteNombre: "El Destape (10/12/2026)",
+    fuenteUrl:
+      "https://www.eldestapeweb.com/economia/cuando-cobran-aguinaldo-empleados-publicos-diciembre-2026-provincia-provincia-lista-20261210153920",
+  },
+  {
+    jurisdiccion: "Chubut",
+    fecha: "se deposita el viernes 18 de diciembre y se puede sacar desde el sábado 19",
+    estado: "anunciada",
+    fuenteNombre: "Cholila Online, citando al gobierno provincial (11/12/2026)",
+    fuenteUrl:
+      "https://cholilaonline.ar/2026/12/aguinaldo-de-diciembre-en-chubut-fecha-cobro.html",
+  },
+  {
+    jurisdiccion: "Misiones",
+    fecha: "sábado 19 de diciembre (activos, jubilados y pensionados)",
+    estado: "anunciada",
+    fuenteNombre: "Primera Edición, citando al gobernador (11/12/2026)",
+    fuenteUrl:
+      "https://www.primeraedicion.com.ar/nota/101168331/misiones-aguinaldo-pago-estatales-jubilados-19-diciembre-2026/",
+  },
+  {
+    jurisdiccion: "Río Negro",
+    fecha: "sábado 19 de diciembre",
+    estado: "anunciada",
+    fuenteNombre: "Diario Río Negro, citando al gobernador",
+    fuenteUrl:
+      "https://www.rionegro.com.ar/economia/se-acerca-el-aguinaldo-de-diciembre-2026-cuando-le-depositan-a-los-estatales-de-neuquen-y-rio-negro-4834595/",
   },
   {
     jurisdiccion: "Buenos Aires (PBA)",
-    fecha: "con los sueldos de junio, en la 2ª quincena (cronograma por organismo aún sin días exactos)",
-    estado: "anunciada",
-    fuenteNombre: "Anuncio a gremios del 11/6; cronograma en Tesorería GBA",
-    fuenteUrl: "https://www.tesoreria.gba.gov.ar/cronograma-de-sueldos",
-  },
-  {
-    jurisdiccion: "Nación (administración pública nacional)",
-    fecha: "sin fecha específica anunciada (práctica habitual: junto al haber de junio)",
-    estado: "sin-anuncio",
-    fuenteNombre: "Relevamiento de El Cronista (9/6/2026)",
+    fecha: "lunes 21 de diciembre",
+    estado: "oficial",
+    fuenteNombre: "Caja de Policía bonaerense, según el cronograma de la Tesorería provincial",
     fuenteUrl:
-      "https://www.cronista.com/economia-politica/aguinaldo-para-estatales-2026-cuando-cobro-todo-el-calendario-provincia-por-provincia/",
+      "https://www.cajapolicia.gob.ar/novedades/1968-fecha-de-pago-del-aguinaldo-sac-de-diciembre-2026",
   },
-  { jurisdiccion: "CABA", fecha: "sin anuncio al 12/6", estado: "sin-anuncio", fuenteNombre: "—" },
-  { jurisdiccion: "Chubut", fecha: "sin anuncio al 12/6", estado: "sin-anuncio", fuenteNombre: "—" },
-  { jurisdiccion: "Formosa", fecha: "sin anuncio al 12/6", estado: "sin-anuncio", fuenteNombre: "—" },
-  { jurisdiccion: "Santa Cruz", fecha: "sin anuncio al 12/6", estado: "sin-anuncio", fuenteNombre: "—" },
   {
-    jurisdiccion: "Tierra del Fuego",
-    fecha: "sin anuncio al 12/6",
-    estado: "sin-anuncio",
-    fuenteNombre: "—",
+    jurisdiccion: "San Luis",
+    fecha: "martes 22 de diciembre",
+    estado: "anunciada",
+    fuenteNombre: "El Destape (10/12/2026)",
+    fuenteUrl:
+      "https://www.eldestapeweb.com/economia/cuando-cobran-aguinaldo-empleados-publicos-diciembre-2026-provincia-provincia-lista-20261210153920",
   },
+  {
+    jurisdiccion: "Santiago del Estero",
+    fecha: "martes 22 de diciembre",
+    estado: "anunciada",
+    fuenteNombre: "El Destape (10/12/2026)",
+    fuenteUrl:
+      "https://www.eldestapeweb.com/economia/cuando-cobran-aguinaldo-empleados-publicos-diciembre-2026-provincia-provincia-lista-20261210153920",
+  },
+  {
+    jurisdiccion: "Jujuy",
+    fecha: "22 y 23 de diciembre",
+    estado: "anunciada",
+    fuenteNombre: "El Monterizo",
+    fuenteUrl:
+      "https://elmonterizo.com/aguinaldo-en-el-noa-estas-son-las-fechas-de-pago-para-estatales-de-cuatro-provincias",
+  },
+  {
+    jurisdiccion: "La Pampa",
+    fecha: "sin día anunciado (la ley provincial 643 fija como tope el 24 de diciembre)",
+    estado: "sin-anuncio",
+    fuenteNombre: "Pampa Liberal (11/12/2026)",
+    fuenteUrl:
+      "https://pampaliberal.com/aguinaldo-la-pampa/",
+  },
+  { jurisdiccion: "CABA", fecha: "no encontramos el anuncio al 15/12", estado: "sin-anuncio", fuenteNombre: "—" },
+  { jurisdiccion: "Catamarca", fecha: "no encontramos el anuncio al 15/12", estado: "sin-anuncio", fuenteNombre: "—" },
+  { jurisdiccion: "Corrientes", fecha: "no encontramos el anuncio al 15/12", estado: "sin-anuncio", fuenteNombre: "—" },
+  { jurisdiccion: "Entre Ríos", fecha: "no encontramos el anuncio al 15/12", estado: "sin-anuncio", fuenteNombre: "—" },
+  { jurisdiccion: "Formosa", fecha: "no encontramos el anuncio al 15/12", estado: "sin-anuncio", fuenteNombre: "—" },
+  { jurisdiccion: "La Rioja", fecha: "no encontramos el anuncio al 15/12", estado: "sin-anuncio", fuenteNombre: "—" },
+  { jurisdiccion: "Nación (administración pública nacional)", fecha: "no encontramos el anuncio al 15/12", estado: "sin-anuncio", fuenteNombre: "—" },
+  { jurisdiccion: "San Juan", fecha: "no encontramos el anuncio al 15/12", estado: "sin-anuncio", fuenteNombre: "—" },
+  { jurisdiccion: "Santa Cruz", fecha: "no encontramos el anuncio al 15/12", estado: "sin-anuncio", fuenteNombre: "—" },
+  { jurisdiccion: "Santa Fe", fecha: "no encontramos el anuncio al 15/12", estado: "sin-anuncio", fuenteNombre: "—" },
+  { jurisdiccion: "Tierra del Fuego", fecha: "no encontramos el anuncio al 15/12", estado: "sin-anuncio", fuenteNombre: "—" },
 ];

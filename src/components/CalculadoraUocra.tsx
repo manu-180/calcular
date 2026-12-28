@@ -11,6 +11,7 @@ import {
 import { calcularUocra } from "@/lib/convenios";
 import { formatARS, parseDecimal } from "@/lib/formato";
 import { CompartirWhatsApp } from "@/components/CompartirWhatsApp";
+import { AtajoOferta } from "@/components/oferta/AtajoOferta";
 import { OfertaPlanilla } from "@/components/OfertaPlanilla";
 import { hojaUocra } from "@/components/oferta/hojas";
 import { prefill } from "@/lib/prefill/uocra";
@@ -253,6 +254,10 @@ Escala oficial CCT 76/75: https://calcular.ar/convenios/uocra`);
                   </p>
                 </div>
               </div>
+
+              {oferta && previa && datosCompra && categoria && zona && (
+                <AtajoOferta slug="planilla-uocra" pregunta="¿Pagás vos este jornal?" respuesta="La planilla liquida la quincena o el mes, con la escala ya cargada." />
+              )}
 
               <dl className="space-y-1.5 rounded-lg bg-zinc-50 p-4 text-sm">
                 <div className="flex justify-between">

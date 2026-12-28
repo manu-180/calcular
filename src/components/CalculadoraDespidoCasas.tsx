@@ -50,7 +50,7 @@ export function CalculadoraDespidoCasas({ oferta }: { oferta?: DatosOferta }) {
     () =>
       oferta
         ? hojaCasas(oferta.archivo, {
-            mesId: vigenciaCasas().mesId,
+            mesId: vigenciaCasas().periodo,
             categoriaId: "tareas-generales",
             modalidad,
             horasSemanales: 20,

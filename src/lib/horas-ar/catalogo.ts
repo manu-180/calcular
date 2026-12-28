@@ -72,20 +72,23 @@ export const FUENTES_COTIDIANOS = {
 
 export const PLANILLA_INDEC = "https://www.indec.gob.ar/ftp/cuadros/economia/sh_ipc_precios_promedio.xls";
 export const HOJA_INDEC = "GBA";
-export const CSV_SURTIDOR =
-  "https://datos.energia.gob.ar/dataset/1c181390-5045-475e-94dc-410429be4b17/resource/80ac25de-a44a-4445-9215-090cf55cfda5/download/precios-en-surtidor-resolucin-3142016.csv";
+// El catálogo, no el archivo: Energía rehízo el dataset, la dirección fija del CSV empezó a dar 404 y la nafta
+// venció el 16/12/2026 sin que nadie la releyera. El nombre del dataset es lo único que no cambió.
+export const CATALOGO_SURTIDOR = "https://datos.energia.gob.ar/api/3/action/package_show?id=precios-en-surtidor";
 export const PRODUCTO_SURTIDOR = "Nafta (súper) entre 92 y 95 Ron";
 export const PROVINCIA_SURTIDOR = "CAPITAL FEDERAL";
 // Una estación que no actualizó su precio en este plazo no entra en la mediana (Res. 314/2016 obliga a
-// informar cada cambio, así que un precio viejo es casi siempre una estación que dejó de informar).
-export const DIAS_SURTIDOR = 30;
+// informar cada cambio, así que un precio viejo es casi siempre una estación que dejó de informar). Cuando los
+// precios no se mueven nadie informa: el 25/12/2026 había 2 estaciones en 30 días y 47 en 60, con la misma mediana.
+export const VENTANAS_SURTIDOR = [30, 60] as const;
 export const MINIMO_ESTACIONES = 8;
 
 // Vencimientos. Un precio mensual del INDEC del período P se muestra hasta el último día de P + 3 meses
 // (el INDEC publica P a mediados de P + 1 y la API lo repite con unas semanas de atraso). La nafta, 45 días
-// desde la lectura: la ronda mensual la relee el día 1.
+// desde la lectura: el paso «cotidianos» de datos-vivos la relee desde el día 25, todos los días hasta que salga.
 export const MESES_VIGENCIA_PERIODO = 3;
 export const DIAS_VIGENCIA_NAFTA = 45;
+export const DIAS_RELECTURA_NAFTA = 25;
 
 export function finDeVigenciaPeriodo(periodo: string): string {
   const [a, m] = periodo.split("-").map(Number);

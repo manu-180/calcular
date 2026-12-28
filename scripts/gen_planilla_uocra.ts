@@ -46,6 +46,7 @@ import {
   UOCRA_577_FUENTES,
 } from "../src/data/convenios/uocra-577";
 import { textoProximaParitaria } from "../src/lib/convenios";
+import { hoyAR, periodoDeMes, vigenteEn } from "../src/lib/hoy";
 import {
   ARS_FMT,
   BORDE,
@@ -180,10 +181,10 @@ function buildInstrucciones(wb: ExcelJS.Workbook) {
     `Jornada del CCT 76/75: máximo ${UOCRA_HORAS_SEMANALES} horas semanales (9 por día). Un mes completo son ${UOCRA_HORAS_MES_PROMEDIO.toFixed(2)} horas (${UOCRA_HORAS_SEMANALES} × 52 ÷ 12). Ese es el valor que viene puesto por defecto.`,
     `Asistencia perfecta (art. 52): ${UOCRA_ASISTENCIA_PERFECTA * 100}% sobre el básico, por quincena. No se pierde por vacaciones, licencias, feriados ni suspensiones por lluvia.`,
     "Suma no remunerativa (SNR): monto fijo por categoría y zona, se paga 50% con cada quincena y solo descuenta el 3% de obra social.",
-    "En agosto de 2026 la SNR se absorbió al jornal: por eso ese mes figura en cero. No es un dato faltante, es el dato correcto.",
+    "En agosto de 2026 la SNR se absorbió al jornal: por eso desde ese mes figura en cero. No es un dato faltante, es el dato correcto.",
     "Con el CCT 76/75 NO hay adicional por antigüedad (Ley 22.250). Con el CCT 577/10 sí: 0,5% del jornal básico por cada año con el mismo empleador (art. 13). En lugar de indemnización por despido está el fondo de cese laboral: 12% de la remuneración el primer año, 8% después. No es un descuento del sueldo del trabajador.",
     `Aportes del trabajador: ${UOCRA_APORTES_REMUNERATIVO * 100}% sobre lo remunerativo (11% jubilación + 3% PAMI + 3% obra social) más ${UOCRA_APORTE_SOLIDARIO * 100}% de aporte solidario donde corresponde. La SNR solo aporta ${UOCRA_APORTES_SNR * 100}% de obra social.`,
-    `${textoProximaParitaria(UOCRA_PROXIMA_PARITARIA, new Date().toISOString().slice(0, 10))} Cuando se firme y publique la escala, actualizamos la planilla y te llega la versión nueva por email.`,
+    `${textoProximaParitaria(UOCRA_PROXIMA_PARITARIA, hoyAR())} Cuando se firme la escala nueva, el mismo enlace de descarga trae la planilla actualizada: no vence.`,
   ];
   for (const t of claves) {
     const c = ws.getCell(r, 2);
@@ -203,7 +204,7 @@ function buildInstrucciones(wb: ExcelJS.Workbook) {
   nota(
     ws,
     `A${r}:B${r}`,
-    "Esta planilla da exactamente los mismos números que la calculadora gratuita de calcular.ar/convenios/uocra — es la misma escala verificada, la misma fórmula. Si alguna vez difieren, escribinos y lo corregimos.",
+    "Esta planilla da exactamente los mismos números que la calculadora gratuita de calcular.ar/convenios/uocra: es la misma escala verificada y la misma fórmula. Si alguna vez difieren, escribinos y lo corregimos.",
   );
 }
 
@@ -222,7 +223,7 @@ function buildEscala(wb: ExcelJS.Workbook) {
     ...MESES.map(() => ({ width: 15 })),
   ];
 
-  titulo(ws, `A1:${L_MES_FIN}1`, `Escala oficial UOCRA ${MESES[0].etiqueta} a ${MESES.at(-1)!.etiqueta} — CCT 76/75 (jornales y sumas no remunerativas)`, "FF1565C0");
+  titulo(ws, `A1:${L_MES_FIN}1`, `Escala oficial UOCRA ${MESES[0].etiqueta} a ${MESES.at(-1)!.etiqueta}, CCT 76/75 (jornales y sumas no remunerativas)`, "FF1565C0");
 
   const headers = ["Clave", "Categoría", "Zona", ...MESES.map((m) => m.etiqueta)];
   headers.forEach((h, i) => {
@@ -305,7 +306,7 @@ function buildEscala(wb: ExcelJS.Workbook) {
   nota(
     ws,
     `A${r}:${L_MES_FIN}${r}`,
-    `Agosto 2026 no tiene suma no remunerativa: el acuerdo del 19/5/2026 la absorbió al jornal. Abril a noviembre 2026 verificado el ${UOCRA_FUENTES.consultadoEl}; ${MESES[0].etiqueta} a marzo 2026, el ${UOCRA_HISTORICO_CONSULTADO_EL}, contra los acuerdos firmados (ver hoja Fuentes). Julio 2024 y abril 2025 repiten el mes anterior porque no hubo acuerdo para esos meses.`,
+    `Desde agosto de 2026 no hay suma no remunerativa: el acuerdo del 19/5/2026 la absorbió al jornal. ${MESES_UOCRA[0].etiqueta} a ${MESES_UOCRA.at(-1)!.etiqueta}, verificado el ${UOCRA_FUENTES.consultadoEl}; ${MESES[0].etiqueta} a marzo 2026, el ${UOCRA_HISTORICO_CONSULTADO_EL}, contra los acuerdos firmados (ver hoja Fuentes). Julio 2024 y abril 2025 repiten el mes anterior porque no hubo acuerdo para esos meses.`,
   );
   r++;
   nota(ws, `A${r}:${L_MES_FIN}${r}`, "La columna «Clave» la usa el Liquidador para buscar los valores. No la borres ni la edites.");
@@ -319,7 +320,7 @@ function buildLiquidador(wb: ExcelJS.Workbook) {
   const ws = wb.addWorksheet("Liquidador", { properties: { tabColor: { argb: "FF1B5E20" } } });
   ws.columns = [{ width: 36 }, { width: 26 }, { width: 4 }, { width: 18 }, { width: 18 }];
 
-  titulo(ws, "A1:B1", "Liquidación de sueldos — UOCRA (construcción)", "FF1B5E20");
+  titulo(ws, "A1:B1", "Liquidación de sueldos: UOCRA (construcción)", "FF1B5E20");
 
   ws.mergeCells("A2:B2");
   const sub = ws.getCell("A2");
@@ -333,7 +334,7 @@ function buildLiquidador(wb: ExcelJS.Workbook) {
   const inputs: Array<[number, string, string | number, ExcelJS.DataValidation | null]> = [
     [5, "Categoría", "Oficial", desplegable(CATEGORIAS_UOCRA.map((c) => c.nombre), "Elegí una categoría de la lista.")],
     [6, "Zona", "Zona A", desplegable(ZONAS_UOCRA.map((z) => z.nombre), "Elegí una zona de la lista.")],
-    [7, "Mes a liquidar", MESES_UOCRA.at(-1)!.etiqueta, desplegableMeses("Liquidador", COL_LISTA_MESES_LIQ, 5)],
+    [7, "Mes a liquidar", vigenteEn(MESES_UOCRA, periodoDeMes).etiqueta, desplegableMeses("Liquidador", COL_LISTA_MESES_LIQ, 5)],
     [8, "Horas trabajadas en el mes", Number(UOCRA_HORAS_MES_PROMEDIO.toFixed(2)), {
       type: "decimal",
       operator: "between",
@@ -385,8 +386,8 @@ function buildLiquidador(wb: ExcelJS.Workbook) {
   ws.getRow(11).height = 6;
   bandaSeccion(ws, "A12:B12", "LIQUIDACIÓN DEL MES");
 
-  celdaResultado(ws, 13, "Jornal por hora", '=IF(D10=1,"—",D7)');
-  celdaResultado(ws, 14, "Horas del mes", '=IF(D10=1,"—",B8)', { formato: "0.00" });
+  celdaResultado(ws, 13, "Jornal por hora", '=IF(D10=1,"-",D7)');
+  celdaResultado(ws, 14, "Horas del mes", '=IF(D10=1,"-",B8)', { formato: "0.00" });
   celdaResultado(ws, 15, "Básico del mes", "=IF(D10=1,D7,D7*B8)");
   celdaResultado(ws, 16, `Asistencia perfecta (${UOCRA_ASISTENCIA_PERFECTA * 100}%)`, `=IF(B9="Sí",B15*${UOCRA_ASISTENCIA_PERFECTA},0)`);
   celdaResultado(ws, 17, "Total remunerativo", "=B15+B16");
@@ -465,7 +466,7 @@ function buildDiferencias(wb: ExcelJS.Workbook) {
     { width: 16 }, { width: 14 }, { width: 16 }, { width: 18 }, { width: 14 }, { width: 9 },
   ];
 
-  titulo(ws, "A1:K1", "Diferencias salariales — UOCRA (CCT 76/75)", "FFB71C1C");
+  titulo(ws, "A1:K1", "Diferencias salariales: UOCRA (CCT 76/75)", "FFB71C1C");
   ws.mergeCells("A2:K2");
   const sub = ws.getCell("A2");
   sub.value = `Lo que le correspondía cobrar contra lo que cobró, mes por mes, con las escalas oficiales de ${MESES[0].etiqueta} a ${MESES.at(-1)!.etiqueta}. Completá las celdas amarillas.`;
@@ -476,8 +477,7 @@ function buildDiferencias(wb: ExcelJS.Workbook) {
 
   bandaSeccion(ws, "A4:B4", "DATOS DEL RECLAMO");
   const cats = CATEGORIAS_UOCRA.map((c) => c.nombre);
-  const hoy = new Date();
-  const mesActual = MESES.find((m) => m.anio === hoy.getFullYear() && m.mes === hoy.getMonth() + 1) ?? MESES.at(-1)!;
+  const mesActual = vigenteEn(MESES, periodoDeMes);
   const inputs: Array<[string, string, string | number, ExcelJS.DataValidation]> = [
     [CELDAS_DIFERENCIAS.corresponde, "Categoría que le corresponde", "Oficial", desplegable(cats, "Elegí una categoría.")],
     [CELDAS_DIFERENCIAS.registrada, "Categoría con la que figura en el recibo", "Ayudante", desplegable([...cats, OTRO_COBRADO], "Elegí una categoría o la opción de cargar lo cobrado.")],
@@ -557,7 +557,7 @@ function buildDiferencias(wb: ExcelJS.Workbook) {
       H: `IF(Q${r}=1,D${r}-F${r},0)`,
       I: `IF(Q${r}=1,E${r}-G${r},0)`,
       J: `H${r}*IF(${abs(antiguedad)}+O${r}-$P$5<12,0.12,0.08)`,
-      K: `IF(Q${r}=1,"Sí","—")`,
+      K: `IF(Q${r}=1,"Sí","-")`,
       M: `IF(Q${r}=1,D${r},0)`,
       N: `IF(Q${r}=1,F${r},0)`,
       Q: `IF(AND(O${r}>=$P$5,O${r}<=$P$6),1,0)`,
@@ -699,7 +699,7 @@ function buildEscalas577(wb: ExcelJS.Workbook) {
   titulo(
     ws,
     `A1:${L577_MES_FIN}1`,
-    `CCT 577/10 (obras de redes) — jornales oficiales ${MESES_UOCRA_577[0].etiqueta} a ${MESES_UOCRA_577.at(-1)!.etiqueta}`,
+    `CCT 577/10 (obras de redes): jornales oficiales ${MESES_UOCRA_577[0].etiqueta} a ${MESES_UOCRA_577.at(-1)!.etiqueta}`,
     "FF00838F",
   );
 
@@ -786,7 +786,7 @@ function buildLiquidador577(wb: ExcelJS.Workbook) {
   const ws = wb.addWorksheet(HOJA_LIQUIDADOR_577, { properties: { tabColor: { argb: "FF006064" } } });
   ws.columns = [{ width: 40 }, { width: 26 }, { width: 4 }, { width: 18 }, { width: 18 }];
 
-  titulo(ws, "A1:B1", "Liquidación de sueldos — CCT 577/10 (obras de redes)", "FF006064");
+  titulo(ws, "A1:B1", "Liquidación de sueldos: CCT 577/10 (obras de redes)", "FF006064");
   ws.mergeCells("A2:B2");
   const sub = ws.getCell("A2");
   sub.value = `Canalización, líneas e instalación y empalme · Escalas oficiales UOCRA-CAMARCO-FAEC · Verificadas el ${UOCRA_577_FUENTES.consultadoEl}`;
@@ -802,7 +802,7 @@ function buildLiquidador577(wb: ExcelJS.Workbook) {
     [C.rama, "Rama", RAMAS_UOCRA_577[0].nombre, desplegable(RAMAS_UOCRA_577.map((x) => x.nombre), "Elegí una rama de la lista.")],
     [C.categoria, "Categoría", "Oficial", desplegable(CATEGORIAS_UOCRA_577.map((c) => c.nombre), "Elegí una categoría de la lista.")],
     [C.zona, "Zona", "Zona A", desplegable(ZONAS_UOCRA.map((z) => z.nombre), "Elegí una zona de la lista.")],
-    [C.mes, "Mes a liquidar", MESES_UOCRA_577.at(-1)!.etiqueta, {
+    [C.mes, "Mes a liquidar", vigenteEn(MESES_UOCRA_577, periodoDeMes).etiqueta, {
       type: "list",
       allowBlank: false,
       formulae: [`'${HOJA_LIQUIDADOR_577}'!${COL_LISTA}5:${COL_LISTA}${5 + MESES_UOCRA_577.length - 1}`],
@@ -894,7 +894,7 @@ function buildLiquidador577(wb: ExcelJS.Workbook) {
 export async function generarPlanillaUocra(): Promise<string> {
   const wb = new ExcelJS.Workbook();
   wb.creator = "CalculAR (calcular.ar)";
-  wb.title = "Planilla de sueldos UOCRA 2026 — CCT 76/75 y CCT 577/10";
+  wb.title = "Planilla de sueldos UOCRA, CCT 76/75 y CCT 577/10";
   wb.subject = "Liquidación de sueldos de la construcción según los acuerdos paritarios oficiales";
   wb.keywords = "uocra, construcción, sueldo, cct 76/75, cct 577/10, redes, jornal, planilla, liquidación";
 
@@ -911,16 +911,21 @@ export async function generarPlanillaUocra(): Promise<string> {
       UOCRA_FUENTES.acuerdoTramo2,
       UOCRA_FUENTES.anexoTramo2,
       UOCRA_FUENTES.acuerdoTramo3,
+      UOCRA_FUENTES.acuerdoTramo4,
       UOCRA_FUENTES.cct,
-      ...[UOCRA_577_FUENTES.cct, UOCRA_577_FUENTES.abrilMayo, UOCRA_577_FUENTES.junioAgosto, UOCRA_577_FUENTES.septiembreNoviembre].map(
-        (f) => ({ ...f, nombre: `${f.nombre} (verificado el ${UOCRA_577_FUENTES.consultadoEl})` }),
-      ),
+      ...[
+        UOCRA_577_FUENTES.cct,
+        UOCRA_577_FUENTES.abrilMayo,
+        UOCRA_577_FUENTES.junioAgosto,
+        UOCRA_577_FUENTES.septiembreNoviembre,
+        UOCRA_577_FUENTES.diciembreFebrero,
+      ].map((f) => ({ ...f, nombre: `${f.nombre} (verificado el ${UOCRA_577_FUENTES.consultadoEl})` })),
       UOCRA_FUENTES.ley22250,
       UOCRA_FUENTES.uocra,
       ...UOCRA_FUENTES_HISTORICO,
     ],
     UOCRA_FUENTES.consultadoEl,
-    [UOCRA_HOMOLOGACIONES.tramo1, UOCRA_HOMOLOGACIONES.tramo2, UOCRA_HOMOLOGACIONES.tramo3],
+    Object.values(UOCRA_HOMOLOGACIONES),
   );
 
   const dir = path.join(process.cwd(), "private");

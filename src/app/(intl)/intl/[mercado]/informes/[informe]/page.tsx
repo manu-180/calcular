@@ -6,7 +6,7 @@ import { catalogoIntl, productoIntlDe } from "@/lib/pagos/catalogo-intl";
 import { rutaComprarIntl } from "@/lib/pagos/flujo-intl";
 import { familiaPorClave, leyendaDeCobro, precioUSD } from "@/lib/pagos/ofertas-intl";
 import { textosFamilia, textosTarjeta } from "@/lib/pagos/textos";
-import { calculadorasDeProducto, referenciaLocalDe } from "@/lib/pagos/ofertas-servidor";
+import { calculadorasDeProducto, referenciaLocalDe, vendibleHoy } from "@/lib/pagos/ofertas-servidor";
 import { ejecutar, valoresIniciales } from "@/motor/formulario";
 import { rutaIntl, urlIntl } from "@/motor/seo";
 import { intlActivo, modoPublicacion } from "@/motor/sitio";
@@ -139,7 +139,7 @@ export default async function LandingInformeIntl({ params }: Props) {
                   <span>{tarjeta.pagoUnico}</span>
                 </p>
                 <p className="cy-oferta-cambio">{leyendaDeCobro(p.precioCentavos, referenciaLocalDe(m.codigo), tarjeta)}</p>
-                {ventaIntlActiva() ? (
+                {ventaIntlActiva() && vendibleHoy(p) ? (
                   <>
                     <a
                       className="cy-boton cy-boton-principal cy-oferta-cta"

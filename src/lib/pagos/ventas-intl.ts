@@ -4,6 +4,7 @@ import { idParaFiltro } from "./filtro";
 import { emailValido } from "@/lib/mp";
 import { asentarUnaVez, idsConLaMarca, marcarEntrega, type DepsVenta } from "@/lib/mp-webhook";
 import { leerReferenciaIntl, type ProductoIntl } from "./catalogo-intl";
+import { conPaisDeEdicion, rechazaEdicion } from "@/lib/medicion/mercados";
 import type { DatosIntl } from "@/lib/prefill/intl";
 import { decimal, pagoCubre, type NombreProveedor, type PagoVerificado } from "./tipos";
 
@@ -93,11 +94,16 @@ async function conDegradacion(
   }
   if (r.error && SIN_COLUMNA.has(r.error.code ?? "")) {
     const { proveedor: _p, pago_id: _i, ...sinPagos } = fila;
-    r = await escribir(sinPagos);
+    fila = sinPagos;
+    r = await escribir(fila);
     if (r.error && SIN_COLUMNA.has(r.error.code ?? "")) {
       console.warn(`[pagos] ${tabla}: falta la migración de sitio/mercado, la fila intl no se guarda`);
       return false;
     }
+  }
+  if (rechazaEdicion(r.error)) {
+    fila = conPaisDeEdicion(fila);
+    r = await escribir(fila);
   }
   if (r.error) {
     console.error(`[pagos] ${tabla}:`, r.error.code, r.error.message);

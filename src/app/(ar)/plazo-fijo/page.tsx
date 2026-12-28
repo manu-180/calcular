@@ -17,6 +17,7 @@ import {
   UVA,
 } from "@/data/plazofijo";
 import { OtrosPaises } from "@/components/OtrosPaises";
+import { anioAR } from "@/lib/hoy";
 
 // Ejemplo canónico de la página ($1.000.000 a 30 días), DERIVADO de la tasa de
 // referencia con las MISMAS fórmulas testeadas que la calculadora. Regla 2-2: nunca
@@ -39,7 +40,7 @@ const ejInflStr = formatPct(INFLACION_DEFAULT.mensualPct, 1);
 // Función y no constante: el clúster hreflang se evalúa con la fecha del día (check_mes_en_render).
 export function generateMetadata(): Metadata {
   return {
-    title: "Calculadora de plazo fijo 2026 con la tasa del BCRA",
+    title: `Calculadora de plazo fijo ${anioAR()} con la tasa del BCRA`,
     description:
       "Simulá tu plazo fijo con la tasa actualizada del BCRA: interés, total al vencimiento, TEA y renovaciones, y mirá si le ganás a la inflación.",
     alternates: { canonical: "/plazo-fijo", languages: hreflangHeadAR("/plazo-fijo") },
@@ -104,7 +105,7 @@ export default function PlazoFijoPage() {
       ORGANIZACION,
       {
         "@type": "WebApplication",
-        name: "Calculadora de Plazo Fijo 2026",
+        name: `Calculadora de Plazo Fijo ${anioAR()}`,
         url: "https://calcular.ar/plazo-fijo",
         applicationCategory: "FinanceApplication",
         operatingSystem: "Web",
@@ -113,7 +114,7 @@ export default function PlazoFijoPage() {
         inLanguage: "es-AR",
       },
       articleSchema({
-        titulo: "Calculadora de plazo fijo 2026 con la tasa del BCRA",
+        titulo: `Calculadora de plazo fijo ${anioAR()} con la tasa del BCRA`,
         descripcion:
           "Cómo se calcula un plazo fijo en pesos: interés simple a 30 días, TEM, TEA con renovaciones, plazo fijo UVA y comparación con la inflación, con la tasa del BCRA.",
         url: "/plazo-fijo",
@@ -145,7 +146,7 @@ export default function PlazoFijoPage() {
 
       <header className="space-y-3">
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
-          Calculadora de Plazo Fijo 2026
+          Calculadora de Plazo Fijo {anioAR()}
         </h1>
         <p className="text-zinc-600">
           Poné cuánto depositás y a cuántos días, y mirá en el momento{" "}

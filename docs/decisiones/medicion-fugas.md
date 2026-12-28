@@ -11,8 +11,8 @@ scroll, uso, eventos) sin cookies ni IP. Se le sumó lo que faltaba para ver el 
 | Dato | Cómo se obtiene | Columna |
 |---|---|---|
 | Llegó a un resultado | Cambia el número en la región `aria-live` de `<main>` después de que la persona tocó un campo (todas las calculadoras de calcular.ar y `PielCalculadora` del motor la tienen; desde el 24/11/2026 `check_medicion_fugas` falla si una calculadora de `(ar)` no la tiene: 66 no la tenían y salían con 0 % de resultado) | `resultado_ms` |
-| Dónde se trabó | Texto del label del último campo tocado (nunca el valor) | `campo_ult` |
-| Frustración | 3 toques en < 800 ms en el mismo lugar, fuera de campos y `[data-repetible]` | `rabia`, `rabia_el` |
+| Dónde se trabó | Texto del label del último campo tocado, nunca el valor: sin el número que un deslizante muestra al lado y, en una lista de opciones, el `<legend>` (el label ahí es la respuesta) | `campo_ult` |
+| Frustración | 3 toques en < 800 ms en el mismo lugar, fuera de campos, `[data-repetible]` y la barra de desplazamiento | `rabia`, `rabia_el` |
 | Velocidad real | `web-vitals/attribution` 5 en la página de entrada, carga diferida | `lcp_ms`, `inp_ms`, `cls_milli`, `ttfb_ms`, `lcp_el`, `inp_el` |
 | Experimento | Variante asignada antes del pintado por hash del `ca_vid` | `exp` |
 
@@ -58,5 +58,14 @@ agente revisa además cada país de calcularya con ≥ 100 sesiones.
   `ca_fugas` (CTE `ruido`); sin eso aparecen como fuga en las páginas con más tráfico.
 - La función `ca_fugas` se re-aplica con `create or replace`: cambiarle la firma obliga a ajustar el
   revoke/grant y el conteo de funciones de `check_panel_sql`.
+- La rabia sobre `html.__variable_*` era la barra de desplazamiento: Chrome manda esos toques con destino
+  `<html>` (en el informe del 20/12/2026, 55 de 119 casos). Desde el arreglo del 25/12/2026 no se cuentan; al
+  leer una ventana que mezcle días de antes, descontarlos.
+- «Uso» es tocar un `input`, `select` o `textarea`: un `<button>` no cuenta. Una calculadora hecha con botones
+  marca menos uso del que tiene (para opciones, `src/components/OpcionesRadio.tsx`).
+- React atiende un radio o una casilla en el `click`, que llega antes que `input`: la foto del resultado
+  anterior se saca en el click. Hasta el 25/12/2026 se sacaba en `input`, ya con el resultado nuevo a la
+  vista, y quien sólo tocaba opciones figuraba como «no llegó a un resultado»: el paso uso → resultado de
+  las calculadoras con radios o casillas va a subir por eso.
 - calcularya.com no está en Search Console con la cuenta de servicio: hasta que se sume, su paso
   «buscador» no existe (el informe sigue sin él).

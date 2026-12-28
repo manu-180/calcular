@@ -3,6 +3,7 @@ import { FirmaAutor } from "@/components/FirmaAutor";
 import { SesionLink } from "@/components/SesionLink";
 import { UltimoCambio } from "@/components/novedades/UltimoCambio";
 import { GRUPOS_DE_CALCULADORAS, grupo, paginasDelGrupo } from "@/data/navegacion";
+import { anioAR } from "@/lib/hoy";
 import { urlIntl } from "@/motor/seo";
 
 const SITIO = [
@@ -120,7 +121,7 @@ export default function SiteFooter() {
             la legislación vigente). No constituyen asesoramiento impositivo, contable, legal ni financiero:
             ante una decisión importante, consultá con un profesional matriculado.
           </p>
-          <p>© 2026 CalculAR · Hecho en Argentina</p>
+          <p>© {anioAR()} CalculAR · Hecho en Argentina</p>
         </div>
       </div>
     </footer>

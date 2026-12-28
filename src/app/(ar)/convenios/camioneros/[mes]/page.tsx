@@ -8,7 +8,6 @@ import { PlanillaCamionerosCTA } from "@/components/camioneros/PlanillaCamionero
 import { ORGANIZACION, datasetSchema } from "@/lib/schema";
 import {
   CAMIONEROS_ANTIGUEDAD_POR_ANIO,
-  CAMIONEROS_BASE_MAYO,
   CAMIONEROS_FUENTES,
   CATEGORIAS_CAMIONEROS,
   MESES_CAMIONEROS,
@@ -24,6 +23,8 @@ import {
   periodoISO,
   variacionPct,
   vecinos,
+  mesLejano,
+  modificadoDelMes,
 } from "@/lib/archivo-mensual";
 
 export const dynamicParams = false;
@@ -52,6 +53,7 @@ export async function generateMetadata({
     title: `Escala Camioneros ${mes.etiqueta}: Chofer de 1ª ${formatARS(chofer1, 0)}`,
     description: `Básicos de ${mes.etiqueta.toLowerCase()} del CCT 40/89 por categoría${variacion !== null ? ` (Chofer de Primera ${pctConSigno(variacion)} contra el mes anterior)` : ""}, homologados por la DNRyRT.`,
     alternates: { canonical: `/convenios/camioneros/${mes.id}` },
+    robots: mesLejano(mes) ? { index: false, follow: true } : undefined,
   };
 }
 
@@ -98,7 +100,7 @@ export default async function CamionerosMesPage({
           nombre: `Escala salarial de camioneros, ${mes.etiqueta} (CCT 40/89)`,
           descripcion: `Básicos por categoría del CCT 40/89 (camioneros) vigentes en ${mes.etiqueta}. Chofer de Primera: ${formatARS(chofer1, 0)}. Homologado por ${mes.homologacion}.`,
           url: `/convenios/camioneros/${mes.id}`,
-          modificado: `${mes.anio}-${String(mes.mes).padStart(2, "0")}-01`,
+          modificado: modificadoDelMes(mes),
           fuenteNombre: CAMIONEROS_FUENTES.circular.nombre,
           fuenteUrl: CAMIONEROS_FUENTES.circular.url,
         }),
@@ -117,16 +119,16 @@ export default async function CamionerosMesPage({
       <JsonLd data={jsonLd} />
 
       <header className="space-y-3">
-        <nav className="text-sm text-zinc-500">
-          <Link href="/convenios" className="hover:text-emerald-700">
+        <p className="text-sm font-medium text-emerald-700">
+          <Link href="/convenios" className="hover:underline">
             Convenios
           </Link>{" "}
-          /{" "}
-          <Link href="/convenios/camioneros" className="hover:text-emerald-700">
+          ·{" "}
+          <Link href="/convenios/camioneros" className="hover:underline">
             Camioneros
           </Link>{" "}
-          /
-        </nav>
+          · {mes.etiqueta}
+        </p>
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
           Escala de camioneros: {mes.etiqueta}
         </h1>
@@ -329,14 +331,27 @@ export default async function CamionerosMesPage({
             <p className="mt-1 text-zinc-600">
               La{" "}
               <a
+                href={
+                  [CAMIONEROS_FUENTES.homologacion, CAMIONEROS_FUENTES.homologacion2].find((h) =>
+                    h.nombre.startsWith(mes.homologacion),
+                  )?.url ?? CAMIONEROS_FUENTES.circular.url
+                }
+                rel="nofollow noopener"
+                target="_blank"
+                className="font-medium text-emerald-700 hover:underline"
+              >
+                {mes.homologacion}
+              </a>
+              . Vale para todo el país, con los importes de las{" "}
+              <a
                 href={CAMIONEROS_FUENTES.circular.url}
                 rel="nofollow noopener"
                 target="_blank"
                 className="font-medium text-emerald-700 hover:underline"
               >
-                {CAMIONEROS_FUENTES.circular.nombre}
+                planillas salariales de FADEEAC
               </a>
-              . Fija los aumentos de cada mes, de marzo a agosto de 2026, para toda la escala nacional.
+              .
             </p>
           </div>
           <div>

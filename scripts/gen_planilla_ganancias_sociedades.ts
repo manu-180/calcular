@@ -229,7 +229,7 @@ function buildEscalas(wb: ExcelJS.Workbook) {
     { width: 22 }, { width: 24 }, { width: 24 }, { width: 24 }, { width: 24 },
     { width: 24 }, { width: 14 }, { width: 3 }, { width: 5 }, { width: 14 },
   ];
-  titulo(ws, "A1:G1", "Escala del art. 73 — un año de INICIO de ejercicio por fila", AZUL);
+  titulo(ws, "A1:G1", "Escala del art. 73: un año de INICIO de ejercicio por fila", AZUL);
 
   const headers = [
     "Ejercicios iniciados en",
@@ -319,7 +319,7 @@ function buildIpc(wb: ExcelJS.Workbook) {
   ws.columns = [
     { width: 26 }, { width: 14 }, { width: 16 }, { width: 18 }, { width: 30 }, { width: 18 }, { width: 3 }, { width: 18 },
   ];
-  titulo(ws, "A1:F1", "IPC Nacional del INDEC — nivel general (base diciembre 2016 = 100)", AZUL);
+  titulo(ws, "A1:F1", "IPC Nacional del INDEC, nivel general (base diciembre 2016 = 100)", AZUL);
   ws.mergeCells("A2:F2");
   const sub = ws.getCell("A2");
   sub.value = `Serie oficial descargada el ${IPC_DESCARGADO_EL}. Último dato publicado: ${nombrePeriodo(ULTIMO_PERIODO_IPC)}. Si ya salió un mes que acá no está, cargá su variación en la columna amarilla y el coeficiente de los quebrantos se recalcula solo.`;
@@ -556,7 +556,7 @@ function buildQuebrantos(wb: ExcelJS.Workbook) {
 function buildLiquidador(wb: ExcelJS.Workbook) {
   const ws = wb.addWorksheet(HOJAS_SOC.liquidador, { properties: { tabColor: { argb: VERDE } } });
   ws.columns = [{ width: 62 }, { width: 30 }, { width: 3 }, { width: 16 }];
-  titulo(ws, "A1:B1", "Mi sociedad — impuesto determinado del art. 73", VERDE);
+  titulo(ws, "A1:B1", "Mi sociedad: impuesto determinado del art. 73", VERDE);
   ws.mergeCells("A2:B2");
   const sub = ws.getCell("A2");
   sub.value = `Escala de la Ley 27.630 ajustada por IPC · la tabla la elige el año de INICIO del ejercicio · dividendos al ${Math.round(ALICUOTA_DIVIDENDOS * 100)}%`;
@@ -643,7 +643,7 @@ function buildLiquidador(wb: ExcelJS.Workbook) {
     ws,
     17,
     "Tramo en el que cae la sociedad",
-    `IF(${idx}=0,"—",IF(${C.base}<=${esc(E_COL.l1, idx)},"25%",IF(${C.base}<=${esc(E_COL.l2, idx)},"30%","35%")))`,
+    `IF(${idx}=0,"-",IF(${C.base}<=${esc(E_COL.l1, idx)},"25%",IF(${C.base}<=${esc(E_COL.l2, idx)},"30%","35%")))`,
     { formato: "@" },
   );
 
@@ -690,7 +690,7 @@ function buildLiquidador(wb: ExcelJS.Workbook) {
   nota(
     ws,
     "A40:B40",
-    "* Esta planilla da el IMPUESTO DETERMINADO. Lo que se ingresa con la declaración jurada es eso menos los anticipos, las retenciones y las percepciones del período: ARCA lo dice así — «al importe resultante se le deberán restar, de corresponder, los anticipos y pagos a cuenta ingresados y las percepciones y retenciones sufridas durante el período».",
+    "* Esta planilla da el IMPUESTO DETERMINADO. Lo que se ingresa con la declaración jurada es eso menos los anticipos, las retenciones y las percepciones del período: ARCA lo dice así: «al importe resultante se le deberán restar, de corresponder, los anticipos y pagos a cuenta ingresados y las percepciones y retenciones sufridas durante el período».",
   );
   ws.getRow(40).height = 46;
   nota(
@@ -708,7 +708,7 @@ function buildLiquidador(wb: ExcelJS.Workbook) {
 export async function generarPlanillaGananciasSociedades(): Promise<string> {
   const wb = new ExcelJS.Workbook();
   wb.creator = "CalculAR (calcular.ar)";
-  wb.title = "Planilla de Ganancias de sociedades 2026";
+  wb.title = "Planilla de Ganancias de sociedades";
   wb.subject = "Impuesto a las ganancias de sociedades (art. 73 LIG): escala por año de inicio, dividendos y quebrantos actualizados";
   wb.keywords = "ganancias, sociedades, art. 73, sa, sas, srl, dividendos, quebrantos, arca, planilla";
 

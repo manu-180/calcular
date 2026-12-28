@@ -6,6 +6,7 @@ import { HABER_MINIMO_SERIE, HABER_MINIMO_ULTIMO } from "@/data/jubilaciones";
 import { calcularVeteranos } from "@/lib/veteranos-malvinas";
 import { formatARS, errorMonto, primerError, CANTIDAD_MAXIMA, parseMonto } from "@/lib/formato";
 import { ErrorCalculo } from "@/components/ErrorCalculo";
+import { OpcionesRadio } from "@/components/OpcionesRadio";
 
 const TONOS = {
   info: "border-zinc-200 bg-zinc-50 text-zinc-700",
@@ -56,12 +57,24 @@ export function CalculadoraVeteranos() {
   return (
     <div className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm sm:p-6">
       <div className="grid gap-5 sm:grid-cols-2">
+        <OpcionesRadio
+          nombre="vet-quien"
+          titulo="¿Quién cobra la pensión?"
+          ayuda="Si el veterano falleció, su familia cobra lo mismo y se lo reparte."
+          valor={quien}
+          alCambiar={setQuien}
+          opciones={[
+            { valor: "titular", etiqueta: "El veterano" },
+            { valor: "derechohabientes", etiqueta: "Su familia" },
+          ]}
+        />
+
         <div>
           <label htmlFor="vet-periodo" className="block text-sm font-semibold text-zinc-800">
             Mes
           </label>
           <p className="mt-0.5 text-xs text-zinc-500">
-            El monto sale del haber mínimo de ese mes: se actualiza solo con la movilidad.
+            La pensión sube todos los meses, junto con la jubilación mínima.
           </p>
           <select
             id="vet-periodo"
@@ -74,24 +87,6 @@ export function CalculadoraVeteranos() {
                 {etiquetaPeriodo(m.periodo)}
               </option>
             ))}
-          </select>
-        </div>
-
-        <div>
-          <label htmlFor="vet-quien" className="block text-sm font-semibold text-zinc-800">
-            Quién cobra
-          </label>
-          <p className="mt-0.5 text-xs text-zinc-500">
-            La pensión derivada se reparte entre los copartícipes con su propia tabla.
-          </p>
-          <select
-            id="vet-quien"
-            value={quien}
-            onChange={(e) => setQuien(e.target.value as "titular" | "derechohabientes")}
-            className={claseInput}
-          >
-            <option value="titular">El veterano titular</option>
-            <option value="derechohabientes">Los derechohabientes (el titular falleció)</option>
           </select>
         </div>
 
@@ -110,7 +105,7 @@ export function CalculadoraVeteranos() {
                   Hay viuda, viudo o conviviente con derecho
                 </span>
                 <span className="mt-0.5 block text-xs text-zinc-500">
-                  Los derechohabientes son los del art. 53 de la Ley 24.241.
+                  Quiénes tienen derecho lo dice el art. 53 de la Ley 24.241.
                 </span>
               </label>
             </div>
@@ -142,15 +137,15 @@ export function CalculadoraVeteranos() {
           <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-5">
             <p className="text-sm font-semibold text-emerald-900">
               {esTitular
-                ? `Pensión del titular en ${etiquetaPeriodo(res.periodo)}`
-                : "Beneficio del causante (el total que se reparte)"}
+                ? `Pensión del veterano en ${etiquetaPeriodo(res.periodo)}`
+                : `Total que se reparte la familia en ${etiquetaPeriodo(res.periodo)}`}
             </p>
             <p className="mt-1 text-3xl font-bold tracking-tight text-zinc-900">
               {formatARS(res.montoTitular, 0)}
             </p>
             <p className="mt-1 text-sm text-emerald-900/80">
               Son tres veces el haber mínimo de {formatARS(res.haberMinimoUsado, 0)} (art. 2º del
-              Decreto 1357/2004). Cobra además las asignaciones familiares que le correspondan.
+              Decreto 1357/2004). Se {esTitular ? "cobran" : "suman"} aparte las asignaciones familiares que correspondan.
             </p>
           </div>
 
@@ -167,7 +162,7 @@ export function CalculadoraVeteranos() {
               </p>
             ) : res.sinDerechohabientes ? (
               <p className="mt-2 text-sm text-zinc-600">
-                Marcá quiénes tienen derecho para ver el reparto.
+                Marcá arriba quiénes tienen derecho y te mostramos cuánto le toca a cada uno.
               </p>
             ) : (
               <ul className="mt-2 space-y-2.5">
@@ -177,7 +172,7 @@ export function CalculadoraVeteranos() {
                     <span className="block tabular-nums text-zinc-900">
                       {formatARS(p.monto, 0)}{" "}
                       <span className="text-xs font-normal text-zinc-500">
-                        ({(p.fraccion * 100).toLocaleString("es-AR")}% del beneficio
+                        ({(p.fraccion * 100).toLocaleString("es-AR")}% del total
                         {p.personas > 1
                           ? ` · ${formatARS(p.montoPorPersona, 0)} cada uno`
                           : ""}
