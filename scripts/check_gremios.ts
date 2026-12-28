@@ -1,7 +1,7 @@
 // La carga automática de acuerdos (scripts/gremios) sólo publica si dos lecturas del PDF coinciden.
 // Correr con: npx tsx scripts/check_gremios.ts
 import assert from "node:assert/strict";
-import { comparar, fueraDeLugar, linkDirecto } from "./gremios/controles.mjs";
+import { codigoRaro, comparar, enlaceOficial, fueraDeLugar } from "./gremios/controles.mjs";
 import { escalas } from "./gremios/escalas";
 
 const actual = escalas();
@@ -38,6 +38,14 @@ assert.deepEqual(
   5,
   "la carga no puede tocar el cobro, el CI ni sus propios controles",
 );
-assert.equal(linkDirecto("https://a.org/viewer.html?file=https://a.org/x.pdf"), "https://a.org/x.pdf");
-assert.equal(linkDirecto("https://a.org/x.pdf"), "https://a.org/x.pdf");
+const PDF = "https://www.faecys.org.ar/x.pdf";
+assert.equal(enlaceOficial(`https://www.faecys.org.ar/viewer.html?file=${PDF}`), PDF);
+assert.equal(enlaceOficial(PDF), PDF);
+for (const malo of ["https://faecys.org.ar.malo.com/x.pdf", "http://www.faecys.org.ar/x.pdf", "https://www.faecys.org.ar/v?file=https://malo.com/x.pdf", "-o/tmp/x"])
+  assert.throws(() => enlaceOficial(malo), undefined, malo);
+
+const dato = '+++ b/x.ts\n+  { mesId: "enero-2027", etiqueta: "Enero 2027", porcentaje: 1.9 },\n+  // se importa del acuerdo\n+    cambios: "Se pagan $25.000: import",\n+    "vendedor-b": 1_343_091,';
+assert.deepEqual(codigoRaro(dato), []);
+for (const malo of ['+import fs from "node:fs";', "+const x = process.env;", "+  basicos: (() => 1)(),", '+  [].constructor("x")(),', "+  a: globalThis.x,"])
+  assert.equal(codigoRaro(malo).length, 1, malo);
 console.log("TODO OK");

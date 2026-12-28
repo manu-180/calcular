@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { comparar, fueraDeLugar, linkDirecto, mesesCambiados } from "./controles.mjs";
+import { codigoRaro, comparar, enlaceOficial, fueraDeLugar, mesesCambiados } from "./controles.mjs";
 
 const REPO = "manu-180/calcular";
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
@@ -14,6 +14,7 @@ const ENSAYO = process.argv.includes("--ensayo");
 const INSTALADO = path.join(process.env.USERPROFILE ?? "", ".local/bin/claude.exe");
 const CLAUDE = process.env.GREMIOS_CLAUDE ?? (existsSync(INSTALADO) ? INSTALADO : "claude");
 const MODELO = "opus";
+const CURL = path.join(process.env.SystemRoot ?? "C:/Windows", "System32/curl.exe");
 const INTENTOS = 2;
 const MUPDF = "1.28.6";
 const RAMA_DE = {
@@ -37,7 +38,7 @@ let env = limpio;
 const correr = (cmd, args, mas = {}) => execFileSync(cmd, args, { cwd: ARBOL, env, encoding: "utf8", maxBuffer: 1e8, windowsHide: true, ...mas });
 const git = (...a) => correr("git", a).trim();
 const gh = (...a) => correr("gh", a).trim();
-const tsx = (...a) => correr(process.execPath, [path.join(ARBOL, "node_modules/tsx/dist/cli.mjs"), ...a]);
+const tsx = (...a) => correr(process.execPath, [path.join(ARBOL, "node_modules/tsx/dist/cli.mjs"), ...a], { env: limpio });
 const escalas = () => JSON.parse(tsx("scripts/gremios/escalas.ts"));
 
 function claude(pedido, args, cwd) {
@@ -84,8 +85,8 @@ async function bajar(nuestras, carpeta) {
   mkdirSync(carpeta, { recursive: true });
   for (const [i, [nombre, url]] of nuestras.entries()) {
     const destino = path.join(carpeta, `${i + 1}-${nombre.replace(/[^\w.-]/g, "_")}`);
-    // -k: CAMARCO sirve la cadena de certificados incompleta. Lo que baja se lee, nunca se ejecuta.
-    correr("curl", ["-skfL", "--proto", "=https", "--max-time", "90", "--max-filesize", "40000000", "-A", "Mozilla/5.0", "-o", destino, linkDirecto(url)]);
+    // El curl de Windows, no el de Git: completa solo la cadena de certificados que CAMARCO sirve cortada.
+    correr(CURL, ["-sSfL", "--proto", "=https", "--proto-redir", "=https", "--max-time", "90", "--max-filesize", "40000000", "-A", "Mozilla/5.0", "-o", destino, "--url", enlaceOficial(url)]);
     if (readFileSync(destino).subarray(0, 5).toString("latin1") !== "%PDF-") throw new Error(`${nombre} no es un PDF`);
     anotar(`${nombre}: ${await paginas(destino, carpeta)} páginas`);
   }
@@ -104,13 +105,24 @@ const ESQUEMA = {
 // Corre en la carpeta de los PDF y sólo con Read: no puede mirar lo que cargó la primera lectura.
 export function segundaLectura(gremio, claves, carpeta) {
   const pedido = `${readFileSync(path.join(AQUI, "LEER.md"), "utf8")}\nCarpeta de PDF: ${carpeta}\nArchivos: ${readdirSync(carpeta).join(", ")}\nNuestra rama: ${RAMA_DE[gremio]}\nClaves:\n${claves.join("\n")}\n`;
-  const r = claude(pedido, ["--tools", "Read", "--allowedTools", "Read", "--json-schema", JSON.stringify(ESQUEMA)], carpeta);
+  const r = claude(pedido, ["--tools", "Read", "--json-schema", JSON.stringify(ESQUEMA)], carpeta);
   return r.structured_output ?? JSON.parse(r.result);
+}
+
+// Sin permiso general de lectura: fuera del worktree y de los PDF, `-p` rechaza el pedido. Un PDF con instrucciones
+// escondidas no puede hacer que se copie un archivo de la PC a un PR público.
+const EDITABLES = ["src/data/convenios/*.ts", "src/data/novedades.ts", "scripts/vigia/circulares-gremios.ts", "scripts/check_escalas_vigentes.ts", "scripts/check_convenios.ts", "scripts/check_camioneros.ts", "docs/research/*.md"].map((a) => `Edit(${a})`).join(",");
+
+function revisarCambios() {
+  const afuera = fueraDeLugar(cambiados());
+  if (afuera.length) throw new Error(`tocó archivos que no debía: ${afuera.join(", ")}`);
+  const raro = codigoRaro(git("diff", "HEAD", "--", "*.ts"));
+  if (raro.length) throw new Error(`agregó código que no es un dato: ${raro.join(" · ").slice(0, 300)}`);
 }
 
 function primeraLectura(gremio, nombres, carpeta, fallas) {
   const pedido = `${readFileSync(path.join(AQUI, "CARGAR.md"), "utf8")}\nHoy: ${hoy()}\nGremio: ${gremio} (${RAMA_DE[gremio]})\nCarpeta de PDF: ${carpeta}\nPDF nuevos: ${nombres.join(", ")}\n${fallas ? `\nYa hay una carga hecha en el repo y estos controles fallan. Volvé a los PDF y corregí lo que esté mal:\n${fallas}\n` : ""}`;
-  return claude(pedido, ["--tools", "Read,Edit,Write,Glob,Grep", "--allowedTools", "Read,Edit,Write,Glob,Grep", "--permission-mode", "acceptEdits", "--add-dir", carpeta], ARBOL).result;
+  return claude(pedido, ["--tools", "Read,Edit,Write,Glob,Grep", "--allowedTools", EDITABLES, "--add-dir", carpeta], ARBOL).result;
 }
 
 function cambiados() {
@@ -168,8 +180,7 @@ async function cargar(r) {
   let problemas = [];
   for (let vuelta = 0; vuelta < 2; vuelta++) {
     resumen = primeraLectura(r.clave, nombres, carpeta, problemas.join("\n"));
-    const afuera = fueraDeLugar(cambiados());
-    if (afuera.length) throw new Error(`tocó archivos que no debía: ${afuera.join(", ")}`);
+    revisarCambios();
     if (!cambiados().length) throw new Error(`no cargó nada: ${resumen.slice(0, 300)}`);
     problemas = controles();
     try {
@@ -194,7 +205,7 @@ async function cargar(r) {
   const titulo = `${problemas.length ? "Revisar a mano: " : ""}acuerdo de ${r.clave}${meses.length ? ` (${meses[0]} a ${meses.at(-1)})` : ", sin escala nueva"}`;
   git("commit", "-q", "-m", `${titulo}\n\nCargado por scripts/gremios desde los PDF del gremio.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`);
   git("push", "-q", "--set-upstream", "origin", rama);
-  const cuerpo = [`PDF: ${r.nuestras.map(([, u]) => linkDirecto(u)).join(" · ")}`, "", resumen, "", problemas.length ? `**No se publica solo:**\n${problemas.map((p) => `- ${p}`).join("\n")}` : "Dos lecturas independientes de los PDF coinciden celda por celda.", "", "🤖 Generated with [Claude Code](https://claude.com/claude-code)"].join("\n");
+  const cuerpo = [`PDF: ${r.nuestras.map(([, u]) => enlaceOficial(u)).join(" · ")}`, "", problemas.length ? `**No se publica solo:**\n${problemas.map((p) => `- ${p}`).join("\n")}` : "Dos lecturas independientes de los PDF coinciden celda por celda.", "", "🤖 Generated with [Claude Code](https://claude.com/claude-code)"].join("\n");
   const pr = gh("pr", "create", "-R", REPO, "--base", "main", "--head", rama, "--title", titulo, "--body", cuerpo).split("/").pop();
   guardar({ pr });
   anotar(`${clave}: PR ${pr}`);
