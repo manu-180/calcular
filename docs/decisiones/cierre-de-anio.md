@@ -94,10 +94,8 @@ Falta:
    del lunes (`newsletter`): revisar que hayan salido.
 2. 28/12: evaluar la tarjeta de compra, con los datos hasta el 27/12 a las 23:08. Hasta entonces no tocar su
    estructura.
-- Sin empezar (pedido de Manuel, 27/12): que la PC local cargue sola los acuerdos de gremios. Punto de partida:
-  `scripts/vigia/circulares-gremios.ts` para detectar y el patrón de `scripts/cron/mensual.ps1` y
-  `scripts/soporte/despachar.ps1` (worktree propio, Claude sólo si hay algo pendiente). Sus rutas apuntan a
-  `C:\MisProyectos`: revisarlas antes. Frenado el 28/12 por el límite semanal de uso.
+- Carga automática de acuerdos de gremios en la PC de Manuel: `docs/decisiones/carga-de-acuerdos.md`. Falta iniciar la
+  sesión de Claude en esa PC, registrar la tarea y ver la primera corrida.
 3. Las visitas que la base rechaza por `ca_vistas_sitio_mercado_check` son de las ediciones con guion (`ca-fr`,
    `us-es`): en producción falta la migración `20261014120000`. El código ya las guarda en el país; el arreglo de fondo
    es de Manuel, pasos 1 y 2 de `docs/global/SQL-METRICAS.md`.
