@@ -86,7 +86,9 @@ for (let i = 1; i < COMERCIO_ACUERDOS.length; i++) {
 // Pase de los $120.000 al básico: el total no se mueve y el no remunerativo baja de a $20.000 hasta cero.
 {
   const dic = mesC("diciembre-2026");
-  const pase = MESES_COMERCIO.filter((m) => dic && orden(m) >= orden(dic));
+  const desdeDic = MESES_COMERCIO.filter((m) => dic && orden(m) >= orden(dic));
+  // El acuerdo que siga puede reemplazar estos meses: lo de acá vale sólo para los que todavía son del de octubre.
+  const pase = desdeDic.filter((m) => acuerdoComercioDe(m.id)?.id === "2026-10");
   const malos: unknown[] = [];
   pase.forEach((m, i) => {
     if (m.noRemunerativo !== 100_000 - 20_000 * i) malos.push([m.id, m.noRemunerativo]);
@@ -95,11 +97,11 @@ for (let i = 1; i < COMERCIO_ACUERDOS.length; i++) {
     }
   });
   check(`comercio: de diciembre a ${pase.at(-1)?.id} el total es el mismo y el no remunerativo baja de a $20.000`, malos.length === 0, malos.slice(0, 5));
-  check("comercio: la escala llega hasta mayo de 2027, cuando el no remunerativo queda en cero", pase.at(-1)?.id === "mayo-2027" && pase.at(-1)?.noRemunerativo === 0);
+  check("comercio: la escala llega hasta mayo de 2027, cuando el no remunerativo queda en cero", COMERCIO_ACUERDOS.at(-1)?.id !== "2026-10" || (pase.at(-1)?.id === "mayo-2027" && pase.at(-1)?.noRemunerativo === 0));
   const crono = COMERCIO_INCORPORACION.slice(1);
   check(
     "comercio: el cronograma publicado es el de los meses cargados",
-    crono.length === pase.length && crono.every((t, i) => t.etiqueta === pase[i].etiqueta && t.noRemunerativo === pase[i].noRemunerativo),
+    crono.length === desdeDic.length && crono.every((t, i) => t.etiqueta === desdeDic[i].etiqueta && t.noRemunerativo === desdeDic[i].noRemunerativo),
   );
 }
 

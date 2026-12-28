@@ -168,10 +168,13 @@ export const UOCRA_577_FUENTES = {
   consultadoEl: "23 de diciembre de 2026",
 };
 
+const UOCRA_577_RESPALDOS = [
+  { desde: 202604, fuente: UOCRA_577_FUENTES.abrilMayo },
+  { desde: 202606, fuente: UOCRA_577_FUENTES.junioAgosto },
+  { desde: 202609, fuente: UOCRA_577_FUENTES.septiembreNoviembre },
+  { desde: 202612, fuente: UOCRA_577_FUENTES.diciembreFebrero },
+];
+
 export function fuenteUocra577De({ anio, mes }: { anio: number; mes: number }): { nombre: string; url: string } {
-  const periodo = anio * 100 + mes;
-  if (periodo <= 202605) return UOCRA_577_FUENTES.abrilMayo;
-  if (periodo <= 202608) return UOCRA_577_FUENTES.junioAgosto;
-  if (periodo <= 202611) return UOCRA_577_FUENTES.septiembreNoviembre;
-  return UOCRA_577_FUENTES.diciembreFebrero;
+  return (UOCRA_577_RESPALDOS.findLast((r) => r.desde <= anio * 100 + mes) ?? UOCRA_577_RESPALDOS[0]).fuente;
 }
