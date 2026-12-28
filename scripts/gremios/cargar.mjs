@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { comparar, enlaceOficial, fueraDeLugar, mesesCambiados } from "./controles.mjs";
+import { comparar, enlaceOficial, exigirOficial, fueraDeLugar, mesesCambiados } from "./controles.mjs";
 
 const REPO = "manu-180/calcular";
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
@@ -87,7 +87,7 @@ async function bajar(nuestras, carpeta) {
     const destino = path.join(carpeta, `${i + 1}-${nombre.replace(/[^\w.-]/g, "_")}`);
     // El curl de Windows, no el de Git: completa solo la cadena de certificados que CAMARCO sirve cortada.
     const llego = correr(CURL, ["-w", "%{url_effective}", "-sSfL", "--proto", "=https", "--proto-redir", "=https", "--max-time", "90", "--max-filesize", "40000000", "-A", "Mozilla/5.0", "-o", destino, "--url", enlaceOficial(url)]);
-    enlaceOficial(llego.trim());
+    exigirOficial(llego.trim());
     if (readFileSync(destino).subarray(0, 5).toString("latin1") !== "%PDF-") throw new Error(`${nombre} no es un PDF`);
     anotar(`${nombre}: ${await paginas(destino, carpeta)} páginas`);
   }

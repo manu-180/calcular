@@ -56,8 +56,10 @@ export function comparar({ antes, despues, lectura }) {
 
 const SITIOS = ["faecys.org.ar", "camarco.org.ar", "uocra.org", "fadeeac.org.ar", "camioneros.org.ar"];
 
-export function enlaceOficial(url) {
-  const enlace = new URL(url.includes("file=") ? decodeURIComponent(url.split("file=").pop()) : url);
+export const enlaceOficial = (url) => exigirOficial(url.includes("file=") ? decodeURIComponent(url.split("file=").pop()) : url);
+
+export function exigirOficial(url) {
+  const enlace = new URL(url);
   if (enlace.protocol !== "https:" || !SITIOS.some((s) => enlace.hostname === s || enlace.hostname === `www.${s}`)) throw new Error(`link fuera de los sitios oficiales: ${enlace.href}`);
   return enlace.href;
 }

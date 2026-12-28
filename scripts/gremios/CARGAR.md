@@ -18,5 +18,8 @@ porque muchos son escaneos.
 6. `scripts/check_escalas_vigentes.ts`, `check_convenios.ts` y `check_camioneros.ts` fijan los acuerdos cargados: actualizá sus
    tramos y testigos. Nunca aflojes una tolerancia ni borres un control para que dé bien.
 
+Sólo sumá o corregí datos: filas de listas, objetos, números y textos (en construcción, también `UOCRA_RESPALDOS` y
+`UOCRA_577_RESPALDOS`). Un cambio en el código, por chico que sea, descarta toda la carga.
+
 No toques ningún otro archivo: si hace falta otro, el cambio no se publica solo. Textos visibles en español rioplatense, breves,
 sin rayas largas ni emojis. Si un número no se lee con seguridad, deshacé lo tuyo y explicá cuál.

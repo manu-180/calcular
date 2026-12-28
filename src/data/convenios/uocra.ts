@@ -71,18 +71,22 @@ export const UOCRA_HOMOLOGACIONES = {
   tramo4: "Disp. 1586/2026 (DI-2026-1586-APN-DNRYRT#MCH, 23/12/2026): diciembre a febrero",
 };
 
+// En tabla y no en un if por tramo: un acuerdo nuevo se suma como dato (scripts/gremios/codigo.mjs no deja sumar código).
+const UOCRA_RESPALDOS = [
+  { desde: 202604, fuentes: [UOCRA_FUENTES.acuerdoTramo1], homologacion: UOCRA_HOMOLOGACIONES.tramo1 },
+  { desde: 202606, fuentes: [UOCRA_FUENTES.anexoTramo2, UOCRA_FUENTES.acuerdoTramo2], homologacion: UOCRA_HOMOLOGACIONES.tramo2 },
+  { desde: 202609, fuentes: [UOCRA_FUENTES.acuerdoTramo3], homologacion: UOCRA_HOMOLOGACIONES.tramo3 },
+  { desde: 202612, fuentes: [UOCRA_FUENTES.acuerdoTramo4], homologacion: UOCRA_HOMOLOGACIONES.tramo4 },
+];
+
 /** Con qué documentos se respalda la escala de un mes. Va por período y no por número de mes: enero de
  *  2027 es del cuarto tramo, no del primero. */
 export function respaldoUocraDe({ anio, mes }: { anio: number; mes: number }): {
   fuentes: { nombre: string; url: string }[];
   homologacion: string;
 } {
-  const periodo = anio * 100 + mes;
-  if (periodo <= 202605) return { fuentes: [UOCRA_FUENTES.acuerdoTramo1], homologacion: UOCRA_HOMOLOGACIONES.tramo1 };
-  if (periodo <= 202608)
-    return { fuentes: [UOCRA_FUENTES.anexoTramo2, UOCRA_FUENTES.acuerdoTramo2], homologacion: UOCRA_HOMOLOGACIONES.tramo2 };
-  if (periodo <= 202611) return { fuentes: [UOCRA_FUENTES.acuerdoTramo3], homologacion: UOCRA_HOMOLOGACIONES.tramo3 };
-  return { fuentes: [UOCRA_FUENTES.acuerdoTramo4], homologacion: UOCRA_HOMOLOGACIONES.tramo4 };
+  const { fuentes, homologacion } = UOCRA_RESPALDOS.findLast((r) => r.desde <= anio * 100 + mes) ?? UOCRA_RESPALDOS[0];
+  return { fuentes, homologacion };
 }
 
 export type ZonaUocraId = "a" | "b" | "c" | "c-austral";

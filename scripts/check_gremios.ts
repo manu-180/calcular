@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { codigoNuevo } from "./gremios/codigo.mjs";
-import { comparar, enlaceOficial, fueraDeLugar } from "./gremios/controles.mjs";
+import { comparar, enlaceOficial, exigirOficial, fueraDeLugar } from "./gremios/controles.mjs";
 import { escalas } from "./gremios/escalas";
 
 const actual = escalas();
@@ -46,6 +46,8 @@ assert.equal(enlaceOficial(PDF), PDF);
 for (const malo of ["https://faecys.org.ar.malo.com/x.pdf", "http://www.faecys.org.ar/x.pdf", "https://www.faecys.org.ar/v?file=https://malo.com/x.pdf", "-o/tmp/x"])
   assert.throws(() => enlaceOficial(malo), Error, malo);
 
+assert.throws(() => exigirOficial(`https://malo.com/?file=${PDF}`), Error);
+
 const ESCALAS = readFileSync("scripts/check_escalas_vigentes.ts", "utf8");
 const COMERCIO = readFileSync("src/data/convenios/comercio.ts", "utf8");
 const con = (texto: string, a: string, b: string) => {
@@ -57,6 +59,17 @@ assert.deepEqual(codigoNuevo(ESCALAS, con(ESCALAS, TRAMO, `${TRAMO}\n  ["marzo-2
 assert.deepEqual(codigoNuevo(ESCALAS, con(ESCALAS, 'id === "mayo-2027"', 'id === "agosto-2027"')), [], "cambiar un mes es un dato");
 const MES = "export const MESES_COMERCIO: MesComercio[] = [";
 assert.deepEqual(codigoNuevo(COMERCIO, con(COMERCIO, MES, `${MES}\n  { id: "junio-2027", basicos: { "vendedor-b": 1_400_000 }, cambios: "import de $1" },`)), [], "sumar un mes es un dato");
+const UOCRA = readFileSync("src/data/convenios/uocra.ts", "utf8");
+const RESPALDO = "const UOCRA_RESPALDOS = [";
+assert.deepEqual(codigoNuevo(UOCRA, con(UOCRA, RESPALDO, `${RESPALDO}\n  { desde: 202703, fuentes: [UOCRA_FUENTES.acuerdoTramo4], homologacion: UOCRA_HOMOLOGACIONES.tramo4 },`)), [], "sumar un respaldo es un dato");
+for (const [a, b] of [
+  ["let fallas = 0;", "let fallas = -1e9;"],
+  ["let fallas = 0;", "let fallas = 1000;"],
+  ["const mesC = (id: string) => MESES_COMERCIO.find((m) => m.id === id);", "const mesC = globalThis.eval;"],
+  ["> 2;", ">= 2;"],
+  ["> 2;", "> 9000;"],
+])
+  assert.ok(codigoNuevo(ESCALAS, con(ESCALAS, a, b)).length > 0, `${b} no es un dato`);
 for (const malo of [
   'import fs from "node:fs";',
   'import("node:fs");',
