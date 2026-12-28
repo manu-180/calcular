@@ -14,6 +14,69 @@ Formato:
 - Evaluado: <cambio anterior> → <resultado con números> · <se queda | se revierte>
 ```
 
+## 2026-12-28 (corrida del agente)
+- **ALARMA calcularya** (27 impresiones contra 39, 79.163 en el mejor período de seis meses; clics 0 contra 1). No es
+  una caída nueva: sigue afuera de Google desde el 2/11. Serie diaria del informe: entre 0 y 7 impresiones por día
+  del 27/11 al 26/12, sin un solo día que marque vuelta (la señal es > 5.000 por día durante 14 días). Estado de las
+  cinco URLs: `/` y `/at/kalorienbedarf` «enviada e indexada» (rastreadas el 24/12 y el 19/10),
+  `/ca-fr/calcul-hypotheque-taux-variable` indexada (18/10), `/at/urlaubsanspruch-rechner` y `/bo/regla-de-tres`
+  «rastreada: actualmente sin indexar» (18/10). Desde mediados de octubre Google casi no vuelve a rastrear las
+  páginas de país. Ningún cambio en calcularya en esta corrida. No es el primer lunes del mes, así que no
+  hay repaso por país (`hn`, el más grande, 122 sesiones).
+- **calcular.ar también bajó, sin llegar a alarma**: 96.059 impresiones contra 136.950 (−30 %) y 1.059 clics contra
+  1.922 (−45 %). La ventana (14/12-28/12) cae en las fiestas y no entra en la regla de la mitad. Si el informe del
+  4/1 sigue abajo con una ventana que ya no cae en las fiestas, mirarlo por página antes de tocar títulos.
+- **/convenios/comercio/por-horas** · fuga buscador (1,8 % vs 13 %, 605 impresiones, 69 perdidas, 3.ª de Google).
+  Las dos consultas de arriba son «cuánto cobra un empleado de comercio por 4 horas» con y sin «2026», en posición
+  2,2-2,4: aparece arriba y casi nadie entra.
+  - Cambio: title «¿Cuánto cobra un empleado de comercio por 4 horas en diciembre 2026?» (antes «Comercio por 4
+    horas: $ 770.841 en diciembre 2026»). Description «Un empleado de comercio por 4 horas cobra $ 770.841 brutos
+    en diciembre 2026 (Vendedor B con presentismo), unos $ 647.381 en mano. Y por 6 y 8 horas, en cada categoría,
+    con la escala de FAECYS.» (antes sin monto). Mes y montos salen de `calcularComercio` y rotan solos. H1 y
+    schema, igual · directo
+  - Hipótesis: la misma forma que veteranos (21/12): el title es la pregunta con las palabras de la gente y la
+    cifra pasa a la description. Ojo: el monto del title subió el 23/12 con la escala corregida (#456, en
+    producción desde el 28/12), así que la ventana de «antes» mostró la cifra vieja.
+  - Antes: «cuánto cobra un empleado de comercio por 4 horas 2026» 6/202 (pos 2,4); «cuanto cobra un empleado de
+    comercio por 4 horas» 0/168 (pos 2,2); «cuanto se le paga a un empleado de comercio por hora» 0/14 (pos 5,4).
+    Página: 11 de 605.
+  - Se evalúa: 4 semanas después de que llegue a producción, esas tres consultas.
+- **/desempleo** · fuga buscador (1,4 % vs 3,8 %, 806 impresiones, 20 perdidas, 6.ª de Google). Las ocho consultas
+  dicen «fondo de desempleo» y piden el monto del mes o del año. El title decía «Seguro de desempleo diciembre
+  2026: monto y duración», sin la palabra que usa la gente y sin la cifra.
+  - Cambio: title «Fondo de desempleo diciembre 2026: cuánto se cobra». Description «¿Cuánto es el fondo de
+    desempleo en diciembre 2026? El 75% de tu mejor sueldo neto, entre $ 203.200 y $ 406.400 por mes, y baja desde
+    el quinto mes. Calculá tus cuotas una por una.» (antes, sin piso ni techo). Mes, piso y techo salen del SMVM
+    vigente y rotan solos. H1, FAQ y schema, igual · directo
+  - Antes: «fondo de desempleo diciembre 2026» 0/70 (pos 8,8); «cuanto se cobra por fondo de desempleo 2026» 0/69
+    (pos 8,7); «cuanto es el fondo de desempleo 2026» 0/61 (pos 8,0). Página: 11 de 806.
+  - Se evalúa: 4 semanas después de que llegue a producción, esas tres consultas. En posición 8-9 el techo de un
+    title es bajo: si no se mueve, el problema es la posición y no el texto.
+- Los dos van en la rama **`mejora/2026-12-28`** con PR, por la misma regla de costo de las corridas anteriores:
+  **mergearlo antes de las 23:50 UTC** para que salga con el build de `datos-paises`. No van a calcularya: son la
+  escala de FAECYS y la prestación de la Ley 24.013, sin página equivalente allá, y además calcularya está bajo la
+  regla de la alarma.
+- Experimentos: `calculadora-arriba` → **sin datos** (entró con el #456 el 27/12): no se toca. `comercio-quien`
+  sigue en el informe como «sigue» porque quedan vistas viejas en la ventana, pero ya no está en `EXPERIMENTOS`
+  desde el #444. Ignorarlo hasta que salga de la ventana.
+- Elegidas con la regla de las 4 semanas. Lo que quedó afuera:
+  - Trabajadas en las últimas 4 semanas, se esperan: `/inflacion/alquiler` (rebote y rabia), `/empleada-domestica`,
+    `/pension-veteranos-malvinas` (uso, rebote y title), `/cuota-alimentaria` (resultado y title, se evalúa el
+    7/1), `/` (INP y rebote), `/aportes-empleada-domestica`, `/convenios/comercio` (escala y textos del 23-26/12; la
+    fuga 1 de Google, 313 perdidas, se mira cuando la página quede quieta) y `/asignaciones-familiares` (title
+    del 15/12, que llegó con el #454 el 28/12).
+  - `/desempleo` INP 250 ms (n=37, #aportes 3 y #neto 2): venía bajando (210 → 186 → 168) y vuelve a subir con
+    pocos casos. Si el informe del 4/1 lo repite con n ≥ 50, arreglo directo sobre esos dos inputs.
+  - `/reingreso` uso (20 %, n=49) y `/honorarios-periciales` uso (17 %, n=35): primera vez y con poca base.
+  - `/ganancias` rabia 10 % (n=86): 6 casos de 1 cada uno, sobre texto y `html.__variable_*`. No se reproduce.
+  - Errores de JS: `WebViewJavascriptBridge` (webview de una app, en `/co/trm`) y `Object Not Found Matching Id`
+    no están en el código del repo.
+- Línea de base: `check-all` en `main` limpio 182/197. Heredadas: `check_pack_empleador`, `check_planilla_*` (11),
+  `check_prefill_planillas` y `check_suscripcion` («token mal validado»). Las de planillas son los `.xlsx` de
+  `private/` sin regenerar. Con el cambio, 183/197 (las mismas menos `check_suscripcion`, que pasó en la segunda
+  corrida y parece depender de la hora) y `npm run build` verde. El build regenera los `.xlsx` de `private/`: se
+  descartaron y no van en el PR.
+
 ## 2026-12-27 (a mano, PR #456 publicado: día cero)
 
 Mergeado a las 23:08 (hora argentina) por pedido de Manuel, un día antes de lo previsto. El deploy quedó listo a las
