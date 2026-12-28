@@ -2,7 +2,7 @@
 # Lo corre la tarea "Calcular-Gremios" desde una copia fuera del worktree (registrar-tarea.ps1).
 param([Parameter(Mandatory = $true)][string]$Repo, [Parameter(Mandatory = $true)][string]$Arbol, [switch]$Publicar)
 
-$BASE = Join-Path $env:LOCALAPPDATA "calcular-gremios"
+$BASE = Join-Path $env:USERPROFILE ".calcular-gremios"
 New-Item -ItemType Directory -Force $BASE | Out-Null
 $LOG = Join-Path $BASE "tarea.log"
 function L($m) { Add-Content -Path $LOG -Value ("[{0}] {1}" -f (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), $m) -Encoding UTF8 }

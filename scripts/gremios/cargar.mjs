@@ -7,7 +7,7 @@ import { comparar, enlaceOficial, exigirOficial, fueraDeLugar, mesesCambiados } 
 
 const REPO = "manu-180/calcular";
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
-const BASE = process.env.GREMIOS_BASE ?? path.join(process.env.LOCALAPPDATA, "calcular-gremios");
+const BASE = process.env.GREMIOS_BASE ?? path.join(process.env.USERPROFILE ?? "", ".calcular-gremios");
 const ARBOL = process.env.GREMIOS_ARBOL ?? process.cwd();
 const PUBLICAR = process.argv.includes("--publicar");
 const ENSAYO = process.argv.includes("--ensayo");
