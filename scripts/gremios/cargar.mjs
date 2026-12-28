@@ -34,6 +34,8 @@ const dormir = (s) => new Promise((r) => setTimeout(r, s * 1000));
 
 // Corrida desde otra sesión de Claude, el hijo hereda variables que lo dejan sin login.
 const limpio = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(CLAUDE|ANTHROPIC)/.test(k) || k === "CLAUDE_CODE_OAUTH_TOKEN"));
+// En Windows la caché de tsx agota los archivos abiertos en todo control que lee los países (ver check-all.ts).
+limpio.TSX_DISABLE_CACHE = "1";
 let env = limpio;
 const correr = (cmd, args, mas = {}) => execFileSync(cmd, args, { cwd: ARBOL, env, encoding: "utf8", maxBuffer: 1e8, windowsHide: true, ...mas });
 const git = (...a) => correr("git", a).trim();
@@ -201,11 +203,10 @@ async function cargar(r) {
 
   const meses = mesesCambiados(antes, escalas()[r.clave]);
   anotar(`${clave}: meses ${meses.join(", ") || "sin cambios"}; ${problemas.length ? "NO coincide" : "las dos lecturas coinciden"}`);
-  if (ENSAYO) return;
-
   tsx("scripts/gen_planilla_todas.ts");
   const afuera = fueraDeLugar(cambiados());
   if (afuera.length) throw new Error(`las planillas tocaron ${afuera.join(", ")}`);
+  if (ENSAYO) return anotar(`${clave}: ensayo, ${cambiados().length} archivos listos para el PR`);
   git("switch", "-q", "-C", rama);
   git("add", "-A");
   const titulo = `${problemas.length ? "Revisar a mano: " : ""}acuerdo de ${r.clave}${meses.length ? ` (${meses[0]} a ${meses.at(-1)})` : ", sin escala nueva"}`;
