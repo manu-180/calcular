@@ -5,7 +5,7 @@ export const VIGENCIAS_PUBLICADAS = {
   mes: "2026-12",
   previsional: "2026-12 · Resolución ANSES 327/2026 · Decreto 1432/2026",
   asignaciones: "2026-12 · Resolución ANSES 328/2026",
-  uocra: "noviembre-2026",
+  uocra: "diciembre-2026",
   comercio: "diciembre-2026",
   camioneros: "diciembre-2026",
 } as const;
