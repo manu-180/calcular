@@ -294,7 +294,12 @@ jobs:
             git switch -q -c "$RAMA"
             git commit -q -m "$MSG"
             git push -q origin "$RAMA"
-            URL=$(gh pr create --base main --head "$RAMA" --title "$MSG" --body "El agente de ediciones tocó código de $M (leyendo fuentes de terceros), así que no se publicó solo. Pasó check-all. Revisar que el diff sea sólo lo que dice y mergear.")
+            # El repo no deja que Actions abra PRs (ajuste de GitHub): sin esto el job moría acá, sin avisar, y la
+            # rama con los datos quedaba perdida (15/12 y 28/12). Si no se puede, la tarjeta lleva la comparación.
+            if ! URL=$(gh pr create --base main --head "$RAMA" --title "$MSG" --body "El agente de ediciones tocó código de $M (leyendo fuentes de terceros), así que no se publicó solo. Pasó check-all. Revisar que el diff sea sólo lo que dice y mergear."); then
+              URL="https://github.com/$GITHUB_REPOSITORY/compare/main...$RAMA?expand=1"
+              echo "::warning::Actions no puede abrir PRs en este repo: la rama quedó en $URL"
+            fi
             curl -sS -X POST "https://manager.theapexweb.com/api/kairo/anotar" -H "Authorization: Bearer $KAIRO_TOKEN" -H "Content-Type: application/json" \
               -d "{\"proyecto\":\"calcular\",\"tipo\":\"pendiente\",\"clave_origen\":\"calcular:calcularya:datos-$M\",\"titulo\":\"Revisar y mergear los datos propios de $M para calcularya\",\"detalle\":\"El agente tocó código, así que va por PR: $URL. Pasó check-all. Revisar que el diff haga sólo lo que dice y mergear.\",\"link\":\"$URL\",\"creado_por\":\"ediciones-calcularya\"}"
             exit 0
