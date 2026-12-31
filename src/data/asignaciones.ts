@@ -260,6 +260,15 @@ export const RESOLUCIONES_ASIGNACIONES_SIGUIENTES: ResolucionAsignaciones[] = [
     resolucionUrl: "https://www.boletinoficial.gob.ar/detalleAviso/primera/351087/20261201",
     resolucionBO: "Boletín Oficial del 1 de diciembre de 2026",
   },
+  {
+    periodo: "2027-01",
+    vigencia: "enero de 2027",
+    movilidad: 1.52,
+    topeIgfIndividual: 3_393_624,
+    resolucion: "Resolución ANSES 349/2026",
+    resolucionUrl: "https://www.boletinoficial.gob.ar/detalleAviso/primera/352502/20261230",
+    resolucionBO: "Boletín Oficial del 30 de diciembre de 2026",
+  },
 ];
 
 /**

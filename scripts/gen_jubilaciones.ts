@@ -72,6 +72,12 @@ const RESOLUCIONES: { periodo: string; haberMinimo: number; norma: string; url: 
     norma: "Resolución ANSES 327/2026, art. 1 (Boletín Oficial, 1/12/2026)",
     url: "https://www.boletinoficial.gob.ar/detalleAviso/primera/351086/20261201",
   },
+  {
+    periodo: "2027-01",
+    haberMinimo: 460_694.41,
+    norma: "Resolución ANSES 347/2026, art. 1 (Boletín Oficial, 30/12/2026)",
+    url: "https://www.boletinoficial.gob.ar/detalleAviso/primera/352500/20261230",
+  },
 ];
 
 const MESES = [

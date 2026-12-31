@@ -1,7 +1,7 @@
 // Haber mínimo jubilatorio garantizado (ANSES), mes a mes, bajo el régimen de movilidad MENSUAL.
 // GENERADO por scripts/gen_jubilaciones.ts — NO editar a mano.
 //   https://apis.datos.gob.ar/series/api/series/?ids=58.1_MP_0_M_24&format=json&limit=5000&start_date=2024-01-01
-// Descargado el 2026-12-26. Último período: diciembre 2026 ($453796.7).
+// Descargado el 2026-12-31. Último período: enero 2027 ($460694.41).
 //
 // EL MOTOR (Decreto 274/2024): la movilidad de cada mes es la variación del IPC del INDEC de DOS
 // MESES ANTES, redondeada a dos decimales en porcentaje. El generador reconstruye toda la serie con
@@ -56,6 +56,7 @@ const SERIE_COMPLETA: MesJubilacion[] = [
   { periodo: "2026-10", haberMinimo: 435748.51, movilidad: 1.66 },
   { periodo: "2026-11", haberMinimo: 444158.46, movilidad: 1.93 },
   { periodo: "2026-12", haberMinimo: 453796.7, movilidad: 2.17 },
+  { periodo: "2027-01", haberMinimo: 460694.41, movilidad: 1.52 },
 ];
 
 // Una resolución puede salir antes de que empiece su mes (la de octubre de 2026, el 23/9): la
@@ -78,6 +79,7 @@ export const NORMAS_POR_PERIODO: Record<string, { norma: string; url: string }> 
   "2026-10": { norma: "Resolución ANSES 284/2026, art. 1 (Boletín Oficial, 23/9/2026)", url: "https://www.boletinoficial.gob.ar/detalleAviso/primera/347832/20260923" },
   "2026-11": { norma: "Resolución ANSES 304/2026, art. 1 (Boletín Oficial, 28/10/2026)", url: "https://www.boletinoficial.gob.ar/detalleAviso/primera/349684/20261028" },
   "2026-12": { norma: "Resolución ANSES 327/2026, art. 1 (Boletín Oficial, 1/12/2026)", url: "https://www.boletinoficial.gob.ar/detalleAviso/primera/351086/20261201" },
+  "2027-01": { norma: "Resolución ANSES 347/2026, art. 1 (Boletín Oficial, 30/12/2026)", url: "https://www.boletinoficial.gob.ar/detalleAviso/primera/352500/20261230" },
 };
 
 export const HABER_MINIMO_FUENTE = {
@@ -87,6 +89,6 @@ export const HABER_MINIMO_FUENTE = {
   movilidad:
     "Decreto 274/2024: movilidad mensual por IPC (INDEC), con dos meses de rezago",
   movilidadUrl: "https://www.boletinoficial.gob.ar/detalleAviso/primera/305905/20240322",
-  consultadoEl: "2026-12-26",
-  ultimoPeriodo: "2026-12",
+  consultadoEl: "2026-12-31",
+  ultimoPeriodo: "2027-01",
 };

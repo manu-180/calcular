@@ -14,7 +14,7 @@
 // Fuente: INDEC — serie "Canasta de crianza, por tramo de edad" (enero 2020 en adelante).
 // https://www.indec.gob.ar/ftp/cuadros/sociedad/serie_canasta_crianza.xlsx
 // Última modificación de la planilla en el servidor del INDEC: Thu, 17 Dec 2026 18:51:30 GMT
-// Consultado: 2026-12-23 · último período disponible: noviembre 2026
+// Consultado: 2026-12-31 · último período disponible: noviembre 2026
 
 export type TramoCrianzaId = "menor-1" | "1-a-3" | "4-a-5" | "6-a-12";
 
@@ -129,6 +129,6 @@ export const CANASTA_CRIANZA_FUENTE = {
   nombre: "INDEC: Valorización mensual de la canasta de crianza (serie mensual por tramo de edad)",
   url: "https://www.indec.gob.ar/ftp/cuadros/sociedad/serie_canasta_crianza.xlsx",
   informe: "https://www.indec.gob.ar/indec/web/Nivel4-Tema-4-43-173",
-  consultadoEl: "2026-12-23",
+  consultadoEl: "2026-12-31",
   ultimoPeriodo: "2026-11",
 };

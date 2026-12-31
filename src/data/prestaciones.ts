@@ -141,6 +141,26 @@ export const MESES_PREVISIONALES: MesPrevisional[] = [
       normaBO: "Boletín Oficial del 30 de noviembre de 2026",
     },
   },
+  {
+    periodo: "2027-01",
+    vigencia: "enero de 2027",
+    movilidad: 1.52,
+    haberMinimo: 460_694.41,
+    haberMaximo: 3_100_037.10,
+    pbu: 210_746.66,
+    puam: 368_555.53,
+    baseImponibleMinima: 155_161.76,
+    baseImponibleMaxima: 5_042_685.15,
+    resolucion: "Resolución ANSES 347/2026",
+    resolucionUrl: "https://www.boletinoficial.gob.ar/detalleAviso/primera/352500/20261230",
+    resolucionBO: "Boletín Oficial del 30 de diciembre de 2026",
+    bono: {
+      monto: 70_000,
+      norma: "Decreto 1524/2026",
+      normaUrl: "https://www.boletinoficial.gob.ar/detalleAviso/primera/352241/20261223",
+      normaBO: "Boletín Oficial del 23 de diciembre de 2026",
+    },
+  },
 ];
 
 const COMPLETOS = MESES_PREVISIONALES.filter((m) => m.bono !== null);

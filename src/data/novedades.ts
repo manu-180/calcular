@@ -7,20 +7,42 @@ import type { Novedad } from "@/lib/novedades";
 
 export const NOVEDADES_REGISTRADAS: Novedad[] = [
   {
-    "id": "monotributo-correccion-2026-12-24",
-    "serie": "monotributo",
-    "organismo": "ARCA",
-    "tipo": "correccion",
-    "cargadoEl": "2026-12-27",
-    "titulo": "Monotributo: corregimos qué meses cuentan al recategorizarte",
-    "detalle": "Decíamos que para el trámite de febrero se suma de febrero a enero. Son los doce meses del semestre que terminó: de enero a diciembre (y de julio a junio para el de agosto). La planilla de monotributo traía esos mismos meses y también cambió. Además, la calculadora ahora compara con los topes nuevos, como hace ARCA.",
+    "id": "asignaciones-2027-01",
+    "serie": "asignaciones",
+    "organismo": "ANSES",
+    "tipo": "dato",
+    "publicadoEl": "2026-12-30",
+    "cargadoEl": "2026-12-30",
+    "rigeDesde": "2027-01-01",
+    "titulo": "Asignaciones familiares y AUH de enero: suben 1,52%",
+    "detalle": "ANSES actualizó los montos y los topes de ingreso. Ojo: si una sola persona del hogar gana más de $ 3.393.624 por mes, el grupo entero deja de cobrar.",
     "fuente": {
-      "nombre": "Ley 24.977, Anexo, art. 9 · Infoleg",
-      "url": "https://servicios.infoleg.gob.ar/infolegInternet/anexos/50000-54999/51609/texact.htm"
+      "nombre": "Resolución ANSES 349/2026 · Boletín Oficial",
+      "url": "https://www.boletinoficial.gob.ar/detalleAviso/primera/352502/20261230"
     },
     "rutas": [
-      "/monotributo/recategorizacion",
-      "/planillas/monotributo"
+      "/asignaciones-familiares"
+    ]
+  },
+  {
+    "id": "haberes-2027-01",
+    "serie": "haberes",
+    "organismo": "ANSES",
+    "tipo": "dato",
+    "publicadoEl": "2026-12-30",
+    "cargadoEl": "2026-12-30",
+    "rigeDesde": "2027-01-01",
+    "titulo": "Jubilaciones de enero: suben 1,52%",
+    "detalle": "ANSES fijó la jubilación mínima en $ 460.694,41 y la máxima en $ 3.100.037,10. La PUAM queda en $ 368.555,53.",
+    "fuente": {
+      "nombre": "Resolución ANSES 347/2026 · Boletín Oficial",
+      "url": "https://www.boletinoficial.gob.ar/detalleAviso/primera/352500/20261230"
+    },
+    "rutas": [
+      "/jubilacion",
+      "/puam",
+      "/pension-no-contributiva",
+      "/edad-avanzada"
     ]
   },
   {
@@ -56,6 +78,43 @@ export const NOVEDADES_REGISTRADAS: Novedad[] = [
       "/inflacion/alquiler",
       "/plazo-fijo",
       "/actualizacion-creditos-laborales"
+    ]
+  },
+  {
+    "id": "monotributo-correccion-2026-12-24",
+    "serie": "monotributo",
+    "organismo": "ARCA",
+    "tipo": "correccion",
+    "cargadoEl": "2026-12-27",
+    "titulo": "Monotributo: corregimos qué meses cuentan al recategorizarte",
+    "detalle": "Decíamos que para el trámite de febrero se suma de febrero a enero. Son los doce meses del semestre que terminó: de enero a diciembre (y de julio a junio para el de agosto). La planilla de monotributo traía esos mismos meses y también cambió. Además, la calculadora ahora compara con los topes nuevos, como hace ARCA.",
+    "fuente": {
+      "nombre": "Ley 24.977, Anexo, art. 9 · Infoleg",
+      "url": "https://servicios.infoleg.gob.ar/infolegInternet/anexos/50000-54999/51609/texact.htm"
+    },
+    "rutas": [
+      "/monotributo/recategorizacion",
+      "/planillas/monotributo"
+    ]
+  },
+  {
+    "id": "bono-2027-01",
+    "serie": "bono",
+    "organismo": "Gobierno nacional",
+    "tipo": "dato",
+    "publicadoEl": "2026-12-23",
+    "cargadoEl": "2026-12-30",
+    "rigeDesde": "2027-01-01",
+    "titulo": "Bono de $ 70.000 para jubilados en enero",
+    "detalle": "Lo confirmó el Decreto 1524/2026. Con la jubilación mínima, el total del mes llega a $ 530.694,41. Con haberes más altos el bono se achica, hasta desaparecer.",
+    "fuente": {
+      "nombre": "Decreto 1524/2026 · Boletín Oficial",
+      "url": "https://www.boletinoficial.gob.ar/detalleAviso/primera/352241/20261223"
+    },
+    "rutas": [
+      "/jubilacion",
+      "/puam",
+      "/pension-no-contributiva"
     ]
   },
   {
