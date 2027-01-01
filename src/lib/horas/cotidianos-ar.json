@@ -1,84 +1,84 @@
 {
   "version": 1,
-  "actualizadoEl": "2026-12-25",
+  "actualizadoEl": "2027-01-01",
   "indec": {
     "asado": {
       "monto": 16934.29,
       "periodo": "2026-11",
       "serie": "105.1_I2A_2016_M_14",
-      "consultadoEl": "2026-12-25"
+      "consultadoEl": "2027-01-01"
     },
     "pan": {
       "monto": 5120.73,
       "periodo": "2026-11",
       "serie": "105.1_I2PFF_2016_M_27",
-      "consultadoEl": "2026-12-25"
+      "consultadoEl": "2027-01-01"
     },
     "leche": {
       "monto": 2163.62,
       "periodo": "2026-11",
       "serie": "105.1_I2LFES_2016_M_35",
-      "consultadoEl": "2026-12-25"
+      "consultadoEl": "2027-01-01"
     },
     "huevos": {
       "monto": 4147.56,
       "periodo": "2026-11",
       "serie": "105.1_I2HG_2016_M_23",
-      "consultadoEl": "2026-12-25"
+      "consultadoEl": "2027-01-01"
     },
     "dulce": {
       "monto": 4161.11,
       "periodo": "2026-11",
       "serie": "105.1_I2DL_2016_M_20",
-      "consultadoEl": "2026-12-25"
+      "consultadoEl": "2027-01-01"
     },
     "cerveza": {
       "monto": 4468.78,
       "periodo": "2026-11",
       "serie": "105.1_I2CB_2016_M_24",
-      "consultadoEl": "2026-12-25"
+      "consultadoEl": "2027-01-01"
     },
     "cafe": {
       "monto": 14811.8,
       "periodo": "2026-11",
       "serie": "105.1_I2CM_2016_M_20",
-      "consultadoEl": "2026-12-25"
+      "consultadoEl": "2027-01-01"
     },
     "gaseosa": {
       "monto": 3911.89,
       "periodo": "2026-11",
       "serie": "105.1_I2GBC_2016_M_26",
-      "consultadoEl": "2026-12-25"
+      "consultadoEl": "2027-01-01"
     },
     "vino": {
       "monto": 2392.44,
       "periodo": "2026-11",
       "serie": "105.1_I2VC_2016_M_19",
-      "consultadoEl": "2026-12-25"
+      "consultadoEl": "2027-01-01"
     },
     "hamburguesas": {
       "monto": 8661.08,
       "periodo": "2026-11",
       "serie": "105.1_I2HC_2016_M_32",
-      "consultadoEl": "2026-12-25"
+      "consultadoEl": "2027-01-01"
     },
     "queso": {
       "monto": 14943.7,
       "periodo": "2026-11",
       "serie": "105.1_I2QC_2016_M_22",
-      "consultadoEl": "2026-12-25"
+      "consultadoEl": "2027-01-01"
     },
     "panales": {
       "monto": 4848.03,
       "periodo": "2026-11",
       "serie": "105.1_I2PD_2016_M_30",
-      "consultadoEl": "2026-12-25"
+      "consultadoEl": "2027-01-01"
     },
     "yerba": {
       "monto": 2758,
       "periodo": "2026-11",
       "serie": "105.1_I2YM_2016_M_19",
-      "consultadoEl": "2026-12-25"
+      "consultadoEl": "2027-01-01"
     }
   },
   "nafta": {

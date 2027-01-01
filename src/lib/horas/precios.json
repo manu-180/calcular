@@ -1,25 +1,25 @@
 {
   "version": 1,
-  "actualizadoEl": "2026-12-01",
+  "actualizadoEl": "2027-01-01",
   "precios": {
     "AE": {
       "iphone-17": {
         "monto": 3799,
         "moneda": "AED",
         "url": "https://www.apple.com/ae/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 5099,
         "moneda": "AED",
         "url": "https://www.apple.com/ae/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 5499,
         "moneda": "AED",
         "url": "https://www.apple.com/ae/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "AG": {
@@ -27,7 +27,7 @@
         "monto": 6.49,
         "moneda": "USD",
         "url": "https://www.spotify.com/ag/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "AL": {
@@ -35,7 +35,7 @@
         "monto": 5.99,
         "moneda": "EUR",
         "url": "https://www.spotify.com/al/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "AM": {
@@ -43,7 +43,7 @@
         "monto": 5.49,
         "moneda": "USD",
         "url": "https://www.spotify.com/am/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "AR": {
@@ -51,7 +51,7 @@
         "monto": 4499,
         "moneda": "ARS",
         "url": "https://www.spotify.com/ar/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "AT": {
@@ -59,25 +59,25 @@
         "monto": 1099,
         "moneda": "EUR",
         "url": "https://www.apple.com/at/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 1449,
         "moneda": "EUR",
         "url": "https://www.apple.com/at/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 1399,
         "moneda": "EUR",
         "url": "https://www.apple.com/at/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "spotify-premium": {
         "monto": 12.99,
         "moneda": "EUR",
         "url": "https://www.spotify.com/at/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "AU": {
@@ -85,25 +85,25 @@
         "monto": 1549,
         "moneda": "AUD",
         "url": "https://www.apple.com/au/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 2099,
         "moneda": "AUD",
         "url": "https://www.apple.com/au/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 2099,
         "moneda": "AUD",
         "url": "https://www.apple.com/au/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "spotify-premium": {
         "monto": 15.99,
         "moneda": "AUD",
         "url": "https://www.spotify.com/au/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "BB": {
@@ -111,7 +111,7 @@
         "monto": 6.49,
         "moneda": "USD",
         "url": "https://www.spotify.com/bb/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "BD": {
@@ -119,7 +119,7 @@
         "monto": 219,
         "moneda": "BDT",
         "url": "https://www.spotify.com/bd-en/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "BE": {
@@ -127,25 +127,49 @@
         "monto": 1119,
         "moneda": "EUR",
         "url": "https://www.apple.com/be-fr/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 1479,
         "moneda": "EUR",
         "url": "https://www.apple.com/be-fr/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 1429,
         "moneda": "EUR",
         "url": "https://www.apple.com/be-fr/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "spotify-premium": {
         "monto": 13.99,
         "moneda": "EUR",
         "url": "https://www.spotify.com/be-nl/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
+      }
+    },
+    "BF": {
+      "spotify-premium": {
+        "monto": 3.29,
+        "moneda": "USD",
+        "url": "https://www.spotify.com/bf-fr/premium/",
+        "consultadoEl": "2027-01-01"
+      }
+    },
+    "BG": {
+      "spotify-premium": {
+        "monto": 5.62,
+        "moneda": "EUR",
+        "url": "https://www.spotify.com/bg-bg/premium/",
+        "consultadoEl": "2027-01-01"
+      }
+    },
+    "BJ": {
+      "spotify-premium": {
+        "monto": 3.29,
+        "moneda": "USD",
+        "url": "https://www.spotify.com/bj-fr/premium/",
+        "consultadoEl": "2027-01-01"
       }
     },
     "BN": {
@@ -153,7 +177,7 @@
         "monto": 7.49,
         "moneda": "USD",
         "url": "https://www.spotify.com/bn-en/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "BO": {
@@ -161,7 +185,7 @@
         "monto": 6.49,
         "moneda": "USD",
         "url": "https://www.spotify.com/bo/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "BR": {
@@ -169,25 +193,25 @@
         "monto": 8299,
         "moneda": "BRL",
         "url": "https://www.apple.com/br/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 11999,
         "moneda": "BRL",
         "url": "https://www.apple.com/br/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 15999,
         "moneda": "BRL",
         "url": "https://www.apple.com/br/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "spotify-premium": {
         "monto": 23.9,
         "moneda": "BRL",
         "url": "https://www.spotify.com/br-pt/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "BT": {
@@ -195,7 +219,7 @@
         "monto": 3.29,
         "moneda": "USD",
         "url": "https://www.spotify.com/bt/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "BW": {
@@ -203,7 +227,7 @@
         "monto": 3.29,
         "moneda": "USD",
         "url": "https://www.spotify.com/bw/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "BZ": {
@@ -211,7 +235,7 @@
         "monto": 6.49,
         "moneda": "USD",
         "url": "https://www.spotify.com/bz-en/premium/",
-        "consultadoEl": "2026-11-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "CA": {
@@ -219,25 +243,25 @@
         "monto": 1299,
         "moneda": "CAD",
         "url": "https://www.apple.com/ca/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 1749,
         "moneda": "CAD",
         "url": "https://www.apple.com/ca/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 1799,
         "moneda": "CAD",
         "url": "https://www.apple.com/ca/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "spotify-premium": {
         "monto": 13.99,
         "moneda": "CAD",
         "url": "https://www.spotify.com/ca-en/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "CH": {
@@ -245,25 +269,25 @@
         "monto": 899,
         "moneda": "CHF",
         "url": "https://www.apple.com/ch-de/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 1199,
         "moneda": "CHF",
         "url": "https://www.apple.com/ch-de/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 1249,
         "moneda": "CHF",
         "url": "https://www.apple.com/ch-de/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "spotify-premium": {
         "monto": 15.95,
         "moneda": "CHF",
         "url": "https://www.spotify.com/ch-de/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "CI": {
@@ -271,7 +295,7 @@
         "monto": 3.29,
         "moneda": "USD",
         "url": "https://www.spotify.com/ci-fr/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "CL": {
@@ -279,25 +303,25 @@
         "monto": 1099990,
         "moneda": "CLP",
         "url": "https://www.apple.com/cl/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 1549990,
         "moneda": "CLP",
         "url": "https://www.apple.com/cl/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 1599990,
         "moneda": "CLP",
         "url": "https://www.apple.com/cl/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "spotify-premium": {
         "monto": 4950,
         "moneda": "CLP",
         "url": "https://www.spotify.com/cl/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "CM": {
@@ -305,7 +329,7 @@
         "monto": 3.29,
         "moneda": "USD",
         "url": "https://www.spotify.com/cm-fr/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "CO": {
@@ -313,7 +337,7 @@
         "monto": 18500,
         "moneda": "COP",
         "url": "https://www.spotify.com/co-es/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "CR": {
@@ -321,7 +345,7 @@
         "monto": 6.99,
         "moneda": "USD",
         "url": "https://www.spotify.com/cr/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "CV": {
@@ -329,7 +353,7 @@
         "monto": 29,
         "moneda": "CVE",
         "url": "https://www.spotify.com/cv-pt/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "CY": {
@@ -337,7 +361,7 @@
         "monto": 8.99,
         "moneda": "EUR",
         "url": "https://www.spotify.com/cy/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "CZ": {
@@ -345,19 +369,19 @@
         "monto": 25990,
         "moneda": "CZK",
         "url": "https://www.apple.com/cz/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 34990,
         "moneda": "CZK",
         "url": "https://www.apple.com/cz/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 36990,
         "moneda": "CZK",
         "url": "https://www.apple.com/cz/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "DE": {
@@ -365,25 +389,25 @@
         "monto": 1099,
         "moneda": "EUR",
         "url": "https://www.apple.com/de/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 1449,
         "moneda": "EUR",
         "url": "https://www.apple.com/de/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 1399,
         "moneda": "EUR",
         "url": "https://www.apple.com/de/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "spotify-premium": {
         "monto": 12.99,
         "moneda": "EUR",
         "url": "https://www.spotify.com/de/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "DK": {
@@ -391,25 +415,25 @@
         "monto": 8499,
         "moneda": "DKK",
         "url": "https://www.apple.com/dk/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 10999,
         "moneda": "DKK",
         "url": "https://www.apple.com/dk/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 11999,
         "moneda": "DKK",
         "url": "https://www.apple.com/dk/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "spotify-premium": {
         "monto": 129,
         "moneda": "DKK",
         "url": "https://www.spotify.com/dk-da/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "DO": {
@@ -417,7 +441,7 @@
         "monto": 6.49,
         "moneda": "USD",
         "url": "https://www.spotify.com/do/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "DZ": {
@@ -425,7 +449,7 @@
         "monto": 4.99,
         "moneda": "USD",
         "url": "https://www.spotify.com/dz-fr/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "EC": {
@@ -433,7 +457,15 @@
         "monto": 6.99,
         "moneda": "USD",
         "url": "https://www.spotify.com/ec/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
+      }
+    },
+    "EE": {
+      "spotify-premium": {
+        "monto": 11.99,
+        "moneda": "EUR",
+        "url": "https://www.spotify.com/ee-en/premium/",
+        "consultadoEl": "2027-01-01"
       }
     },
     "ES": {
@@ -441,25 +473,25 @@
         "monto": 1109,
         "moneda": "EUR",
         "url": "https://www.apple.com/es/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 1469,
         "moneda": "EUR",
         "url": "https://www.apple.com/es/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 1429,
         "moneda": "EUR",
         "url": "https://www.apple.com/es/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "spotify-premium": {
         "monto": 11.99,
         "moneda": "EUR",
         "url": "https://www.spotify.com/es/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "ET": {
@@ -467,7 +499,7 @@
         "monto": 3.29,
         "moneda": "USD",
         "url": "https://www.spotify.com/et-en/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "FI": {
@@ -475,25 +507,25 @@
         "monto": 1149,
         "moneda": "EUR",
         "url": "https://www.apple.com/fi/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 1509,
         "moneda": "EUR",
         "url": "https://www.apple.com/fi/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 1469,
         "moneda": "EUR",
         "url": "https://www.apple.com/fi/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "spotify-premium": {
         "monto": 12.99,
         "moneda": "EUR",
         "url": "https://www.spotify.com/fi/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "FJ": {
@@ -501,7 +533,7 @@
         "monto": 5.49,
         "moneda": "USD",
         "url": "https://www.spotify.com/fj/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "FR": {
@@ -509,25 +541,25 @@
         "monto": 1119,
         "moneda": "EUR",
         "url": "https://www.apple.com/fr/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 1479,
         "moneda": "EUR",
         "url": "https://www.apple.com/fr/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 1399,
         "moneda": "EUR",
         "url": "https://www.apple.com/fr/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "spotify-premium": {
         "monto": 12.14,
         "moneda": "EUR",
         "url": "https://www.spotify.com/fr/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "GB": {
@@ -535,25 +567,25 @@
         "monto": 899,
         "moneda": "GBP",
         "url": "https://www.apple.com/uk/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 1199,
         "moneda": "GBP",
         "url": "https://www.apple.com/uk/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 1299,
         "moneda": "GBP",
         "url": "https://www.apple.com/uk/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "spotify-premium": {
         "monto": 12.99,
         "moneda": "GBP",
         "url": "https://www.spotify.com/uk/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "GH": {
@@ -561,7 +593,15 @@
         "monto": 24,
         "moneda": "GHS",
         "url": "https://www.spotify.com/gh/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
+      }
+    },
+    "GM": {
+      "spotify-premium": {
+        "monto": 3.29,
+        "moneda": "USD",
+        "url": "https://www.spotify.com/gm/premium/",
+        "consultadoEl": "2027-01-01"
       }
     },
     "GR": {
@@ -569,7 +609,7 @@
         "monto": 8.99,
         "moneda": "EUR",
         "url": "https://www.spotify.com/gr/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "GT": {
@@ -577,7 +617,7 @@
         "monto": 6.49,
         "moneda": "USD",
         "url": "https://www.spotify.com/gt/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "HK": {
@@ -585,25 +625,25 @@
         "monto": 7799,
         "moneda": "HKD",
         "url": "https://www.apple.com/hk/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 10499,
         "moneda": "HKD",
         "url": "https://www.apple.com/hk/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 10499,
         "moneda": "HKD",
         "url": "https://www.apple.com/hk/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "spotify-premium": {
         "monto": 78,
         "moneda": "HKD",
         "url": "https://www.spotify.com/hk-zh/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "HN": {
@@ -611,7 +651,7 @@
         "monto": 6.49,
         "moneda": "USD",
         "url": "https://www.spotify.com/hn/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "HR": {
@@ -619,7 +659,7 @@
         "monto": 6.99,
         "moneda": "EUR",
         "url": "https://www.spotify.com/hr-hr/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "HU": {
@@ -627,19 +667,19 @@
         "monto": 419990,
         "moneda": "HUF",
         "url": "https://www.apple.com/hu/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 549990,
         "moneda": "HUF",
         "url": "https://www.apple.com/hu/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 599990,
         "moneda": "HUF",
         "url": "https://www.apple.com/hu/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "IE": {
@@ -647,25 +687,25 @@
         "monto": 1129,
         "moneda": "EUR",
         "url": "https://www.apple.com/ie/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 1489,
         "moneda": "EUR",
         "url": "https://www.apple.com/ie/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 1449,
         "moneda": "EUR",
         "url": "https://www.apple.com/ie/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "spotify-premium": {
         "monto": 12.99,
         "moneda": "EUR",
         "url": "https://www.spotify.com/ie/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "IN": {
@@ -673,19 +713,19 @@
         "monto": 99900,
         "moneda": "INR",
         "url": "https://www.apple.com/in/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 164900,
         "moneda": "INR",
         "url": "https://www.apple.com/in/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 149900,
         "moneda": "INR",
         "url": "https://www.apple.com/in/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "IS": {
@@ -693,7 +733,7 @@
         "monto": 12.99,
         "moneda": "EUR",
         "url": "https://www.spotify.com/is-en/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "IT": {
@@ -701,25 +741,25 @@
         "monto": 1129,
         "moneda": "EUR",
         "url": "https://www.apple.com/it/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 1489,
         "moneda": "EUR",
         "url": "https://www.apple.com/it/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 1449,
         "moneda": "EUR",
         "url": "https://www.apple.com/it/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "spotify-premium": {
         "monto": 11.99,
         "moneda": "EUR",
         "url": "https://www.spotify.com/it/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "JM": {
@@ -727,7 +767,7 @@
         "monto": 6.49,
         "moneda": "USD",
         "url": "https://www.spotify.com/jm/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "JP": {
@@ -735,19 +775,27 @@
         "monto": 159800,
         "moneda": "JPY",
         "url": "https://www.apple.com/jp/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 219800,
         "moneda": "JPY",
         "url": "https://www.apple.com/jp/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 224800,
         "moneda": "JPY",
         "url": "https://www.apple.com/jp/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
+      }
+    },
+    "KE": {
+      "spotify-premium": {
+        "monto": 419,
+        "moneda": "KES",
+        "url": "https://www.spotify.com/ke-en/premium/",
+        "consultadoEl": "2027-01-01"
       }
     },
     "KR": {
@@ -755,25 +803,25 @@
         "monto": 1450000,
         "moneda": "KRW",
         "url": "https://www.apple.com/kr/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 1990000,
         "moneda": "KRW",
         "url": "https://www.apple.com/kr/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 2190000,
         "moneda": "KRW",
         "url": "https://www.apple.com/kr/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "spotify-premium": {
         "monto": 11990,
         "moneda": "KRW",
         "url": "https://www.spotify.com/kr-ko/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "KW": {
@@ -781,7 +829,15 @@
         "monto": 5.49,
         "moneda": "USD",
         "url": "https://www.spotify.com/kw-en/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
+      }
+    },
+    "LI": {
+      "spotify-premium": {
+        "monto": 15.95,
+        "moneda": "CHF",
+        "url": "https://www.spotify.com/li/premium/",
+        "consultadoEl": "2027-01-01"
       }
     },
     "LK": {
@@ -789,7 +845,7 @@
         "monto": 749,
         "moneda": "LKR",
         "url": "https://www.spotify.com/lk-en/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "LR": {
@@ -797,7 +853,15 @@
         "monto": 3.29,
         "moneda": "USD",
         "url": "https://www.spotify.com/lr/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
+      }
+    },
+    "LS": {
+      "spotify-premium": {
+        "monto": 3.29,
+        "moneda": "USD",
+        "url": "https://www.spotify.com/ls/premium/",
+        "consultadoEl": "2027-01-01"
       }
     },
     "LU": {
@@ -805,25 +869,25 @@
         "monto": 1082,
         "moneda": "EUR",
         "url": "https://www.apple.com/lu/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 1430.1,
         "moneda": "EUR",
         "url": "https://www.apple.com/lu/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 1381.76,
         "moneda": "EUR",
         "url": "https://www.apple.com/lu/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "spotify-premium": {
         "monto": 13.99,
         "moneda": "EUR",
         "url": "https://www.spotify.com/lu-fr/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "LV": {
@@ -831,7 +895,7 @@
         "monto": 11.99,
         "moneda": "EUR",
         "url": "https://www.spotify.com/lv-lv/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "MA": {
@@ -839,7 +903,7 @@
         "monto": 45,
         "moneda": "MAD",
         "url": "https://www.spotify.com/ma-fr/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "ME": {
@@ -847,7 +911,7 @@
         "monto": 5.99,
         "moneda": "EUR",
         "url": "https://www.spotify.com/me-en/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "MG": {
@@ -855,7 +919,7 @@
         "monto": 3.29,
         "moneda": "USD",
         "url": "https://www.spotify.com/mg-fr/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "ML": {
@@ -863,7 +927,7 @@
         "monto": 3.29,
         "moneda": "USD",
         "url": "https://www.spotify.com/ml-fr/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "MN": {
@@ -871,7 +935,7 @@
         "monto": 5.49,
         "moneda": "USD",
         "url": "https://www.spotify.com/mn/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "MR": {
@@ -879,7 +943,7 @@
         "monto": 3.29,
         "moneda": "USD",
         "url": "https://www.spotify.com/mr-en/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "MT": {
@@ -887,7 +951,7 @@
         "monto": 8.99,
         "moneda": "EUR",
         "url": "https://www.spotify.com/mt/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "MU": {
@@ -895,7 +959,7 @@
         "monto": 3.29,
         "moneda": "USD",
         "url": "https://www.spotify.com/mu/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "MW": {
@@ -903,7 +967,7 @@
         "monto": 3.29,
         "moneda": "USD",
         "url": "https://www.spotify.com/mw/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "MX": {
@@ -911,25 +975,25 @@
         "monto": 21999,
         "moneda": "MXN",
         "url": "https://www.apple.com/mx/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 29999,
         "moneda": "MXN",
         "url": "https://www.apple.com/mx/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 29999,
         "moneda": "MXN",
         "url": "https://www.apple.com/mx/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "spotify-premium": {
         "monto": 139,
         "moneda": "MXN",
         "url": "https://www.spotify.com/mx/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "MY": {
@@ -937,25 +1001,25 @@
         "monto": 4299,
         "moneda": "MYR",
         "url": "https://www.apple.com/my/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 5499,
         "moneda": "MYR",
         "url": "https://www.apple.com/my/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 5499,
         "moneda": "MYR",
         "url": "https://www.apple.com/my/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "spotify-premium": {
         "monto": 17.5,
         "moneda": "MYR",
         "url": "https://www.spotify.com/my-en/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "NA": {
@@ -963,7 +1027,7 @@
         "monto": 3.29,
         "moneda": "USD",
         "url": "https://www.spotify.com/na-en/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "NE": {
@@ -971,7 +1035,7 @@
         "monto": 3.29,
         "moneda": "USD",
         "url": "https://www.spotify.com/ne-fr/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "NG": {
@@ -979,7 +1043,7 @@
         "monto": 1600,
         "moneda": "NGN",
         "url": "https://www.spotify.com/ng/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "NI": {
@@ -987,7 +1051,7 @@
         "monto": 6.49,
         "moneda": "USD",
         "url": "https://www.spotify.com/ni/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "NL": {
@@ -995,25 +1059,25 @@
         "monto": 1119,
         "moneda": "EUR",
         "url": "https://www.apple.com/nl/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 1479,
         "moneda": "EUR",
         "url": "https://www.apple.com/nl/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 1429,
         "moneda": "EUR",
         "url": "https://www.apple.com/nl/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "spotify-premium": {
         "monto": 13.99,
         "moneda": "EUR",
         "url": "https://www.spotify.com/nl/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "NO": {
@@ -1021,25 +1085,25 @@
         "monto": 12490,
         "moneda": "NOK",
         "url": "https://www.apple.com/no/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 15990,
         "moneda": "NOK",
         "url": "https://www.apple.com/no/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 17490,
         "moneda": "NOK",
         "url": "https://www.apple.com/no/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "spotify-premium": {
         "monto": 139,
         "moneda": "NOK",
         "url": "https://www.spotify.com/no-nb/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "NP": {
@@ -1047,7 +1111,7 @@
         "monto": 3.29,
         "moneda": "USD",
         "url": "https://www.spotify.com/np-en/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "NZ": {
@@ -1055,25 +1119,25 @@
         "monto": 1899,
         "moneda": "NZD",
         "url": "https://www.apple.com/nz/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 2549,
         "moneda": "NZD",
         "url": "https://www.apple.com/nz/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 2599,
         "moneda": "NZD",
         "url": "https://www.apple.com/nz/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "spotify-premium": {
         "monto": 20.99,
         "moneda": "NZD",
         "url": "https://www.spotify.com/nz/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "PA": {
@@ -1081,7 +1145,7 @@
         "monto": 6.99,
         "moneda": "USD",
         "url": "https://www.spotify.com/pa/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "PE": {
@@ -1089,7 +1153,7 @@
         "monto": 20.9,
         "moneda": "PEN",
         "url": "https://www.spotify.com/pe/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "PH": {
@@ -1097,25 +1161,25 @@
         "monto": 69990,
         "moneda": "PHP",
         "url": "https://www.apple.com/ph/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 94990,
         "moneda": "PHP",
         "url": "https://www.apple.com/ph/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 89990,
         "moneda": "PHP",
         "url": "https://www.apple.com/ph/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "spotify-premium": {
         "monto": 169,
         "moneda": "PHP",
         "url": "https://www.spotify.com/ph-en/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "PK": {
@@ -1123,7 +1187,7 @@
         "monto": 379,
         "moneda": "PKR",
         "url": "https://www.spotify.com/pk-en/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "PL": {
@@ -1131,25 +1195,25 @@
         "monto": 4499,
         "moneda": "PLN",
         "url": "https://www.apple.com/pl/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 6299,
         "moneda": "PLN",
         "url": "https://www.apple.com/pl/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 6799,
         "moneda": "PLN",
         "url": "https://www.apple.com/pl/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "spotify-premium": {
         "monto": 26.99,
         "moneda": "PLN",
         "url": "https://www.spotify.com/pl/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "PT": {
@@ -1157,25 +1221,25 @@
         "monto": 1139,
         "moneda": "EUR",
         "url": "https://www.apple.com/pt/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 1499,
         "moneda": "EUR",
         "url": "https://www.apple.com/pt/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 1449,
         "moneda": "EUR",
         "url": "https://www.apple.com/pt/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "spotify-premium": {
         "monto": 8.99,
         "moneda": "EUR",
         "url": "https://www.spotify.com/pt-pt/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "PY": {
@@ -1183,7 +1247,7 @@
         "monto": 5.99,
         "moneda": "USD",
         "url": "https://www.spotify.com/py/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "QA": {
@@ -1191,7 +1255,7 @@
         "monto": 21.99,
         "moneda": "QAR",
         "url": "https://www.spotify.com/qa-en/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "RO": {
@@ -1199,7 +1263,7 @@
         "monto": 26,
         "moneda": "RON",
         "url": "https://www.spotify.com/ro-ro/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "RS": {
@@ -1207,7 +1271,7 @@
         "monto": 5.99,
         "moneda": "EUR",
         "url": "https://www.spotify.com/rs-sr/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "RW": {
@@ -1215,7 +1279,7 @@
         "monto": 3.29,
         "moneda": "USD",
         "url": "https://www.spotify.com/rw/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "SC": {
@@ -1223,7 +1287,7 @@
         "monto": 5.49,
         "moneda": "USD",
         "url": "https://www.spotify.com/sc-en/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "SE": {
@@ -1231,25 +1295,25 @@
         "monto": 12495,
         "moneda": "SEK",
         "url": "https://www.apple.com/se/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 16495,
         "moneda": "SEK",
         "url": "https://www.apple.com/se/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 17995,
         "moneda": "SEK",
         "url": "https://www.apple.com/se/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "spotify-premium": {
         "monto": 149,
         "moneda": "SEK",
         "url": "https://www.spotify.com/se/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "SG": {
@@ -1257,25 +1321,25 @@
         "monto": 1449,
         "moneda": "SGD",
         "url": "https://www.apple.com/sg/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 1899,
         "moneda": "SGD",
         "url": "https://www.apple.com/sg/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 1899,
         "moneda": "SGD",
         "url": "https://www.apple.com/sg/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "spotify-premium": {
         "monto": 11.98,
         "moneda": "SGD",
         "url": "https://www.spotify.com/sg-en/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "SI": {
@@ -1283,7 +1347,7 @@
         "monto": 6.99,
         "moneda": "EUR",
         "url": "https://www.spotify.com/si-sl/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "SK": {
@@ -1291,7 +1355,7 @@
         "monto": 6.99,
         "moneda": "EUR",
         "url": "https://www.spotify.com/sk-sk/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "SN": {
@@ -1299,7 +1363,15 @@
         "monto": 3.29,
         "moneda": "USD",
         "url": "https://www.spotify.com/sn-fr/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
+      }
+    },
+    "SR": {
+      "spotify-premium": {
+        "monto": 6.49,
+        "moneda": "USD",
+        "url": "https://www.spotify.com/sr-en/premium/",
+        "consultadoEl": "2027-01-01"
       }
     },
     "SV": {
@@ -1307,7 +1379,7 @@
         "monto": 6.49,
         "moneda": "USD",
         "url": "https://www.spotify.com/sv/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "TG": {
@@ -1315,7 +1387,7 @@
         "monto": 3.29,
         "moneda": "USD",
         "url": "https://www.spotify.com/tg-fr/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "TH": {
@@ -1323,25 +1395,25 @@
         "monto": 34900,
         "moneda": "THB",
         "url": "https://www.apple.com/th/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 48900,
         "moneda": "THB",
         "url": "https://www.apple.com/th/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 44900,
         "moneda": "THB",
         "url": "https://www.apple.com/th/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "spotify-premium": {
         "monto": 149,
         "moneda": "THB",
         "url": "https://www.spotify.com/th-th/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "TR": {
@@ -1349,19 +1421,19 @@
         "monto": 99999,
         "moneda": "TRY",
         "url": "https://www.apple.com/tr/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 137999,
         "moneda": "TRY",
         "url": "https://www.apple.com/tr/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 89999,
         "moneda": "TRY",
         "url": "https://www.apple.com/tr/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "TT": {
@@ -1369,7 +1441,7 @@
         "monto": 6.49,
         "moneda": "USD",
         "url": "https://www.spotify.com/tt/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "TZ": {
@@ -1377,7 +1449,7 @@
         "monto": 7500,
         "moneda": "TZS",
         "url": "https://www.spotify.com/tz-en/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "US": {
@@ -1385,25 +1457,25 @@
         "monto": 899,
         "moneda": "USD",
         "url": "https://www.apple.com/shop/buy-iphone/iphone-17",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "iphone-18-pro": {
         "monto": 1199,
         "moneda": "USD",
         "url": "https://www.apple.com/shop/buy-iphone/iphone-18-pro",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "macbook-air": {
         "monto": 1299,
         "moneda": "USD",
         "url": "https://www.apple.com/shop/buy-mac/macbook-air",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       },
       "spotify-premium": {
         "monto": 12.99,
         "moneda": "USD",
         "url": "https://www.spotify.com/us/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "UY": {
@@ -1411,7 +1483,7 @@
         "monto": 8.99,
         "moneda": "USD",
         "url": "https://www.spotify.com/uy/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "UZ": {
@@ -1419,7 +1491,7 @@
         "monto": 5.49,
         "moneda": "USD",
         "url": "https://www.spotify.com/uz/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "VE": {
@@ -1427,7 +1499,7 @@
         "monto": 6.49,
         "moneda": "USD",
         "url": "https://www.spotify.com/ve-es/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "WS": {
@@ -1435,7 +1507,7 @@
         "monto": 5.49,
         "moneda": "USD",
         "url": "https://www.spotify.com/ws/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     },
     "ZM": {
@@ -1443,7 +1515,7 @@
         "monto": 3.29,
         "moneda": "USD",
         "url": "https://www.spotify.com/zm/premium/",
-        "consultadoEl": "2026-12-01"
+        "consultadoEl": "2027-01-01"
       }
     }
   },
@@ -1490,20 +1562,17 @@
     "BF": {
       "iphone-17": "el país no tiene tienda oficial online",
       "iphone-18-pro": "el país no tiene tienda oficial online",
-      "macbook-air": "el país no tiene tienda oficial online",
-      "spotify-premium": "no aparece el precio de lista del plan"
+      "macbook-air": "el país no tiene tienda oficial online"
     },
     "BG": {
       "iphone-17": "el país no tiene tienda oficial online",
       "iphone-18-pro": "el país no tiene tienda oficial online",
-      "macbook-air": "el país no tiene tienda oficial online",
-      "spotify-premium": "no aparece el precio de lista del plan"
+      "macbook-air": "el país no tiene tienda oficial online"
     },
     "BJ": {
       "iphone-17": "el país no tiene tienda oficial online",
       "iphone-18-pro": "el país no tiene tienda oficial online",
-      "macbook-air": "el país no tiene tienda oficial online",
-      "spotify-premium": "no aparece el precio de lista del plan"
+      "macbook-air": "el país no tiene tienda oficial online"
     },
     "BN": {
       "iphone-17": "el país no tiene tienda oficial online",
@@ -1544,7 +1613,7 @@
       "iphone-17": "la tienda redirige a /shop/buy-iphone/iphone-17: no vende en el país",
       "iphone-18-pro": "el país no tiene tienda oficial online",
       "macbook-air": "el país no tiene tienda oficial online",
-      "spotify-premium": "la tienda redirige a /ar/cn/premium/: no vende en el país"
+      "spotify-premium": "la tienda redirige a /us/cn/premium/: no vende en el país"
     },
     "CO": {
       "iphone-17": "el país no tiene tienda oficial online",
@@ -1587,8 +1656,7 @@
     "EE": {
       "iphone-17": "el país no tiene tienda oficial online",
       "iphone-18-pro": "el país no tiene tienda oficial online",
-      "macbook-air": "el país no tiene tienda oficial online",
-      "spotify-premium": "no aparece el precio de lista del plan"
+      "macbook-air": "el país no tiene tienda oficial online"
     },
     "EG": {
       "iphone-17": "el país no tiene tienda oficial online",
@@ -1620,8 +1688,7 @@
     "GM": {
       "iphone-17": "el país no tiene tienda oficial online",
       "iphone-18-pro": "el país no tiene tienda oficial online",
-      "macbook-air": "el país no tiene tienda oficial online",
-      "spotify-premium": "no aparece el precio de lista del plan"
+      "macbook-air": "el país no tiene tienda oficial online"
     },
     "GR": {
       "iphone-17": "el país no tiene tienda oficial online",
@@ -1683,8 +1750,7 @@
     "KE": {
       "iphone-17": "el país no tiene tienda oficial online",
       "iphone-18-pro": "el país no tiene tienda oficial online",
-      "macbook-air": "el país no tiene tienda oficial online",
-      "spotify-premium": "no aparece el precio de lista del plan"
+      "macbook-air": "el país no tiene tienda oficial online"
     },
     "KG": {
       "iphone-17": "el país no tiene tienda oficial online",
@@ -1706,8 +1772,7 @@
     "LI": {
       "iphone-17": "el país no tiene tienda oficial online",
       "iphone-18-pro": "el país no tiene tienda oficial online",
-      "macbook-air": "el país no tiene tienda oficial online",
-      "spotify-premium": "no aparece el precio de lista del plan"
+      "macbook-air": "el país no tiene tienda oficial online"
     },
     "LK": {
       "iphone-17": "el país no tiene tienda oficial online",
@@ -1722,8 +1787,7 @@
     "LS": {
       "iphone-17": "el país no tiene tienda oficial online",
       "iphone-18-pro": "el país no tiene tienda oficial online",
-      "macbook-air": "el país no tiene tienda oficial online",
-      "spotify-premium": "no aparece el precio de lista del plan"
+      "macbook-air": "el país no tiene tienda oficial online"
     },
     "LV": {
       "iphone-17": "el país no tiene tienda oficial online",
@@ -1893,8 +1957,7 @@
     "SR": {
       "iphone-17": "el país no tiene tienda oficial online",
       "iphone-18-pro": "el país no tiene tienda oficial online",
-      "macbook-air": "el país no tiene tienda oficial online",
-      "spotify-premium": "no aparece el precio de lista del plan"
+      "macbook-air": "el país no tiene tienda oficial online"
     },
     "SV": {
       "iphone-17": "el país no tiene tienda oficial online",
